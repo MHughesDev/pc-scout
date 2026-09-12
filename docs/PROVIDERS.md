@@ -1,0 +1,172 @@
+# Provider Catalog
+
+Access rungs (`T0`–`T8`) are defined in [SPEC.md §2](./SPEC.md#2-provider-access-strategy--the-access-ladder).
+Cost tiers (`free_open`, `free_key`, `free_quota`, `paid`) are defined in §2.2.
+
+**Default posture: free.** Everything marked `free_open` runs with zero
+configuration. `free_key` sources activate the moment a (free) key appears in
+the environment and report `needs_credentials` otherwise — they never fail a
+search. `paid` sources ship disabled.
+
+Legend for **Status**: `live` = implemented adapter · `catalog` = declared entry
+using a generic adapter (storefront/RSS/Algolia multiplier) · `planned` =
+mapped, adapter pending · `restricted` = requires login/anti-bot circumvention,
+ships disabled by policy.
+
+---
+
+## 1. Global marketplaces & auctions
+
+| Provider | Rung | Cost | Notes |
+|---|---|---|---|
+| eBay (US/GB/DE/AU/CA/FR/IT/ES) | T1 Browse API | `free_key` | Free dev account → OAuth client-credentials. Best single source: condition IDs incl. *For parts or not working*, item aspects, seller ratings, auctions. One adapter × 9 marketplace IDs. |
+| eBay Feed API | T0 bulk | `free_key` | Hourly/daily item feeds per category — poll once, serve locally. The "data warehouse" path. |
+| MercadoLibre (AR/MX/BR/CL/CO) | T1 public REST | `free_open` | `api.mercadolibre.com/sites/{site}/search` — open, generous, structured. |
+| AliExpress | T1 affiliate API | `free_key` | Open Platform app; free. |
+| Allegro (PL) | T1 REST | `free_key` | Free OAuth app. |
+| TradeMe (NZ) | T1 REST | `free_key` | Free dev key. |
+| Tradera (SE) | T1 SOAP/REST | `free_key` | Free key. |
+| Rakuten (JP/global) | T1 | `free_key` | Free application id. |
+| OfferUp | T2 backend GraphQL | `free_open` | Used/local, strong on desktops. |
+| Mercari (US/JP) | T2 backend JSON | `free_open` | Signed request headers; adapter handles. |
+| Facebook Marketplace | — | — | `restricted` — login-walled. Ships disabled. |
+| Bonanza | T2 backend JSON | `free_open` | |
+| eBid | T5 RSS | `free_open` | |
+
+## 2. Classifieds (the used / broken long tail)
+
+| Provider | Rung | Cost | Notes |
+|---|---|---|---|
+| **Craigslist** × ~90 cities | T5 RSS (`?format=rss`) | `free_open` | Officially published feeds. One adapter × N cities = N providers, free. Huge for whole PCs and for-parts. |
+| Kijiji (CA) | T2 backend JSON | `free_open` | |
+| Gumtree (UK/AU) | T2/T7 | `free_open` | |
+| Leboncoin (FR) | T2 `api.leboncoin.fr/finder/search` | `free_open` | Rich structured payload. |
+| Kleinanzeigen (DE) | T2 backend JSON | `free_open` | |
+| Marktplaats (NL) | T2 backend JSON | `free_open` | |
+| Wallapop (ES) | T2 public-ish JSON | `free_open` | |
+| Subito (IT) | T2 backend JSON | `free_open` | |
+| Blocket (SE) / Tori (FI) / DBA (DK) / Finn (NO) | T2 backend JSON | `free_open` | |
+| OLX (PL/BR/IN/PT/RO) | T2 backend JSON | `free_open` | |
+| Avito (RU) | T2 | `free_open` | Off by default (region). |
+| Jiji (NG/KE/GH) | T2 backend JSON | `free_open` | |
+| Anibis / Ricardo (CH) | T2 | `free_open` | |
+| Willhaben (AT) | T2 | `free_open` | |
+
+## 3. Reddit & community swap (free, high-signal)
+
+| Provider | Rung | Cost | Notes |
+|---|---|---|---|
+| **Reddit** — r/hardwareswap, r/buildapcsales, r/hardwareswapuk, r/bapcsalescanada, r/hardwareswapeu, r/homelabsales, r/mousemarket, r/monitorsales, r/AVexchange | T1 JSON / OAuth app | `free_open` (`.json`) / `free_key` (OAuth, higher limits) | One adapter × 9+ subs. Flair carries condition, titles carry `[USA-CA] [H] 3080 [W] PayPal`. Parsed into structured listings. |
+| Hardware Forums FS sections (Overclock.net, LTT, Anandtech FS) | T5 RSS / T7 | `free_open` | |
+| eBay-adjacent Discord/FB groups | — | — | Not attempted; policy. |
+
+## 4. Deal aggregators (free feeds, excellent price floors)
+
+| Provider | Rung | Cost | Notes |
+|---|---|---|---|
+| Slickdeals | T5 RSS | `free_open` | Per-category feeds. |
+| OzBargain (AU) | T5 RSS/JSON | `free_open` | Clean JSON API, free. |
+| HotUKDeals | T5 RSS | `free_open` | |
+| DealNews | T5 RSS | `free_open` | |
+| Reddit r/buildapcsales | (see §3) | `free_open` | |
+| Camelcamelcamel | T5 RSS | `free_open` | Amazon price drops. |
+
+## 5. Refurb / liquidation / surplus (the refurb + broken supply)
+
+| Provider | Rung | Cost | Notes |
+|---|---|---|---|
+| **ShopGoodwill** | T2 backend JSON | `free_open` | Auction house for donated tech. Enormous for used/untested PCs. |
+| GovDeals | T2 backend JSON | `free_open` | Government surplus — pallets of desktops. |
+| Public Surplus | T2/T7 | `free_open` | |
+| GSA Auctions | T1 open data | `free_open` | |
+| Back Market | T3 Algolia | `free_open` | Public browser search key. |
+| Apple Certified Refurbished | T2 JSON | `free_open` | |
+| Dell Outlet / HP Renew / Lenovo Outlet | T2/T6 | `free_open` | |
+| Newegg Refurbished | T2 backend JSON | `free_open` | |
+| Amazon Renewed / Warehouse | T1 PA-API | `free_key`→`paid` at scale | Affiliate acct required; disabled until configured. |
+| PCLiquidations / Discount Electronics / SystemLiquidation | T4/T6 | `free_open` | Refurb desktop specialists. |
+| B-Stock / Liquidation.com | T7 | `free_open` | Pallet lots. |
+| Swappa | T2 backend JSON | `free_open` | |
+| Jawa | T2 backend JSON | `free_open` | Gaming-PC-specific marketplace. |
+
+## 6. Retailers — new parts & prebuilts
+
+| Provider | Rung | Cost | Notes |
+|---|---|---|---|
+| Best Buy | T1 Products API + T0 bulk archives | `free_key` | Free key; bulk JSON dumps available. |
+| Newegg | T2 backend JSON | `free_open` | |
+| Micro Center | T2 backend JSON | `free_open` | Per-store inventory — great for local pickup. |
+| B&H Photo | T2/T6 | `free_open` | |
+| Adorama | T6 JSON-LD | `free_open` | |
+| Walmart | T1 Walmart.io | `free_key` | Free tier. |
+| Woot | T1 public API | `free_key` | Free key. |
+| Antonline / Provantage / Connection / CDW / Insight | T6 JSON-LD | `free_open` | |
+| Canada Computers / Memory Express (CA) | T2/T6 | `free_open` | |
+| Scan / Overclockers UK / Ebuyer / CCL / Novatech (UK) | T2/T6 | `free_open` | |
+| Mindfactory / Alternate / Caseking / Computeruniverse (DE) | T2/T6 | `free_open` | |
+| Umart / PCCaseGear / Scorptec / MSY (AU) | T2/T6 | `free_open` | |
+| PC-Canada, Mwave, Centre Com | T4/T6 | `free_open` | |
+
+## 7. Price-comparison engines (breadth multipliers)
+
+| Provider | Rung | Cost | Notes |
+|---|---|---|---|
+| Geizhals / Skinflint (DE/UK/AT) | T2 backend JSON | `free_open` | Deep structured part specs — also used as a **spec-enrichment** source. |
+| PriceSpy / Prisjakt (Nordics/UK) | T2 backend JSON | `free_open` | |
+| Idealo (DE) | T2 | `free_open` | |
+| PCPartPicker | T7 | `free_open` | Rate-limited hard, polite crawl only. |
+| Google Shopping | — | `paid` (SerpAPI) | Disabled by default per free-first policy. |
+
+## 8. Storefront-platform multipliers (**the free reach engine**)
+
+One adapter per platform, then stores are one-line catalog entries. All
+`free_open`, all structured, all zero-credential.
+
+| Platform | Endpoint | Typical use |
+|---|---|---|
+| **Shopify** | `/products.json?limit=250&page=N`, `/collections/{c}/products.json` | Boutique system builders, small parts shops, modding stores. ~40 seeded. |
+| **WooCommerce Store API** | `/wp-json/wc/store/v1/products?search=` | Independent repair shops, regional retailers. |
+| **BigCommerce** | `/graphql` storefront token / `/api/storefront/products` | Mid-size retailers. |
+| **Magento 2** | `/rest/V1/products?searchCriteria=…` | Where open. |
+| **Algolia** | `/1/indexes/*/queries` with the site's public search key | Back Market, many retailers. Full facets for free. |
+| **Typesense / Meilisearch** | public search key | Smaller shops. |
+| **Sitemap + JSON-LD** | `/sitemap.xml` → PDP `application/ld+json` | Universal fallback for any shop with no API. |
+
+This is why the provider count scales: adding 30 more stores is 30 lines of
+config, not 30 adapters.
+
+## 9. Server / enterprise / bulk-parts specialists
+
+| Provider | Rung | Cost |
+|---|---|---|
+| TheServerStore, UnixSurplus, ServerMonkey, Bargain Hardware (UK), ETB Technologies | T6/T7 | `free_open` |
+| Natex, Server Part Deals | T4 Shopify | `free_open` |
+| eBay saved-search server categories | T1 | `free_key` |
+
+## 10. Explicitly excluded
+
+| Source | Why |
+|---|---|
+| Facebook Marketplace, Nextdoor, private Discords | Login-walled; scraping them means credential use we won't do. |
+| Anything behind CAPTCHA | No solving services, free or paid. |
+| SerpAPI / Bright Data / Oxylabs paths | `paid`; disabled by default under the free-first policy. Wired but opt-in. |
+
+---
+
+## Adding a provider
+
+```ts
+// packages/providers/src/catalog/my-shop.ts
+export default defineProvider({
+  id: 'my-shop',
+  name: 'My Shop',
+  tier: 'T4', cost: 'free_open', regions: ['US'],
+  kinds: ['part'],
+  transport: shopify({ domain: 'my-shop.com' }),
+  nativeFacets: ['q', 'priceMin', 'priceMax'],
+  rateLimit: { rps: 1, burst: 3 },
+});
+```
+
+Then `pnpm doctor --provider my-shop` probes reachability, verifies the parse
+yields non-empty normalized listings, and prints the rung it actually achieved.

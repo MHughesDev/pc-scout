@@ -1,0 +1,20 @@
+{
+  "name": "pc-scout",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PC Scout - one-shot multi-provider search for whole PCs and PC parts",
+  "engines": { "node": ">=20.10" },
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
+    "dev:server": "pnpm --filter @pc-scout/server dev",
+    "dev:web": "pnpm --filter @pc-scout/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "doctor": "pnpm --filter @pc-scout/server doctor"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2"
+  }
+}
