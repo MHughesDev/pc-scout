@@ -1,0 +1,123 @@
+import type { ListingKind, PartCategory } from '../taxonomy/categories.js';
+import type { Listing } from './listing.js';
+import type { SearchQuery } from './query.js';
+
+/** Access rung — see docs/SPEC.md §2. Lower number = better data, cheaper. */
+export type AccessTier =
+  | 'T0' // bulk feed / data warehouse
+  | 'T1' // official public API
+  | 'T2' // backend/internal JSON the site's own SPA uses
+  | 'T3' // hosted search index passthrough (Algolia/Typesense/Meili)
+  | 'T4' // storefront platform API (Shopify/Woo/BigCommerce/Magento)
+  | 'T5' // syndication feed (RSS/Atom/JSON Feed/sitemap)
+  | 'T6' // structured markup (JSON-LD / microdata)
+  | 'T7' // HTML scrape
+  | 'T8'; // headless browser
+
+/** Free-first policy — see docs/SPEC.md §2.2. */
+export type CostTier = 'free_open' | 'free_key' | 'free_quota' | 'paid';
+
+export type ProviderCategory =
+  | 'marketplace' | 'auction' | 'classifieds' | 'retailer' | 'refurbisher'
+  | 'liquidation' | 'community' | 'deals' | 'price_comparison' | 'boutique' | 'surplus';
+
+export interface RateLimitConfig {
+  /** Sustained requests per second for this provider's host. */
+  rps: number;
+  /** Burst allowance. */
+  burst?: number;
+  /** Max concurrent in-flight requests. */
+  concurrency?: number;
+}
+
+export interface ProviderCredentialSpec {
+  /** Env var names this provider needs. All must be present to enable it. */
+  env: string[];
+  /** Where a user gets them, shown in the UI. */
+  howTo: string;
+  /** True when the credentials are free to obtain. */
+  free: boolean;
+}
+
+/** Facet ids a provider can push down to the source instead of post-filtering. */
+export type NativeFacet = string;
+
+export interface ProviderDefinition {
+  id: string;
+  name: string;
+  homepage?: string;
+  favicon?: string;
+  tier: AccessTier;
+  cost: CostTier;
+  category: ProviderCategory;
+  /** ISO country codes the provider primarily serves; '*' for global. */
+  regions: string[];
+  currency?: string;
+  kinds: ListingKind[];
+  /** When set, the provider only carries these part categories. */
+  categories?: PartCategory[];
+  nativeFacets: NativeFacet[];
+  rateLimit: RateLimitConfig;
+  credentials?: ProviderCredentialSpec;
+  /** Disabled entries still appear in the UI with the reason shown. */
+  enabled: boolean;
+  disabledReason?: string;
+  /** Docs/notes shown in the provider inspector. */
+  notes?: string;
+  /** Rough expected latency, used for scheduling order. */
+  expectedLatencyMs?: number;
+}
+
+export type ProviderState =
+  | 'queued' | 'fetching' | 'parsing' | 'done'
+  | 'error' | 'timeout' | 'rate_limited' | 'needs_credentials'
+  | 'not_applicable' | 'circuit_open' | 'skipped' | 'disabled';
+
+export interface ProviderRunStatus {
+  providerId: string;
+  name: string;
+  tier: AccessTier;
+  cost: CostTier;
+  state: ProviderState;
+  phase?: string;
+  fetched: number;
+  kept: number;
+  pages: number;
+  elapsedMs: number;
+  error?: string;
+  /** Set when the provider could not push a facet and filtered locally. */
+  postFiltered?: number;
+}
+
+export interface SearchContext {
+  query: SearchQuery;
+  signal: AbortSignal;
+  /** Per-provider wall clock budget. */
+  budgetMs: number;
+  limit: number;
+  now: () => number;
+  log: (level: 'debug' | 'info' | 'warn' | 'error', msg: string, meta?: unknown) => void;
+  /** Report incremental progress mid-fetch. */
+  progress?: (p: { phase?: string; fetched?: number; pages?: number }) => void;
+}
+
+export interface ProviderResult {
+  listings: Listing[];
+  /** Facets the provider could not apply; the engine post-filters these. */
+  residualFacets?: string[];
+  pages?: number;
+  truncated?: boolean;
+}
+
+export interface Provider {
+  definition: ProviderDefinition;
+  /**
+   * Returns null when this provider cannot serve the query at all
+   * (wrong category, wrong region, unsupported kind) so the engine can skip
+   * it without burning budget.
+   */
+  supports(query: SearchQuery): boolean;
+  search(ctx: SearchContext): Promise<ProviderResult>;
+  /** Optional cheap reachability probe used by `scout doctor`. */
+  probe?(signal: AbortSignal): Promise<{ ok: boolean; detail?: string; tier?: AccessTier }>;
+}
