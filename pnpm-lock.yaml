@@ -21,6 +21,22 @@ importers:
         specifier: ^5.9.2
         version: 5.9.3
 
+  packages/engine:
+    dependencies:
+      '@pc-scout/core':
+        specifier: workspace:*
+        version: link:../core
+      '@pc-scout/providers':
+        specifier: workspace:*
+        version: link:../providers
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.20.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
   packages/providers:
     dependencies:
       '@pc-scout/core':
