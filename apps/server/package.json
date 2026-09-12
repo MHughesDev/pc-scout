@@ -1,0 +1,20 @@
+{
+  "name": "@pc-scout/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "doctor": "tsx src/doctor.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pc-scout/core": "workspace:*",
+    "@pc-scout/providers": "workspace:*",
+    "@pc-scout/engine": "workspace:*",
+    "fastify": "^5.1.0",
+    "@fastify/cors": "^10.0.1"
+  },
+  "devDependencies": { "@types/node": "^22.15.0", "typescript": "^5.9.2", "tsx": "^4.19.2" }
+}

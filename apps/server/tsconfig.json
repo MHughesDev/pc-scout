@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true, "types": ["node"],
+    "paths": {
+      "@pc-scout/core": ["../../packages/core/src/index.ts"],
+      "@pc-scout/providers": ["../../packages/providers/src/index.ts"],
+      "@pc-scout/engine": ["../../packages/engine/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}
