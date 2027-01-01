@@ -132,3 +132,17 @@ test('an impossible delivery stays out of delivered statistics even with a compl
   assert.equal(two.groups[0]?.delivered.count, 0);
   assert.equal(two.cheapest, null);
 });
+
+test('partial prices remain visible in history but cannot win a verified comparison', t => {
+  const db = new Ledger(':memory:', sources, new Map([['@shop', 1]]));
+  t.after(() => db.close());
+  const low = run('partial', { price: 5 });
+  low.providers[0]!.truncated = true;
+  db.record(low);
+  db.record(run('complete', { price: 100 }));
+  db.valuations.record({ quotes: [quote(1), quote(2)] });
+  const compared = db.compare(1, query)!;
+  assert.equal(compared.cheapest?.offerId, 2);
+  assert.equal(compared.points.find(p => p.offerId === 1)?.ineligible, 'unknown');
+  assert.equal(db.compare(1, { ...query, through: at + 60_000 })?.cheapest, null);
+});

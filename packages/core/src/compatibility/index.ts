@@ -174,7 +174,7 @@ export function assessListingCompatibility(
   const specs = listing.specs;
   const category = specs.kind === 'part' ? specs.category ?? listing.category ?? 'other' : 'other';
   const fields = targetFields.filter(row => !productField(category, row.field));
-  if (specs.kind === 'part') {
+  if (specs.kind === 'part' && listing.fetchedAt) {
     const attributes = new Map(Object.entries(specs.attributes ?? {}));
     for (const field of definitions(category).keys()) {
       const provenance = listing.provenance?.[field];

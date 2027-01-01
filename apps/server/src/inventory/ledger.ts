@@ -138,9 +138,10 @@ export class Ledger {
             bad++;
             continue;
           }
+          if (replay) { repeated++; continue; }
           const normalized = observation(listing);
           if (!normalized) { bad++; continue; }
-          if (replay || seen.has(listing.externalId)) { repeated++; continue; }
+          if (seen.has(listing.externalId)) { repeated++; continue; }
           const { observedMs, snapshot: s } = normalized;
           const current = lookup.get(source, listing.externalId);
           const id = current ? Number(current.id) : offerId++;

@@ -2,7 +2,7 @@ import { HardwareEvidence, type Installation } from './HardwareEvidence.js';
 import type { Listing, ListingGroup, OfferRelation, ResultRow } from '@pc-scout/core';
 import { groupPrice, relationText } from '../lib/offer-groups.js';
 import { CONDITION_LABELS } from '@pc-scout/core';
-import { auctionText, offerDetails, priceText, safeOutboundUrl, shippingText, timeAgo } from '../lib/format.js';
+import { auctionText, offerDetails, priceText, safeOutboundUrl, shippingText, stockLabel, timeAgo } from '../lib/format.js';
 
 function specLine(listing: Listing): string {
   const s = listing.specs;
@@ -31,7 +31,7 @@ function Terms({ listing }: { listing: Listing }) {
   const seller = [
     listing.seller.type !== 'unknown' && listing.seller.type,
     listing.seller.rating !== undefined && (listing.seller.rating * 100).toFixed(1) + '% seller rating',
-    listing.availability === 'active' && 'Available when checked',
+    stockLabel(listing),
   ].filter(Boolean).join(' · ');
   const text = [seller, details].filter(Boolean).join(' · ');
   return text ? <div className="offer-meta">{text}</div> : null;
@@ -57,7 +57,7 @@ function SourceComparison({ group, live }: { group: ListingGroup; live: boolean 
           <div>{offer.seller.name} · {CONDITION_LABELS[offer.condition]}</div>
           <Terms listing={offer} />
           <strong>{priceText(offer)}</strong> · {shippingText({ ...offer, totalPriceConverted: undefined })}
-          <div>{auctionText(offer)} · <time dateTime={offer.fetchedAt}>{new Date(offer.fetchedAt).toLocaleString()}</time></div>
+          <div>{auctionText(offer)}{offer.fetchedAt && <> · <time dateTime={offer.fetchedAt}>{new Date(offer.fetchedAt).toLocaleString()}</time></>}</div>
         </div>
       ))}
     </details>

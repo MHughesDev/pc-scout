@@ -353,7 +353,9 @@ export interface Listing extends OfferTerms {
   location?: Location;
   postedAt?: string;
   endsAt?: string;
-  fetchedAt: string;
+  /** Capture timestamp. A cached provider attempt has no new capture time. */
+  fetchedAt?: string;
+  readWarning?: 'cached' | 'incomplete' | 'unmeasured';
   specs: Specs;
   category?: PartCategory;
   systemType?: SystemType;

@@ -9,6 +9,13 @@ export function formatPrice(price: Money): string {
   }
 }
 
+export function stockLabel(offer: Pick<Listing, 'readWarning' | 'availability'>) {
+  if (offer.readWarning === 'cached') return 'Cached result · stock unverified';
+  if (offer.readWarning === 'incomplete') return 'Incomplete read · stock unverified';
+  if (offer.readWarning === 'unmeasured') return 'Read time unverified';
+  return offer.availability === 'active' ? 'Source reported available' : undefined;
+}
+
 export function lotLabel(offer: OfferTerms & { flags?: string[] }) {
   if (!offer.isLot && !offer.flags?.includes('lot') && !(offer.lotSize && offer.lotSize > 1)) return '';
   return offer.lotSize ? 'Whole lot of ' + offer.lotSize : 'Whole lot · count unknown';
