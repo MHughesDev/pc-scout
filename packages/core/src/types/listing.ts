@@ -92,6 +92,7 @@ export interface GpuSpec {
   model?: string;
   modelId?: string;
   series?: string;
+  segment?: 'consumer' | 'workstation' | 'datacenter' | 'mobile';
   vramGB?: number;
   vramType?: string;
   aib?: string;
@@ -119,6 +120,7 @@ export interface StorageSpec {
   formFactor?: StorageFormFactor;
   interface?: string;
   nand?: string;
+  enterprise?: boolean;
   rpm?: number;
   tbw?: number;
   readMBs?: number;

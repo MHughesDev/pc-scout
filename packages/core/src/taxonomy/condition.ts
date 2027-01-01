@@ -52,7 +52,7 @@ export type ConditionGroup = keyof typeof CONDITION_GROUPS;
  */
 const CONDITION_PATTERNS: Array<[RegExp, Condition]> = [
   [/\b(for\s*parts|not\s*working|spares?\s*(or|\/)\s*repair|as[-\s]?is|faulty|broken|doesn'?t\s*(power|boot|post)|no\s*(power|post|boot)|untested|parts\s*only|damaged|defective|dead)\b/i, 'for_parts'],
-  [/\b(manufacturer\s*refurb|factory\s*refurb|certified\s*refurb|oem\s*refurb|renewed\s*premium|apple\s*certified)\b/i, 'refurb_manufacturer'],
+  [/\b((?:manufacturer|factory|certified|oem)\s*refurb(?:ished)?|renewed\s*premium|apple\s*certified)\b/i, 'refurb_manufacturer'],
   [/\b(seller\s*refurb|refurb(ished)?|renewed|recondition(ed)?|reacondicionado|remis\s*à\s*neuf|generalüberholt)\b/i, 'refurb_seller'],
   [/\b(open\s*box|openbox|new\s*other|new\s*\(other\)|new\s*-\s*open|nob|damaged\s*box|new\s*without\s*box)\b/i, 'new_other'],
   [/\b(like\s*new|mint|excellent|pristine|as\s*new|grade\s*a\+?|muy\s*bueno|sehr\s*gut|comme\s*neuf)\b/i, 'used_like_new'],
