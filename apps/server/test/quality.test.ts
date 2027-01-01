@@ -16,7 +16,7 @@ function example(id: string, ms = now): CollectionRun {
     providerId: 'shop', name: 'Store', tier: 'T1', cost: 'free_open', state: 'done', elapsedMs: 4,
     pages: 2, rawReceived: 3, rejected: 1, fetched: 2, kept: 1, postFiltered: 0, truncated: true,
     quality: {
-      requests: 3, cacheHits: 1, sourceRows: 7, duplicates: 1, capped: 1, extractionRejected: 2,
+      requests: 3, cacheHits: 0, sourceRows: 7, duplicates: 1, capped: 1, extractionRejected: 2,
       unavailable: 0, layoutErrors: 0,
       reasons: { missing_id: 1, invalid_currency: 1, query_mismatch: 1 },
     },
@@ -70,7 +70,7 @@ function withoutOffers(id: string, ms: number, failure: boolean) {
   status.pages = failure ? 0 : 1;
   status.truncated = false;
   status.quality = {
-    requests: 1, cacheHits: 0, sourceRows: 0, extractionRejected: 0, duplicates: 0,
+    requests: 1, cacheHits: Number(!failure), sourceRows: 0, extractionRejected: 0, duplicates: 0,
     capped: 0, unavailable: 0, layoutErrors: failure ? 1 : 0, reasons: failure ? { unsupported_layout: 1 } : {},
   };
   return run;

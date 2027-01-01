@@ -75,7 +75,7 @@ function Report({ days }: { days: number }) {
   if (!report.providers.length) return <p role="status">No measured live searches in this period. Try a wider window or run a live search.</p>;
   return <>
     <p>Through {observedAt(report.asOfMs)} · Both rates use all measured attempts for that source. Completed reads can be partial or empty.
-      A run with stored results saved at least one observation, including unavailable and cached rows. Trend compares that rate with the preceding {days === 1 ? '24 hours' : days + ' days'} in percentage points (pp).</p>
+      A run with stored results saved at least one observation, including unavailable offers. Reused listing responses count as repeats and cannot update inventory. Trend compares that rate with the preceding {days === 1 ? '24 hours' : days + ' days'} in percentage points (pp).</p>
     <p>Expand a source for counts and reasons. Last read and last stored dates cover both periods. Validation turns extracted rows into normalized offers,
       including unavailable ones. Search filters and duplicate checks limit matches. Storage can save offers outside your filters.
       Counts from different stages overlap.</p>

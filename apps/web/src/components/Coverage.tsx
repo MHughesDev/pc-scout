@@ -9,6 +9,7 @@ export function Coverage({ state }: { state: SearchState }) {
   const coverage = state.stats?.coverage;
   if (!coverage) return null;
   const partial = state.stats!.byProvider.filter((p) => p.truncated);
+  const cached = state.stats!.byProvider.filter(p => p.quality?.cacheHits);
   const grouped = new Map<string, string[]>();
   for (const source of coverage.skipped) {
     const reason = reasons[source.reason ?? ''] ?? 'Skipped';
@@ -22,8 +23,10 @@ export function Coverage({ state }: { state: SearchState }) {
         {coverage.providersWithOffers} of {coverage.attempted} attempted sources returned {coverage.usableOffers.toLocaleString()} offers
         {state.mode === 'live' && <> across {coverage.liveOfferHosts} listing hosts</>}
         {partial.length > 0 && <> · {partial.length} partial</>}
+        {cached.length > 0 && <> · {cached.length} used cached listings</>}
       </summary>
       <p>{coverage.registered} catalog entries · {coverage.eligible} eligible · {coverage.skipped.length} skipped. Counts precede display filters and can include cached results and unknown stock. Ended, withdrawn and wanted listings are excluded.</p>
+      {cached.length > 0 && <p><strong>Cached listings</strong> · {cached.map(p => p.name).join(', ')}. These sources may show older prices and did not update inventory.</p>}
       {partial.length > 0 && <p><strong>Incomplete pages</strong> · {partial.map((p) => p.name).join(', ')}</p>}
       {Array.from(grouped, ([reason, names]) => (
         <p key={reason}><strong>{reason} ({names.length})</strong> · {names.join(', ')}</p>
