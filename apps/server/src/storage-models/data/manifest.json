@@ -1,0 +1,69 @@
+{
+  "publisher": "Linux Hardware",
+  "source": "https://github.com/linuxhw/SMART",
+  "revision": "cd6494d06b41f16820ff4268cb9edbb77565190e",
+  "license": "CC BY 4.0",
+  "terms": "https://creativecommons.org/licenses/by/4.0/",
+  "conflictKeys": 437,
+  "classes": [
+    {
+      "kind": "HDD",
+      "raw": 115367,
+      "conflictRows": 130,
+      "duplicates": 0,
+      "excluded": 8555,
+      "evidence": 106682,
+      "groups": 3350,
+      "reasons": {
+        "single": 130,
+        "classConflict": 1,
+        "malformed": 6062,
+        "makerUnclear": 7,
+        "makerConflict": 2352,
+        "generic": 3
+      },
+      "sha256": "78808a5830b585c5d8b604b50766b46066fd7f1afc881c74bcb0fe0f070a1775",
+      "inputSha256": "02f6d59236c143b668ec35d62ed297674cb60b8e7bf5141c1113f27155ae6fa8"
+    },
+    {
+      "kind": "NVMe",
+      "raw": 80722,
+      "conflictRows": 309,
+      "duplicates": 0,
+      "excluded": 23496,
+      "evidence": 56917,
+      "groups": 1975,
+      "reasons": {
+        "malformed": 12270,
+        "generic": 8866,
+        "single": 33,
+        "makerConflict": 2075,
+        "makerUnclear": 218,
+        "classConflict": 24,
+        "sizeConflict": 10
+      },
+      "sha256": "ca5e9257d78c7769b76851e8942d699ae90ebfd09f14b6bbb6c004e05e0f069f",
+      "inputSha256": "a87bb663821ef2a99f02de5758763ca40748f7456fcb623810534d6a24126ecf"
+    },
+    {
+      "kind": "SSD",
+      "raw": 81661,
+      "conflictRows": 789,
+      "duplicates": 3,
+      "excluded": 15001,
+      "evidence": 65868,
+      "groups": 2674,
+      "reasons": {
+        "malformed": 2299,
+        "generic": 9728,
+        "single": 79,
+        "sizeConflict": 16,
+        "classConflict": 3,
+        "makerConflict": 307,
+        "makerUnclear": 2569
+      },
+      "sha256": "b50906d1f42c4da898b9bf0771b47d48e186967684628c221e7dea1f5008be8f",
+      "inputSha256": "c1805904735df166abc8a78b123eac18b58053b6c99e7348d7f66116689b4c4c"
+    }
+  ]
+}

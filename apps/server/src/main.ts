@@ -10,6 +10,7 @@ import { defaultRegistry, scoutMode } from '@pc-scout/providers';
 import { localServer, loopbackHost } from './access.js';
 import { registerSearch } from './search-routes.js';
 import { capabilityCounts, registerSources } from './sources.js';
+import { registerStorageModels } from './storage-models/routes.js';
 import { registerMarket } from './market/index.js';
 import { registerEnergy } from './energy/routes.js';
 import { registerComponents } from './components/routes.js';
@@ -54,6 +55,7 @@ app.get('/api/facets', async (req) => {
 });
 
 registerHddIndex(app);
+registerStorageModels(app);
 registerMarket(app);
 registerEnergy(app);
 registerComponents(app);

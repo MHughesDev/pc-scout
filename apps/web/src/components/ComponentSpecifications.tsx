@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { ComponentPage, ComponentReference, ReferenceSource } from '@pc-scout/core';
 import { readInventory } from '../lib/inventory.js';
+import { StorageModels } from './StorageModels.js';
 
 const count = (n: number) => n.toLocaleString('en-US');
 const names = { techapi: 'TechAPI', techfuel: 'TechFuel HQ' };
@@ -107,6 +108,7 @@ export function ComponentSpecifications() {
       <React.Fragment key={s.commit}><a href={s.url} target="_blank" rel="noreferrer">{s.credit}</a>
         {' '}(<a href={s.terms} target="_blank" rel="noreferrer">{s.license}</a>, commit {s.committed.slice(0, 10)}){' '}
       </React.Fragment>)} · © 2026 TechFuel HQ for its dataset</p>}
+    <StorageModels />
     <div className="market-controls epa-controls">
       <label>Model, ID or specification<input type="search" value={q} maxLength={100}
         placeholder="14900K, AM5…" onChange={e => change({ q: e.target.value })} /></label>

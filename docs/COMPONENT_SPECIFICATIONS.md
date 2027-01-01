@@ -60,3 +60,5 @@ diff -rq --exclude=LICENSE.md --exclude=.gitattributes src/components/data "$sta
 ```
 
 The builder reads pinned Git blobs, projects technical columns, flattens nested keys and preserves variants. Partial release dates retain their published precision. Empty, unknown and N/A values are omitted. Output is UTF-8 JSON Lines with SHA-256 and record counts per file. The loader rechecks hashes, size bounds, source and group scoping, duplicate identities, dates, citation protocols, field values and socket references. Review changes in a fresh directory, preserve the license files and run `pnpm verify` before publishing. Restart the local server after updating the files.
+
+See [Storage model evidence](STORAGE_MODELS.md) for the separate Linux Hardware drive lookup, report reconciliation and exclusions.
