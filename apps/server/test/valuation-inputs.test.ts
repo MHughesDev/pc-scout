@@ -1,0 +1,59 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { publishedRates } from '../src/fx.js';
+import { Ledger } from '../src/inventory/ledger.js';
+import { openDatabase } from '../src/inventory/database.js';
+import { forgetOffer } from '../src/inventory/maintenance.js';
+import { ValuationInputs } from '../src/valuation/inputs.js';
+import { at, quote, run, sources } from './valuation-fixture.js';
+
+test('the dated feed preserves original quotes and reciprocals without relabeling fallback data', () => {
+  const feed = { base_code: 'USD', time_last_update_unix: at / 1000, rates: { USD: 1, CAD: 1.25, EUR: -1, XXX: 1 } };
+  assert.deepEqual(publishedRates(feed, at), [
+    { from: 'USD', to: 'CAD', asOf: at, source: 'open.er-api.com', rate: '1.25' },
+    { from: 'CAD', to: 'USD', asOf: at, source: 'open.er-api.com.inverse', rate: '0.800000000000' },
+  ]);
+  assert.deepEqual(publishedRates(feed, at - 1), []);
+  assert.deepEqual(publishedRates({ ...feed, base_code: 'EUR' }, at), []);
+  assert.deepEqual(publishedRates({ ...feed, time_last_update_unix: undefined }, at), []);
+});
+
+test('durable valuation evidence is immutable, scoped, atomic and erased with its observation', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'pc-scout-prices-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'inventory.sqlite');
+  const ledger = new Ledger(file, sources);
+  const fx = { from: 'CAD', to: 'USD', asOf: at, source: 'official', rate: '0.80' };
+  const sale = { observationId: 1, amount: 96, currency: 'USD', verified: true as const, soldMs: at + 1, source: 'receipt.271' };
+  const evidence = { rates: [fx], quotes: [quote(1)], sales: [sale] };
+  try {
+    ledger.record(run('one'));
+    const store = ledger.valuations;
+    assert.deepEqual(store.record(evidence), { rates: 1, quotes: 1, sales: 1 });
+    assert.deepEqual(store.record(evidence), { rates: 0, quotes: 0, sales: 0 });
+    assert.throws(() => store.record({ sales: [{ ...sale, verified: false as true }] }));
+    assert.throws(() => store.record({ sales: [{ ...sale, amount: 39 }] }));
+    assert.throws(() => store.record({ quotes: [quote(1, { currency: 'CAD' })] }));
+    assert.throws(() => store.record({ quotes: [quote(1, { kind: 'bid' })] }));
+    assert.throws(() => store.record({ quotes: [quote(2)] }));
+    assert.throws(() => store.record({ rates: [{ ...fx, asOf: at - 1 }], quotes: [quote(1, { tax: 0 })] }));
+    assert.equal(store.rate('CAD', 'USD', at - 1), null);
+    assert.throws(() => store.record({ rates: [{ ...fx, rate: '1' }] }));
+    assert.equal(ledger.history(1).items[0]!.data.price.amount, 125);
+  } finally { ledger.close(); }
+  const db = openDatabase(file);
+  try {
+    const store = new ValuationInputs(db);
+    assert.deepEqual(store.rate('CAD', 'USD', at + 5), fx);
+    assert.deepEqual(store.quote(1, 'ask', 'US-MO', 1), quote(1));
+    assert.equal(store.quote(1, 'ask', 'US', 1), null);
+    assert.equal(store.quote(1, 'ask', 'US-MO', 2), null);
+    forgetOffer(db, 1, 1, () => {});
+    assert.equal(store.quote(1, 'ask', 'US-MO', 1), null);
+    assert.equal(db.prepare('SELECT * FROM valuation_sales_v1').get(), undefined);
+    assert.deepEqual(store.rate('CAD', 'USD', at), fx);
+  } finally { db.close(); }
+});
