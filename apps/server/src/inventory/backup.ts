@@ -18,6 +18,7 @@ const tablesByVersion = [
   ['deletion_watermarks'],
   ['saved_searches', 'saved_sources', 'scheduled_requests', 'scheduled_cooldowns'],
   [], // offers_latest and the current title projection add no tables.
+  ['alert_rules', 'alert_watch', 'alert_events'],
 ];
 
 function inspect(db: DatabaseSync): InventorySnapshot {

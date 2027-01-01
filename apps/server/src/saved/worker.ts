@@ -95,6 +95,7 @@ export class CollectionWorker {
     const query = { ...DEFAULT_QUERY, ...job.query, includeProviders: [source] };
     const d = provider?.definition;
     const listings: Listing[] = [];
+    const matched = new Set<string>();
     let status: ProviderRunStatus = {
       providerId: source, name: d?.name ?? source, tier: d?.tier ?? 'T1', cost: d?.cost ?? 'free_open',
       state: 'disabled', fetched: 0, kept: 0, pages: 0, elapsedMs: 0,
@@ -128,6 +129,7 @@ export class CollectionWorker {
             onEvent: event => {
               if (event.type === 'results.batch' && event.providerId === source) {
                 for (const listing of event.listings) listings.push(listing);
+                for (const id of event.matchedIds ?? []) matched.add(id);
               }
             },
           }), cooldown);
@@ -147,6 +149,6 @@ export class CollectionWorker {
       id: job.runId, mode: 'live', kind: query.mode, startedMs, finishedMs,
       outcome: status.state === 'done' ? 'completed' : 'error',
       providers: [status], batches: new Map([[source, listings]]),
-    }, retryAfter, this.options.random);
+    }, retryAfter, this.options.random, matched);
   }
 }

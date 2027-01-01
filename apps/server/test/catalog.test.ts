@@ -177,6 +177,11 @@ test('upgrade from inventory v1 preserves histories and supports small replay-sa
     const fixture = new DatabaseSync(file);
     try {
       fixture.exec(`
+        DROP TRIGGER alert_query_change;
+        DROP TRIGGER alert_pause;
+        DROP TABLE alert_events;
+        DROP TABLE alert_watch;
+        DROP TABLE alert_rules;
         DROP TABLE scheduled_cooldowns;
         DROP TABLE scheduled_requests;
         DROP TABLE saved_sources;

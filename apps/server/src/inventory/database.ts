@@ -1,3 +1,4 @@
+import { alertsSchema } from '../alerts/schema.js';
 import { DatabaseSync } from 'node:sqlite';
 import { savedSchema } from '../saved/schema.js';
 import { seedHardware } from './specifications.js';
@@ -156,6 +157,7 @@ const migrations = [
   ALTER TABLE offers ADD COLUMN title_lower TEXT;
   UPDATE offers SET title_lower = (SELECT lower(title) FROM observations WHERE id = offers.latest);
   `,
+  alertsSchema,
 ];
 
 export const INVENTORY_SCHEMA_VERSION = migrations.length;

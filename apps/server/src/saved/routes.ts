@@ -1,3 +1,4 @@
+import type { Alerts } from '../alerts/inbox.js';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { InvalidSearch, SearchConflict, type SavedSearches } from './repository.js';
 
@@ -14,7 +15,7 @@ function trusted(req: FastifyRequest) {
 }
 
 export function registerSavedSearches(
-  app: FastifyInstance, saved: SavedSearches, workerEnabled: boolean, cancel: (id: string) => void = () => {},
+  app: FastifyInstance, saved: SavedSearches, workerEnabled: boolean, cancel: (id: string) => void = () => {}, alerts?: Alerts,
 ) {
   app.register(async routes => {
     routes.addHook('onRequest', async (req, reply) => {
@@ -28,6 +29,17 @@ export function registerSavedSearches(
       }
       return reply.code(503).send({ error: 'Saved searches unavailable' });
     });
+    if (alerts) {
+      routes.get<{ Params: { id: string } }>('/:id/alerts', async req => alerts.settings(req.params.id));
+      routes.put<{ Params: { id: string } }>('/:id/alerts', { bodyLimit: 2048 }, async req =>
+        alerts.configure(req.params.id, req.body));
+      routes.get<{ Querystring: { before?: string } }>('/inbox', async req => alerts.page(req.query.before));
+      routes.post<{ Params: { eventId: string } }>('/inbox/:eventId/read', async (req, reply) => {
+        if (!/^[1-9]\d{0,15}$/.test(req.params.eventId)) throw new InvalidSearch();
+        alerts.markRead(Number(req.params.eventId));
+        return reply.code(204).send();
+      });
+    }
     routes.get<{ Querystring: { limit?: string; offset?: string } }>('/', async req => ({
       ...saved.list(Number(req.query.limit ?? 50), Number(req.query.offset ?? 0)), workerEnabled,
     }));
