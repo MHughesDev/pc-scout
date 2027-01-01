@@ -63,3 +63,25 @@ On January 1, 2027, catch-up resolved the [upstream revision](https://github.com
 ## Credit
 
 [Pricify (pricify.ai)](https://pricify.ai), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). PC Scout selects and reformats daily fields from the [published releases](https://github.com/pricify-ai/pc-hardware-prices/tree/9da85f23a3f9847f5141842992456ae1d9aedae0), collapses 323 duplicate product-weeks and calculates changes between comparable closes. See [format and attribution](../apps/server/src/market/data/README.md).
+
+## Additional Sunday observations and stock history
+
+The January 1 reconciliation of all 10,027 bundled product-weeks recovered **3,202 prior Sunday lows**. These prices were present in the publisher’s prior-close field, inaccessible as dated history. The first such Sunday is October 4, 2026. The 68,376 original daily lows are unchanged. Opening a product shows the earlier date, amount and the release that reported it. The later release cannot establish a store, stock level or a full week for that isolated observation.
+
+| Previous Sunday status | Product-weeks | Display and ranking |
+|---|---:|---|
+| Unreported | 360 | No prior value |
+| Confirmed | 6,406 | Original and subsequent prices agree |
+| Corrected | 4 | Show both original and corrected figures. Use the corrected baseline for the change |
+| Withheld | 55 | Category, maker, part or UPC changed on 46 consecutive weeks and 9 reappearances after gaps |
+| Prior only | 3,202 | 2,069 first appearances and 1,133 returns after gaps. No price-drop comparison |
+
+These counts describe the selected releases loaded at once. The API checks the latest earlier row with the same source ID even across a gap. It compares category, maker, part number and UPC exactly. A first appearance with no older evidence carries the later release’s identity only. A missing weekly sample cannot manufacture a drop. See `coverage.closes` on the market list and `weeks[].prior` on product histories. A subsequent source correction never rewrites the originally published day in this reconciliation.
+
+The 12 weeks supply 70,189 daily shop counts including 20,790 physical-only counts from week 50 onward. Through week 49 the publisher could include Micro Center shipping as one more shop. A shop count is the number reporting stock at **any** price. It cannot verify a nearby store, the number of shops honoring the lowest price, or current inventory. Keep it separate from the number of retailers. The archive retains unknown prices even on days when it has stock counts.
+
+Model or series was supplied for 8,568 product-weeks. Of all 10,027 product-weeks, 2,750 have a model launch price and 25 have a separate manufacturer list price. A processor list price may apply to volume orders. None are retail offers. The week 52 publication added 30-day ranges of daily lows for 956 of 1,000 rows. A reported 30 days at the closing price means at least that many. These observations follow [Pricify's methodology](https://github.com/pricify-ai/pc-hardware-prices/blob/9da85f23a3f9847f5141842992456ae1d9aedae0/METHODOLOGY.md).
+
+### Reproduction
+
+From the repository root, run `node scripts/pricify-depth.mjs /path/to/pc-hardware-prices` against a local checkout at `9da85f23a3f9847f5141842992456ae1d9aedae0`. This command makes no network requests. It checks publication and license metadata, verifies all 105 JSON feed digests against 12 manifests, recompiles each week, compares every previously retained value, then reconciles just the additional fields against the per-week files. Append `--write` on a working branch to regenerate those files after validation. On January 1 every original weekly row reconciled. Later downloads derive context from their own source documents.

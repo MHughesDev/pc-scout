@@ -16,13 +16,25 @@ export interface MarketQuery {
   order?: 'price' | 'drop' | 'name';
   offset?: number;
 }
-type Entry = { row: Row; release: Week };
+type CloseKind = 'unreported' | 'withheld' | 'priorOnly' | 'confirmed' | 'corrected';
+type Entry = { row: Row; release: Week; close: CloseKind };
+const comparable = (a: Row, b: Row) => a[0] === b[0] && a[1] === b[1] &&
+  a[3] === b[3] && a[4] === b[4] && a[5] === b[5];
 const fold = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[×✕]/g, 'x');
 const day = (week: Week, offset: number) => new Date(Date.parse(week.from) + offset * 86400000).toISOString().slice(0, 10);
 
+// A gap can hide a revision. Check even the last non-adjacent release before
+// exposing publisher-supplied prior closes. Only adjacent pairs enter ranking.
+function classify(row: Row, release: Week, prior: Entry | undefined): CloseKind {
+  if (row[10] === null) return 'unreported';
+  if (prior && !comparable(prior.row, row)) return 'withheld';
+  if (!prior || prior.release.to !== day(release, -1)) return 'priorOnly';
+  return prior.row[9][6]![0] === row[10] ? 'confirmed' : 'corrected';
+}
+
 function daily({ release, row }: Entry) {
   return row[9].map(([cents, i, retailers], n) => ({
-    date: day(release, n), cents, store: i === null ? null : release.stores[i]!, retailers,
+    date: day(release, n), shops: release.depth?.[row[0]]?.shops[n] ?? null, cents, store: i === null ? null : release.stores[i]!, retailers,
   }));
 }
 function signpost({ row, release }: Entry) {
@@ -41,11 +53,17 @@ export function createMarket(folder?: string | null) {
   const { weeks, ignored, retention } = loadWeeks(folder);
   const products = new Map<number, Entry[]>();
   const entries: Entry[] = [];
-  let observations = 0;
+  const closes = { unreported: 0, withheld: 0, priorOnly: 0, confirmed: 0, corrected: 0 };
+  let observations = 0, shopCounts = 0, physicalShopCounts = 0;
   for (const release of weeks) {
     for (const row of release.rows) {
-      const entry = { row, release };
       const prior = products.get(row[0]) ?? [];
+      const close = classify(row, release, prior.at(-1));
+      closes[close]++;
+      const entry = { row, release, close };
+      const shopDays = release.depth?.[row[0]]?.shops.filter(n => n !== null).length ?? 0;
+      shopCounts += shopDays;
+      if (release.week >= '2026-W50') physicalShopCounts += shopDays;
       prior.push(entry);
       products.set(row[0], prior);
       entries.push(entry);
@@ -54,7 +72,8 @@ export function createMarket(folder?: string | null) {
   }
   const latest = weeks.at(-1)!;
   const coverage = {
-    products: products.size, observations, from: weeks[0]!.from, through: latest.to, ignored, retention,
+    products: products.size, observations, closes, shopCounts, physicalShopCounts,
+    from: weeks[0]!.from, through: latest.to, ignored, retention,
     weeks: weeks.map(w => ({ week: w.week, through: w.to, products: w.rows.length })).reverse(),
     stores: [...new Set(weeks.flatMap(w => w.stores))].sort(),
   };
@@ -70,14 +89,9 @@ export function createMarket(folder?: string | null) {
       const store = i === null ? null : release.stores[i]!;
       if (query.store && store !== query.store) continue;
       if (query.maxCents !== undefined && (cents === null || cents > query.maxCents)) continue;
-      const search = fold([row[2], row[3], row[4], row[5]].join(' '));
+      const search = fold([row[2], row[3], row[4], row[5], release.depth?.[row[0]]?.model].join(' '));
       if (!terms.every(t => search.includes(t))) continue;
-      const history = products.get(row[0])!;
-      const prior = history.find(x => x.release.to === day(release, -1) && x.row[1] === row[1] &&
-        x.row[4] === row[4] && x.row[5] === row[5] && x.row[3] === row[3]);
-      // The newer release corrects earlier listing matches. Keep archived
-      // daily lows intact but use the revised baseline for comparisons.
-      const prev = prior ? row[10] : null;
+      const prev = e.close === 'confirmed' || e.close === 'corrected' ? row[10] : null;
       const delta = prev != null && cents !== null ? cents - prev : null;
       if (query.order === 'drop' && (delta === null || delta >= 0)) continue;
       results.push({ ...signpost(e), cents, store, retailers, medianUSD: row[8], delta, previousCents: prev,
@@ -97,11 +111,18 @@ export function createMarket(folder?: string | null) {
     const end = through ? rows.find(e => e.release.week === through) : rows.at(-1);
     if (!end) return;
     // New source identifiers or part revisions start a separate comparison.
-    const series = rows.filter(e => e.release.week <= end.release.week && e.row[1] === end.row[1] &&
-      e.row[3] === end.row[3] && e.row[4] === end.row[4] && e.row[5] === end.row[5]);
-    return { product: signpost(end), weeks: series.map(e => ({
-      week: e.release.week, source: signpost(e).source, days: daily(e),
-    })).reverse() };
+    const series = rows.filter(e => e.release.week <= end.release.week && comparable(e.row, end.row));
+    return { product: signpost(end), weeks: series.map(e => {
+      const depth = e.release.depth?.[e.row[0]];
+      return {
+        week: e.release.week, source: signpost(e).source, generated: signpost(e).generated, days: daily(e),
+        shopBasis: e.release.week < '2026-W50' ? 'includes-shipping' : 'physical',
+        model: depth?.model ?? null, launchCents: depth?.launchCents ?? null, listCents: depth?.listCents ?? null,
+        low30: depth?.low30 ?? null, high30: depth?.high30 ?? null, stocked30: depth?.stocked30 ?? null,
+        daysAtClose: depth?.daysAtClose ?? null,
+        prior: { kind: e.close, date: day(e.release, -1), cents: e.close === 'withheld' ? null : e.row[10] },
+      };
+    }).reverse() };
   }
   return { list, history };
 }

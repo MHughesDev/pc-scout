@@ -26,15 +26,31 @@ function Timeline({ row }: { row: PriceRow }) {
     </p>
     {row.previousCents != null && <p>Prior close used for change {price(row.previousCents)} · The publisher may correct past matches. Daily history shows original releases.</p>}
     {report.status}
-    {report.data?.weeks.map(({ week, days, source }) => <div className="market-week" key={week}>
+    {report.data?.weeks.map(({ week, days, source, generated, prior, model, launchCents, listCents,
+      low30, high30, stocked30, daysAtClose, shopBasis }) => <div className="market-week" key={week}>
       <a href={source} target="_blank" rel="noreferrer">{week} ↗</a>
+      {' · Published '}{dateLabel(generated.slice(0, 10))} UTC{model && ' · ' + model}
+      {launchCents !== null && ' · Model launch ' + price(launchCents)}
+      {listCents !== null && ' · Maker list ' + price(listCents)}
+      {prior.kind === 'priorOnly' && <small>{dateLabel(prior.date)} · Prior Sunday low {price(prior.cents)} reported in this release.
+        No matching week in the archive. Excluded from price drops.</small>}
+      {prior.kind === 'withheld' && <small>Prior close withheld because product identifiers changed.</small>}
+      {prior.kind === 'corrected' && <small>Publisher revised the {dateLabel(prior.date)} close to {price(prior.cents)}.
+        Original daily figures remain below.</small>}
+      {low30 !== null && <small>30-day low to high · {price(low30)} – {price(high30)}</small>}
+      {stocked30 !== null && <small>Reported in stock on {stocked30} of 30 days
+        {daysAtClose !== null && ' · Closing price held for ' + (daysAtClose === 30 ? '30+' : daysAtClose) + (daysAtClose === 1 ? ' day' : ' days')}</small>}
       <div className="market-days">{days.map(d => <div key={d.date}>
         <time dateTime={d.date}>{d.date.slice(5).replace('-', '/')}</time>
         <b>{price(d.cents)}</b>
         <small>{d.store || (d.retailers ? 'Price missing' : 'No reported stock')}</small>
+        <small>{d.retailers} {d.retailers === 1 ? 'retailer' : 'retailers'}
+          {d.shops !== null && ' · ' + d.shops + (d.shops === 1 ? ' shop' : ' shops')}</small>
       </div>)}</div>
+      {shopBasis === 'includes-shipping' && <small>Shop counts for this week may include Micro Center shipping.</small>}
     </div>)}
-    <small>Weekdays run Monday to Sunday in US Eastern time. Missing weeks have no comparable sample.</small>
+    <small>Weeks run Monday to Sunday in US Eastern time. Reported retailer and shop counts cover all prices.
+      Missing weeks have no comparable sample.</small>
   </div>;
 }
 
@@ -87,6 +103,7 @@ function Prices() {
       {coverage && <div className="market-totals">
         <span><b>{coverage.products.toLocaleString()}</b>Products</span>
         <span><b>{coverage.observations.toLocaleString()}</b>Daily lows</span>
+        <span><b>{coverage.closes.priorOnly.toLocaleString()}</b>Additional prior closes</span>
       </div>}
     </header>
     {label && <p role="status">{label}</p>}

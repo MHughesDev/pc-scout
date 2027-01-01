@@ -34,3 +34,43 @@ test('invalid context cannot attach to a release and absent context stays unknow
     assert.throws(() => build(changed), /Invalid Pricify/);
   }
 });
+
+import { createMarket } from '../src/market/index.js';
+
+test('a prior-only close has a source date and no stock claim or week-over-week effect', () => {
+  const market = createMarket(null);
+  const { coverage } = market.list();
+  assert.deepEqual(coverage.closes, {
+    unreported: 360, withheld: 55, priorOnly: 3202, confirmed: 6406, corrected: 4,
+  });
+  assert.equal(coverage.observations, 68376);
+  assert.equal(coverage.shopCounts, 70189);
+  assert.equal(coverage.physicalShopCounts, 20790);
+  const first = market.history(2083, '2026-W41')!.weeks[0]!;
+  assert.deepEqual(first.prior, { kind: 'priorOnly', date: '2026-10-04', cents: 45999 });
+  assert.equal(first.shopBasis, 'includes-shipping');
+  assert.equal(first.days.length, 7);
+  assert.equal(first.days[6]!.cents, 43999);
+  assert.equal(market.list({ week: '2026-W41', order: 'drop' }).total, 0);
+  const gap = market.history(7123, '2026-W43')!.weeks[0]!;
+  assert.deepEqual(gap.prior, { kind: 'priorOnly', date: '2026-10-18', cents: 9999 });
+  assert.equal(market.list({ week: '2026-W43', q: 'STKY1000400' }).items.find(r => r.id === 7123)?.delta, null);
+});
+
+test('prior comparisons withhold revisions even across gaps, preserve original closes and retain shop basis', () => {
+  const market = createMarket(null);
+  for (const [id, week] of [[28840, '2026-W46'], [7886, '2026-W51']] as const) {
+    const { prior } = market.history(id, week)!.weeks[0]!;
+    assert.equal(prior.kind, 'withheld');
+    assert.equal(prior.cents, null);
+  }
+  const [revised, original] = market.history(3928, '2026-W44')!.weeks;
+  assert.deepEqual(revised!.prior, { kind: 'corrected', date: '2026-10-25', cents: 50999 });
+  assert.equal(original!.days[6]!.cents, 57999);
+  const kit = market.history(2721, '2026-W52')!.weeks[0]!;
+  assert.equal(kit.shopBasis, 'physical');
+  assert.deepEqual([kit.low30, kit.high30, kit.stocked30, kit.daysAtClose, kit.days[6]?.shops], [39999, 43999, 30, 21, 29]);
+  assert.equal(kit.model, 'Pro Overclocking');
+  assert.equal(kit.launchCents, null);
+  assert.equal(kit.listCents, null);
+});
