@@ -32,7 +32,7 @@ export interface FetchOptions {
 // RFC 9111 §5.1 includes Age: 0. An absent header does not establish
 // an origin read either, so honor explicit intermediary hit signals too.
 // Count a response once irrespective of the number of cache hops.
-function reused(headers: Headers) {
+export function cachedResponse(headers: Headers) {
   return headers.has('age') ||
     /;\s*hit(?:=\?1)?\s*(?=[;,]|$)/i.test(headers.get('cache-status') ?? '') ||
     ['cf-cache-status', 'x-cache', 'x-cache-status', 'x-vercel-cache'].some(name =>
@@ -129,7 +129,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
       }
 
       breaker.recordSuccess();
-      if (reused(res.headers)) countQuality('cacheHits');
+      if (cachedResponse(res.headers)) countQuality('cacheHits');
       else if (cacheable && !res.headers.has('vary') &&
         !/(?:^|,)\s*(?:no-store|no-cache|private|max-age\s*=\s*0)\b/i.test(res.headers.get('cache-control') ?? '')) {
         globalCache.set(cacheKey, { status: res.status, text }, opts.cacheTtlMs);

@@ -1,3 +1,4 @@
+import type { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { lstatSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -42,10 +43,11 @@ export function loadStorage(folder: string | null) {
   return parseStorage(bytes, meta);
 }
 
-export function installStorage(next: Release, folder = storageFolder()) {
+export function installStorage(next: Release, folder = storageFolder(), guard?: (db: DatabaseSync) => void) {
   const parsed = parseStorage(next.bytes, next.meta);
   const payload = gzipSync(next.bytes).toString('base64');
-  return exclusive(folder, () => {
+  return exclusive(folder, db => {
+    guard?.(db);
     const prior = current(folder);
     const previous = parseStorage(prior.bytes, prior.meta);
     assertAppend(prior, next);
