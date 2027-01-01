@@ -32,6 +32,23 @@ export function requestLimits(env = process.env): Limits {
 export class CollectionQueue {
   constructor(private readonly db: DatabaseSync, private readonly ledger: Pick<Ledger, 'record'>) {}
 
+  /** Point-in-time schedule counts across workers. No identifiers or filters. */
+  summary(now: number) {
+    return this.db.prepare(`
+      SELECT count(*) FILTER (WHERE enabled = 1) AS enabled,
+        count(*) FILTER (WHERE enabled = 1 AND next_ms <= ?
+          AND (lease_ms IS NULL OR lease_ms <= ?)) AS due,
+        count(*) FILTER (WHERE lease_ms > ?) AS leased,
+        count(*) FILTER (WHERE status = 'paused') AS paused,
+        count(*) FILTER (WHERE status = 'invalid') AS invalid,
+        count(*) FILTER (WHERE status = 'deferred') AS deferred,
+        count(*) FILTER (WHERE status = 'retrying') AS retrying,
+        count(*) FILTER (WHERE status = 'partial') AS partial,
+        count(*) FILTER (WHERE status = 'failed') AS failed
+      FROM saved_searches WHERE owner = 'local'
+    `).get(now, now, now)!;
+  }
+
   claim(now: number): Job | undefined {
     const db = this.db;
     const due = db.prepare(`
@@ -133,10 +150,11 @@ export class CollectionQueue {
       : partial ? 'partial' : status.state;
     // Empty failed attempts retain their own diagnostic record. Only the final
     // attempt can write prices, under the stable per-source window ID.
-    this.ledger.record({ ...run, id: retry ? randomUUID() : job.runId }, () => {
+    const result = this.ledger.record({ ...run, id: retry ? randomUUID() : job.runId }, () => {
       this.advance(job, run.finishedMs, state, at, 1);
     }, matched && status.kept === matched.size && status.state === 'done'
       ? { searchId: job.searchId, provider: job.provider, matched } : undefined);
+    return { ...result, state };
   }
 
   private advance(job: Job, now: number, state: string, at: number | null, increment: number) {

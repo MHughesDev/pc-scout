@@ -68,8 +68,33 @@ export async function collectDue(args: string[], options: Options = {}) {
   const sources = registry.enabled().filter(p => p.definition.hasLiveFetch).map(p => p.definition.id);
   const ledger = new Ledger(config.file, new Set(sources));
   try {
+    // Count only this worker's transactions. Database-wide before/after
+    // differences could incorrectly credit an overlapping process.
+    const work = {
+      reservations: 0, deferred: 0, completed: 0, empty: 0, partial: 0,
+      disabled: 0, needsCredentials: 0, notApplicable: 0, failed: 0,
+      replays: 0, observations: 0, rejected: 0,
+    };
     const worker = new CollectionWorker(ledger.queue, {
       registry, limits, now, readFx: time => ledger.valuations.liveFx(time),
+      onReserved: () => { work.reservations++; },
+      onDeferred: () => { work.deferred++; },
+      onCommit: ({ status, state, observed, rejected }) => {
+        work.observations += observed;
+        work.rejected += rejected;
+        if (status === 'replay') { work.replays++; return; }
+        switch (state) {
+          case 'done':
+            work.completed++;
+            if (!observed) work.empty++;
+            break;
+          case 'partial': work.partial++; break;
+          case 'disabled': work.disabled++; break;
+          case 'needs_credentials': work.needsCredentials++; break;
+          case 'not_applicable': work.notApplicable++; break;
+          default: work.failed++;
+        }
+      },
     });
     let claimed = 0;
     let stopping = false;
@@ -89,7 +114,7 @@ export async function collectDue(args: string[], options: Options = {}) {
       }
       const reason = stopping ? (signal?.aborted ? 'cancelled' : 'deadline')
         : claimed === config.jobs ? 'limit' : 'idle';
-      return { reason, claimed } as const;
+      return { reason, claimed, work, schedules: ledger.queue.summary(now()) } as const;
     } finally {
       clearTimeout(timeout);
       signal?.removeEventListener('abort', stop);
