@@ -17,6 +17,7 @@ const tablesByVersion = [
   ['provider_quality'],
   ['deletion_watermarks'],
   ['saved_searches', 'saved_sources', 'scheduled_requests', 'scheduled_cooldowns'],
+  [], // offers_latest and the current title projection add no tables.
 ];
 
 function inspect(db: DatabaseSync): InventorySnapshot {
