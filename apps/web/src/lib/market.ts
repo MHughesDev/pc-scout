@@ -29,15 +29,19 @@ export function releaseLabel(status?: ReleaseStatus) {
 export interface MarketPage {
   updates?: ReleaseStatus;
   total: number; items: PriceRow[]; coverage: {
-    products: number; observations: number; from: string; through: string; ignored: number;
+    products: number; observations: number; closes: { priorOnly: number; corrected: number; withheld: number }; from: string; through: string; ignored: number;
     retention: { loaded: number; omitted: number; limit: number };
     weeks: { week: string; through: string; products: number }[]; stores: string[];
   };
 }
 export interface PriceHistory {
-  weeks: { week: string; source: string; days: {
-    date: string; cents: number | null; store: string | null; retailers: number;
-  }[] }[];
+  weeks: {
+    week: string; source: string; generated: string; shopBasis: 'includes-shipping' | 'physical';
+    model: string | null; launchCents: number | null; listCents: number | null;
+    low30: number | null; high30: number | null; stocked30: number | null; daysAtClose: number | null;
+    prior: { kind: 'unreported' | 'withheld' | 'priorOnly' | 'confirmed' | 'corrected'; date: string; cents: number | null };
+    days: { date: string; cents: number | null; store: string | null; retailers: number; shops: number | null }[];
+  }[];
 }
 export const categories = {
   ram: 'Memory', cpu: 'Processors', gpu: 'Graphics cards', mobo: 'Motherboards',

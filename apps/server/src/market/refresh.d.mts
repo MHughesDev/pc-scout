@@ -1,6 +1,11 @@
 export type Point = [number | null, number | null, number];
 export type Row = [number, string, string, string, string | null, string | null, number, string, number | null, Point[], number | null];
+export interface PriceContext {
+  shops: (number | null)[]; model: string | null; launchCents: number | null; listCents: number | null;
+  low30: number | null; high30: number | null; stocked30: number | null; daysAtClose: number | null;
+}
 export interface Week {
+  depth?: Record<number, PriceContext>;
   week: string;
   from: string;
   to: string;
