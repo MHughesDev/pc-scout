@@ -24,12 +24,14 @@ pnpm verify
 pnpm dev            # server on :8787, web on :5173
 ```
 
-Open http://localhost:5173. Demo mode generates examples and never writes observations. For live searches set `PC_SCOUT_MODE=live` in the server environment before starting. The [provider guide](docs/PROVIDERS.md) explains how to check configuration offline with `pnpm doctor` or probe a specific adapter in live mode.
+Open http://localhost:5173. **Market** opens on real [US hardware price history](docs/MARKET.md) from [Pricify (pricify.ai)](https://pricify.ai), adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No API key is needed. The separate Search tab defaults to generated demo results and never writes demo observations. For live searches set `PC_SCOUT_MODE=live` in the server environment before starting. The [provider guide](docs/PROVIDERS.md) explains how to check configuration offline with `pnpm doctor` or probe a specific adapter in live mode.
 
 Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [inventory operations](docs/INVENTORY.md) for the HTTP API, backups and privacy. This server is intended for one trusted user on loopback. See [delivery and scale](docs/SCALE.md) for local authentication, resource limits, recovery tests and measured performance through one million synthetic observations.
 
 ## Working with collected data
 
+- Search the [market archive](docs/MARKET.md) by part number and expand a product for dated store lows. Use `pnpm market:refresh` to fetch newly published historical data.
+- Explore [historic government auction lots](docs/PUBLIC_AUCTIONS.md) in Inventory or [benchmark submissions](docs/BENCHMARKS.md) in Benchmarks.
 - Use [saved searches](docs/SCHEDULED.md) to keep filters and opt into local recurring collection. Scheduling is off by default.
 - Open **Inventory** to inspect previous observations and compare an offer's original prices across searches.
 - Expand **Source quality** in Inventory to compare usable attempts over time and see where rows dropped out. [Coverage and quality](docs/COVERAGE.md) defines the counters.
@@ -39,4 +41,4 @@ Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [i
 
 ## Status
 
-V1 search is in development. A provider registration does not establish live coverage. Check the source, time observed, cost components and listing format before using an offer. Known gaps and the planned V2 benchmarks are tracked in the [master build plan](MASTER_BUILD_PLAN.md).
+V1 search is in development. A provider registration does not establish live coverage. Check the source, time observed, cost components and listing format before using an offer. Known gaps and the delivery milestones are tracked in the [master build plan](MASTER_BUILD_PLAN.md).

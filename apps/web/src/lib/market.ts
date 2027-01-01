@@ -1,0 +1,47 @@
+export interface PriceRow {
+  id: number; name: string; category: string; maker: string; mpn: string | null; upc: string | null;
+  week: string; end: string; cents: number | null; medianUSD: number | null; delta: number | null;
+  source: string; url: string; trend: (number | null)[]; store: string | null; retailers: number;
+}
+export interface MarketPage {
+  total: number; items: PriceRow[]; coverage: {
+    products: number; observations: number; from: string; through: string; ignored: number;
+    weeks: { week: string; through: string; products: number }[]; stores: string[];
+  };
+}
+export interface PriceHistory {
+  weeks: { week: string; source: string; days: {
+    date: string; cents: number | null; store: string | null; retailers: number;
+  }[] }[];
+}
+export const categories = {
+  ram: 'Memory', cpu: 'Processors', gpu: 'Graphics cards', mobo: 'Motherboards',
+  ssd: 'SSDs', hdd: 'Hard drives', psu: 'Power supplies', case: 'Cases',
+};
+export const initialFilters = { q: '', category: '', order: 'price', week: '', store: '', max: '' };
+export function marketUrl(filters: typeof initialFilters, offset: number) {
+  const p = new URLSearchParams({ offset: String(offset) });
+  for (const key of ['q', 'category', 'order', 'week', 'store'] as const) {
+    if (filters[key].trim()) p.set(key, filters[key].trim());
+  }
+  if (filters.max !== '') p.set('maxCents', String(Math.round(Number(filters.max) * 100)));
+  return '/api/market?' + p;
+}
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+export const price = (cents: number | null) => cents === null ? 'Unknown' : usd.format(cents / 100);
+export const dateLabel = (date: string) => new Date(date + 'T00:00:00Z').toLocaleDateString('en-US',
+  { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' });
+
+/** Split lines at missing observations. Never interpolate an unknown price. */
+export function segments(values: (number | null)[]) {
+  const measured = values.filter((v): v is number => v !== null);
+  const min = Math.min(...measured), max = Math.max(...measured);
+  const lines: { x: number; y: number }[][] = [];
+  values.forEach((v, i) => {
+    if (v === null) return;
+    if (!i || values[i - 1] === null) lines.push([]);
+    lines.at(-1)!.push({ x: 3 + i * 94 / Math.max(1, values.length - 1),
+      y: max === min ? 14 : 25 - 22 * (v - min) / (max - min) });
+  });
+  return lines;
+}
