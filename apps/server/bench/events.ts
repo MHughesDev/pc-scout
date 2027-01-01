@@ -40,6 +40,7 @@ function source(index: number): Provider {
 function memory() {
   assert.ok(global.gc, 'Run with --expose-gc');
   global.gc();
+  global.gc();
   const m = process.memoryUsage();
   return m.heapUsed + m.arrayBuffers;
 }
@@ -51,7 +52,7 @@ async function measure(count: number, compact: boolean) {
   const baseline: SearchEvent[] = [];
   const store = new SearchStore();
   const session = store.create('offline')!;
-  const before = memory();
+  memory();
   let firstMs = 0;
   const start = performance.now();
   const stats = await runSearch({
@@ -68,7 +69,6 @@ async function measure(count: number, compact: boolean) {
   assert.equal(stats.totalFetched, count);
   assert.equal(stats.resultCount, 500);
   await setImmediate();
-  const retainedBytes = memory() - before;
   let replayBytes = 0;
   const sink = new Writable({
     write(chunk, _, callback) { replayBytes += chunk.length; callback(); },
@@ -82,7 +82,14 @@ async function measure(count: number, compact: boolean) {
   await finished(sink);
   const replayMs = performance.now() - replayStart;
   if (compact) assert.equal(replayBytes, session.bytes);
+  // Compare the same completed run with and without its retained replay.
+  // Taking a pre-search delta can accidentally include garbage from earlier trials.
+  await setImmediate();
+  const withReplay = memory();
+  baseline.length = 0;
   store.close();
+  await setImmediate();
+  const retainedBytes = withReplay - memory();
   return { firstMs, completeMs, retainedBytes, replayBytes, replayMs };
 }
 
