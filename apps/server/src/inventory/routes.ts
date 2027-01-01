@@ -1,3 +1,5 @@
+import { archiveVersion, loadWeeks } from '../market/refresh.mjs';
+import { referenceIndex } from './reference.js';
 import { validRequest, type Request as BenchmarkRequest } from '../benchmarks/report.js';
 import type { FastifyInstance } from 'fastify';
 import { precision } from '../valuation/cost.js';
@@ -24,7 +26,37 @@ const filters = {
   },
 };
 
-export function registerInventory(app: FastifyInstance, ledger: Ledger) {
+export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFolder?: string | null) {
+  let version: string | undefined;
+  let index: ReturnType<typeof referenceIndex> | undefined;
+  const references = () => {
+    const current = archiveVersion(marketFolder);
+    if (!index || current !== version) {
+      index = referenceIndex(loadWeeks(marketFolder).weeks);
+      version = current;
+    }
+    return index;
+  };
+  app.get('/api/collection/reference-coverage', async () => references().coverage);
+  const positiveId = { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER };
+  app.get<{ Params: { id: number }; Querystring: { observationId: number } }>('/api/inventory/:id/reference', {
+    schema: {
+      params: { type: 'object', required: ['id'], properties: { id: positiveId } },
+      querystring: { type: 'object', required: ['observationId'], additionalProperties: false,
+        properties: { observationId: positiveId } },
+    },
+  }, async (req, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    const subject = ledger.catalog.referenceSubject(req.params.id);
+    if (!subject) return reply.code(404).send({ error: 'Unknown offer' });
+    if (req.query.observationId !== subject.observationId) {
+      return reply.code(409).send({ error: 'Observation changed. Refresh inventory.' });
+    }
+    const result = subject.automatic ? references().match(subject.snapshot, subject.observedMs)
+      : { status: 'review', reason: 'catalog_review' };
+    return { offerId: req.params.id, observationId: subject.observationId, ...result };
+  });
+
   app.get<{ Querystring: PageFilters }>('/api/inventory', { schema: filters }, async (req) => ledger.inventory(req.query));
   app.get<{ Params: { id: number }; Querystring: PageFilters }>('/api/inventory/:id/history', {
     schema: {

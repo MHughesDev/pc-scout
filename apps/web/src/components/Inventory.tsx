@@ -4,6 +4,7 @@ import { useInventory } from '../hooks/useInventory.js';
 import { changeLabel, observedAt, observedStatus, priceKind, readInventory, shippingLabel } from '../lib/inventory.js';
 import type { ObservedOffer, Summary } from '../lib/inventory.js';
 import { formatPrice, offerDetails, safeOutboundUrl } from '../lib/format.js';
+import { PriceReference } from './PriceReference.js';
 import { Valuation } from './Valuation.js';
 import { SourceQuality } from './SourceQuality.js';
 import { AuctionArchive } from './AuctionArchive.js';
@@ -118,6 +119,7 @@ function Timeline({ offer }: { offer: ObservedOffer }) {
       </div>}
       {result.page && !rows.length && <p>No observations remain for this offer.</p>}
       <PageControls result={result} />
+      {offer.data.kind === 'part' && <PriceReference key={offer.observationId} offer={offer} />}
       <p>Changes compare adjacent prices in the same currency and format. Shipping totals exclude fees and tax. Observations may come from cached responses.</p>
       {offer.data.isLot || offer.data.flags?.includes('lot')
         ? <p>Whole-lot price history is excluded from single-unit valuations.</p>

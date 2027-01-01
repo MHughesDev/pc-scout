@@ -102,6 +102,23 @@ export class ProductCatalog {
     });
   }
 
+  /** Bind a read-only price reference to the exact latest observation and its
+   * active decision in a single query, including when another process writes. */
+  referenceSubject(offerId: number) {
+    const row = this.db.prepare(`
+      SELECT s.id, s.observed_ms, s.snapshot, d.reason, d.product_id
+      FROM offers o JOIN observations s ON o.latest = s.id
+      LEFT JOIN product_decisions d ON d.offer_id = o.id AND d.active = 1
+      WHERE o.id = ?
+    `).get(checked(offerId));
+    if (!row) return;
+    return {
+      observationId: Number(row.id), observedMs: Number(row.observed_ms),
+      snapshot: JSON.parse(String(row.snapshot)) as Snapshot,
+      automatic: !!row.product_id && (row.reason === 'checked_gtin' || row.reason === 'manufacturer_mpn'),
+    };
+  }
+
   products(page: CatalogPage = {}) {
     return this.db.prepare(`
       SELECT p.id, p.created_from AS observationId, p.identity,
