@@ -1,64 +1,41 @@
 import { useMemo, useState } from 'react';
-import type { Listing, ListingGroup, SortMode } from '@pc-scout/core';
 import { ListingCard } from './ListingCard.js';
+import type { SearchState } from '../lib/search-state.js';
+import { visibleRows } from '../lib/search-state.js';
 
-const SORTS: Array<[SortMode, string]> = [
-  ['relevance', 'Relevance'], ['best_value', 'Best value'], ['price_asc', 'Price: low to high'],
-  ['price_desc', 'Price: high to low'], ['newest', 'Newest'], ['discount', 'Biggest discount'],
-];
-
-export function ResultsView({ listings, groups }: { listings: Listing[]; groups: ListingGroup[] }) {
+export function ResultsView({ state }: { state: SearchState }) {
   const [view, setView] = useState<'grid' | 'list'>('grid');
-  const [sort, setSort] = useState<SortMode>('relevance');
   const [grouped, setGrouped] = useState(true);
-
-  const groupedIds = useMemo(() => new Set(groups.flatMap((g) => g.sources.map((s) => s.id))), [groups]);
-  const singles = useMemo(() => listings.filter((l) => !groupedIds.has(l.id)), [listings, groupedIds]);
-
-  const rows = useMemo(() => {
-    const items: Array<{ listing: Listing; sourceCount?: number }> = grouped
-      ? [...groups.map((g) => ({ listing: g.primary, sourceCount: g.sources.length })), ...singles.map((l) => ({ listing: l }))]
-      : listings.map((l) => ({ listing: l }));
-    const dir = sort === 'price_desc' ? -1 : 1;
-    return [...items].sort((a, b) => {
-      switch (sort) {
-        case 'price_asc': case 'price_desc':
-          return dir * ((a.listing.priceConverted?.amount ?? a.listing.price.amount) - (b.listing.priceConverted?.amount ?? b.listing.price.amount));
-        case 'best_value':
-          return (b.listing.score.valueDeltaPct ?? 0) - (a.listing.score.valueDeltaPct ?? 0);
-        case 'newest':
-          return (b.listing.postedAt ?? '').localeCompare(a.listing.postedAt ?? '');
-        case 'discount':
-          return (b.listing.discountPct ?? 0) - (a.listing.discountPct ?? 0);
-        default:
-          return b.listing.score.composite - a.listing.score.composite;
-      }
-    });
-  }, [grouped, groups, singles, listings, sort]);
-
-  if (!listings.length) {
-    return <div className="empty-state">No results yet. Run a search to see listings stream in.</div>;
+  const rows = useMemo(() => visibleRows(state.rows, grouped, state.limit), [state.rows, grouped, state.limit]);
+  if (!rows.length) {
+    const message = state.status === 'idle' ? 'Run a search to compare listings.'
+      : state.status === 'running' ? 'Checking sources…'
+      : state.status === 'error' ? 'This search did not complete.'
+      : !state.providers.length ? 'No eligible sources. Check provider availability and credentials.'
+      : !state.stats?.providersSucceeded ? 'All selected sources failed. Inspect the source status above.'
+      : 'No matching offers. Try different filters or check source availability.';
+    return <div className="empty-state" role="status">{message}</div>;
   }
-
   return (
     <div className="results-view">
       <div className="results-toolbar">
         <div className="view-toggle">
-          <button className={view === 'grid' ? 'active' : ''} onClick={() => setView('grid')}>Grid</button>
-          <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>List</button>
+          {(['grid', 'list'] as const).map((key) => (
+            <button key={key} aria-pressed={view === key} className={view === key ? 'active' : ''} onClick={() => setView(key)}>
+              {key === 'grid' ? 'Grid' : 'List'}
+            </button>
+          ))}
         </div>
         <label className="checkbox-row">
           <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} /> Group duplicates
         </label>
-        <select value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
-          {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-        <span className="result-count">{rows.length.toLocaleString()} results</span>
+        <span className="result-count" role="status">
+          {state.status === 'error' ? 'Incomplete · ' : !state.final ? 'Preview · ' : ''}
+          {rows.length.toLocaleString()} {rows.length === 1 ? 'result' : 'results'}
+        </span>
       </div>
       <div className={view === 'grid' ? 'listing-grid' : 'listing-list'}>
-        {rows.map(({ listing, sourceCount }) => (
-          <ListingCard key={listing.id} listing={listing} view={view} sourceCount={sourceCount} />
-        ))}
+        {rows.map((row) => <ListingCard key={row.id} row={row} view={view} live={state.mode === 'live'} />)}
       </div>
     </div>
   );

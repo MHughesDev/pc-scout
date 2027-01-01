@@ -6,7 +6,6 @@ import { useSearch } from './hooks/useSearch.js';
 
 export default function App() {
   const { state, run } = useSearch();
-  const statusById = Object.fromEntries(Object.values(state.providerStatus).map((s) => [s.providerId, s]));
 
   return (
     <div className="app-shell">
@@ -22,11 +21,14 @@ export default function App() {
           <SearchPanel onSearch={(q: Partial<SearchQuery>) => run(q)} running={state.status === 'running'} />
         </aside>
         <main className="app-main">
-          {state.providers.length > 0 && (
-            <StatusRail providers={state.providers} statusById={statusById} progress={state.progress} totalKept={state.listings.length} />
+          {state.mode === 'fixtures' && (
+            <div className="demo-banner" role="status">Demo data · Simulated prices and inventory. Seller links are disabled.</div>
           )}
-          {state.status === 'error' && <div className="error-banner">Search failed: {state.error}</div>}
-          <ResultsView listings={state.listings} groups={state.groups} />
+          {state.providers.length > 0 && (
+            <StatusRail providers={state.providers} statusById={state.providerStatus} progress={state.progress} totalKept={state.progress.totalKept} />
+          )}
+          {state.status === 'error' && <div className="error-banner" role="alert">Search failed: {state.error}</div>}
+          <ResultsView state={state} />
         </main>
       </div>
     </div>
