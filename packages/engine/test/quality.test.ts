@@ -55,7 +55,7 @@ test('live variant accounting separates overlap, cap, rejected fields and retain
   assert.equal(status.pages, 1);
   assert.equal(status.kept, 1);
   assert.deepEqual(reconcile(status), {
-    requests: 2, cacheHits: 0, sourceRows: 6, extractionRejected: 2, duplicates: 1, capped: 1,
+    requests: 2, successfulRequests: 2, cacheHits: 0, sourceRows: 6, extractionRejected: 2, duplicates: 1, capped: 1,
     unavailable: 1, layoutErrors: 0, reasons: { missing_price: 1, missing_id: 1 },
   });
   const batch = events.find((event) => event.type === 'results.batch');
