@@ -126,7 +126,7 @@ export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listi
   const extracted =
     opts.kind === 'pc'
       ? extractPcSpecs({ title, description: raw.description, structured: raw.structured, systemType: raw.systemType })
-      : extractPartSpecs({ title, description: raw.description, structured: raw.structured, category: raw.category });
+      : extractPartSpecs({ title, description: raw.description, structured: { ...raw.structured, ...(raw.identifiers?.mpn && !raw.structured?.mpn ? { mpn: raw.identifiers.mpn } : {}) }, category: raw.category });
 
   const specs = extracted.specs as Specs;
   const originalPrice = toMoney(raw.originalPrice, price.currency);

@@ -1,11 +1,12 @@
+import { attachAttributes } from '../hardware/attributes.js';
 import { findCpu } from '../taxonomy/cpu.js';
 import { findGpu, findAllGpus, IGPU_PATTERNS, GPU_AIB_BRANDS } from '../taxonomy/gpu.js';
 import { findBrand } from '../taxonomy/brands.js';
-import { CATEGORY_SIGNATURES, PC_SIGNATURES } from '../taxonomy/categories.js';
+import { CATEGORY_SIGNATURES, PC_SIGNATURES, PART_CATEGORIES, PART_CATEGORY_LABELS } from '../taxonomy/categories.js';
 import type { PartCategory, SystemType } from '../taxonomy/categories.js';
 import {
   CHIPSETS, FAULT_TYPES, LISTING_FLAG_PATTERNS, PC_INCLUDES, PSU_EFFICIENCY,
-  RESOLUTIONS, KEY_SWITCHES, KEYBOARD_SIZES,
+  KEY_SWITCHES, KEYBOARD_SIZES,
 } from '../taxonomy/hardware.js';
 import type {
   MemoryType, MemoryFormFactor, StorageMedia, StorageFormFactor,
@@ -185,7 +186,7 @@ export function extractMemory(text: string, qs: Quantity[], prov?: Prov, prefix 
     if (ramQ) { spec.totalGB = ramQ.value; found = true; prov?.set(prefix + '.totalGB', 'title', 0.85); }
   }
 
-  const speed = text.match(/\b(?:ddr[45]|lpddr[45]x?)[\s-]?(\d{4,5})\b/i) ?? text.match(/\b(\d{4,5})\s*(?:mhz|mt\/?s)\b/i);
+  const speed = text.match(/\b(?:ddr[45]|lpddr[45]x?)[\s-]?(\d{4,5})\b/i) ?? text.match(/\b(\d{4,5})\s*mt\/?s\b/i);
   if (speed && (found || RAM_MARKER.test(text))) {
     const v = Number(speed[1]);
     if (v >= 800 && v <= 12800) { spec.speedMTs = v; found = true; prov?.set(`${prefix}.speedMTs`, 'title', 0.85); }
@@ -193,7 +194,7 @@ export function extractMemory(text: string, qs: Quantity[], prov?: Prov, prefix 
   const cas = qs.find((q) => q.kind === 'latency');
   if (cas && (found || RAM_MARKER.test(text))) { found = true; spec.cas = cas.value; prov?.set(prefix + '.cas', 'title', 0.9); }
   if (/\bnon[- ]?ecc\b/i.test(text)) spec.ecc = false;
-  else if (/\becc\b/i.test(text)) { spec.ecc = true; found = true; }
+  else if (/\becc\b/i.test(text.replace(/\bon[- ]die\s+ecc\b|\becc\s*\(on[- ]die\)/ig, ''))) { spec.ecc = true; found = true; }
   if (/\b(unbuffered|unregistered|udimm)\b/i.test(text)) spec.registered = false;
   else if (/\b(registered|reg\.?\s*ecc|rdimm|lrdimm)\b/i.test(text)) spec.registered = true;
 
@@ -203,10 +204,10 @@ export function extractMemory(text: string, qs: Quantity[], prov?: Prov, prefix 
 // ─── Storage ────────────────────────────────────────────────────────────────
 
 const MEDIA_PATTERNS: Array<[StorageMedia, RegExp]> = [
-  ['nvme', /\b(nvme|m\.?2\s*(pcie|nvme)|pcie\s*gen\s*[345]\s*ssd)\b/i],
+  ['nvme', /\bnvme\b/i],
   ['optane', /\boptane\b/i],
   ['sas', /\bsas\b/i],
-  ['ssd_sata', /\b(sata\s*ssd|2\.5"?\s*ssd|ssd)\b/i],
+  ['ssd_sata', /\b(?:sata(?:\s*(?:iii?|3))?\s*ssd|ssd\s*sata)\b/i],
   ['hdd', /\b(hdd|hard\s*(drive|disk)|7200\s*rpm|5400\s*rpm|festplatte)\b/i],
   ['emmc', /\bemmc\b/i],
 ];
@@ -227,13 +228,16 @@ export function extractStorage(text: string, qs: Quantity[], prov?: Prov, prefix
     const media = MEDIA_PATTERNS.find(([, re]) => re.test(to))?.[0]
       ?? MEDIA_PATTERNS.find(([, re]) => re.test(from))?.[0];
     const drive: StorageSpec = { capacityGB: q.value, media };
-    if (/\bm\.?2\b/i.test(ctx)) drive.formFactor = 'M.2 2280';
+    if (/\bssd\b/i.test(ctx)) drive.solidState = true;
+    const m2 = ctx.match(/\bm\.?2[\s-]+(2230|2242|2260|2280|22110|25110)\b/i);
+    if (m2) drive.formFactor = ('M.2 ' + m2[1]) as StorageFormFactor;
     else if (/\b3\.5"?\b/.test(ctx)) drive.formFactor = '3.5"';
     else if (/\b2\.5"?\b/.test(ctx)) drive.formFactor = '2.5"';
     const rpm = ctx.match(/\b(5400|5900|7200|10000|15000)\s*rpm\b/i);
     if (rpm) { drive.rpm = Number(rpm[1]); drive.media ??= 'hdd'; }
     const gen = ctx.match(/\bpcie\s*(?:gen\s*)?([345])\b/i);
-    if (gen) drive.interface = `PCIe ${gen[1]}.0 x4`;
+    const width = ctx.match(/\bpcie\s*(?:gen\s*)?[345](?:\.0)?\s*x(1|2|4|8|16)\b/i);
+    if (gen && width) drive.interface = 'PCIe ' + gen[1] + '.0 x' + width[1];
     const nand = ctx.match(/\b(tlc|qlc|mlc|slc)\b/i);
     if (nand) drive.nand = nand[1]!.toUpperCase();
     if (/\b(enterprise|datacenter|data center)\b/i.test(ctx)) drive.enterprise = true;
@@ -274,8 +278,8 @@ export function extractPsu(text: string, qs: Quantity[], prov?: Prov, prefix = '
   const ff = text.match(/\b(sfx-l|sfx|tfx|flex\s*atx|atx12vo|crps)\b/i);
   if (ff) { spec.formFactor = ff[1]!.toUpperCase(); found = true; }
   if (/\batx\s*3\.\d\b/i.test(text)) { spec.atx3 = true; found = true; }
-  const hpwr = text.match(/\b(\d)\s*x?\s*12vhpwr\b/i) ?? text.match(/\b12v-?2x6\b/i);
-  if (hpwr) { spec.connectors12vhpwr = Number(hpwr[1] ?? 1); found = true; }
+  const hpwr = text.match(/\b(\d)\s*x?\s*12vhpwr\b/i);
+  if (hpwr) { spec.connectors12vhpwr = Number(hpwr[1]); found = true; }
 
   return found ? spec : undefined;
 }
@@ -297,9 +301,9 @@ export function extractDisplay(text: string, qs: Quantity[], prov?: Prov, prefix
   } else {
     const named = [
       [/\b(8k)\b/i, 7680, 4320], [/\b(5k)\b/i, 5120, 2880],
-      [/\b(4k|uhd|2160p)\b/i, 3840, 2160], [/\b(1440p|qhd|wqhd|2k)\b/i, 2560, 1440],
+      [/\b(4k|uhd|2160p)\b/i, 3840, 2160], [/\b(1440p|qhd|wqhd)\b/i, 2560, 1440],
       [/\b(uwqhd)\b/i, 3440, 1440], [/\b(1080p|fhd|full\s*hd)\b/i, 1920, 1080],
-      [/\b(1200p|wuxga)\b/i, 1920, 1200], [/\b(720p|hd\s*ready)\b/i, 1366, 768],
+      [/\b(1200p|wuxga)\b/i, 1920, 1200], [/\b(720p)\b/i, 1280, 720],
     ] as const;
     for (const [re, w, h] of named) {
       if (re.test(text)) { spec.width = w; spec.height = h; found = true; break; }
@@ -323,10 +327,8 @@ export function extractDisplay(text: string, qs: Quantity[], prov?: Prov, prefix
   const hdr = text.match(/\b(hdr\s*\d{3,4}|hdr10\+?|dolby\s*vision)\b/i);
   if (hdr) spec.hdr = hdr[1]!.toUpperCase();
 
-  if (spec.width && spec.height) {
-    const r = RESOLUTIONS.find((x) => x.width === spec.width && x.height === spec.height);
-    if (r) spec.aspect = r.width / r.height > 2.1 ? '32:9' : r.width / r.height > 1.9 ? '21:9' : '16:9';
-  }
+  const aspect = text.match(/\b(16:10|16:9|21:9|32:9|4:3|5:4)\b/);
+  if (aspect) spec.aspect = aspect[1];
   return found ? spec : undefined;
 }
 
@@ -458,6 +460,15 @@ export function detectSystemType(text: string): SystemType | undefined {
 }
 
 export function detectPartCategory(text: string): PartCategory | undefined {
+  // A component name in an accessory's description isn't the item for sale.
+  for (const cat of ['laptop_parts', 'kvm', 'docking_station', 'external_storage', 'controller_card',
+    'capture_card', 'sound_card', 'cpu_cooler', 'thermal', 'case_fan', 'optical_drive', 'ups'] as const) {
+    if (CATEGORY_SIGNATURES.find(([key]) => key === cat)?.[1].test(text)) return cat;
+  }
+  if (/\b(?:pcie|sata|hdmi|displayport|gpu|power|usb[- ]?c)\s+(?:extension\s+)?(?:cable|riser)\b/i.test(text)) return 'cables_adapters';
+  if (/\b(?:motherboard|mainboard|mobo)\b/i.test(text)) return 'motherboard';
+  if (/\b(?:pc case|computer case|tower case|chassis)\b/i.test(text)) return 'case';
+  if (/\b(?:RTX|GTX|RX)\s*\d{3,4}(?:\s*(?:Ti|XT|XTX|SUPER))?\b/i.test(text)) return 'gpu';
   for (const [cat, re] of CATEGORY_SIGNATURES) if (re.test(text)) return cat;
   return undefined;
 }
@@ -625,7 +636,10 @@ export function extractPartSpecs(input: ExtractInput): ExtractResult<PartSpecs> 
   const text = textOf(input);
   const qs = scanQuantities(text);
   const prov = new Prov();
-  const category = input.category ?? detectPartCategory(text);
+  const label = String(input.structured?.category ?? '').trim().toLowerCase();
+  const provided = input.category ?? PART_CATEGORIES.find(key => key === label || PART_CATEGORY_LABELS[key].toLowerCase() === label);
+  const titleCategory = detectPartCategory(input.title);
+  const category = provided ?? titleCategory ?? detectPartCategory(text);
   const brand = findBrand(input.title, 'part');
 
   const specs: PartSpecs = { kind: 'part', category, brand: brand?.name };
@@ -634,7 +648,7 @@ export function extractPartSpecs(input: ExtractInput): ExtractResult<PartSpecs> 
     case 'cpu': specs.cpu = extractCpu(text, prov); specs.perfIndex = specs.cpu?.tier; break;
     case 'gpu': specs.gpu = extractGpu(text, qs, prov); specs.perfIndex = specs.gpu?.tier; break;
     case 'motherboard': specs.motherboard = extractMotherboard(text, prov); break;
-    case 'memory': specs.memory = extractMemory(text, qs, prov); break;
+    case 'memory': break; // The kit reader below rejects alternative or mixed layouts.
     case 'storage':
     case 'external_storage': specs.storage = extractStorage(text, qs, prov)[0]; break;
     case 'psu': specs.psu = extractPsu(text, qs, prov); break;
@@ -649,48 +663,15 @@ export function extractPartSpecs(input: ExtractInput): ExtractResult<PartSpecs> 
     case 'microphone':
     case 'webcam':
     case 'speakers': specs.peripheral = extractPeripheral(text); break;
-    default:
-      // Unknown category: try everything cheap and keep whatever sticks.
-      specs.cpu = extractCpu(text, prov);
-      specs.gpu = extractGpu(text, qs, prov);
-      specs.memory = extractMemory(text, qs, prov);
-      specs.storage = extractStorage(text, qs, prov)[0];
-      break;
+    default: break;
   }
-
-  // Only accept explicitly labeled part numbers. A speed such as DDR5-4800
-  // and a chipset such as X870-E are not product identities.
-  const mpn = input.title.match(/\b(?:mpn|p\/n|part number)\s*[:#-]?\s*([a-z0-9][a-z0-9._/-]{3,})/i);
-  if (mpn) { specs.mpn = mpn[1]; prov.set('mpn', 'title', 0.9); }
 
   const qty = text.match(/\b(?:lot\s*of|qty|quantity|pack\s*of|\b)(\d{1,3})\s*(?:x|pcs?|pieces|units)\b/i);
   if (qty) specs.quantity = Number(qty[1]);
 
-  applyStructured(input.structured, prov, (k, v) => {
-    if (/brand|manufacturer/.test(k)) { specs.brand = findBrand(v, 'part')?.name ?? v; return 'brand'; }
-    if (/mpn|part\s*number/.test(k)) { specs.mpn = v; return 'mpn'; }
-    if (/model/.test(k)) { specs.model = v; return 'model'; }
-    if (/chipset|gpu/.test(k) && category === 'gpu') {
-      const parsed = extractGpu(v, scanQuantities(v));
-      if (!parsed) return null;
-      specs.gpu = parsed;
-      return 'gpu.model';
-    }
-    if (category === 'memory' && /\b(memory|size|capacity|speed|form factor|module count|number of modules|number of sticks|ram|latency|type|kit)\b/.test(k)) {
-      structuredMemory(specs, k, v, prov);
-      return null;
-    }
-    if (/capacity|size/.test(k) && (category === 'storage' || category === 'external_storage')) {
-      const q = scanQuantities(v).find((x) => x.kind === 'capacity' && plausibleStorage(x.value));
-      if (!q) return null;
-      specs.storage = { ...specs.storage, capacityGB: q.value };
-      return 'storage.capacityGB';
-    }
-    return null;
-  });
-
   if (specs.brand) prov.set('brand', 'title', 0.8);
-  if (category) prov.set('category', input.category ? 'structured' : 'title', input.category ? 0.98 : 0.7);
+  if (category) prov.set('category', provided ? 'structured' : titleCategory ? 'title' : 'description', provided ? 0.98 : 0.7);
+  attachAttributes(input, specs, prov.map);
 
   return { specs, provenance: prov.map, flags: detectFlags(text) };
 }

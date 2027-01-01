@@ -103,7 +103,7 @@ function passPc(l: Listing, q: PcQuery): boolean {
   const totalStorage = s.storageTotalGB ?? 0;
   if (q.storageMinGB !== undefined && totalStorage < q.storageMinGB) return false;
   if (q.storageMaxGB !== undefined && (s.storageTotalGB === undefined || totalStorage > q.storageMaxGB)) return false;
-  if (q.requireSSD && !s.storage?.some((d) => d.media === 'ssd_sata' || d.media === 'nvme')) return false;
+  if (q.requireSSD && !s.storage?.some((d) => d.solidState || d.media === 'ssd_sata' || d.media === 'nvme')) return false;
   if (q.requireNVMe && !s.storage?.some((d) => d.media === 'nvme')) return false;
   if (q.requireHDD && !s.storage?.some((d) => d.media === 'hdd')) return false;
   if (q.driveCountMin !== undefined && (s.storage?.length ?? 0) < q.driveCountMin) return false;
