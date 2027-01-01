@@ -2,6 +2,8 @@
 
 Run the Fastify server on Node 22.13+ with `pnpm dev`. The default path is `~/.pc-scout/inventory.sqlite` for the account running the server. Override it with an absolute `PC_SCOUT_DB` path or use `:memory:` for ephemeral tests. All modes can read an existing inventory. Only searches started in explicit live mode can append observations from registered network adapters. A fresh install has no real observations.
 
+Open **Inventory** in the web app to filter previously collected offers by title, provider ID, category, condition and time. Expand **Price history** to inspect original amounts, shipping, current bids and known deadlines. The age label flags observations over a day old for review. It does not verify availability. Opening Inventory never starts a live search.
+
 ## Collection semantics
 
 Every completed live search records its ID and provider outcomes. A failed search can still store batches already received. The server records provider-scoped external IDs and one snapshot per offer per run, before user-specific filtering and grouping. This preserves other usable offers for later investigation. A repeated page counts once. An older delivery can extend history but cannot replace a more recent price. A provider timeout, an empty search or absence from the current page says nothing about whether a previous offer sold.
