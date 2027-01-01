@@ -15,6 +15,8 @@ export interface Costs {
   tax: number | null;
   duty: number | null;
   fees: number | null;
+  /** Separate from fees when applicable. Null means unpriced. */
+  premium?: number | null;
 }
 
 export interface DeliveredCost {
@@ -91,8 +93,12 @@ export function deliveredCost(
   const item = minor(amount, from);
   if (!item) return unavailable('invalid-item');
   let known = item * BigInt(costs.quantity);
-  for (const key of ['tax', 'duty', 'fees'] as const) {
+  for (const key of ['tax', 'duty', 'fees', 'premium'] as const) {
     const value = costs[key];
+    if (value === undefined) {
+      if (key === 'premium') continue;
+      return unavailable('invalid-' + key);
+    }
     if (value === null) {
       reasons.push('unknown-' + key);
     } else {
