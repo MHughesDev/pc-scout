@@ -377,3 +377,125 @@ test('weekly installs honor cache signals, reject partial responses and count co
   assert.equal((await refreshWeek({ folder, revision, request: data })).changed, false);
   assert.equal(statSync(stored, { bigint: true }).ino, before);
 });
+
+import { DatabaseSync } from 'node:sqlite';
+import { weeklyStatus } from '../src/market/schedule.js';
+
+test('cache hits on the ref, manifest or feed never renew weekly verification', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'pc-weekly-cached-'));
+  t.after(() => rmSync(folder, { force: true, recursive: true }));
+  let now = Date.parse('2027-01-10T13:00Z');
+  t.mock.method(Date, 'now', () => now);
+  const latest = futureWeek(0);
+  const data = mockRequest('', latest.week, latest.monday);
+  let cache = 'feed', older = false;
+  const request: typeof fetch = async (url, init) => {
+    if (String(url).startsWith('https://api.github.com/')) {
+      const response = Response.json({ object: { sha: revision } });
+      if (cache === 'ref') response.headers.set('X-Cache', 'HIT');
+      return response;
+    }
+    const response = await (older ? mockRequest() : data)(url, init);
+    if (cache === 'manifest' && String(url).endsWith('/manifest.json')) {
+      response.headers.set('Cache-Status', 'Origin; fwd=miss, edge; hit');
+    }
+    if (cache === 'feed' && String(url).endsWith('cpu.live.json')) response.headers.set('Age', '0');
+    return response;
+  };
+  const worker = new AutomaticMarket(scheduleStore(folder), folder, request);
+  t.after(() => worker.close());
+  await worker.tick();
+  assert.equal(worker.status().state, 'updated');
+  assert.equal(worker.status().cached, true);
+  assert.equal(worker.status().succeeded, null);
+  assert.equal(worker.status().installed, 1);
+  assert.equal(loadWeeks(folder).weeks.at(-1)?.week, latest.week);
+  cache = '';
+  now = worker.status().next;
+  await worker.tick();
+  const verified = now;
+  assert.equal(worker.status().succeeded, verified);
+  assert.equal(worker.status().cached, false);
+  for (cache of ['ref', 'manifest']) {
+    now = worker.status().next;
+    await worker.tick();
+    assert.equal(worker.status().state, 'current');
+    assert.equal(worker.status().succeeded, verified);
+    assert.equal(worker.status().cached, true);
+    assert.equal(worker.status().installed, 0);
+    assert.deepEqual(weeklyStatus(folder, now), worker.status());
+  }
+  older = true;
+  now = worker.status().next;
+  await worker.tick();
+  assert.equal(worker.status().state, 'failed');
+  assert.equal(worker.status().succeeded, verified);
+});
+
+test('partial catch-up preserves its checkpoint and honors a feed pause across both paths and restart', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'pc-weekly-partial-'));
+  t.after(() => rmSync(folder, { force: true, recursive: true }));
+  let now = Date.parse('2027-01-13T13:00Z');
+  const deadline = now + 129_600_000;
+  t.mock.method(Date, 'now', () => now);
+  const calls: string[] = [];
+  const request: typeof fetch = async (url, init) => {
+    calls.push(String(url));
+    if (String(url).startsWith('https://api.github.com/')) return Response.json({ object: { sha: revision } });
+    const next = String(url).includes('/W53/') ? 0 : 1;
+    if (!next && now < deadline && String(url).endsWith('/ecc.live.json')) {
+      return new Response(null, { status: 503, headers: { 'Retry-After': '129600' } });
+    }
+    const { week, monday } = futureWeek(next);
+    return mockRequest('', week, monday)(url, init);
+  };
+  const open = () => new AutomaticMarket(scheduleStore(folder), folder, request);
+  const first = open();
+  await first.tick();
+  assert.equal(first.status().state, 'failed');
+  assert.equal(first.status().next, deadline);
+  assert.equal(first.status().succeeded, null);
+  assert.equal(first.status().installed, 1);
+  assert.equal(first.status().remaining, 1);
+  await first.close();
+  const count = calls.length;
+  now = deadline - 1;
+  assert.equal(weeklyStatus(folder, now).retryAfter, deadline);
+  const second = open();
+  t.after(() => second.close());
+  await second.tick();
+  await assert.rejects(refreshWeek({ folder, request, revision }), /paused/);
+  assert.equal(calls.length, count);
+  now++;
+  await second.tick();
+  assert.equal(second.status().retryAfter, null);
+  assert.equal(second.status().installed, 1);
+  assert.equal(second.status().remaining, 0);
+  assert.equal(second.status().succeeded, now);
+  assert.ok(!calls.slice(count).some(url => url.includes('/W01/')));
+  assert.equal(loadWeeks(folder).retention.loaded, 2);
+});
+
+test('read-only weekly status covers manual pauses and preserves legacy reservations without assuming verification', async t => {
+  const temp = mkdtempSync(join(tmpdir(), 'pc-weekly-status-'));
+  const folder = join(temp, 'market');
+  t.after(() => rmSync(temp, { force: true, recursive: true }));
+  const now = Date.parse('2027-01-01T11:00Z');
+  assert.equal(weeklyStatus(folder, now).state, 'waiting');
+  assert.equal(statSync(folder, { throwIfNoEntry: false }), undefined);
+  const pause = new Response(null, { status: 403, headers: { 'Retry-After': '3600' } });
+  await assert.rejects(refreshWeek({ folder, request: async () => pause, now: () => now }), /403/);
+  assert.equal(weeklyStatus(folder, now).next, now + 3600_000);
+  const db = new DatabaseSync(join(folder, '.market-writer.sqlite'));
+  db.exec(`CREATE TABLE automatic_market (id INTEGER PRIMARY KEY, state TEXT, attempted INTEGER,
+    succeeded INTEGER, next INTEGER, installed INTEGER, remaining INTEGER, failures INTEGER);
+    INSERT INTO automatic_market VALUES(1,'current',2,3,4,0,0,0)`);
+  db.close();
+  assert.equal(weeklyStatus(folder, now).succeeded, null);
+  const worker = scheduleStore(folder);
+  t.after(() => worker.close());
+  assert.equal(worker.read(now).succeeded, null);
+  assert.equal(worker.read(now).attempted, 2);
+  assert.equal(worker.claim(now), false);
+  assert.equal(worker.claim(now + 3600_000), true);
+});

@@ -7,6 +7,7 @@ export type ReleaseStatus = { state: 'off' } | { state: 'unavailable' } | {
   state: 'waiting' | 'running' | 'current' | 'updated' | 'failed' | 'interrupted';
   attempted: number | null; succeeded: number | null; next: number;
   installed: number; remaining: number | null; failures: number;
+  cached?: boolean; retryAfter?: number | null;
 };
 
 export function releaseLabel(status?: ReleaseStatus) {
@@ -21,9 +22,11 @@ export function releaseLabel(status?: ReleaseStatus) {
     failed: 'Release check failed. Validated prices remain available',
     interrupted: 'Release check interrupted',
   }[status.state];
+  const cached = status.cached ? ' · Cache detected, verification unchanged' : '';
+  const pause = status.retryAfter ? ' · Publisher pause until ' + new Date(status.retryAfter).toLocaleString() : '';
   const success = status.succeeded ? ' · Last successful check ' + new Date(status.succeeded).toLocaleString() : '';
   const next = status.next && status.state !== 'running' ? ' · Next check ' + new Date(status.next).toLocaleString() : '';
-  return result + pending + success + next;
+  return result + cached + pending + success + pause + next;
 }
 
 export interface MarketPage {

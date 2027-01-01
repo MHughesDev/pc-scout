@@ -10,6 +10,8 @@ export interface Schedule {
   installed: number;
   remaining: number | null;
   failures: number;
+  cached: boolean;
+  retryAfter: number | null;
 }
 
 export function automaticEnabled(env = process.env) {
@@ -19,7 +21,7 @@ export function automaticEnabled(env = process.env) {
 export interface ScheduleStore {
   claim(at: number): boolean;
   progress(at: number, count: number, remaining: number): void;
-  finish(at: number, now: number, outcome: 'failed' | 'interrupted' | 'success', remaining?: number): void;
+  finish(at: number, now: number, outcome: 'failed' | 'interrupted' | 'success' | 'cached', remaining?: number): void;
   read(now: number): Schedule;
   close(): void;
 }
@@ -64,11 +66,11 @@ export class AutomaticMarket {
     const signal = this.stopSignal.signal;
     try {
       const result = await catchUp({
-        folder: this.folder, signal, request: this.request,
+        folder: this.folder, signal, request: this.request, now: this.now,
         onInstalled: (count, remaining) => this.store.progress(at, count, remaining),
       });
       signal.throwIfAborted();
-      this.store.finish(at, this.now(), 'success', result.remaining.length);
+      this.store.finish(at, this.now(), result.cached ? 'cached' : 'success', result.remaining.length);
     } catch {
       this.store.finish(at, this.now(), signal.aborted ? 'interrupted' : 'failed');
     }
