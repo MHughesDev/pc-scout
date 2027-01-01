@@ -5,7 +5,7 @@ import { internal } from './internal.js';
 import { peripherals } from './peripherals.js';
 import type { HardwareField, AttributeValue } from './schema.js';
 
-export const HARDWARE_PARSER_VERSION = 'pc-15.1';
+export const HARDWARE_PARSER_VERSION = 'pc-47.1';
 const groups = { ...internal, ...peripherals } satisfies Record<PartCategory, Record<string, HardwareField>>;
 
 const identity = {
@@ -14,6 +14,14 @@ const identity = {
     read: (t: string) => t.match(/\bmodel(?:\s+(?:no\.?|number))?\s*[:#]\s*((?=[a-z0-9._/-]*\d)[a-z0-9][a-z0-9._/-]{2,63})(?=\s*(?:[,;|]|$))/i)?.[1] },
   'product.mpn': { kind: 'text', label: 'Manufacturer part number', aliases: ['mpn', 'manufacturer part number', 'part number', 'p/n'],
     read: (t: string) => t.match(/\b(?:mpn|p\/n|part number)\s*[:#-]?\s*([a-z0-9][a-z0-9._/-]{3,63})\b/i)?.[1] },
+  // Only explicit package evidence, never stock or modules per RAM kit.
+  'product.packSize': { kind: 'number', unit: '', min: 1, max: 999999, label: 'Items per pack',
+    aliases: ['pack size', 'units per pack', 'package quantity', 'items per package'],
+    parse: (v: string) => /^[1-9]\d{0,5}$/.test(v) ? Number(v) : undefined,
+    read: (t: string) => {
+      const pack = t.match(/\bpack\s+of\s+([1-9]\d{0,5})\b(?![.,]\d|\s*[x×]\s*\d|\s*[gt]b\b)|\b([1-9]\d{0,5})[ -]pack\b/i);
+      return pack ? Number(pack[1] ?? pack[2]) : undefined;
+    } },
   'product.revision': { kind: 'text', label: 'Hardware revision', aliases: ['revision', 'rev', 'hardware revision'],
     read: (t: string) => t.match(/\brev(?:ision)?[.:\s-]+([a-z0-9]+(?:\.[a-z0-9]+)*)\b/i)?.[1] },
 } as const satisfies Record<string, HardwareField>;
@@ -154,7 +162,7 @@ export function attachAttributes(input: ExtractInput, specs: PartSpecs, provenan
     for (const path of matches) {
       if (!Object.hasOwn(fields, path)) continue;
       const result = structuredValue(fields[path]!, raw,
-        matches.size > 1 && token(name) !== token(path) && !['model', 'revision'].includes(token(name)));
+        matches.size > 1 && token(name) !== token(path) && !['model', 'revision', 'packsize'].includes(token(name)));
       if (result === undefined) continue;
       if (!structured.has(path)) structured.set(path, new Set());
       structured.get(path)!.add(result);

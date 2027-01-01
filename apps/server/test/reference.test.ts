@@ -58,11 +58,15 @@ test('synthetic round-trip of every latest archived ID never substitutes a diffe
       identifiers: { mpn: row[4] ?? undefined, upc: row[5] ?? undefined },
     }), time);
     if (result.status === 'matched') assert.equal(result.id, id);
+    if (id === 30021) {
+      assert.match(row[2], /rev\.1\.x/i);
+      assert.deepEqual(result, { status: 'review', reason: 'identity_evidence' });
+    }
     const reason = result.status === 'matched' ? (result.cents === null ? 'unknown_close' : 'priced') : result.reason;
     outcomes[reason] = (outcomes[reason] ?? 0) + 1;
   }
   assert.deepEqual(outcomes, {
-    priced: 1814, unknown_close: 113, missing_kit_layout: 281,
+    priced: 1813, identity_evidence: 1, unknown_close: 113, missing_kit_layout: 281,
     ambiguous_identifiers: 18, revised_identifiers: 52,
   });
 });
