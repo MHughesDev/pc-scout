@@ -1,5 +1,6 @@
+import { readEvidence, storedLifecycle } from '../inventory/freshness.js';
 import type { DatabaseSync } from 'node:sqlite';
-import { assessLifecycle, type FreshnessPolicy, type Money } from '@pc-scout/core';
+import { type FreshnessPolicy, type Money } from '@pc-scout/core';
 import { conflicts, identityOf, type Identity, type Snapshot } from '../inventory/identity.js';
 import { deliveredCost, precision, type Costs } from './cost.js';
 import { distribution, type Sample } from './distribution.js';
@@ -82,15 +83,14 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
     // supporting observation predates it. Limit before parsing any snapshots.
     const read = (sale: boolean) => db.prepare(`
       SELECT o.id AS offer, o.provider, ${latest} AS latest, s.id, s.observed_ms, s.run_id, s.snapshot,
-        s.amount, s.currency, d.id AS decision, d.evidence, r.started_ms, r.finished_ms,
-        r.outcome, p.state, a.requests, a.cache_hits, a.unreconciled, a.layout_errors,
+        s.amount, s.currency, d.id AS decision, d.evidence, ${readEvidence},
         v.sold_ms, v.amount AS paid, v.currency AS paid_currency, v.source AS receipt
       FROM product_decisions d JOIN offers o ON o.id=d.offer_id
       ${sale ? 'JOIN valuation_sales_v1 v ON v.offer_id=o.id JOIN observations s ON s.id=v.observation_id'
         : 'JOIN observations s ON s.offer_id=o.id LEFT JOIN valuation_sales_v1 v ON v.offer_id=o.id'}
       JOIN runs r ON r.id=s.run_id
       LEFT JOIN provider_runs p ON p.run_id=s.run_id AND p.provider=o.provider
-      LEFT JOIN provider_quality a ON a.run_id=s.run_id AND a.provider=o.provider
+      LEFT JOIN provider_quality q ON q.run_id=s.run_id AND q.provider=o.provider
       WHERE d.active=1 AND ${unavailable ? 'd.offer_id' : 'd.product_id'}=?
         AND ${sale ? 'v.sold_ms' : 's.observed_ms'} BETWEEN ? AND ?
       LIMIT ?
@@ -117,13 +117,7 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
         if (historical.problem === 'mixed_offer' || conflicts(identity!, historical) ||
             JSON.stringify(historical) !== JSON.stringify(decision.identity)) return exclude('different identity');
       }
-      const lifecycle = assessLifecycle(s, {
-        observedMs, startedMs: Number(row.started_ms), finishedMs: Number(row.finished_ms),
-        completed: row.state === 'done' && row.outcome === 'completed',
-        requests: row.requests == null ? null : Number(row.requests),
-        cacheHits: row.cache_hits == null ? null : Number(row.cache_hits),
-        inconsistent: Boolean(row.unreconciled || row.layout_errors),
-      }, q.through, policy);
+      const lifecycle = storedLifecycle(s, row, observedMs, q.through, policy);
       const values: Partial<Record<PriceKind, Money>> = sale ? { sale: { amount: Number(row.paid), currency: String(row.paid_currency) } } : prices(s);
       if (!Object.keys(values).length) return exclude('no priced offer or bid');
       for (const [key, original] of Object.entries(values)) {

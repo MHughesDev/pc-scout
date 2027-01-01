@@ -1,5 +1,6 @@
+import { readEvidence, storedLifecycle } from '../inventory/freshness.js';
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
-import { assessLifecycle, type FreshnessPolicy, type SearchQuery } from '@pc-scout/core';
+import { type FreshnessPolicy, type SearchQuery } from '@pc-scout/core';
 import { transaction } from '../inventory/database.js';
 import type { Snapshot } from '../inventory/identity.js';
 import { InvalidSearch, SearchConflict } from '../saved/repository.js';
@@ -21,19 +22,13 @@ type Row = Record<string, SQLOutputValue>;
 function latest(row: Row, now: number, policy: FreshnessPolicy, matched: boolean): Sample {
   const data = snapshot(row.snapshot);
   const time = Number(row.observed_ms);
-  const lifecycle = assessLifecycle(data, {
-    observedMs: time, startedMs: Number(row.started_ms), finishedMs: Number(row.finished_ms),
-    completed: row.state === 'done' && row.outcome === 'completed',
-    requests: row.requests == null ? null : Number(row.requests),
-    cacheHits: row.cache_hits == null ? null : Number(row.cache_hits),
-    inconsistent: Boolean(row.unreconciled || row.layout_errors),
-  }, now, policy);
+  const lifecycle = storedLifecycle(data, row, time, now, policy);
   return { data, time, lifecycle, matched };
 }
 
 const evidence = `
   s.id AS sample, o.id AS offer, o.provider, o.external_id, s.snapshot, s.observed_ms,
-  r.started_ms, r.finished_ms, r.outcome, p.state, q.requests, q.cache_hits, q.unreconciled, q.layout_errors`;
+  ${readEvidence}`;
 const provenance = `
   JOIN runs r ON r.id = s.run_id
   JOIN provider_runs p ON p.run_id = s.run_id AND p.provider = o.provider

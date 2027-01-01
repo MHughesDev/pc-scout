@@ -183,3 +183,40 @@ test('warm policies recheck each path without marking fresh feed or retail bodie
   }
   assert.equal(sent, 6);
 });
+
+test('a scheduled request counts one cached listing response across multiple hops, independently of policy', async t => {
+  const examples: [Record<string, string>, number][] = [
+    [{ Age: '0' }, 1], [{ Age: '300', 'X-Cache': 'HIT' }, 1],
+    [{ 'Cache-Status': 'Edge; fwd=miss, CDN; hit; ttl=45' }, 1],
+    [{ 'Cache-Status': 'Edge; hit=?1' }, 1], [{ 'Cache-Status': 'Edge; hit=?0' }, 0],
+    [{ 'Cache-Status': 'Edge; fwd=uri-miss' }, 0], [{ 'CF-Cache-Status': 'STALE' }, 1],
+    [{ 'X-Cache': 'Miss from cloudfront, Hit from cloudfront' }, 1],
+    [{ 'X-Cache-Status': 'HIT' }, 1], [{ 'X-Cache': 'MISS' }, 0], [{}, 0],
+  ];
+  let headers: Record<string, string> = {};
+  t.mock.method(globalThis, 'fetch', async (url: string) => url.endsWith('/robots.txt')
+    ? new Response('User-agent: *\nAllow: /', { headers: { Age: '100' } })
+    : new Response('offer', { headers }));
+  for (const [input, expected] of examples) {
+    headers = input;
+    const q = startProviderQuality();
+    await q.run(() => withRequestGuard(() => {}, () => providerFetch('https://guard-edge.invalid/price',
+      { ...options, rps: 100, burst: 20, checkRobots: true })));
+    assert.equal(q.snapshot().cacheHits, expected, JSON.stringify(input));
+  }
+});
+
+test('upstream reuse and cache restrictions cannot populate the shared response cache', async t => {
+  let headers: Record<string, string> = {};
+  let n = 0;
+  t.mock.method(globalThis, 'fetch', async () => new Response(String(++n), { headers }));
+  for (const header of [{ Age: '0' }, { 'Cache-Control': 'public, no-store' }, { 'Cache-Control': 'private' },
+    { 'Cache-Control': 'no-cache' }, { 'Cache-Control': 'max-age=0' }, { Vary: '*' }]) {
+    headers = header;
+    const url = 'https://guard-storage.invalid/' + n;
+    const read = () => providerFetch(url, { ...options, rps: 100 });
+    const first = await read();
+    const second = await read();
+    assert.notEqual(first.text, second.text);
+  }
+});
