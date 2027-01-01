@@ -37,6 +37,11 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFo
     }
     return index;
   };
+  app.get('/api/collection/health', async (_, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    try { return await ledger.measure(); }
+    catch { return reply.code(503).send({ error: 'Inventory measurement unavailable' }); }
+  });
   app.get('/api/collection/reference-coverage', async () => references().coverage);
   const positiveId = { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER };
   app.get<{ Params: { id: number }; Querystring: { observationId: number } }>('/api/inventory/:id/reference', {
