@@ -148,3 +148,16 @@ test('archive includes reference releases added after enrollment and excludes ra
   recover(store,dest);
   for (const path of groups) assert.equal(readFileSync(join(dest,'published',path),'utf8'),'public');
 });
+
+test('recovery carries US model data and attribution without locks, staging files or private settings', t => {
+  const { store, dest, save, input, root } = scenario(t);
+  const bundle = join(input, 'market/histories/data'), updates = join(root, 'updates/catalog/histories');
+  mkdirSync(bundle, { recursive: true });
+  mkdirSync(updates, { recursive: true });
+  for (const file of ['gpu.json', 'README.md', 'private.json']) writeFileSync(join(bundle, file), file);
+  for (const file of ['observations.json', '.catalog.sqlite', '.pending-id']) writeFileSync(join(updates, file), file);
+  assert.equal(save().files, 7);
+  recover(store, dest);
+  assert.deepEqual(readdirSync(join(dest, 'published/market/histories/data')).sort(), ['README.md', 'gpu.json']);
+  assert.deepEqual(readdirSync(join(dest, 'downloads/catalog/histories')), ['observations.json']);
+});

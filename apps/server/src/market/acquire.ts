@@ -1,15 +1,18 @@
 import { isAbsolute } from 'node:path';
 import { AutomaticMarket } from './automatic.js';
 import { loadCatalog } from './catalog/store.js';
-import { publicationFolder, refreshDaily, type Publisher } from './daily-refresh.js';
+import { publicationFolder, publicationPeer, refreshDaily, type Publisher } from './daily-refresh.js';
 import { dailyStatus } from './daily-state.js';
+import { refreshHistories } from './histories/refresh.js';
+import { historiesFolder, loadHistories } from './histories/store.js';
+import { identifierStatus, refreshSellerIds } from './storage/identifiers.js';
 import { directory, loadWeeks } from './refresh.mjs';
 import { scheduleStore, weeklyStatus } from './schedule.js';
 import { loadStorage } from './storage/store.js';
 
 // Selection is explicit even when a server in the same account uses auto flags.
 // Never infer approval for a new publication from an old scheduled command.
-const channels = ['catalog', 'storage', 'weekly'] as const;
+const channels = ['catalog', 'storage', 'identifiers', 'histories', 'weekly'] as const;
 type Channel = typeof channels[number];
 export interface Plan { action: 'status' | 'run' | 'watch'; sources: Channel[] }
 export function selection(args: string[]): Plan | undefined {
@@ -29,7 +32,7 @@ type Context = Required<Options>;
 
 function dailyCoverage(source: Publisher, root: string, now: number) {
   const folder = publicationFolder(source, root);
-  const schedule = dailyStatus(folder, now);
+  const schedule = dailyStatus(folder, now, publicationPeer(source, folder));
   if (source === 'catalog') {
     const { days, ignored, omitted } = loadCatalog(folder, now);
     return { schedule, unit: 'dated_catalog_asks', through: days[0]!.date, days: days.length,
@@ -41,6 +44,19 @@ function dailyCoverage(source: Publisher, root: string, now: number) {
 }
 
 function coverage(source: Channel, root: string, now: number) {
+  if (source === 'identifiers') {
+    const { day, eligible, resolved, distinct, conflicting, withheld, ready, due, collected, published, ...schedule } =
+      identifierStatus(root, now);
+    return { schedule, through: day, eligible, distinct, conflicting, withheld, ready, due, collected, published,
+      unit: 'seller_identified_rows', observations: resolved };
+  }
+  if (source === 'histories') {
+    const { date, observations, groups, discovery, duplicates, conflicts, missingMethod, raw, collected } =
+      loadHistories(root, now);
+    const schedule = dailyStatus(historiesFolder(root), now, publicationFolder('catalog', root));
+    return { schedule, through: date, unit: 'priced_group_days', observations, groups, raw,
+      discovery, duplicates, conflicts, missingMethod, collected };
+  }
   if (source !== 'weekly') return dailyCoverage(source, root, now);
   const { weeks, ignored, retention } = loadWeeks(root);
   let observations = 0;
@@ -80,7 +96,8 @@ async function weekly({ root, now, request, signal }: Context) {
 
 async function check(source: Channel, context: Context) {
   if (source === 'weekly') return weekly(context);
-  const result = await refreshDaily(source, context);
+  const result = source === 'identifiers' ? await refreshSellerIds(context)
+    : source === 'histories' ? await refreshHistories(context) : await refreshDaily(source, context);
   return !('added' in result) ? { status: 'deferred' } : { status: result.status, added: result.added };
 }
 
@@ -90,7 +107,14 @@ async function visit(source: Channel, action: Plan['action'], context: Context) 
     const local = coverage(source, root, now());
     if (action === 'status') return { source, status: 'local', ...local };
     if (signal.aborted) return { source, status: 'interrupted', ...local };
-    if (local.schedule.next > now()) return { source, status: 'deferred', ...local };
+    if ('ready' in local && !local.ready) {
+      return { source, status: 'deferred', reason: 'awaiting_storage_day', ...local };
+    }
+    if (local.schedule.next > now()) {
+      const reason = local.schedule.retryAfter ? 'publisher_cooldown'
+        : 'publisherBusyUntil' in local.schedule && local.schedule.publisherBusyUntil ? 'publisher_busy' : 'not_due';
+      return { source, status: 'deferred', reason, ...local };
+    }
     const outcome = await check(source, context);
     return { source, ...outcome, ...coverage(source, root, now()) };
   } catch {
@@ -106,11 +130,19 @@ async function visit(source: Channel, action: Plan['action'], context: Context) 
 export async function acquire(plan: Plan, options: Options = {}) {
   const { root = directory(), request = fetch, now = Date.now } = options;
   if (!isAbsolute(root) || /^[\\/]{2}/.test(root)) throw new Error('Require an absolute local archive path');
-  const deadline = AbortSignal.timeout(300_000);
+  const deadline = AbortSignal.timeout(480_000);
   const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
   const reports = [];
   for (const source of plan.sources) {
-    reports.push(await visit(source, plan.action, { root, request, now, signal }));
+    let requests = 0, responses2xx = 0;
+    const measured: typeof fetch = async (url, init) => {
+      requests++;
+      const response = await request(url, init);
+      if (response.ok) responses2xx++;
+      return response;
+    };
+    const report = await visit(source, plan.action, { root, request: measured, now, signal });
+    reports.push({ ...report, requests, responses2xx });
   }
   return { at: now(), action: plan.action, reports,
     ok: reports.every(row => row.status !== 'failed' && row.status !== 'interrupted') };
@@ -118,5 +150,6 @@ export async function acquire(plan: Plan, options: Options = {}) {
 
 export function wakeIn(reports: Awaited<ReturnType<typeof acquire>>['reports'], now: number) {
   // Avoid a hot loop on a corrupt archive, stale lease or local clock change.
-  return Math.max(60_000, Math.min(3_600_000, ...reports.map(r => (r.schedule?.next ?? now + 900_000) - now)));
+  return Math.max(60_000, Math.min(3_600_000, ...reports.map(r =>
+    'reason' in r && r.reason === 'awaiting_storage_day' ? 900_000 : (r.schedule?.next ?? now + 900_000) - now)));
 }
