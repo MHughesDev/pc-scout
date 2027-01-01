@@ -1,3 +1,4 @@
+import { registerDisplays } from './display-routes.js';
 import { canonicalGtin, type EnergyPage } from '@pc-scout/core';
 import type { FastifyInstance } from 'fastify';
 import { ids, loadSnapshots, type Dataset } from './snapshot.js';
@@ -66,6 +67,7 @@ export function referenceBook(releases = loadSnapshots()) {
 }
 
 export function registerEnergy(app: FastifyInstance) {
+  registerDisplays(app);
   let book: ReturnType<typeof referenceBook> | undefined;
   app.get<{ Querystring: Query }>('/api/specifications', {
     schema: { querystring: { type: 'object', additionalProperties: false, properties: {
