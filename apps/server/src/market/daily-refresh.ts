@@ -83,7 +83,7 @@ export async function runDaily<T extends { date: string; added: number }>(folder
     const result = await capture(read, now, guard);
     const state = cached ? 'cached' : 'checked';
     exclusive(folder, db => finishDay(db, token, now(), state, result.date, result.added));
-    return { status: state, ...result };
+    return { ...result, status: state } as const;
   } catch (error) {
     try { exclusive(folder, db => finishDay(db, token, now(), signal?.aborted ? 'interrupted' : 'failed')); }
     catch { /* An expired lease is reported as interrupted and cannot replace a newer result. */ }

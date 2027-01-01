@@ -60,7 +60,7 @@ export function parseStorage(bytes: Uint8Array, meta: Snapshot, now = Date.now()
   const dates = new Set<string>();
   const accepted = new Map<string, Evidence | null>();
   const seen = new Set<string>();
-  let duplicates = 0, inconsistent = 0, ambiguous = 0;
+  let duplicates = 0, inconsistent = 0, ambiguous = 0, latestCount = 0;
   for (const line of lines) {
     const [day, category, name, capacity, price, rate, unit, seller] = fields(line, 8) as string[] &
       [string, string, string, string, string, string, string, string];
@@ -72,6 +72,7 @@ export function parseStorage(bytes: Uint8Array, meta: Snapshot, now = Date.now()
     // Rounding ties in the publisher file occur in both directions.
     requireValid(2 * Math.abs(row.cents * (unit === 'TB' ? 1000 : 1) - row.unitCents * gb) <= gb, 'unit rate');
     dates.add(day);
+    if (day === meta.through) latestCount++;
     const key = JSON.stringify([day, category, name, gb, seller]);
     const exact = key + '/' + row.cents + '/' + row.unitCents;
     if (seen.has(exact)) { duplicates++; continue; }
@@ -85,7 +86,7 @@ export function parseStorage(bytes: Uint8Array, meta: Snapshot, now = Date.now()
   const rows = [...accepted.values()].filter((r): r is Evidence => r !== null);
   requireValid(rows.length && dates.has(meta.through) && dates.size ===
     1 + (Date.parse(meta.through) - Date.parse('2026-12-01')) / 86400000, 'missing days');
-  return { meta, rows, dates: [...dates].sort().reverse(), duplicates, inconsistent, ambiguous };
+  return { meta, rows, latestCount, dates: [...dates].sort().reverse(), duplicates, inconsistent, ambiguous };
 }
 
 export function bundledStorage() {
