@@ -1,16 +1,8 @@
+import { canonicalGtin } from '@pc-scout/core';
+export { canonicalGtin };
 import type { observation } from './observation.js';
 
 export type Snapshot = NonNullable<ReturnType<typeof observation>>['snapshot'];
-
-/** Validate GTIN-8, UPC-A, EAN-13 and GTIN-14. Keep leading zeros intact.
- * A passing check digit proves syntax only, never manufacturer ownership. */
-export function canonicalGtin(value: string): string | undefined {
-  const digits = value.replace(/[ -]/g, '');
-  if (!/^(?:\d{8}|\d{12,14})$/.test(digits) || /^(\d)\1+$/.test(digits)) return;
-  const padded = digits.padStart(14, '0');
-  const sum = [...padded].reduce((n, d, i) => n + Number(d) * (i % 2 === 0 ? 3 : 1), 0);
-  return sum % 10 === 0 ? padded : undefined;
-}
 
 function label(raw: unknown): string | undefined {
   if (typeof raw !== 'string') return;
@@ -20,7 +12,17 @@ function label(raw: unknown): string | undefined {
   return normalized;
 }
 
-export function identityOf(s: Snapshot) {
+/** Preserve punctuation, suffixes and revision letters. A seller SKU is
+ * scoped to a storefront. It cannot establish a global product identity. */
+export function manufacturerKey(brand: unknown, part: unknown) {
+  const maker = label(brand), mpn = label(part);
+  if (maker && mpn && mpn.length >= 3 && /\d/.test(mpn) && !/^(?:0+|DDR\d[- ]?\d+)$/.test(mpn)) {
+    return JSON.stringify(['mpn', maker, mpn]);
+  }
+}
+
+type IdentityEvidence = Pick<Snapshot, 'kind' | 'title' | 'region' | 'specs' | 'identifiers' | 'flags' | 'provenance'>;
+export function identityOf(s: IdentityEvidence) {
   const spec = s.specs;
   const ids = s.identifiers;
   const rawCodes = [ids?.gtin, ids?.upc, ids?.ean].filter((v) => v !== undefined);
@@ -31,12 +33,10 @@ export function identityOf(s: Snapshot) {
   const structuredMpn = spec.kind === 'part' && s.provenance?.mpn?.source === 'structured' ? label(spec.mpn) : undefined;
   const mpn = explicitMpn ?? structuredMpn;
   const ownBrand = s.provenance?.brand?.source === 'structured';
-  const reliableMpn = mpn && mpn.length >= 3 && /\d/.test(mpn) && !/^(?:0+|DDR\d[- ]?\d+)$/.test(mpn);
+  const partKey = ownBrand ? manufacturerKey(manufacturer, mpn) : undefined;
   const keys: string[] = [];
   if (gtin) keys.push('gtin:' + gtin);
-  // Preserve punctuation, suffixes and revision letters. A seller SKU is
-  // scoped to a storefront. It cannot establish a global product identity.
-  if (reliableMpn && manufacturer && ownBrand) keys.push(JSON.stringify(['mpn', manufacturer, mpn]));
+  if (partKey) keys.push(partKey);
 
   const model = label(spec.kind === 'part' ? spec.model : spec.modelLine);
   const attributes = spec.kind === 'part' ? spec.attributes : undefined;
