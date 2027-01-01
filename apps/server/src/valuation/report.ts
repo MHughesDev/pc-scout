@@ -29,7 +29,7 @@ function fallback(s: Snapshot, kind: PriceKind, money: Money, query: Comparison)
   return costs;
 }
 
-interface Point {
+export interface Point {
   id: string;
   offerId: number;
   observationId: number;
