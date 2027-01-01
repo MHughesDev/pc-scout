@@ -2,7 +2,7 @@ import type {
   Provider, ProviderDefinition, SearchContext, SearchQuery, ProviderResult, RawListing, ProviderProbe,
 } from '@pc-scout/core';
 import { countQuality, invalidLayout, rejectNormalization } from '../runtime/quality.js';
-import { knownCurrency, normalizeMany, offerCandidate } from '@pc-scout/core';
+import { knownCurrency, normalizeMany, offerCandidate, supportsListingFilters } from '@pc-scout/core';
 import { generateFixtureListings, simulateNetwork } from '../fixtures/generator.js';
 
 export type FixtureBehavior = 'normal' | 'slow' | 'flaky' | 'empty' | 'error' | 'needs_credentials';
@@ -86,8 +86,7 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
     definition,
     supports(query: SearchQuery): boolean {
       if (!definition.enabled || (scoutMode() === 'live' && providerReadiness({ definition }) !== 'ready')) return false;
-      if (query.listingTypes?.length && definition.listingTypes?.length &&
-          !definition.listingTypes.some(t => query.listingTypes!.includes(t))) return false;
+      if (!supportsListingFilters(definition, query)) return false;
       if (opts.supports && !opts.supports(query)) return false;
       const kind = query.mode === 'pc' ? 'pc' : 'part';
       if (!definition.kinds.includes(kind)) return false;

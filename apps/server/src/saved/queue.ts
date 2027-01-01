@@ -52,7 +52,7 @@ export class CollectionQueue {
       let query: SearchQuery;
       try {
         if (row.format !== 1) throw new Error();
-        query = validateQuery(JSON.parse(String(row.query)));
+        query = validateQuery(JSON.parse(String(row.query)), 'restore');
       } catch {
         // Invalid restored filters or a withdrawn adapter may never broaden collection.
         return disable();

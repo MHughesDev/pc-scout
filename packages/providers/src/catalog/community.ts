@@ -22,6 +22,7 @@ const HARDWARE_SUBS = [
 type Community = (typeof HARDWARE_SUBS)[number];
 type Post = Record<string, unknown>;
 
+const dealsCommunity = (s: Community) => /buildapcsales|bapcsalescanada/i.test(s.sub);
 const cash = /\b(?:paypal|cash|venmo|zelle|money|bank transfer|local cash|etransfer)\b/i;
 
 function communityListing(post: Post, community: Community): RawListing | undefined {
@@ -37,7 +38,7 @@ function communityListing(post: Post, community: Community): RawListing | undefi
   const path = '/r/' + community.sub + '/comments/' + post.id + '/';
   if (typeof post.permalink !== 'string' || !post.permalink.toLowerCase().startsWith(path.toLowerCase())
     || post.subreddit != null && String(post.subreddit).toLowerCase() !== community.sub.toLowerCase()) return rejectRow('invalid_link');
-  const deals = /buildapcsales|bapcsalescanada/i.test(community.sub);
+  const deals = dealsCommunity(community);
   const have = title.match(/\[h\]\s*(.+?)\s*\[w\]\s*(.+)$/i);
   if (have) {
     // A buyer offering cash in exchange for a GPU is not a GPU seller.
@@ -134,6 +135,7 @@ export const communityProviders = HARDWARE_SUBS.map((s) =>
   defineProvider({
     definition: {
       id: s.id, name: s.name, tier: 'T1', cost: 'free_quota', category: 'community',
+      listingTypes: [dealsCommunity(s) ? 'fixed' : 'classified'], unsupportedFilters: ['radiusKm', 'hasImages'],
       regions: [s.region], kinds: ['pc', 'part'], nativeFacets: ['q'], rateLimit,
       credentials: {
         configured: () => !!communityAccess(s),

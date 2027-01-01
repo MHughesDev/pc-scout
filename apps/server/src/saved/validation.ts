@@ -1,7 +1,7 @@
 import {
   CONDITIONS, CONDITION_GROUPS, FAULT_TYPES, MB_FORM_FACTORS, MEMORY_FORM_FACTORS, MEMORY_TYPES,
   OPERATING_SYSTEMS, PANEL_TYPES, PART_CATEGORIES, PC_INCLUDES, PSU_EFFICIENCY, PSU_MODULARITY,
-  SORT_MODES, STORAGE_FORM_FACTORS, STORAGE_MEDIA, SYSTEM_TYPES, knownCurrency, validAttributeFilters,
+  SORT_MODES, STORAGE_FORM_FACTORS, STORAGE_MEDIA, SYSTEM_TYPES, knownCurrency, validAttributeFilters, supportsListingFilters,
   type PartQuery, type PcQuery, type SearchQuery,
 } from '@pc-scout/core';
 import { defaultRegistry } from '@pc-scout/providers';
@@ -93,7 +93,7 @@ function invalid(): never {
 }
 
 /** Validate both writes and restored data. Never include user input in errors. */
-export function validateQuery(input: unknown): SearchQuery {
+export function validateQuery(input: unknown, context: 'save' | 'restore' = 'save'): SearchQuery {
   if (!input || typeof input !== 'object' || Array.isArray(input)) invalid();
   const fields = Object.fromEntries(Object.entries(input));
   const checks: Record<string, Check> = fields.mode === 'pc' ? pc : part;
@@ -114,7 +114,9 @@ export function validateQuery(input: unknown): SearchQuery {
     if (!d?.enabled || !d.hasLiveFetch || !['free_open', 'free_key', 'free_quota'].includes(d.cost)
       || d.credentials?.free === false || !d.kinds.includes(query.mode)
       || (query.mode === 'part' && query.category && d.categories?.length && !d.categories.includes(query.category))
-      || (query.listingTypes?.length && d.listingTypes?.length && !d.listingTypes.some(t => query.listingTypes!.includes(t)))
+      // Additional capability facts must not disable every source in an older schedule.
+      // The live planner still rejects incompatible providers before any request.
+      || (context === 'save' && !supportsListingFilters(d, query))
       || (query.regions?.length && !d.regions.includes('*') && !d.regions.some(r => query.regions!.includes(r)))) invalid();
   }
   return structuredClone(query);

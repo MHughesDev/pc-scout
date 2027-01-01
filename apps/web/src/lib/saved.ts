@@ -1,4 +1,4 @@
-import type { ProviderDefinition, SearchQuery } from '@pc-scout/core';
+import { supportsListingFilters, type ProviderDefinition, type SearchQuery } from '@pc-scout/core';
 import { DEFAULT_DRAFT, toSearchQuery, type DraftQuery } from './query.js';
 
 export interface Schedule {
@@ -22,15 +22,16 @@ export interface SavedPage {
   workerEnabled: boolean;
 }
 
-export type Source = Pick<ProviderDefinition, 'id' | 'name' | 'cost' | 'enabled' | 'hasLiveFetch' | 'kinds' | 'categories' | 'listingTypes'>
+export type Source = Pick<ProviderDefinition, 'id' | 'name' | 'cost' | 'enabled' | 'hasLiveFetch' | 'kinds' | 'categories' | 'listingTypes' | 'unsupportedFilters'>
   & { readiness: string; regions?: string[]; freeCredentials?: boolean };
 
 export function availableSources(sources: Source[], draft: DraftQuery): Source[] {
-  const { regions } = toSearchQuery(draft);
+  const query = toSearchQuery(draft);
+  const { regions } = query;
   return sources.filter(s => s.enabled && s.hasLiveFetch && ['free_open', 'free_key', 'free_quota'].includes(s.cost)
     && s.freeCredentials !== false && s.kinds.includes(draft.mode)
     && (!regions?.length || !s.regions || s.regions.includes('*') || s.regions.some(region => regions.includes(region)))
-    && (!draft.listingTypes.length || !s.listingTypes?.length || s.listingTypes.some(t => draft.listingTypes.includes(t)))
+    && supportsListingFilters(s, query)
     && (draft.mode !== 'part' || !draft.category || !s.categories?.length || s.categories.includes(draft.category)));
 }
 

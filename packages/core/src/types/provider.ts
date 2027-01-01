@@ -60,6 +60,8 @@ export interface ProviderDefinition {
   categories?: PartCategory[];
   /** Restriction for providers which cannot serve other listing formats. */
   listingTypes?: ListingType[];
+  /** Query constraints this adapter can never satisfy from its evidence. */
+  unsupportedFilters?: ('excludeLots' | 'endingWithinHours' | 'listedWithinHours' | 'radiusKm' | 'hasImages')[];
   nativeFacets: NativeFacet[];
   rateLimit: RateLimitConfig;
   credentials?: ProviderCredentialSpec;

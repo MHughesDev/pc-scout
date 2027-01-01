@@ -12,6 +12,7 @@ export const dealsProviders = DEAL_FEEDS.map((f) =>
   defineProvider({
     definition: {
       id: f.id, name: f.name, tier: 'T5', cost: 'free_open', category: 'deals',
+      listingTypes: ['fixed'], unsupportedFilters: ['radiusKm', 'hasImages'],
       regions: [f.region], kinds: ['pc', 'part'], nativeFacets: [],
       rateLimit: { rps: 1, burst: 2 }, notes: 'Published RSS feed.',
     },
