@@ -1,0 +1,81 @@
+import type { RawListing, SearchContext } from '@pc-scout/core';
+import { providerFetchJson } from '../runtime/http.js';
+import { collectPages } from '../runtime/pages.js';
+import { invalidLayout, rejectRow } from '../runtime/quality.js';
+import { decimal, offerId, stablePageKey } from './offer-fields.js';
+
+interface Page {
+  products: Array<Record<string, unknown>>;
+  currentPage?: number;
+  totalPages?: number;
+}
+
+function productUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return;
+  try {
+    const url = new URL(value);
+    if (!['www.bestbuy.com', 'bestbuy.com'].includes(url.hostname) || url.username || url.password
+        || url.port || url.pathname === '/' || [...url.searchParams.keys()].some(k => /token|key|secret/i.test(k))) return;
+    url.protocol = 'https:';
+    return url.href;
+  } catch { return; }
+}
+
+export async function collectBestBuy(ctx: SearchContext): Promise<RawListing[]> {
+  const key = process.env.BESTBUY_API_KEY?.trim();
+  if (!key) throw new Error('Missing Best Buy key');
+  const text = ctx.query.q?.trim() || (ctx.query.mode === 'part' && ctx.query.category?.replaceAll('_', ' ')) || 'computer';
+  const words = text.match(/[\p{L}\p{N}]+(?:[.-][\p{L}\p{N}]+)*/gu);
+  if (!words?.length || words.length > 24 || text.length > 240) return [];
+  const filter = words.map(word => 'search=' + encodeURIComponent(word)).join('&');
+  return collectPages(ctx, async (page, size) => {
+    const params = new URLSearchParams({
+      apiKey: key, format: 'json', pageSize: String(size), page: String(page), sort: 'sku.asc',
+      show: 'sku,upc,manufacturer,modelNumber,name,salePrice,regularPrice,image,url,condition,active,onlineAvailability,inStoreAvailability,freeShipping,shippingCost,homeDelivery',
+    });
+    const data = await providerFetchJson<Page>('https://api.bestbuy.com/v1/products(' + filter + '&active=true)?' + params, {
+      providerId: 'bestbuy', rps: 2, burst: 2, signal: ctx.signal, strictOrigin: true,
+    });
+    if (!Array.isArray(data?.products) ||
+        (data.currentPage !== undefined && data.currentPage !== page) ||
+        (data.totalPages !== undefined && (!Number.isSafeInteger(data.totalPages) || data.totalPages < 0))) {
+      invalidLayout('Invalid Best Buy page');
+    }
+    const items: RawListing[] = [];
+    for (const p of data.products) {
+      const sku = offerId(p?.sku);
+      const price = decimal(p?.salePrice);
+      const url = productUrl(p?.url);
+      if (!sku || !/^[1-9]\d*$/.test(sku)) { rejectRow('missing_id'); continue; }
+      if (!price) { rejectRow('missing_price'); continue; }
+      if (!url) { rejectRow('invalid_link'); continue; }
+      if (typeof p.name !== 'string' || !p.name.trim()) { rejectRow('parse_drift'); continue; }
+      const brand = typeof p.manufacturer === 'string' ? p.manufacturer : undefined;
+      const mpn = offerId(p.modelNumber);
+      const upc = offerId(p.upc);
+      const regular = decimal(p.regularPrice);
+      const offline = p.onlineAvailability === false;
+      const pickup = offline && p.inStoreAvailability === true;
+      const unavailable = p.active === false || (offline && p.inStoreAvailability === false);
+      // A store hint is not an inventory count or a shipping quote to an address.
+      const canShip = !offline && p.homeDelivery !== true && !unavailable && (!ctx.query.shipsTo || ctx.query.shipsTo === 'US');
+      items.push({
+        externalId: sku, url, title: p.name.trim(), currency: 'USD', price,
+        images: typeof p.image === 'string' ? [p.image] : [],
+        originalPrice: regular && regular > price ? regular : undefined,
+        condition: typeof p.condition === 'string' ? p.condition : undefined,
+        identifiers: { sku, upc, mpn }, structured: { brand, mpn },
+        freeShipping: canShip && p.freeShipping === true && p.shippingCost == null,
+        shippingCost: canShip ? decimal(p.shippingCost) : undefined,
+        availability: !unavailable && p.onlineAvailability === true ? 'active' : undefined,
+        quantity: unavailable ? 0 : undefined,
+        localPickupOnly: pickup || undefined,
+        seller: { name: 'Best Buy', type: 'retailer' },
+      });
+    }
+    return {
+      items, hasMore: data.totalPages !== undefined ? page < data.totalPages : data.products.length === size,
+      cursorKey: stablePageKey(data.products.map(p => p?.sku)),
+    };
+  });
+}
