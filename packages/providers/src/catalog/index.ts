@@ -3,6 +3,7 @@ import { marketplaceProviders } from './marketplaces.js';
 import { classifiedsProviders } from './classifieds.js';
 import { communityProviders } from './community.js';
 import { dealsProviders } from './deals.js';
+import { fileOnlyProviders, restrictedMarkets } from './secondary-sources.js';
 import { refurbProviders } from './refurb.js';
 import { retailerProviders } from './retailers.js';
 import { comparisonProviders } from './comparison.js';
@@ -15,6 +16,8 @@ export const ALL_PROVIDERS: Provider[] = [
   ...communityProviders,
   ...dealsProviders,
   ...refurbProviders,
+  ...fileOnlyProviders,
+  ...restrictedMarkets,
   ...retailerProviders,
   ...comparisonProviders,
   ...storefrontProviders,

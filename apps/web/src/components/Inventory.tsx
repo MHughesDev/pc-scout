@@ -3,7 +3,8 @@ import { CONDITION_LABELS, PART_CATEGORY_LABELS } from '@pc-scout/core';
 import { useInventory } from '../hooks/useInventory.js';
 import { changeLabel, observedAt, observedStatus, priceKind, readInventory, shippingLabel } from '../lib/inventory.js';
 import type { ObservedOffer, Summary } from '../lib/inventory.js';
-import { formatPrice, safeOutboundUrl } from '../lib/format.js';
+import { formatPrice, offerDetails, safeOutboundUrl } from '../lib/format.js';
+import { Valuation } from './Valuation.js';
 import { SourceQuality } from './SourceQuality.js';
 import './inventory.css';
 
@@ -20,7 +21,7 @@ function Totals({ refresh }: { refresh: number }) {
     <div className="inv-totals">
       <span><b>{summary.offers.toLocaleString()}</b> offers</span>
       <span><b>{summary.observations.toLocaleString()}</b> observations</span>
-      <span><b>{summary.runs.toLocaleString()}</b> live searches</span>
+      <span><b>{summary.runs.toLocaleString()}</b> collection runs</span>
     </div>
   ) : null;
 }
@@ -46,6 +47,10 @@ function Offer({ row }: { row: ObservedOffer }) {
       <div>
         <div className="inv-meta">{row.provider} · {condition} · {observedStatus(row)}</div>
         <h3>{href ? <a href={href} target="_blank" rel="noreferrer noopener">{d.title} ↗</a> : d.title}</h3>
+        <div className="inv-meta">{[offerDetails(d), d.sellerType !== 'unknown' && d.sellerType,
+          d.sellerRating != null && (d.sellerRating * 100).toFixed(1) + '% seller rating',
+          d.endsAt ? 'Listed end ' + observedAt(Date.parse(d.endsAt)) : d.endsOn && 'Closing date ' + d.endsOn + ' UTC · time unknown',
+        ].filter(Boolean).join(' · ')}</div>
         <div className="inv-meta">
           First seen {observedAt(row.firstSeenMs)} · Last seen {observedAt(row.lastSeenMs)}
           {row.lifecycle && <> · {row.lifecycle.region === '*' ? 'Default' : row.lifecycle.region} freshness window {row.lifecycle.windowMinutes} min</>}
@@ -86,7 +91,7 @@ function Timeline({ offer }: { offer: ObservedOffer }) {
       {rows.length > 0 && <div className="inv-scroll" tabIndex={0}>
         <table>
           <thead>
-            <tr><th>Observed</th><th>Format</th><th>Price</th><th>Change</th><th>With shipping</th><th>Auction details</th></tr>
+            <tr><th>Observed</th><th>Format</th><th>Price</th><th>Change</th><th>With shipping</th><th>Offer details</th></tr>
           </thead>
           <tbody>
             {rows.map((point, i) => {
@@ -94,14 +99,16 @@ function Timeline({ offer }: { offer: ObservedOffer }) {
               const delta = changeLabel(point, rows[i + 1]);
               return (
                 <tr key={point.observationId}>
-                  <td>{observedAt(point.observedMs)}</td>
+                  <td>{observedAt(point.observedMs)} · #{point.observationId}</td>
                   <td>{priceKind(item)}</td>
                   <td>{formatPrice(item.price)} {item.price.currency}</td>
                   <td>{delta ?? '—'}</td>
                   <td>{item.delivered ? formatPrice(item.delivered) : shippingLabel(item)}</td>
-                  <td>{item.listingType === 'auction'
-                    ? [item.bids != null ? item.bids + ' bids' : 'Bids unknown', item.buyItNow && 'Buy now ' + formatPrice(item.buyItNow)].filter(Boolean).join(' · ')
-                    : '—'}</td>
+                  <td>{[offerDetails(item),
+                    item.listingType === 'auction' && (item.bids != null ? item.bids + ' bids' : 'Bids unknown'),
+                    item.buyItNow && 'Buy now ' + formatPrice(item.buyItNow),
+                    item.endsAt ? observedAt(Date.parse(item.endsAt)) : item.endsOn && item.endsOn + ' UTC · time unknown',
+                  ].filter(Boolean).join(' · ') || '—'}</td>
                 </tr>
               );
             })}
@@ -111,6 +118,9 @@ function Timeline({ offer }: { offer: ObservedOffer }) {
       {result.page && !rows.length && <p>No observations remain for this offer.</p>}
       <PageControls result={result} />
       <p>Changes compare adjacent prices in the same currency and format. Shipping totals exclude fees and tax. Observations may come from cached responses.</p>
+      {offer.data.isLot || offer.data.flags?.includes('lot')
+        ? <p>Whole-lot price history is excluded from single-unit valuations.</p>
+        : <Valuation offer={offer} />}
     </section>
   );
 }
@@ -159,6 +169,9 @@ export function Inventory() {
       }}>
         <label>Title<input name="q" maxLength={120} type="search" placeholder="DDR5, gaming PC…" /></label>
         <label>Source ID<input name="provider" maxLength={100} placeholder="ebay-us" /></label>
+        <label>Format<select name="format"><option value="">All formats</option><option value="auction">Auction</option>
+          <option value="fixed">Fixed price</option><option value="classified">Classified</option>
+          <option value="best_offer">Best offer</option></select></label>
         <label>Category<select name="category"><option value="">All categories</option><Options labels={PART_CATEGORY_LABELS} /></select></label>
         <label>Condition<select name="condition"><option value="">Any condition</option><Options labels={CONDITION_LABELS} /></select></label>
         <label>Last observed<select name="days"><option value="">All time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label>

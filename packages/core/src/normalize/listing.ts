@@ -1,9 +1,11 @@
+import { offerTerms } from './offer-terms.js';
+import { detectFaults } from '../parse/specs.js';
 import { availabilitySignal } from '../lifecycle.js';
 import { parseCondition } from '../taxonomy/condition.js';
 import type { Condition } from '../taxonomy/condition.js';
 import type { ListingKind, PartCategory, SystemType } from '../taxonomy/categories.js';
 import type {
-  Image, Listing, ListingType, Location, Money, ProviderRef, Seller, Shipping, Specs,
+  Image, Listing, OfferTerms, ListingType, Location, Money, ProviderRef, Seller, Shipping, Specs,
 } from '../types/listing.js';
 import { cleanTitle } from '../parse/text.js';
 import { extractPcSpecs, extractPartSpecs } from '../parse/specs.js';
@@ -16,7 +18,7 @@ import { normalizeSeller } from './seller.js';
  * fields no listing can be useful without, so adapters stay small: give us
  * whatever the source returned and the normalizer fills in the rest.
  */
-export interface RawListing {
+export interface RawListing extends Omit<OfferTerms, 'lotSizeSource'> {
   externalId: string;
   url: string;
   title: string;
@@ -33,7 +35,7 @@ export interface RawListing {
   condition?: string;
   conditionId?: string | number;
   listingType?: ListingType;
-  auction?: { bids?: number; endsAt?: string; currentBid?: Money | number | string; buyItNow?: Money | number | string };
+  auction?: { bids?: number; reserveMet?: boolean; openingBid?: Money; endsAt?: string; currentBid?: Money | number | string; buyItNow?: Money | number | string };
   quantity?: number;
   availability?: Listing['availability'];
   seller?: Parameters<typeof normalizeSeller>[0];
@@ -118,7 +120,8 @@ export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listi
     shipsTo: raw.shipsTo,
   };
 
-  const evidence = resolveCondition(raw, opts, title);
+  const terms = offerTerms(raw, title, price.currency);
+  const evidence = resolveCondition(raw, opts, title) ?? parseCondition(terms.damageNotes) ?? undefined;
   const condition = evidence ?? 'used_good';
   const images: Image[] = normalizeImages(raw.images ?? []);
   const clean = cleanTitle(title);
@@ -129,6 +132,11 @@ export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listi
       : extractPartSpecs({ title, description: raw.description, structured: raw.structured, category: raw.category });
 
   const specs = extracted.specs as Specs;
+  if (terms.damageNotes && specs.kind === 'pc') {
+    specs.faults = [...new Set([...(specs.faults ?? []), ...detectFaults(terms.damageNotes)])];
+  }
+  if (terms.isLot && !extracted.flags.includes('lot')) extracted.flags.push('lot');
+  if (extracted.flags.includes('lot')) terms.isLot = true;
   const originalPrice = toMoney(raw.originalPrice, price.currency);
   const comparable = originalPrice && tryConvert(originalPrice, price.currency);
   const discountPct = listingType !== 'auction' && comparable && comparable.amount > price.amount
@@ -143,6 +151,7 @@ export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listi
   const target = opts.targetCurrency;
 
   const listing: Listing = {
+    ...terms,
     id: `${opts.provider.id}:${externalId}`,
     externalId,
     provider: opts.provider,
@@ -167,9 +176,11 @@ export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listi
     listingType,
     auction: listingType === 'auction' && raw.auction
       ? {
-          bids: raw.auction.bids,
+          bids: Number.isSafeInteger(raw.auction.bids) && raw.auction.bids! >= 0 ? raw.auction.bids : undefined,
+          reserveMet: typeof raw.auction.reserveMet === 'boolean' ? raw.auction.reserveMet : undefined,
           endsAt: toIso(raw.auction.endsAt),
           currentBid,
+          openingBid: toMoney(raw.auction.openingBid, price.currency),
           buyItNow,
         }
       : undefined,

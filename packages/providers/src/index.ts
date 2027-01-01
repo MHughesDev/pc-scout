@@ -14,6 +14,8 @@ export * from './transports/rest-json.js';
 export * from './fixtures/generator.js';
 export * from './catalog/define.js';
 export * from './catalog/index.js';
+export { secondarySources } from './catalog/secondary-sources.js';
+export { refurbTsv } from './transports/refurb-tsv.js';
 export { retailAccess, type RetailProfile } from './catalog/retail-access.js';
 export { retailProfiles } from './catalog/retail-profiles.js';
 export { retailProvider, retailProfile, retailSnapshot } from './catalog/retail.js';

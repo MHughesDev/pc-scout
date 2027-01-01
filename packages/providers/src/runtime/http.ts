@@ -89,7 +89,8 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
         res = await transportFetch(url, {
           method: opts.method ?? 'GET',
           body: opts.body,
-          redirect: opts.strictOrigin ? 'error' : undefined,
+          // Strict and authenticated requests must never forward credentials to a different URL.
+          redirect: cacheable ? undefined : 'error',
           headers: { 'User-Agent': DEFAULT_UA, Accept: 'application/json, text/html, */*', ...opts.headers },
           signal: controller.signal,
         });

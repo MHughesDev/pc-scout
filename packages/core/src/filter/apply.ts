@@ -1,4 +1,4 @@
-import { unavailableOffer } from '../lifecycle.js';
+import { endDayPassed, unavailableOffer } from '../lifecycle.js';
 import type { Listing } from '../types/listing.js';
 import type { CommonQuery, PartQuery, PcQuery, SearchQuery } from '../types/query.js';
 import { CONDITIONS, expandConditionGroups } from '../taxonomy/condition.js';
@@ -37,6 +37,7 @@ function passCommon(l: Listing, q: CommonQuery): boolean {
   if (l.listingType === 'wanted' && !q.listingTypes?.includes('wanted')) return false;
   if (q.listingTypes?.length && !q.listingTypes.includes(l.listingType)) return false;
   if (l.endsAt && !(Date.parse(l.endsAt) > Date.now())) return false;
+  if (!l.endsAt && l.endsOn && endDayPassed(l.endsOn)) return false;
   if (q.endingWithinHours !== undefined) {
     if (!l.endsAt || l.listingType !== 'auction') return false;
     if (Date.parse(l.endsAt) - Date.now() > q.endingWithinHours * 3_600_000) return false;
@@ -48,7 +49,7 @@ function passCommon(l: Listing, q: CommonQuery): boolean {
   }
   if (q.hasImages && l.images.length === 0) return false;
   if (q.excludeBundles && l.flags.includes('bundle')) return false;
-  if (q.excludeLots && l.flags.includes('lot')) return false;
+  if (q.excludeLots && (l.isLot || l.flags.includes('lot'))) return false;
   if (q.excludeMining && l.flags.includes('mining')) return false;
 
   if (q.sellerTypes?.length && !q.sellerTypes.includes(l.seller.type)) return false;

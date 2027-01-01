@@ -6,11 +6,22 @@ import type { RawListing } from '@pc-scout/core';
 import { ebayMarket } from './ebay.js';
 
 export const marketplaceProviders = [
-  ebayMarket('ebay-us', 'eBay (US)', 'US'),
-  ebayMarket('ebay-gb', 'eBay (UK)', 'GB'),
-  ebayMarket('ebay-de', 'eBay (Germany)', 'DE'),
-  ebayMarket('ebay-au', 'eBay (Australia)', 'AU'),
-  ebayMarket('ebay-ca', 'eBay (Canada)', 'CA'),
+  ebayMarket('ebay-us', 'eBay (US)', 'US', 'en-US'),
+  ebayMarket('ebay-gb', 'eBay (UK)', 'GB', 'en-GB'),
+  ebayMarket('ebay-de', 'eBay (Germany)', 'DE', 'de-DE'),
+  ebayMarket('ebay-au', 'eBay (Australia)', 'AU', 'en-AU'),
+  ebayMarket('ebay-ca', 'eBay (Canada)', 'CA', 'en-CA'),
+  ebayMarket('ebay-at', 'eBay (Austria)', 'AT', 'de-AT'),
+  ebayMarket('ebay-be', 'eBay (Belgium)', 'BE', 'nl-BE'),
+  ebayMarket('ebay-ch', 'eBay (Switzerland)', 'CH', 'de-CH'),
+  ebayMarket('ebay-es', 'eBay (Spain)', 'ES', 'es-ES'),
+  ebayMarket('ebay-fr', 'eBay (France)', 'FR', 'fr-FR'),
+  ebayMarket('ebay-hk', 'eBay (Hong Kong)', 'HK', 'zh-HK'),
+  ebayMarket('ebay-ie', 'eBay (Ireland)', 'IE', 'en-IE'),
+  ebayMarket('ebay-it', 'eBay (Italy)', 'IT', 'it-IT'),
+  ebayMarket('ebay-nl', 'eBay (Netherlands)', 'NL', 'nl-NL'),
+  ebayMarket('ebay-pl', 'eBay (Poland)', 'PL', 'pl-PL'),
+  ebayMarket('ebay-sg', 'eBay (Singapore)', 'SG', 'en-US'),
 
   defineProvider({
     definition: {
@@ -48,40 +59,8 @@ export const marketplaceProviders = [
 
   defineProvider({
     definition: {
-      id: 'offerup', name: 'OfferUp', tier: 'T2', cost: 'free_open', category: 'marketplace',
-      regions: ['US'], kinds: ['pc', 'part'], nativeFacets: ['q', 'priceMin', 'priceMax'],
-      rateLimit: { rps: 1.5, burst: 4 }, notes: 'Backend GraphQL used by the web client.',
-    },
-    fixtureCount: 45,
-  }),
-  defineProvider({
-    definition: {
-      id: 'mercari', name: 'Mercari', tier: 'T2', cost: 'free_open', category: 'marketplace',
-      regions: ['US', 'JP'], kinds: ['pc', 'part'], nativeFacets: ['q', 'priceMin', 'priceMax', 'conditions'],
-      rateLimit: { rps: 1.5, burst: 4 },
-    },
-    fixtureCount: 45,
-  }),
-  defineProvider({
-    definition: {
       id: 'bonanza', name: 'Bonanza', tier: 'T2', cost: 'free_open', category: 'marketplace',
       regions: ['US'], kinds: ['pc', 'part'], nativeFacets: ['q'], rateLimit: { rps: 1, burst: 3 },
-    },
-    fixtureCount: 25,
-  }),
-  defineProvider({
-    definition: {
-      id: 'swappa', name: 'Swappa', tier: 'T2', cost: 'free_open', category: 'marketplace',
-      regions: ['US'], kinds: ['pc', 'part'], nativeFacets: ['q'], rateLimit: { rps: 1, burst: 3 },
-      notes: 'Used-tech-specialist marketplace; strong for laptops and phones-adjacent gear.',
-    },
-    fixtureCount: 30,
-  }),
-  defineProvider({
-    definition: {
-      id: 'jawa', name: 'Jawa', tier: 'T2', cost: 'free_open', category: 'marketplace',
-      regions: ['US'], kinds: ['pc'], nativeFacets: ['q', 'priceMin', 'priceMax'], rateLimit: { rps: 1, burst: 3 },
-      notes: 'Gaming-PC-specific marketplace.',
     },
     fixtureCount: 25,
   }),

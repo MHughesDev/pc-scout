@@ -69,6 +69,7 @@ export function buildCohort(listings: Listing[]): Cohort {
 
 function comparableUsd(l: Listing): number | undefined {
   if (l.listingType !== 'fixed' || !l.totalPrice || l.conditionKnown === false ||
+      l.isLot || l.buyerPremium || l.buyerPremiumPercent || l.damageNotes ||
       l.flags.includes('bundle') || l.flags.includes('lot') || l.quantity === 0) return undefined;
   const usd = tryConvert(l.totalPrice, 'USD')?.amount;
   return usd !== undefined && usd > 0 ? usd : undefined;
@@ -149,7 +150,9 @@ export function sortListings(listings: Listing[], sort: SearchQuery['sort'] = 'r
     case 'total_price_asc': {
       const direction = sort === 'price_desc' ? -1 : 1;
       const prices = new Map(arr.map((l) => {
-        const cost = sort === 'total_price_asc' ? l.totalPrice : l.price;
+        // A bulk or fee-bearing price cannot win a unit-price comparison.
+        const cost = l.isLot || l.flags.includes('lot') || l.buyerPremium?.amount || l.buyerPremiumPercent
+          ? undefined : sort === 'total_price_asc' ? l.totalPrice : l.price;
         return [l, cost && tryConvert(cost, 'USD')?.amount] as const;
       }));
       return arr.sort((a, b) => {
@@ -162,10 +165,10 @@ export function sortListings(listings: Listing[], sort: SearchQuery['sort'] = 'r
     case 'newest': return arr.sort((a, b) => (b.postedAt ?? '').localeCompare(a.postedAt ?? ''));
     case 'ending_soonest':
       return arr.sort((a, b) => {
-        if (!a.endsAt && !b.endsAt) return 0;
-        if (!a.endsAt) return 1;
-        if (!b.endsAt) return -1;
-        return a.endsAt.localeCompare(b.endsAt);
+        const first = a.endsAt ?? (a.endsOn && a.endsOn + 'T24');
+        const second = b.endsAt ?? (b.endsOn && b.endsOn + 'T24');
+        if (!first) return second ? 1 : 0;
+        return second ? first.localeCompare(second) : -1;
       });
     case 'distance':
       return arr.sort((a, b) => (a.location?.distanceKm ?? Infinity) - (b.location?.distanceKm ?? Infinity));

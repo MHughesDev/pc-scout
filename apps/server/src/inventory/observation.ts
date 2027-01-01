@@ -1,4 +1,4 @@
-import { availabilitySignal } from '@pc-scout/core';
+import { availabilitySignal, publicTerm } from '@pc-scout/core';
 import type { Listing, Money } from '@pc-scout/core';
 
 function amount(value?: Money): Money | undefined {
@@ -23,7 +23,8 @@ function offerUrl(input: string): string | undefined {
         /^(?:attribute_(?:pa_)?)?(?:size|capacity|memory|color|colour|speed|storage|model|format|style)$/i.test(key)
           && /^[\p{L}\p{N} ._+-]{1,80}$/u.test(values[0]!)
       )) continue;
-      if (!/^(id|item|itemid|sku|pid|product_id|variant|var)$/i.test(key)) url.searchParams.delete(key);
+      if (key === 'auc' && /(^|\.)publicsurplus\.com$/.test(host) && /^\d+$/.test(url.searchParams.get(key) ?? '')) continue;
+      if (!/^(id|item|itemid|sku|pid|product_id|variant|var|color|size)$/i.test(key)) url.searchParams.delete(key);
     }
     return url.href.length > 2048 ? undefined : url.href;
   } catch {
@@ -52,6 +53,12 @@ export function observation(l: Listing) {
       condition: ('conditionKnown' in l && l.conditionKnown === false) ? undefined : l.condition,
       listingType: l.listingType, quantity: l.quantity,
       availability: availabilitySignal(l.availability),
+      isLot: l.isLot || l.flags.includes('lot') || undefined, lotSize: l.lotSize, lotSizeSource: l.lotSizeSource,
+      buyerPremium: amount(l.buyerPremium), buyerPremiumPercent: l.buyerPremiumPercent,
+      openingBid: amount(l.auction?.openingBid), reserveMet: l.auction?.reserveMet, endsOn: l.endsOn,
+      pickupAvailable: l.pickupAvailable, pickupTerms: publicTerm(l.pickupTerms),
+      damageNotes: publicTerm(l.damageNotes), warrantyTerms: publicTerm(l.warrantyTerms),
+      city: publicTerm(l.location?.city), subdivision: publicTerm(l.location?.region),
       price, originalPrice: amount(l.originalPrice), shipping, shippingCost: shipping === 'known' ? cost : undefined,
       delivered, bids: l.auction?.bids, currentBid: amount(l.auction?.currentBid),
       buyItNow: amount(l.auction?.buyItNow), endsAt: l.endsAt ?? l.auction?.endsAt,

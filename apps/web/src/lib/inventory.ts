@@ -1,5 +1,6 @@
-import type { Condition, LifecycleEvidence, ListingType, Money, OfferLifecycle, Specs } from '@pc-scout/core';
-import { formatPrice } from './format.js';
+import type { Condition, LifecycleEvidence, ListingType, OfferTerms, Money, OfferLifecycle, Specs } from '@pc-scout/core';
+import { endDayPassed } from '@pc-scout/core';
+import { formatPrice, lotLabel } from './format.js';
 
 export interface ObservedOffer {
   offerId: number;
@@ -10,7 +11,14 @@ export interface ObservedOffer {
   firstSeenMs: number;
   lastSeenMs: number;
   observedMs: number;
-  data: {
+  data: OfferTerms & {
+    reserveMet?: boolean;
+    openingBid?: Money;
+    city?: string;
+    subdivision?: string;
+    sellerType?: string;
+    sellerRating?: number;
+    flags?: string[];
     title: string;
     url: string;
     kind: 'pc' | 'part';
@@ -85,8 +93,10 @@ const evidenceLabels: Record<LifecycleEvidence, string> = {
 
 export function observedStatus(row: ObservedOffer, now = Date.now()): string {
   // The server assesses the observation against its own clock and collection provenance.
-  if (row.lifecycle) return evidenceLabels[row.lifecycle.evidence];
+  if (row.lifecycle?.evidence === 'elapsed_deadline') return evidenceLabels.elapsed_deadline;
+  if (!row.data.endsAt && row.data.endsOn && endDayPassed(row.data.endsOn, now)) return 'Past end date';
   if (row.data.endsAt && Date.parse(row.data.endsAt) <= now) return 'Past end time';
+  if (row.lifecycle) return evidenceLabels[row.lifecycle.evidence];
   if (row.data.quantity === 0) return 'Out of stock when seen';
   return now - row.observedMs >= 86_400_000 ? 'Over a day old' : 'Observed';
 }
@@ -99,8 +109,10 @@ export function shippingLabel(data: ObservedOffer['data']): string {
 }
 
 export function priceKind(data: ObservedOffer['data']): string {
-  if (data.listingType === 'auction') return data.currentBid ? 'Current bid' : 'Auction price';
-  return { fixed: 'Fixed price', best_offer: 'Best offer', classified: 'Classified', wanted: 'Wanted' }[data.listingType];
+  const kind = data.listingType === 'auction'
+    ? data.currentBid ? 'Current bid' : data.openingBid ? 'Opening bid' : 'Auction price'
+    : { fixed: 'Fixed price', best_offer: 'Best offer', classified: 'Classified', wanted: 'Wanted' }[data.listingType];
+  return [lotLabel(data), kind].filter(Boolean).join(' · ');
 }
 
 export function observedAt(ms: number): string {
@@ -113,6 +125,7 @@ export function observedAt(ms: number): string {
 export function changeLabel(current: ObservedOffer, previous?: ObservedOffer) {
   if (!previous || current.offerId !== previous.offerId) return;
   const a = current.data, b = previous.data;
+  if (lotLabel(a) || lotLabel(b)) return;
   if (a.price.currency !== b.price.currency || a.listingType !== b.listingType ||
       a.condition !== b.condition || priceKind(a) !== priceKind(b)) return;
   const diff = a.price.amount - b.price.amount;
