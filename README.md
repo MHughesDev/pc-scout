@@ -24,6 +24,8 @@ pnpm verify
 pnpm dev            # server on :8787, web on :5173
 ```
 
+Linux GitHub Actions also tests the built app in headless Chrome against a temporary fixture server. To run the same browser test locally, use `pnpm smoke:web` with Google Chrome installed. Set `PC_SCOUT_CHROME` to a Chrome executable path if it is outside PATH. The test uses its own temporary profile, in-memory database and bundled data. Ordinary local verification does not start a browser.
+
 Open http://localhost:5173. **Market** opens on real [US hardware price history](docs/MARKET.md) from [Pricify (pricify.ai)](https://pricify.ai), adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No API key is needed. The separate Search tab defaults to generated demo results and never writes demo observations. For live searches set `PC_SCOUT_MODE=live` in the server environment before starting. The [provider guide](docs/PROVIDERS.md) explains how to check configuration offline with `pnpm doctor` or probe a specific adapter in live mode.
 
 Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [inventory operations](docs/INVENTORY.md) for the HTTP API, backups and privacy. This server is intended for one trusted user on loopback. See [delivery and scale](docs/SCALE.md) for local authentication, resource limits, recovery tests and measured performance through one million synthetic observations.
@@ -37,6 +39,7 @@ Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [i
 - Open **Inventory** to inspect previous observations and compare an offer's original prices across searches.
 - Expand **Source quality** in Inventory to compare attempts that saved observations over time and see where rows dropped out. [Coverage and quality](docs/COVERAGE.md) defines the counters.
 - Use the [catalog guide](docs/CATALOG.md) to backfill older inventory, inspect product matches and reverse a mistaken association.
+- Preview and retain [licensed retailer files](docs/RETAIL_FILES.md) with the dedicated importer. Each dated snapshot remains distinct from live searches.
 - Review the [verification register](docs/SOURCE_VERIFICATION.md) before counting storefronts as operational.
 - Review [listing freshness](docs/LIFECYCLE.md) for what an availability label means. Use [offline maintenance](docs/MAINTENANCE.md) to back up, restore or trim the local history.
 

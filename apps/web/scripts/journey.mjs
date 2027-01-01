@@ -1,0 +1,66 @@
+/** Serialized into the disposable same-origin test page, with no application hooks. */
+export async function check() {
+  const frame = document.querySelector('iframe');
+  const one = selector => frame.contentDocument.querySelector(selector);
+  const all = selector => [...frame.contentDocument.querySelectorAll(selector)];
+  const until = async (description, read) => {
+    for (let i = 0; i < 140; i++) {
+      const value = read();
+      if (value) return value;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    throw Error(description + ' · ' + (one('[role="alert"]')?.textContent || 'missing expected content'));
+  };
+  const find = selector => until(selector, () => one(selector));
+  const tab = async name => (await until(name, () => all('.top-nav button').find(b => b.textContent === name))).click();
+  const setValue = (field, value) => {
+    const win = frame.contentWindow;
+    Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value').set.call(field, value);
+    field.dispatchEvent(new win.Event('input', { bubbles: true }));
+  };
+  const done = result => fetch(location.pathname, { method: 'POST', body: result });
+  try {
+    await find('.market-product');
+    setValue(await find('.market-controls input[type=search]'), 'CP2K16G60C36U5W');
+    await until('single dated RAM result', () => all('.market-product').length === 1 &&
+      one('.market-product').textContent.includes('$439.99'));
+    one('.market-product').click();
+    await until('daily prices', () => all('.market-week .market-days time').length >= 7);
+    await tab('Sources');
+    await find('.source-entry');
+    setValue(await find('.source-filters input'), 'gsa-auctions');
+    await until('GSA setup', () => all('.source-entry').length === 1 &&
+      one('.source-entry summary').textContent.includes('Check credentials'));
+    one('.source-entry summary').click();
+    await until('setting name', () => one('.source-entry[open]')?.textContent.includes('GSA_AUCTIONS_API_KEY'));
+    await tab('Inventory');
+    (await find('#surplus-history summary')).click();
+    await find('#surplus-history tbody tr');
+    await tab('Benchmarks');
+    await find('.bench-table tbody tr');
+    await tab('Search');
+    await find('.demo-banner');
+    (await find('.saved-launch')).click();
+    const form = await find('.saved-dialog[open] fieldset:enabled form.saved-form');
+    setValue(form.elements.namedItem('name'), 'Smoke test');
+    (await find('.saved-sources input')).click();
+    await until('ready to save', () => !form.querySelector('[type=submit]').disabled);
+    if (form.elements.namedItem('enabled').checked) throw Error('Scheduling unexpectedly enabled');
+    form.requestSubmit();
+    const saved = await find('.saved-dialog article');
+    if (!saved.textContent.includes('Smoke test') || !saved.textContent.includes('Paused')) throw Error('Unexpected schedule');
+    saved.querySelector('summary').click();
+    const enabled = await find('.saved-dialog article input[name=enabled]');
+    enabled.click();
+    enabled.form.requestSubmit();
+    await until('persist alert rule', () => saved.textContent.includes('Alert rules saved.'));
+    // Reopen the settings so the test checks a fresh server read.
+    saved.querySelector('summary').click();
+    await until('unmounted rules', () => !saved.querySelector('input[name=enabled]'));
+    saved.querySelector('summary').click();
+    if (!(await find('.saved-dialog article input[name=enabled]')).checked) throw Error('Rule lost on reload');
+    await done('passed');
+  } catch (error) {
+    await done(error.message);
+  }
+}

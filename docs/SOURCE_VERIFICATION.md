@@ -27,6 +27,8 @@ From the project root, with the workspace dependencies installed, inspect all re
 pnpm --filter @pc-scout/server exec tsx src/retail-check.ts
 ```
 
+To retain a dated merchant export, follow the [licensed file importer guide](RETAIL_FILES.md). The importer requires explicit comparison and history rights, rejects ambiguous snapshots and writes to an isolated import namespace.
+
 An operator with an authorized download can inspect normalized offers locally without live mode or a database. This POSIX example uses a local file. The summary omits the offers unless requested. Input is bounded to 8 MiB of UTF-8. The preview is limited to 500 offers. It cannot change any last-verified date or create a live inventory point.
 
 ```sh
