@@ -13,6 +13,22 @@ In fixture mode the doctor reports ready sources as `unprobed`. In live mode it 
 
 At PC-01, the 129 regional, city, community and storefront registrations include 51 with network code, 76 demo-only and two disabled. The 51 consist of five eBay markets, MercadoLibre Argentina, Best Buy, 20 Craigslist city feeds, nine Reddit communities, four deal feeds and eleven potential Shopify storefronts. These are code counts. Many endpoints are still unverified and some may refuse access or yield no usable rows.
 
+## Marketplace configuration and limits
+
+### eBay Browse
+
+Set `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` in the server environment using a production keyset with Browse access. The app requests its own application token on demand, reuses the grant across regions, refreshes before expiry and retries once on a 401. The legacy `EBAY_OAUTH_TOKEN` variable is no longer read. Authenticated response bodies bypass the shared page cache.
+
+The five adapters send separate US, GB, DE, AU and CA marketplace headers. Query terms and buying options are requested from Browse. The adapter reads at most five pages of 200 summaries per source within the caller's limit, using local offsets and deduplicating item IDs. On a later request error, it retains earlier rows. A single search cannot guarantee complete auction coverage.
+
+Auction rows keep an explicit current bid, bid count, deadline and buy-now price when supplied. For an item with both options the displayed offer uses the current bid when present. The adapter records the cheapest reported shipping option in the offer currency. An unavailable estimate stays unknown. This does not include any unquoted taxes, duties or other fees. A reported item location does not guarantee delivery to the searcher. A seller feedback score is not treated as a count of reviews.
+
+Official references for validation are the [Browse search API](https://developer.ebay.com/develop/api/buy), [buying option filters](https://developer.ebay.com/api-docs/buy/static/ref-buy-browse-filters.html) and [authorization guide](https://developer.ebay.com/develop/guides/sell/authorization). Production access, regional query behavior, shipping charges and listing completeness remain unverified. Offline tests use mocked summaries and grants only.
+
+### Community listings
+
+The adapters request a scoped keyword search when terms are available. They use explicit sale markers or deal forums and a single unambiguous price in the subject or body. They skip conflicting asks, budgets, closed sales, old prices and wanted posts. An unqualified dollar sign is interpreted only in a US or Canadian community. Unsupported currencies and formatting are omitted. Parsed offers link to the public post, without storing the post body or author identity. Check the original post for stock and terms. Availability, permissions and the accuracy of any particular community listing require separate verification.
+
 ## Research backlog
 
 The tables below are integration candidates and hypotheses, including prospective cost and access routes. Check current permissions, terms, endpoint behavior, normalization and evidence before marking coverage. The runtime registry and live probe results determine current availability.
@@ -21,7 +37,7 @@ The tables below are integration candidates and hypotheses, including prospectiv
 
 | Provider | Rung | Cost | Notes |
 |---|---|---|---|
-| eBay (US/GB/DE/AU/CA/FR/IT/ES) | T1 Browse API | `free_key` | Free dev account → OAuth client-credentials. Best single source: condition IDs incl. *For parts or not working*, item aspects, seller ratings, auctions. One adapter × 9 marketplace IDs. |
+| eBay (US/GB/DE/AU/CA/FR/IT/ES) | T1 Browse API | `free_key` | Five registered regions use Browse, with other regions pending. Production keyset and permissions required. |
 | eBay Feed API | T0 bulk | `free_key` | Hourly/daily item feeds per category — poll once, serve locally. The "data warehouse" path. |
 | MercadoLibre (AR/MX/BR/CL/CO) | T1 public REST | `free_open` | `api.mercadolibre.com/sites/{site}/search` — open, generous, structured. |
 | AliExpress | T1 affiliate API | `free_key` | Open Platform app; free. |
@@ -58,7 +74,7 @@ The tables below are integration candidates and hypotheses, including prospectiv
 
 | Provider | Rung | Cost | Notes |
 |---|---|---|---|
-| **Reddit** — r/hardwareswap, r/buildapcsales, r/hardwareswapuk, r/bapcsalescanada, r/hardwareswapeu, r/homelabsales, r/mousemarket, r/monitorsales, r/AVexchange | T1 JSON / OAuth app | `free_open` (`.json`) / `free_key` (OAuth, higher limits) | One adapter × 9+ subs. Flair carries condition, titles carry `[USA-CA] [H] 3080 [W] PayPal`. Parsed into structured listings. |
+| **Reddit** — r/hardwareswap, r/buildapcsales, r/hardwareswapuk, r/bapcsalescanada, r/hardwareswapeu, r/homelabsales, r/mousemarket, r/monitorsales, r/AVexchange | T1 JSON / OAuth app | `free_open` (`.json`) / `free_key` (OAuth, higher limits) | One adapter × 9+ subs. Flair carries condition, titles carry `[USA-CA] [H] 3080 [W] PayPal`. Only unambiguous asks qualify. |
 | Hardware Forums FS sections (Overclock.net, LTT, Anandtech FS) | T5 RSS / T7 | `free_open` | |
 | eBay-adjacent Discord/FB groups | — | — | Not attempted; policy. |
 
