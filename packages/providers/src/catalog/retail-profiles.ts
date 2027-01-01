@@ -10,6 +10,7 @@ function profiles(entries: Entry[], routes: RetailRoute[], region = 'US', curren
 
 const direct: RetailRoute[] = ['merchant', 'sitemap', 'shopify', 'woo'];
 export const retailProfiles: RetailProfile[] = [
+  ...profiles([['littlebird-au', 'Little Bird Electronics', 'littlebirdelectronics.com.au']], ['api'], 'AU', 'AUD'),
   ...profiles([['bestbuy', 'Best Buy', 'www.bestbuy.com']], ['api']),
   ...profiles([['woot', 'Woot', 'www.woot.com']], ['api'], 'US', 'USD', 'deals'),
   ...profiles([
