@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { hardwareFacets } from '@pc-scout/core';
 import type { AttributeFilter, AttributeFilters, FacetField, NumericBounds, PartCategory } from '@pc-scout/core';
-import './hardware.css';
 
 function Control({ field, value, set }: {
   field: FacetField; value?: AttributeFilter; set: (next?: AttributeFilter) => void;

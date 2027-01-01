@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { assessListingCompatibility, compatibilityTargets, hardwareFacets, PART_CATEGORY_LABELS } from '@pc-scout/core';
 import type { CompatibilityField, CompatibilityReport, Listing, PartCategory } from '@pc-scout/core';
 
