@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { SearchContext } from '@pc-scout/core';
 import { bidProwlPage } from '../src/transports/bidprowl.js';
+import { globalCache } from '../src/runtime/cache.js';
 import { startProviderQuality } from '../src/runtime/quality.js';
 import { bucketFor } from '../src/runtime/rate-limiter.js';
 import { withRequestGuard } from '../src/runtime/request-guard.js';
@@ -16,6 +17,7 @@ const result = (data: unknown) => ({
 });
 
 test('one bounded, uncached, read-only BidProwl request accepts JSON and SSE, including progress', async t => {
+  t.mock.method(globalCache, 'get', () => 'User-agent: *\nAllow: /');
   t.mock.method(bucketFor('bidprowl.com', 1), 'acquire', async () => {});
   const page = result({ page: 1, total: 7, listings: [{ title: 'Test laptop' }] });
   let calls = 0;
@@ -53,6 +55,7 @@ test('one bounded, uncached, read-only BidProwl request accepts JSON and SSE, in
 });
 
 test('BidProwl rejects blank or unsafe queries before a request and fails closed on RPC and page drift', async t => {
+  t.mock.method(globalCache, 'get', () => 'User-agent: *\nAllow: /');
   t.mock.method(bucketFor('bidprowl.com', 1), 'acquire', async () => {});
   const empty = result({ page: 1, total: 0, listings: [] });
   let reply: unknown = empty;
@@ -68,4 +71,16 @@ test('BidProwl rejects blank or unsafe queries before a request and fails closed
     await assert.rejects(bidProwlPage({ ...ctx, limit: 1 }), /^(Error: )?(Invalid BidProwl|BidProwl search failed)/);
   }
   assert.equal(mock.mock.callCount(), 8);
+});
+
+test('BidProwl transport checks the exact MCP path before any POST and fails closed on missing policy', async t => {
+  t.mock.method(bucketFor('bidprowl.com', 1), 'acquire', async () => {});
+  t.mock.method(globalCache, 'get', () => undefined);
+  const requests: string[] = [];
+  let policy = new Response('User-agent: *\nAllow: /api/v1/openapi.json\nDisallow: /api/');
+  t.mock.method(globalThis, 'fetch', async (url: string) => { requests.push(url); return policy; });
+  await assert.rejects(bidProwlPage(ctx), /disallowed by robots/);
+  policy = new Response(null, { status: 404 });
+  await assert.rejects(bidProwlPage(ctx), /disallowed by robots/);
+  assert.deepEqual(requests, Array(2).fill('https://bidprowl.com/robots.txt'));
 });

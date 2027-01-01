@@ -25,7 +25,12 @@ const row = {
   image_url: 'private', source_url: 'private', description: 'private', zip: 'private',
 };
 
+// Exercise parser and recovery with a simulated permission and synthetic wire
+// responses only. Production registration stays disabled.
 function mock(t: TestContext, listings: unknown[]) {
+  const wasEnabled = bidProwl.definition.enabled;
+  bidProwl.definition.enabled = true;
+  t.after(() => { bidProwl.definition.enabled = wasEnabled; });
   const old = { ...process.env };
   t.after(() => {
     for (const key of ['PC_SCOUT_MODE', 'PC_SCOUT_SCHEDULED']) {
@@ -35,11 +40,29 @@ function mock(t: TestContext, listings: unknown[]) {
   });
   process.env.PC_SCOUT_MODE = 'live';
   t.mock.method(bucketFor('bidprowl.com', 1), 'acquire', async () => {});
-  return t.mock.method(globalThis, 'fetch', async () => Response.json({
+  const posts = t.mock.fn();
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    if (url === 'https://bidprowl.com/robots.txt') return new Response('User-agent: *\nAllow: /');
+    posts();
+    return Response.json({
     jsonrpc: '2.0', id: 1,
     result: { content: [{ type: 'text', text: JSON.stringify({ total: listings.length, page: 1, listings }) }] },
-  }));
+    });
+  });
+  return posts;
 }
+
+test('the BidProwl access hold blocks new watches, live and doctor requests but allows restoring old scopes', async t => {
+  const network = t.mock.method(globalThis, 'fetch', async () => assert.fail('Disabled source contacted'));
+  assert.equal(providerInfo(bidProwl).readiness, 'disabled');
+  assert.match(providerInfo(bidProwl).disabledReason!, /robots/);
+  assert.equal(bidProwl.supports(query), false);
+  assert.throws(() => validateQuery(query));
+  assert.deepEqual(validateQuery(query, 'restore'), query);
+  assert.equal((await runSearch({ query, onEvent() {} })).providersPlanned, 0);
+  assert.equal((await bidProwl.probe!(AbortSignal.timeout(1000))).state, 'disabled');
+  assert.equal(network.mock.callCount(), 0);
+});
 
 test('BidProwl explicitly scopes the live planner, schedule and targeted doctor probe', async t => {
   const network = mock(t, [row]);

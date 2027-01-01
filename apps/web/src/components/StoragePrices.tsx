@@ -12,7 +12,10 @@ interface Result {
     dates: string[]; sellers: string[]; categories: string[]; capacities: number[]; observations: number;
     through: string; duplicates: number; ambiguous: number; inconsistent: number;
   };
+  identifiers?: { checked: string; matched: number; identified: number; distinct: number; conflicting: number };
+  identifierWarning: boolean;
   items: {
+    identifier?: { token: string; shared: boolean };
     name: string; gb: number; seller: string; cents: number; unit: string; unitCents: number;
     category: string; history: { date: string; cents: number }[]; moreHistory: number;
   }[];
@@ -45,7 +48,7 @@ export function StoragePrices() {
       Current stock is unknown.</p>
     {data?.unavailable && <p role="alert">Could not read the updated archive. Showing previously loaded or bundled prices.</p>}
     <section className="market-controls catalog-controls" aria-label="Storage filters">
-      <label>Title contains<input type="search" maxLength={120} placeholder="DDR5 2x16GB, SN850X…" value={filters.q}
+      <label>Title or exact seller ID<input type="search" maxLength={120} placeholder="DDR5 2x16GB, SN850X…" value={filters.q}
         onChange={e => change('q', e.target.value)} /></label>
       <label>Category<select value={filters.category} onChange={e => change('category', e.target.value)}>
         <option value="">All types</option>
@@ -67,6 +70,11 @@ export function StoragePrices() {
     </section>
     {status}
     {data && <>
+      {data.identifierWarning && <p role="alert">Seller item identifiers could not be verified for this date.</p>}
+      {data.identifiers && <p>On this day, {data.identifiers.identified} of {data.identifiers.matched} accepted prices have
+        a seller item ID ({data.identifiers.distinct} distinct IDs within sellers). 1TB.us checked these prices at {' '}
+        <time dateTime={data.identifiers.checked}>{new Date(data.identifiers.checked).toLocaleString()}</time>.
+        {data.identifiers.conflicting > 0 && <> Withheld {data.identifiers.conflicting} conflicting IDs.</>}</p>}
       <div className="market-caption" role="status">
         <span>{data.total} asks on {dateLabel(data.date)}</span>
         <span>RAM per GB · Storage per decimal TB</span>
@@ -76,6 +84,8 @@ export function StoragePrices() {
         className="catalog-product">
         <div><small>{row.seller} · {labels[row.category]} · {row.gb} GB</small>
           <h2>{row.name}</h2>
+          {row.identifier && <p>{row.seller} item ID · {row.identifier.token}
+            {row.identifier.shared && ' · This seller ID appears under more than one title.'}</p>}
           <details><summary>Same seller and title · {row.history.length} dates</summary>
             <ol>{row.history.map(d => <li key={d.date}>
               <time dateTime={d.date}>{dateLabel(d.date)}</time><span>{price(d.cents)}</span>

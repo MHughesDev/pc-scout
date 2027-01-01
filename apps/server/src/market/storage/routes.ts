@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { archiveVersion } from '../refresh.mjs';
 import { categories, page, type Evidence } from './release.js';
+import { identifiers } from './identifiers.js';
 import { loadStorage, storageFolder } from './store.js';
 
 type Query = { category?: string; seller?: string; q?: string; date?: string; gb?: number; offset?: number };
@@ -29,17 +30,21 @@ function index(folder: string | null) {
     const date = query.date ?? meta.through;
     const terms = fold(query.q ?? '').split(/\s+/).filter(Boolean);
     if (!stats.dates.includes(date)) return;
-    const matches = (days.get(date) ?? []).filter(row =>
+    const samples = days.get(date) ?? [];
+    let scoped: ReturnType<typeof identifiers>, identifierWarning = false;
+    try { scoped = identifiers(folder, date, samples); }
+    catch { identifierWarning = true; }
+    const matches = samples.filter(row =>
       (!query.category || query.category === row.category) && (!query.seller || query.seller === row.seller) &&
-      (!query.gb || query.gb === row.gb) && terms.every(t => fold(row.name).includes(t))
+      (!query.gb || query.gb === row.gb) && terms.every(t => fold(row.name).includes(t) || scoped?.byRow.get(row)?.token.toLowerCase() === t)
     ).sort((a, b) => a.cents - b.cents || a.name.localeCompare(b.name) || a.seller.localeCompare(b.seller));
     const offset = query.offset ?? 0;
     const items = matches.slice(offset, offset + 25).map(row => {
       const prior = series.get(key(row))!.filter(r => r.date <= date);
-      return { ...row, moreHistory: Math.max(0, prior.length - 90),
+      return { ...row, identifier: scoped?.byRow.get(row), moreHistory: Math.max(0, prior.length - 90),
         history: prior.slice(0, 90).map(({ date, cents }) => ({ date, cents })) };
     });
-    return { coverage, date, items, total: matches.length };
+    return { coverage, date, items, total: matches.length, identifiers: scoped?.coverage, identifierWarning };
   };
 }
 
