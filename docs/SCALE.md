@@ -90,3 +90,30 @@ This release supports one trusted user per local installation. On a shared works
 Back up before upgrading. Follow the [maintenance procedure](MAINTENANCE.md) with writers stopped, private absolute paths and unused backup and restore destinations. Restore into a separate file and open it in fixture mode with scheduled collection disabled. Confirm offer counts, a timeline, a product decision, provider counts and saved-search settings before switching paths. Retain the original until validation succeeds. Never copy or replace an active SQLite file or mix it with sidecars from a different copy.
 
 The offline suite covers a v1 upgrade, rollback during the v6-to-v7 title backfill, backup and restore of a v6 file, upgrade on reopen, a child process exiting during uncommitted WAL writes, contention between connections, a reader's stable snapshot, and idempotent retry. For a busy writer, release the competing transaction and retry the same run ID. A failed interactive write is reported to the session and counted by health checks. There is no durable retry queue for uncommitted interactive results. Scheduled work uses its own leases and checkpoints.
+
+## PC-55 · ordered title filtering and concurrent reads
+
+The v10 migration replaces the time-order index with `offers_seen(last_ms DESC, id DESC, title_lower)`. SQLite can discard nonmatching titles directly from the ordered index before looking up the offer or joining observations. A cursor can still seek to a time and ID. A substring miss scans the whole relevant index. It remains linear in current listings. History and provider-specific indexes are unchanged. The upgrade needs temporary space for the replacement and journal. Run the documented backup first.
+
+Run from the server directory on a disposable machine with at least 2 GiB free in its temporary directory.
+
+```sh
+PC_SCOUT_BENCH_HEALTH=1 PC_SCOUT_BENCH_COMPARE=1 PC_SCOUT_BENCH_WINDOW=1 node --import tsx bench/scale.ts 1000000
+```
+
+January 1, 2027 on Linux x64, Node 24.24.0, shared runner and temporary memory-backed filesystem. Every size starts with a new SQLite database, one current listing per ten observations and 500 rows per transaction. The health exercise includes both write time and observation time. The paired probe changes only the index on identical data, in the same process, with 21 timed reads after warmup per variant. Milliseconds below show median / nearest-rank P95.
+
+| Observations | Old title miss | New title miss | Old page 2 | New page 2 | Index rebuild ms | Full health ms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10,000 | 0.225 / 0.433 | 0.268 / 0.637 | 0.586 / 1.055 | 0.520 / 1.130 | 1.06 | 292 |
+| 100,000 | 3.192 / 4.182 | 1.529 / 1.622 | 0.637 / 0.705 | 0.546 / 0.610 | 5.76 | 1,431 |
+| 1,000,000 | 33.150 / 45.376 | 16.402 / 17.019 | 0.659 / 0.726 | 0.655 / 0.735 | 60.89 | 4,557 |
+
+The small title test regressed. In the initial million-row run before the paired probe, the same v10 search measured 18.989 / 56.717 ms. Host load, cache and index layout matter. The paired result alone does not predict production tail latency. The v10 migration regression also exercises literal percent signs and underscores, tied timestamps, source filters, restored files, foreign keys and an indexed cursor.
+
+| Independent million-row write runs | Bytes | Peak write RSS bytes | Rows/s | Batch ms p50 / p95 |
+| --- | ---: | ---: | ---: | ---: |
+| PC-52, schema 9 | 1,167,548,416 | 284,704,768 | 15,038 | 25.674 / 69.511 |
+| PC-55, schema 10 | 1,176,211,456 | 330,342,400 | 17,894 | 22.484 / 46.134 |
+
+The additional 8,663,040 bytes are about 87 bytes per current listing in this corpus. Wall-clock throughput varied under concurrent builds. No write-speed improvement is inferred. At one million observations the reopened ledger verified 100,000 listings, 10 observations on the sampled timeline and zero verified stock. A separate WAL reader retained its original snapshot during a 26.12 ms write, then counted 1,000,500 observations in its next transaction. The 500 extra rows exist only for the concurrency check. All temporary databases were removed. The run did not test ten million listings, a hundred million observations, cross-machine writers or disk durability under power loss.

@@ -190,6 +190,8 @@ test('upgrade from inventory v1 preserves histories and supports small replay-sa
         DROP TABLE scheduled_requests;
         DROP TABLE saved_sources;
         DROP TABLE saved_searches;
+        DROP INDEX offers_seen;
+        CREATE INDEX offers_seen ON offers(last_ms DESC, id DESC);
         ALTER TABLE offers DROP COLUMN title_lower;
         DROP INDEX offers_latest;
         DROP INDEX history_expiry;

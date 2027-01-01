@@ -21,6 +21,7 @@ const tablesByVersion = [
   [], // offers_latest and the current title projection add no tables.
   ['alert_rules', 'alert_watch', 'alert_events'],
   ['seller_scopes', 'http_outcomes', 'collection_events', 'daily_storage'],
+  [], // Current title index uses existing columns.
 ];
 
 function inspect(db: DatabaseSync): InventorySnapshot {
