@@ -1,0 +1,4274 @@
+	10b2  82573V PRO/1000 PM Network Connection
+	10b3  82573E PRO/1000 PM Network Connection
+	10b4  82573L PRO/1000 PL Network Connection
+	10b5  82546GB Gigabit Ethernet Controller (Copper)
+		103c 3109  NC340T PCI-X Quad-port Gigabit Server Adapter
+		8086 1099  PRO/1000 GT Quad Port Server Adapter
+		8086 1199  PRO/1000 GT Quad Port Server Adapter
+	10b6  82598 10GbE PCI-Express Ethernet Controller
+	10b9  82572EI Gigabit Ethernet Controller (Copper)
+		103c 704a  110T PCIe Gigabit Server Adapter
+		8086 1083  PRO/1000 PT Desktop Adapter
+		8086 1093  PRO/1000 PT Desktop Adapter
+	10ba  80003ES2LAN Gigabit Ethernet Controller (Copper)
+	10bb  80003ES2LAN Gigabit Ethernet Controller (Serdes)
+	10bc  82571EB/82571GB Gigabit Ethernet Controller (Copper)
+		1014 0368  4-Port 10/100/1000 Base-TX PCI Express Adapter for POWER
+		103c 704b  NC364T PCI Express Quad Port Gigabit Server Adapter
+
+		108e 11bc  Quad Port Adapter
+		8086 10bc  PRO/1000 PT Quad Port LP Server Adapter
+		8086 11bc  PRO/1000 PT Quad Port LP Server Adapter (Kirkwood Low Profile)
+	10bd  82566DM-2 Gigabit Network Connection
+		1028 0211  OptiPlex 755
+	10bf  82567LF Gigabit Network Connection
+	10c0  82562V-2 10/100 Network Connection
+		1028 020d  Inspiron 530
+	10c2  82562G-2 10/100 Network Connection
+	10c3  82562GT-2 10/100 Network Connection
+	10c4  82562GT 10/100 Network Connection
+	10c5  82562G 10/100 Network Connection
+	10c6  82598EB 10-Gigabit AF Dual Port Network Connection
+		8086 a05f  10-Gigabit XF SR Dual Port Server Adapter
+		8086 a15f  10-Gigabit XF SR Dual Port Server Adapter
+	10c7  82598EB 10-Gigabit AF Network Connection
+		1014 037f  10-Gigabit XF SR Server Adapter
+		1014 0380  10-Gigabit XF LR Server Adapter
+		8086 a05f  10-Gigabit XF SR Server Adapter
+		8086 a15f  10-Gigabit XF SR Server Adapter
+		8086 a16f  10-Gigabit XF SR Server Adapter
+	10c8  82598EB 10-Gigabit AT Network Connection
+		8086 a10c  10-Gigabit AT Server Adapter
+		8086 a11c  10-Gigabit AT Server Adapter
+		8086 a12c  10-Gigabit AT Server Adapter
+	10c9  82576 Gigabit Network Connection
+		103c 31ef  NC362i Integrated Dual port Gigabit Server Adapter
+		103c 323f  NC362i Integrated Dual port Gigabit Server Adapter
+		10a9 8028  UV-BaseIO dual-port GbE
+		13a3 0037  DS4100 Secure Multi-Gigabit Server Adapter with Compression
+		15d9 a811  H8DGU
+		4c52 9212  LREC9212PT Dual-port 10Gb Ethernet Network Adapter
+		8086 a01c  Gigabit ET Dual Port Server Adapter
+		8086 a03c  Gigabit ET Dual Port Server Adapter
+		8086 a04c  Gigabit ET Dual Port Server Adapter
+	10ca  82576 Virtual Function
+	10cb  82567V Gigabit Network Connection
+	10cc  82567LM-2 Gigabit Network Connection
+	10cd  82567LF-2 Gigabit Network Connection
+	10ce  82567V-2 Gigabit Network Connection
+	10d3  82574L Gigabit Network Connection
+		103c 1785  NC112i 1-port Ethernet Server Adapter
+		103c 3250  NC112T PCI Express single Port Gigabit Server Adapter
+		1043 8369  Motherboard
+		1093 76e9  PCIe-8233 Ethernet Adapter
+		10a9 8029  Prism XL Single Port Gigabit Ethernet
+		15d9 0605  X8SIL
+		15d9 060a  X7SPA-H/X7SPA-HF Motherboard
+		15d9 060d  C7SIM-Q Motherboard
+		4c52 2201  LRES2201PT Single-port 1Gb Ethernet Network Adapter
+		8086 0001  Gigabit CT2 Desktop Adapter
+		8086 3578  Server Board S1200BTLR
+		8086 357a  Server Board S1200BTS
+		8086 a01f  Gigabit CT Desktop Adapter
+		e4bf 50c1  PC1-GROOVE
+		e4bf 50c2  PC2-LIMBO
+	10d4  Matrox Concord GE (customized Intel 82574)
+	10d5  82571PT Gigabit PT Quad Port Server ExpressModule
+	10d6  82575GB Gigabit Network Connection
+		8086 10d6  Gigabit VT Quad Port Server Adapter
+		8086 145a  Gigabit VT Quad Port Server Adapter
+		8086 147a  Gigabit VT Quad Port Server Adapter
+	10d8  82599EB 10 Gigabit Unprogrammed
+	10d9  82571EB Dual Port Gigabit Mezzanine Adapter
+		103c 1716  NC360m Dual Port 1GbE BL-c Adapter
+	10da  82571EB Quad Port Gigabit Mezzanine Adapter
+		103c 1717  NC364m Quad Port 1GbE BL-c Adapter
+	10db  82598EB 10-Gigabit Dual Port Network Connection
+	10dd  82598EB 10-Gigabit AT CX4 Network Connection
+	10de  82567LM-3 Gigabit Network Connection
+	10df  82567LF-3 Gigabit Network Connection
+	10e1  82598EB 10-Gigabit AF Dual Port Network Connection
+		8086 a15f  10-Gigabit SR Dual Port Express Module
+	10e2  82575GB Gigabit Network Connection
+		8086 10e2  Gigabit VT Quad Port Server Adapter
+	10e5  82567LM-4 Gigabit Network Connection
+	10e6  82576 Gigabit Network Connection
+		8086 a01f  Gigabit EF Dual Port Server Adapter
+		8086 a02f  Gigabit EF Dual Port Server Adapter
+	10e7  82576 Gigabit Network Connection
+		103c 31ff  NC362i Integrated Dual Port BL-c Gigabit Server Adapter
+		4c52 9701  LREC9701EF Single-port 1Gb Ethernet Network Adapter
+	10e8  82576 Gigabit Network Connection
+		8086 a02b  Gigabit ET Quad Port Server Adapter
+		8086 a02c  Gigabit ET Quad Port Server Adapter
+	10ea  82577LM Gigabit Network Connection
+		1028 040a  Latitude E6410
+		1028 040b  Latitude E6510
+		e4bf 50c1  PC1-GROOVE
+	10eb  82577LC Gigabit Network Connection
+	10ec  82598EB 10-Gigabit AT CX4 Network Connection
+		8086 a01f  10-Gigabit CX4 Dual Port Server Adapter
+		8086 a11f  10-Gigabit CX4 Dual Port Server Adapter
+	10ed  82599 Ethernet Controller Virtual Function
+	10ef  82578DM Gigabit Network Connection
+		1028 02da  OptiPlex 980
+		15d9 060d  C7SIM-Q Motherboard
+	10f0  82578DC Gigabit Network Connection
+	10f1  82598EB 10-Gigabit AF Dual Port Network Connection
+		8086 a20f  10-Gigabit AF DA Dual Port Server Adapter
+		8086 a21f  10-Gigabit AF DA Dual Port Server Adapter
+	10f4  82598EB 10-Gigabit AF Network Connection
+		8086 106f  10-Gigabit XF LR Server Adapter
+		8086 a06f  10-Gigabit XF LR Server Adapter
+	10f5  82567LM Gigabit Network Connection
+		17aa 20ee  ThinkPad T400
+	10f6  82574L Gigabit Network Connection
+	10f7  10 Gigabit BR KX4 Dual Port Network Connection
+		108e 7b12  Sun Dual 10GbE PCIe 2.0 FEM
+		8086 000d  Ethernet Mezzanine Adapter X520-KX4-2
+	10f8  82599 10 Gigabit Dual Port Backplane Connection
+		1028 1f63  10GbE 2P X520k bNDC
+		103c 17d2  Ethernet 10Gb 2-port 560M Adapter
+		103c 18d0  Ethernet 10Gb 2-port 560FLB Adapter
+		1059 0111  T4007 10GbE interface
+		1059 0130  T4009 10GbE interface
+		8086 000c  Ethernet X520 10GbE Dual Port KX4-KR Mezz
+	10f9  82599 10 Gigabit Dual Port Network Connection
+	10fb  82599ES 10-Gigabit SFI/SFP+ Network Connection
+		1028 1f72  Ethernet 10G 4P X520/I350 rNDC
+		103c 17d0  Ethernet 10Gb 2-port 560FLR-SFP+ Adapter
+		103c 17d2  Ethernet 10Gb 2-port 560M Adapter
+		103c 17d3  Ethernet 10Gb 2-port 560SFP+ Adapter
+		103c 211b  Ethernet 10Gb 1-port P560FLR-SFP+ Adapter
+		103c 2147  Ethernet 10Gb 1-port 561i Adapter
+		103c 2159  Ethernet 10Gb 2-port 562i Adapter
+		108e 7b11  Ethernet Server Adapter X520-2
+		1170 004c  82599 DP 10G Mezzanine Adapter
+		1374 1a08  PE310G4SPI9/PE310G4SPI9L/PE310G4SPI9LA Quad Port Fiber 10 Gigabit Ethernet PCI Express Server Adapter
+		15d9 0611  AOC-STGN-i2S
+		1734 11a9  10 Gigabit Dual Port Network Connection
+		17aa 1071  ThinkServer X520-2 AnyFabric
+		17aa 4007  82599ES 10-Gigabit SFI/SFP+ Network Connection
+		17aa 402b  82599ES 10Gb 2-port Server Adapter X520-DA2
+		17aa 402f  FPGA Card XC7VX690T-3FFG1157E
+		18d4 0c09  82599ES 10Gb 2-port SFP+ OCP Mezz Card MOP81-I-10GS2
+		193d 1004  560F-B
+		1bd4 001b  10G SFP+ DP ER102Fi4 Rack Adapter
+		1bd4 002f  10G SFP+ DP EP102Fi4A Adapter
+		1bd4 0032  10G SFP+ DP EP102Fi4 Adapter
+		1bd4 0067  F102I82599
+		1f3f 0a00  Dual-port 10-Gigabit SFI/SFP+ Network Connection
+		4c52 1022  LRES1022PF Dual-port 10Gb Ethernet Bypass Network Adapter
+		4c52 1024  LR-LINK LRES9804BF Quad-port 10Gb Ethernet Server Adapter
+		4c52 3002  LRES3002PF Dual-port 10Gb Ethernet Server Adapter for OCP
+		4c52 3012  LRES3012PF Dual-port 10Gb Ethernet Server Adapter for OCP
+		4c52 9801  LREC9801BF Single-port 10Gb Ethernet Server Adapter
+		4c52 9802  LREC9802BF Dual-port 10Gb Ethernet Server Adapter
+		8086 0002  Ethernet Server Adapter X520-DA2
+		8086 0003  Ethernet Server Adapter X520-2
+		8086 0006  Ethernet Server Adapter X520-1
+		8086 0008  Ethernet OCP Server Adapter X520-2
+		8086 000a  Ethernet Server Adapter X520-1
+		8086 000c  Ethernet Server Adapter X520-2
+		8086 10a6  82599ES 10Gb 2 port Server Adapter X520-DA2
+		8086 7a11  Ethernet Server Adapter X520-2
+		8086 7a12  Ethernet Server Adapter X520-2
+	10fc  82599 10 Gigabit Dual Port Network Connection
+	10fe  82552 10/100 Network Connection
+	1107  PRO/1000 MF Server Adapter (LX)
+	1130  82815 815 Chipset Host Bridge and Memory Controller Hub
+		1025 1016  Travelmate 612 TX
+		1043 8027  CUSL2-C/TUSL2-C Mainboard
+		104d 80df  Vaio PCG-FX403
+		8086 4532  Desktop Board D815EEA2/D815EFV
+		8086 4557  D815EGEW Mainboard
+	1131  82815 815 Chipset AGP Bridge
+	1132  82815 Chipset Graphics Controller (CGC)
+		1025 1016  Travelmate 612 TX
+		103c 2001  e-pc 40
+		104d 80df  Vaio PCG-FX403
+		8086 4532  Desktop Board D815EEA2/D815EFV
+		8086 4541  D815EEA Motherboard
+		8086 4557  D815EGEW Mainboard
+	1133  Thunderbolt 4 Bridge [Maple Ridge 2C 2020]
+	1134  Thunderbolt 4 NHI [Maple Ridge 2C 2020]
+	1135  Thunderbolt 4 USB Controller [Maple Ridge 2C 2020]
+	1136  Thunderbolt 4 Bridge [Maple Ridge 4C 2020]
+	1137  Thunderbolt 4 NHI [Maple Ridge 4C 2020]
+	1138  Thunderbolt 4 USB Controller [Maple Ridge 4C 2020]
+	1161  82806AA PCI64 Hub Advanced Programmable Interrupt Controller
+		8086 1161  82806AA PCI64 Hub APIC
+	1162  Xscale 80200 Big Endian Companion Chip
+	1190  Merrifield SD/SDIO/eMMC Controller
+	1191  Merrifield Serial IO HSUART Controller
+	1192  Merrifield Serial IO HSUART DMA Controller
+	1194  Merrifield Serial IO SPI Controller
+	1195  Merrifield Serial IO I2C Controller
+	1196  Merrifield Serial IO I2C Controller
+	1199  Merrifield GPIO Controller
+	119e  Merrifield USB Device Controller (OTG)
+	11a0  Merrifield SCU IPC
+	11a1  Merrifield Power Management Unit
+	11a2  Merrifield Serial IO DMA Controller
+	11a5  Merrifield Serial IO PWM Controller
+	11c3  Quark SoC X1000 PCIe Root Port 0
+	11c4  Quark SoC X1000 PCIe Root Port 1
+	11df  Infrastructure Data Path Function
+	11eb  Simics NVMe Controller
+	1200  IXP1200 Network Processor
+		172a 0000  AEP SSL Accelerator
+	1209  8255xER/82551IT Fast Ethernet Controller
+		140b 0610  PMC610 quad Ethernet board
+		1af4 1100  QEMU Virtual Machine
+		4c53 1050  CT7 mainboard
+		4c53 1051  CE7 mainboard
+		4c53 1070  PC6 mainboard
+	1221  82092AA PCI to PCMCIA Bridge
+	1222  82092AA IDE Controller
+	1223  SAA7116
+	1225  82452KX/GX [Orion]
+	1226  82596 PRO/10 PCI
+	1227  82865 EtherExpress PRO/100A
+	1228  82556 EtherExpress PRO/100 Smart
+	1229  82557/8/9/0/1 Ethernet Pro 100
+		0e11 3001  82559 Fast Ethernet LOM with Alert on LAN*
+		0e11 3002  82559 Fast Ethernet LOM with Alert on LAN*
+		0e11 3003  82559 Fast Ethernet LOM with Alert on LAN*
+		0e11 3004  82559 Fast Ethernet LOM with Alert on LAN*
+		0e11 3005  82559 Fast Ethernet LOM with Alert on LAN*
+		0e11 3006  82559 Fast Ethernet LOM with Alert on LAN*
+		0e11 3007  82559 Fast Ethernet LOM with Alert on LAN*
+		0e11 b01e  NC3120 Fast Ethernet NIC
+		0e11 b01f  NC3122 Fast Ethernet NIC (dual port)
+		0e11 b02f  NC1120 Ethernet NIC
+		0e11 b04a  Netelligent 10/100TX NIC with Wake on LAN
+		0e11 b0c6  NC3161 Fast Ethernet NIC (embedded, WOL)
+		0e11 b0c7  NC3160 Fast Ethernet NIC (embedded)
+		0e11 b0d7  NC3121 Fast Ethernet NIC (WOL)
+		0e11 b0dd  NC3131 Fast Ethernet NIC (dual port)
+		0e11 b0de  NC3132 Fast Ethernet Module (dual port)
+		0e11 b0e1  NC3133 Fast Ethernet Module (100-FX)
+		0e11 b134  NC3163 Fast Ethernet NIC (embedded, WOL)
+		0e11 b13c  NC3162 Fast Ethernet NIC (embedded)
+		0e11 b144  NC3123 Fast Ethernet NIC (WOL)
+		0e11 b163  NC3134 Fast Ethernet NIC (dual port)
+		0e11 b164  NC3135 Fast Ethernet Upgrade Module (dual port)
+		0e11 b1a4  NC7131 Gigabit Server Adapter
+		1014 005c  82558B Ethernet Pro 10/100
+		1014 01bc  82559 Fast Ethernet LAN On Motherboard
+		1014 01f1  10/100 Ethernet Server Adapter
+		1014 01f2  10/100 Ethernet Server Adapter
+		1014 0207  Ethernet Pro/100 S
+		1014 0232  10/100 Dual Port Server Adapter
+		1014 023a  ThinkPad R30
+		1014 105c  Netfinity 10/100
+		1014 2205  ThinkPad A22p
+		1014 305c  10/100 EtherJet Management Adapter
+		1014 405c  10/100 EtherJet Adapter with Alert on LAN
+		1014 505c  10/100 EtherJet Secure Management Adapter
+		1014 605c  10/100 EtherJet Secure Management Adapter
+		1014 705c  10/100 Netfinity 10/100 Ethernet Security Adapter
+		1014 805c  10/100 Netfinity 10/100 Ethernet Security Adapter
+		1028 009b  10/100 Ethernet Server Adapter
+		1028 00ce  10/100 Ethernet Server Adapter
+		1033 8000  PC-9821X-B06
+		1033 8016  PK-UG-X006
+		1033 801f  PK-UG-X006
+		1033 8026  PK-UG-X006
+		1033 8063  82559-based Fast Ethernet Adapter
+		1033 8064  82559-based Fast Ethernet Adapter
+		103c 10c0  NetServer 10/100TX
+		103c 10c3  NetServer 10/100TX
+		103c 10ca  NetServer 10/100TX
+		103c 10cb  NetServer 10/100TX
+		103c 10e3  NetServer 10/100TX
+		103c 10e4  NetServer 10/100TX
+		103c 1200  NetServer 10/100TX
+		108e 10cf  EtherExpress PRO/100(B)
+		10c3 1100  SmartEther100 SC1100
+		10cf 1115  8255x-based Ethernet Adapter (10/100)
+		10cf 1143  8255x-based Ethernet Adapter (10/100)
+		110a 008b  82551QM Fast Ethernet Multifuction PCI/CardBus Controller
+		114a 0582  PC8 onboard ethernet ETH2
+		1179 0001  8255x-based Ethernet Adapter (10/100)
+		1179 0002  PCI FastEther LAN on Docker
+		1179 0003  8255x-based Fast Ethernet
+		1259 2560  AT-2560 100
+		1259 2561  AT-2560 100 FX Ethernet Adapter
+		1266 0001  NE10/100 Adapter
+		13e9 1000  6221L-4U
+		144d 2501  SEM-2000 MiniPCI LAN Adapter
+		144d 2502  SEM-2100IL MiniPCI LAN Adapter
+		1668 1100  EtherExpress PRO/100B (TX) (MiniPCI Ethernet+Modem)
+		1775 1100  CR11/VR11 Single Board Computer
+		1775 ce90  CE9
+		1af4 1100  QEMU Virtual Machine
+		4c53 1080  CT8 mainboard
+		4c53 10e0  PSL09 PrPMC
+		8086 0001  EtherExpress PRO/100B (TX)
+		8086 0002  EtherExpress PRO/100B (T4)
+		8086 0003  EtherExpress PRO/10+
+		8086 0004  EtherExpress PRO/100 WfM
+		8086 0005  82557 10/100
+		8086 0006  82557 10/100 with Wake on LAN
+		8086 0007  82558 10/100 Adapter
+		8086 0008  82558 10/100 with Wake on LAN
+		8086 0009  82558B PRO/100+ PCI (TP)
+		8086 000a  EtherExpress PRO/100+ Management Adapter
+		8086 000b  EtherExpress PRO/100+
+		8086 000c  EtherExpress PRO/100+ Management Adapter
+		8086 000d  EtherExpress PRO/100+ Alert On LAN II* Adapter
+		8086 000e  EtherExpress PRO/100+ Management Adapter with Alert On LAN*
+		8086 000f  EtherExpress PRO/100 Desktop Adapter
+		8086 0010  EtherExpress PRO/100 S Management Adapter
+		8086 0011  EtherExpress PRO/100 S Management Adapter
+		8086 0012  EtherExpress PRO/100 S Advanced Management Adapter (D)
+		8086 0013  EtherExpress PRO/100 S Advanced Management Adapter (E)
+		8086 0030  EtherExpress PRO/100  Management Adapter with Alert On LAN* GC
+		8086 0031  EtherExpress PRO/100 Desktop Adapter
+		8086 0040  EtherExpress PRO/100 S Desktop Adapter
+		8086 0041  EtherExpress PRO/100 S Desktop Adapter
+		8086 0042  EtherExpress PRO/100 Desktop Adapter
+		8086 0050  EtherExpress PRO/100 S Desktop Adapter
+		8086 1009  EtherExpress PRO/100+ Server Adapter
+		8086 100c  EtherExpress PRO/100+ Server Adapter (PILA8470B)
+		8086 1012  EtherExpress PRO/100 S Server Adapter (D)
+		8086 1013  EtherExpress PRO/100 S Server Adapter (E)
+		8086 1015  EtherExpress PRO/100 S Dual Port Server Adapter
+		8086 1017  EtherExpress PRO/100+ Dual Port Server Adapter
+		8086 1030  EtherExpress PRO/100+ Management Adapter with Alert On LAN* G Server
+		8086 1040  EtherExpress PRO/100 S Server Adapter
+		8086 1041  EtherExpress PRO/100 S Server Adapter
+		8086 1042  EtherExpress PRO/100 Server Adapter
+		8086 1050  EtherExpress PRO/100 S Server Adapter
+		8086 1051  EtherExpress PRO/100 Server Adapter
+		8086 1052  EtherExpress PRO/100 Server Adapter
+		8086 10f0  EtherExpress PRO/100+ Dual Port Adapter
+		8086 1229  82557/8/9 [Ethernet Pro 100]
+		8086 2009  EtherExpress PRO/100 S Mobile Adapter
+		8086 200d  EtherExpress PRO/100 Cardbus
+		8086 200e  EtherExpress PRO/100 LAN+V90 Cardbus Modem
+		8086 200f  EtherExpress PRO/100 SR Mobile Adapter
+		8086 2010  EtherExpress PRO/100 S Mobile Combo Adapter
+		8086 2013  EtherExpress PRO/100 SR Mobile Combo Adapter
+		8086 2016  EtherExpress PRO/100 S Mobile Adapter
+		8086 2017  EtherExpress PRO/100 S Combo Mobile Adapter
+		8086 2018  EtherExpress PRO/100 SR Mobile Adapter
+		8086 2019  EtherExpress PRO/100 SR Combo Mobile Adapter
+		8086 2101  EtherExpress PRO/100 P Mobile Adapter
+		8086 2102  EtherExpress PRO/100 SP Mobile Adapter
+		8086 2103  EtherExpress PRO/100 SP Mobile Adapter
+		8086 2104  EtherExpress PRO/100 SP Mobile Adapter
+		8086 2105  EtherExpress PRO/100 SP Mobile Adapter
+		8086 2106  EtherExpress PRO/100 P Mobile Adapter
+		8086 2107  EtherExpress PRO/100 Network Connection
+		8086 2108  EtherExpress PRO/100 Network Connection
+		8086 2200  EtherExpress PRO/100 P Mobile Combo Adapter
+		8086 2201  EtherExpress PRO/100 P Mobile Combo Adapter
+		8086 2202  EtherExpress PRO/100 SP Mobile Combo Adapter
+		8086 2203  EtherExpress PRO/100+ MiniPCI
+		8086 2204  EtherExpress PRO/100+ MiniPCI
+		8086 2205  EtherExpress PRO/100 SP Mobile Combo Adapter
+		8086 2206  EtherExpress PRO/100 SP Mobile Combo Adapter
+		8086 2207  EtherExpress PRO/100 SP Mobile Combo Adapter
+		8086 2208  EtherExpress PRO/100 P Mobile Combo Adapter
+		8086 2402  EtherExpress PRO/100+ MiniPCI
+		8086 2407  EtherExpress PRO/100+ MiniPCI
+		8086 2408  EtherExpress PRO/100+ MiniPCI
+		8086 2409  EtherExpress PRO/100+ MiniPCI
+		8086 240f  EtherExpress PRO/100+ MiniPCI
+		8086 2410  EtherExpress PRO/100+ MiniPCI
+		8086 2411  EtherExpress PRO/100+ MiniPCI
+		8086 2412  EtherExpress PRO/100+ MiniPCI
+		8086 2413  EtherExpress PRO/100+ MiniPCI
+		8086 3000  82559 Fast Ethernet LAN on Motherboard
+		8086 3001  82559 Fast Ethernet LOM with Basic Alert on LAN*
+		8086 3002  82559 Fast Ethernet LOM with Alert on LAN II*
+		8086 3006  EtherExpress PRO/100 S Network Connection
+		8086 3007  EtherExpress PRO/100 S Network Connection
+		8086 3008  EtherExpress PRO/100 Network Connection
+		8086 3010  EtherExpress PRO/100 S Network Connection
+		8086 3011  EtherExpress PRO/100 S Network Connection
+		8086 3012  EtherExpress PRO/100 Network Connection
+		8086 301a  S845WD1-E mainboard
+		8086 3411  SDS2 Mainboard
+	122d  430FX - 82437FX TSC [Triton I]
+	122e  82371FB PIIX ISA [Triton I]
+	1230  82371FB PIIX IDE [Triton I]
+	1231  DSVD Modem
+	1234  430MX - 82371MX Mobile PCI I/O IDE Xcelerator (MPIIX)
+	1235  430MX - 82437MX Mob. System Ctrlr (MTSC) & 82438MX Data Path (MTDP)
+	1237  440FX - 82441FX PMC [Natoma]
+		01de fffe  Propolis Virtual 440FX
+		1af4 1100  Qemu virtual machine
+	1239  82371FB PIIX IDE Interface
+	123b  82380PB PCI to PCI Docking Bridge
+	123c  82380AB (MISA) Mobile PCI-to-ISA Bridge
+	123d  683053 Programmable Interrupt Device
+	123e  82466GX (IHPC) Integrated Hot-Plug Controller (hidden mode)
+	123f  82466GX Integrated Hot-Plug Controller (IHPC)
+	1240  82752 (752) AGP Graphics Accelerator
+	1248  Ethernet Controller E835-CC for backplane
+	1249  Ethernet Controller E835-CC for QSFP
+		4c52 1080  LRES1080PF-2QSFP56 Dual-Port 100G Ethernet network Adapter
+		4c52 4080  LRES4080PF-2QSFP56 Dual-port 100Gb Ethernet Server Adapter for OCP
+		8086 0001  Ethernet Network Adapter E835-C-Q2
+		8086 0002  Ethernet Network Adapter E835-C-Q2 for OCP 3.0
+		8086 0003  Ethernet Network Adapter E835-CC-Q1
+		8086 0004  Ethernet Network Adapter E835-CC-Q1 for OCP 3.0
+		8086 0005  Ethernet Network Adapter E835-C-Q2
+		8086 0006  Ethernet Network Adapter E835-C-Q2 for OCP 3.0
+		8086 0007  Ethernet Network Adapter E835-CC-Q1 for OCP 3.0
+		8086 0008  Ethernet Network Adapter E835-CC-Q1
+		8086 0009  Ethernet Network Adapter E835-C-Q2
+		8086 000a  Ethernet Network Adapter E835-C-Q2
+	124a  Ethernet Controller E835-CC for SFP
+		4c52 1080  LRES1080PF-4SFP28 Quad-Port 25G Ethernet network Adapter
+		4c52 4080  LRES4080PF-4SFP28 Quad-port 25Gb Ethernet Server Adapter for OCP
+		8086 0001  Ethernet Network Adapter E835-XXV-2 for OCP 3.0
+		8086 0002  Ethernet Network Adapter E835-XXV-4
+		8086 0003  Ethernet Network Adapter E835-XXV-2
+		8086 0004  Ethernet Network Adapter E835-XXV-4 for OCP 3.0
+		8086 0008  Ethernet Network Adapter E835-XXV-2
+		8086 0009  Ethernet Network Adapter E835-XXV-2
+		8086 000a  Ethernet Network Adapter E835-XXV-2 for OCP 3.0
+		8086 000b  Ethernet Network Adapter E835-XXV-4
+		8086 000c  Ethernet Network Adapter E835-XXV-2
+		8086 000d  Ethernet Network Adapter E835-XXV-4 for OCP 3.0
+	124b  82380FB (MPCI2) Mobile Docking Controller
+	124c  Ethernet Connection E823-L for backplane
+	124d  Ethernet Connection E823-L for SFP
+	124e  Ethernet Connection E823-L/X557-AT 10GBASE-T
+	124f  Ethernet Connection E823-L 1GbE
+	1250  430HX - 82439HX TXC [Triton II]
+	1256  Ethernet Controller E830(E835)-CC/X557-AT 10GBASE-T
+	125b  Ethernet Controller I226-LM
+	125c  Ethernet Controller I226-V
+	125d  Ethernet Controller I226-IT
+	1261  Ethernet Controller E835-C for backplane
+	1262  Ethernet Controller E835-C for QSFP
+	1263  Ethernet Controller E835-C for SFP
+	1265  Ethernet Controller E835-L for backplane
+	1266  Ethernet Controller E835-L for QSFP
+	1267  Ethernet Controller E835-L for SFP
+		4c52 1080  LRES1080PF-2SFP28 Dual-Port 25G Ethernet network Adapter
+		4c52 4080  LRES4080PF-2QSFP56 Dual-port 25Gb Ethernet Server Adapter for OCP
+	128c  60Cx8980 Series QAT
+	128d  60Cx8980 Series QAT – Virtual Function
+	12d1  Ethernet Controller E830-CC for backplane
+	12d2  Ethernet Controller E830-CC for QSFP
+		8086 0001  Ethernet Network Adapter E830-C-Q2
+		8086 0002  Ethernet Network Adapter E830-C-Q2 for OCP 3.0
+		8086 0003  Ethernet Network Adapter E830-CC-Q1
+		8086 0004  Ethernet Network Adapter E830-CC-Q1 for OCP 3.0
+	12d3  Ethernet Controller E830-CC for SFP
+		8086 0001  Ethernet Network Adapter E830-XXV-2 for OCP 3.0
+		8086 0003  Ethernet Network Adapter E830-XXV-2
+		8086 0004  Ethernet Network Adapter E830-XXV-4 for OCP 3.0
+		8086 0005  Ethernet Network Adapter E830-XXV-8F for OCP 3.0
+		8086 0006  Ethernet Network Adapter E830-XXV-8F
+		8086 0007  Ethernet Network Adapter E830-XXV-4F
+		8086 0008  Ethernet Network Adapter E830-XXV-8F for OCP 3.0
+	12d4  Ethernet Controller E830-CC for SFP-DD
+	12d5  Ethernet Controller E830-C for backplane
+	12d8  Ethernet Controller E830-C for QSFP
+	12da  Ethernet Controller E830-C for SFP
+	12dc  Ethernet Controller E830-L for backplane
+	12dd  Ethernet Controller E830-L for QSFP
+	12de  Ethernet Controller E830-L for SFP
+		8086 0001  Ethernet Network Adapter E830-XXV-2 for OCP 3.0
+		8086 0003  Ethernet Network Adapter E830-XXV-2
+	1360  82806AA PCI64 Hub PCI Bridge
+	1361  82806AA PCI64 Hub Controller (HRes)
+		8086 1361  82806AA PCI64 Hub Controller (HRes)
+		8086 8000  82806AA PCI64 Hub Controller (HRes)
+	1452  Infrastructure Data Path Function
+	1457  NVMe Data Path Function
+	145c  Infrastructure Data Path Function
+	1460  82870P2 P64H2 Hub PCI Bridge
+	1461  82870P2 P64H2 I/OxAPIC
+		15d9 3480  P4DP6
+		4c53 1090  Cx9/Vx9 mainboard
+	1462  82870P2 P64H2 Hot Plug Controller
+	1501  82567V-3 Gigabit Network Connection
+	1502  82579LM Gigabit Network Connection (Lewisville)
+		1028 04a3  Precision M4600
+		17aa 21ce  ThinkPad T520
+		17aa 3070  ThinkCentre M91p
+		8086 3578  Server Board S1200BTLR
+		8086 357a  Server Board S1200BTS
+	1503  82579V Gigabit Network Connection
+		1043 849c  P8P67 Deluxe Motherboard
+		10cf 161c  LIFEBOOK E752
+		8086 200d  DH61CR motherboard
+	1507  Ethernet Express Module X520-P2
+	1508  82598EB Gigabit BX Network Connection
+	1509  82580 Gigabit Network Connection
+	150a  82576NS Gigabit Network Connection
+	150b  82598EB 10-Gigabit AT2 Server Adapter
+		8086 a10c  82598EB 10-Gigabit AT2 Server Adapter
+		8086 a11c  82598EB 10-Gigabit AT2 Server Adapter
+		8086 a12c  82598EB 10-Gigabit AT2 Server Adapter
+	150c  82583V Gigabit Network Connection
+	150d  82576 Gigabit Backplane Connection
+		8086 a10c  Gigabit ET Quad Port Mezzanine Card
+	150e  82580 Gigabit Network Connection
+		103c 1780  NC365T 4-port Ethernet Server Adapter
+		8086 12a1  Ethernet Server Adapter I340-T4
+		8086 12a2  Ethernet Server Adapter I340-T4
+	150f  82580 Gigabit Fiber Network Connection
+	1510  82580 Gigabit Backplane Connection
+	1511  82580 Gigabit SFP Connection
+	1513  CV82524 Thunderbolt Controller [Light Ridge 4C 2010]
+	1514  Ethernet X520 10GbE Dual Port KX4 Mezz
+		8086 000b  Ethernet X520 10GbE Dual Port KX4 Mezz
+	1515  X540 Ethernet Controller Virtual Function
+	1516  82580 Gigabit Network Connection
+		8086 12b1  Ethernet Server Adapter I340-T2
+		8086 12b2  Ethernet Server Adapter I340-T2
+	1517  82599ES 10 Gigabit Network Connection
+		1137 006a  UCS CNA M61KR-I Intel Converged Network Adapter
+	1518  82576NS SerDes Gigabit Network Connection
+	151a  DSL2310 Thunderbolt Controller [Eagle Ridge 2C 2011]
+	151b  CVL2510 Thunderbolt Controller [Light Peak 2C 2010]
+	151c  82599 10 Gigabit TN Network Connection
+		108e 7b13  Dual 10GBASE-T LP
+	151d  Ethernet Connection E823-L for QSFP
+	1520  I350 Ethernet Controller Virtual Function
+	1521  I350 Gigabit Network Connection
+		1028 0602  Gigabit 2P I350-t LOM
+		1028 0693  Gigabit 2P I350-t LOM
+		1028 06e2  Gigabit 2P I350-t LOM
+		1028 0757  Gigabit I350-t LOM
+		1028 075a  Gigabit I350-t LOM
+		1028 1f60  Gigabit 4P I350-t rNDC
+		1028 1f62  Gigabit 4P X540/I350 rNDC
+		1028 1fa8  Ethernet 10G 4P X550/I350 rNDC
+		1028 1fa9  Ethernet 10G 4P X550 rNDC
+		1028 1faa  Gigabit 4P X550/I350 rNDC
+		1028 ff9a  Gigabit 4P X710/I350 rNDC
+		103c 17d1  Ethernet 1Gb 4-port 366FLR Adapter
+		103c 2003  Ethernet 1Gb 2-port 367i Adapter
+		103c 2226  Ethernet 1Gb 1-port 364i Adapter
+		103c 337f  Ethernet 1Gb 2-port 361i Adapter
+		103c 3380  Ethernet 1Gb 4-port 366i Adapter
+		103c 339e  Ethernet 1Gb 2-port 361T Adapter
+		103c 8157  Ethernet 1Gb 4-port 366T Adapter
+		108e 7b16  Quad Port GbE PCIe 2.0 ExpressModule, UTP
+		108e 7b18  Quad Port GbE PCIe 2.0 Low Profile Adapter, UTP
+		1093 7648  PCIe-8237R Ethernet Adapter
+		1093 7649  PCIe-8236 Ethernet Adapter
+		1093 76b1  PCIe-8237R-S Ethernet Adapter
+		1093 775b  PCIe-8237 Ethernet Adapter
+		10a9 802a  UV2-BaseIO dual-port GbE
+		1137 023e  1GigE I350 LOM
+		15d9 0000  AOC-SGP-i4
+		15d9 0652  Dual Port i350 GbE MicroLP [AOC-CGP-i2]
+		15d9 1521  X10DRW-i
+		17aa 1074  ThinkServer I350-T4 AnyFabric
+		17aa 4005  I350 Gigabit Network Connection
+		18d4 0c07  I350 1Gb 2-port RJ45 OCP Mezz Card MOP41-I-1GT2
+		193d 1005  360T-B
+		193d 1007  360T-L
+
+		193d 1080  NIC-ETH360T-3S-4P
+		1bd4 001d  1G base-T QP EP014Ti1 Adapter
+		1bd4 0035  1G base-T QP EP014Ti1 Adapter
+		1bd4 0066  F014I350
+		1bd4 008a  F012I350
+		1bd4 008d  ENFI1100-T4
+		4c52 0350  I350 1Gb 2-port Ethernet Network Adapter
+		4c52 1350  LREC9222HT Dual-port 1Gb Ethernet Network Adapter
+		4c52 2003  LRES2003PT Dual-port 1Gb Ethernet Network Adapter
+		4c52 2005  LRES2005PT Quad-port 1Gb Ethernet Network Adapter
+		4c52 2006  LRES2006PT Six-port 1Gb Ethernet Network Adapter
+		4c52 2008  LRES2008PT Eight-port 1Gb Ethernet Network Adapter
+		4c52 2018  LRES2018PT Twelve-port 1Gb Ethernet Network Adapter
+		4c52 2202  LRES2202PT Dual-port 1Gb Ethernet Network Adapter
+		4c52 2217  LRES2217PT Dual-port 1Gb Ethernet Network Adapter
+		4c52 3010  LRES3010PF Dual-port 1Gb Ethernet Server Adapter for OCP
+		4c52 3023  LRES3023PT Quad-port 1Gb Ethernet Server Adapter for OCP
+		4c52 3041  LRES3041PT Dual-port 1Gb Ethernet Server Adapter for OCP
+		4c52 4006  LRES4006MT Quad-port 1Gb Ethernet Netwaork Adapter
+		4c52 8001  LRES8001PT Quad-port 1Gb Ethernet Bypass Network Adapter
+		4c52 9712  LREC9712HT Dual-port 1Gb Ethernet Bypass Network Adapter
+		8086 0001  Ethernet Server Adapter I350-T4
+		8086 0002  Ethernet Server Adapter I350-T2
+		8086 0003  Ethernet Network Adapter I350-T4 for OCP NIC 3.0
+		8086 00a1  Ethernet Server Adapter I350-T4
+		8086 00a2  Ethernet Server Adapter I350-T2
+		8086 00a3  Ethernet Network Adapter I350-T4 for OCP NIC 3.0
+		8086 00aa  Ethernet Network Adapter I350-T4 for OCP NIC 3.0
+		8086 4017  Ethernet Network Adapter I350-T4 for OCP NIC 3.0
+		8086 5001  Ethernet Server Adapter I350-T4
+		8086 5002  Ethernet Server Adapter I350-T2
+		8086 5003  Ethernet 1G 4P I350-t OCP
+	1522  I350 Gigabit Fiber Network Connection
+		108e 7b17  Quad Port GbE PCIe 2.0 ExpressModule, MMF
+		108e 7b19  Dual Port GbE PCIe 2.0 Low Profile Adapter, MMF
+		4c52 1006  LRES1006PF Six-port 1Gb Ethernet Network Adapter
+		4c52 2203  LRES2203PF Dual-port 1Gb Ethernet Network Adapter
+		4c52 8030  LRES8030PF Dual-port 1Gb Ethernet Bypass Network Adapter
+		4c52 9710  LREC9710HF Single-port 1Gb Ethernet Network Adapter
+		4c52 9712  LREC9712HF Dual-port 1Gb Ethernet Network Adapter
+		4c52 9714  LREC9714HF Quad-port 1Gb Ethernet Network Adapter
+		8086 0002  Ethernet Server Adapter I350-T2
+		8086 0003  Ethernet Server Adapter I350-F4
+		8086 0004  Ethernet Server Adapter I350-F2
+		8086 0005  Ethernet Server Adapter I350-F1
+		8086 00a2  Ethernet Server Adapter I350-T2
+		8086 00a3  Ethernet Server Adapter I350-F4
+		8086 00a4  Ethernet Server Adapter I350-F2
+	1523  I350 Gigabit Backplane Connection
+		1028 0060  Gigabit 2P I350 LOM
+		1028 1f9b  Gigabit 4P I350-t bNDC
+		103c 1784  Ethernet 1Gb 2-port 361FLB Adapter
+		103c 18d1  Ethernet 1Gb 2-port 361FLB Adapter
+		103c 1989  Ethernet 1Gb 2-port 363i Adapter
+		103c 339f  Ethernet 1Gb 4-port 366M Adapter
+		4c52 9714  LREC9714HT Quad-port 10Gb Ethernet Network Adapter
+		8086 1f52  1GbE 4P I350 Mezz
+	1524  I350 Gigabit Connection
+	1525  82567V-4 Gigabit Network Connection
+	1526  82576 Gigabit Network Connection
+		8086 a05c  Gigabit ET2 Quad Port Server Adapter
+		8086 a06c  Gigabit ET2 Quad Port Server Adapter
+	1527  82580 Gigabit Fiber Network Connection
+		8086 0001  Ethernet Server Adapter I340-F4
+		8086 0002  Ethernet Server Adapter I340-F4
+	1528  Ethernet Controller 10-Gigabit X540-AT2
+		1028 1f61  Ethernet 10G 4P X540/I350 rNDC
+		103c 192d  561FLR-T 2-port 10Gb Ethernet Adapter
+		103c 2004  Ethernet 10Gb 2-port 561i Adapter
+		103c 211a  Ethernet 10Gb 2-port 561T Adapter
+		108e 4853  Ethernet Controller 10-Gigabit X540-AT2
+		108e 7b14  Sun Dual Port 10 GbE PCIe 2.0 ExpressModule, Base-T
+		108e 7b15  Sun Dual Port 10 GbE PCIe 2.0 Low Profile Adapter, Base-T
+		1137 00bf  Ethernet Converged Network Adapter X540-T2
+		1170 0052  Ethernet Controller 10-Gigabit X540-AT2
+		15d9 0734  AOC-STG-I2T
+		16b8 7112  Twin 10G Thunderbolt 3 PCIe 10Gb Ethernet Adapter
+		17aa 1073  ThinkServer X540-T2 AnyFabric
+		17aa 4006  Ethernet Controller 10-Gigabit X540-AT2
+		1bd4 001a  10G base-T DP ER102Ti3 Rack Adapter
+		1bd4 0033  10G base-T DP EP102Ti3 Adapter
+		1bd4 0034  10G base-T DP EP102Ti3A Adapter
+		4c52 9802  LREC9802BT Dual-port 10Gb Ethernet Network Adapter
+		8086 0001  Ethernet Converged Network Adapter X540-T2
+		8086 0002  Ethernet Converged Network Adapter X540-T1
+		8086 001a  Ethernet Converged Network Adapter X540-T2
+		8086 00a2  Ethernet Converged Network Adapter X540-T1
+		8086 1f61  Ethernet 10G 4P X540/I350 rNDC
+		8086 5003  Ethernet 10G 2P X540-t Adapter
+		8086 5004  Ethernet 10G 2P X540-t Adapter
+	1529  82599 10 Gigabit Dual Port Network Connection with FCoE
+	152a  82599 10 Gigabit Dual Port Backplane Connection with FCoE
+	152e  82599 Virtual Function
+	152f  I350 Virtual Function
+	1530  X540 Virtual Function
+	1531  I210 Gigabit Unprogrammed
+	1533  I210 Gigabit Network Connection
+		1028 0758  I210 PCIe 1Gb 1-Port RJ45 LOM
+		1028 0759  I210 PCIe 1Gb 1-Port RJ45 LOM
+		1028 0b35  I210 Gigabit Network Connection
+		103c 0003  Ethernet I210-T1 GbE NIC
+		1059 0180  RD10019 1GbE interface
+		1093 7706  Compact Vision System Ethernet Adapter
+		10a9 802c  UV300 BaseIO single-port GbE
+		10a9 802d  UV3000 BaseIO GbE Network
+		17aa 1059  I210 Gigabit Network Connection
+		17aa 1100  ThinkServer Ethernet Server Adapter
+		17aa 1509  I210 Gigabit Network Connection
+		17aa 404d  I210 PCIe 1Gb 1-Port RJ45 LOM
+		17aa 407a  I210 PCIe 1Gb 1-Port RJ45 LOM
+		1ab6 0214  TS3 Plus Thunderbolt 3 Dock PCIe NIC
+		4c52 1051  LRES1051PT Dual-port 1Gb Ethernet Network Adapter
+		4c52 1210  LREC9204CT Single-port 1Gb Ethernet Network Adapter
+		4c52 2057  LRES2057PT Dual-port 1Gb Ethernet Network Adapter
+		4c52 2206  LRES2206PT Single-port 1Gb Ethernet Network Adapter
+		4c52 2210  LRES2210PT Single-port 1Gb Ethernet Network Adapter
+		4c52 2211  LRES2211PT Single-port 1Gb Ethernet Network Adapter
+		4c52 2214  LRES2214PT Single-port 1Gb Ethernet Network Adapter
+		4c52 3002  LRES3002PT Dual-port 1Gb Ethernet Network Adapter
+		4c52 3004  LRES3004PT Quad-port 1Gb Ethernet Network Adapter
+		8086 0001  Ethernet Server Adapter I210-T1
+		8086 0002  Ethernet Server Adapter I210-T1
+	1536  I210 Gigabit Fiber Network Connection
+		4c52 2204  LRES2204PT Single-port 1Gb Ethernet Network Adapter
+		4c52 2212  LRES2212PF Single-port 1Gb Ethernet Network Adapter
+		4c52 2213  LRES2213PF Single-port 1Gb Ethernet Network Adapter
+		4c52 6230  LREC6230PF Single-port 1Gb Ethernet Network Adapter
+	1537  I210 Gigabit Backplane Connection
+		1059 0110  T4005 1GbE interface
+		1059 0111  T4007 1GbE interface
+		1059 0120  T4008 1GbE interface
+		1059 0130  T4009 1GbE interface
+		1059 0140  T2035 1GbE interface
+		1059 0150  RD-01068 1GbE interface
+		1059 0170  RD-01213 10GbE interface
+	1538  I210 Gigabit Network Connection
+		1059 0190  RD20057 M.2 Dual 1GbE-T1 15m
+	1539  I211 Gigabit Network Connection
+	153a  Ethernet Connection I217-LM
+		1028 0617  Precision T5810
+		103c 1909  ZBook 15
+		103c 1998  EliteDesk 800 G1
+		17aa 220e  ThinkPad T440p
+		17aa 309f  ThinkCentre M83
+	153b  Ethernet Connection I217-V
+	1547  DSL3510 Thunderbolt Controller [Cactus Ridge 4C 2012]
+	1548  DSL3310 Thunderbolt Controller [Cactus Ridge 2C 2012]
+	1549  DSL2210 Thunderbolt Controller [Port Ridge 1C 2011]
+	154a  Ethernet Server Adapter X520-4
+		8086 011a  Ethernet Converged Network Adapter X520-4
+		8086 011b  Ethernet Converged Network Adapter X520-4
+		8086 011c  Ethernet Converged Network Adapter X520-4
+	154c  Ethernet Virtual Function 700 Series
+	154d  Ethernet 10G 2P X520 Adapter
+		8086 7b11  10GbE 2P X520 Adapter
+	1557  82599 10 Gigabit Network Connection
+		17aa 4008  82599EN 10 Gigabit Network Connection
+		1bd4 001c  10G SFP+ SP ER101Fi4 Rack Adapter
+		1bd4 0030  10G SFP+ SP EP101Fi4A Adapter
+		8086 0001  Ethernet OCP Server Adapter X520-1
+	1558  Ethernet Converged Network Adapter X520-Q1
+		8086 011a  Ethernet Converged Network Adapter X520-Q1
+		8086 011b  Ethernet Converged Network Adapter X520-Q1
+	1559  Ethernet Connection I218-V
+	155a  Ethernet Connection I218-LM
+		17aa 2214  ThinkPad X240
+	155c  Ethernet Server Bypass Adapter
+		8086 0001  Ethernet Server Bypass Adapter X540-T2
+	155d  Ethernet Server Bypass Adapter
+		8086 0001  Ethernet Server Bypass Adapter X520-SR2
+		8086 0002  Ethernet Server Bypass Adapter X520-LR2
+	1560  Ethernet Controller X540
+		4c52 9801  LREC9801BT Single-port 10Gb Ethernet Network Adapter
+	1563  Ethernet Controller X550
+		1028 1fa8  Ethernet 10G 4P X550/I350 rNDC
+		1028 1fa9  Ethernet 10G 4P X550 rNDC
+		1137 02b2  X550-TX 10 Gig LOM
+		1137 02b3  X550-TX 10 Gig LOM
+		1170 0001  Intel Ethernet Controller X550-T2 OCP card
+		14c0 1201  X550 10Gb 2P RJ45 OCP Mezz
+		1590 00d1  Ethernet 10Gb 2-port 562T Adapter
+		1590 00d2  Ethernet 10Gb 2-port 562FLR-T Adapter
+		16b8 7217  Twin10G Thunderbolt 3 Edition
+		18d4 0c08  X550 10Gb 2-port RJ45 OCP Mezz Card MOP81-I-10GT2
+		193d 1008  560T-B
+		193d 1009  560T-L
+		193d 1011  UN-NIC-ETH563T-sL-2P
+		4c52 1025  LRES1025PT Dual-port 10Gb Ethernet Network Adapter
+		4c52 9812  LREC9812BT Dual-port 10Gb Ethernet Network Adapter
+		8086 0001  Ethernet Converged Network Adapter X550-T2
+		8086 001a  Ethernet Converged Network Adapter X550-T2
+		8086 001b  Ethernet Server Adapter X550-T2 for OCP
+		8086 001d  Ethernet 10G 2P X550-t Adapter
+		8086 0022  Ethernet Converged Network Adapter X550-T2
+	1564  X550 Virtual Function
+	1565  X550 Virtual Function
+	1566  DSL4410 Thunderbolt NHI [Redwood Ridge 2C 2013]
+	1567  DSL4410 Thunderbolt Bridge [Redwood Ridge 2C 2013]
+	1568  DSL4510 Thunderbolt NHI [Redwood Ridge 4C 2013]
+	1569  DSL4510 Thunderbolt Bridge [Redwood Ridge 4C 2013]
+	156a  DSL5320 Thunderbolt 2 NHI [Falcon Ridge 2C 2013]
+	156b  DSL5320 Thunderbolt 2 Bridge [Falcon Ridge 2C 2013]
+	156c  DSL5520 Thunderbolt 2 NHI [Falcon Ridge 4C 2013]
+	156d  DSL5520 Thunderbolt 2 Bridge [Falcon Ridge 4C 2013]
+	156f  Ethernet Connection I219-LM
+		1028 06dc  Latitude E7470
+		103c 8079  EliteBook 840 G3
+		17aa 2247  ThinkPad T570
+	1570  Ethernet Connection I219-V
+	1571  Ethernet Virtual Function 700 Series
+	1572  Ethernet Controller X710 for 10GbE SFP+
+		1028 0000  Ethernet 10G X710 rNDC
+		1028 1f99  Ethernet 10G 4P X710/I350 rNDC
+		1028 1f9c  Ethernet 10G 4P X710 SFP+ rNDC
+		103c 0000  Ethernet 10Gb 562SFP+ Adapter
+		103c 22fc  Ethernet 10Gb 2-port 562FLR-SFP+ Adapter
+		103c 22fd  Ethernet 10Gb 2-port 562SFP+ Adapter
+		1137 0000  Ethernet Converged NIC X710-DA
+		1137 013b  Ethernet Converged NIC X710-DA4
+		1137 020a  Ethernet Converged NIC X710-DA2
+		1590 0000  Ethernet Controller X710 for 10GbE SFP+
+		1590 0225  Ethernet 10GbE 4P 563SFP+ Adapter
+		1590 022f  Ethernet 10Gb 2-port 564i Communication Board
+		17aa 0000  ThinkServer X710 AnyFabric for 10GbE SFP+
+		17aa 4001  ThinkServer X710-4 AnyFabric for 10GbE SFP+
+		17aa 4002  ThinkServer X710-2 AnyFabric for 10GbE SFP+
+		193d 1020  NIC-ETH561F-sL-4x10G
+		193d 1021  NIC-ETH561F-sL-2x10G
+
+		193d 1081  NIC-ETH561F-3S-2P
+		19e5 d11c  Ethernet 2-port X710 10Gb SFP+ Adapter SP330
+		1bd4 0042  10G SFP+ DP EP102Fi4 Adapter
+		1bd4 0056  Ethernet Network Adapter X710-BM2 for OCP NIC 3.0
+		1bd4 0065  F102IX710
+		1bd4 0074  Ethernet Network Adapter X710-BM2 for lldp
+		1bd4 008b  F102IX710
+		4c52 3003  LRES3003PF Quad-port 10Gb Ethernet Server Adapter for OCP
+		4c52 3007  LRES3007PF Quad-port 10Gb Ethernet Server Adapter for OCP
+		4c52 3039  LRES3039PF Dual-port 10Gb Ethernet Server Adapter for OCP
+		4c52 8003  LRES8003PT Quad-port 10Gb Ethernet Bypass Network Adapter
+		4c52 9804  LREC9804BF Quad-port 10Gb Ethernet Server Adapter
+		4c52 9812  LREC9812BF Dual-port 10Gb Ethernet Server Adapter
+		8086 0000  Ethernet Converged Network Adapter X710
+		8086 0001  Ethernet Converged Network Adapter X710-4
+		8086 0002  Ethernet Converged Network Adapter X710-4
+		8086 0004  Ethernet Converged Network Adapter X710-4
+		8086 0005  Ethernet Converged Network Adapter X710
+		8086 0006  Ethernet Converged Network Adapter X710
+		8086 0007  Ethernet Converged Network Adapter X710-2
+		8086 0008  Ethernet Converged Network Adapter X710-2
+		8086 0009  Ethernet Controller X710 for 10GbE SFP+
+		8086 000a  Ethernet Controller X710 for 10GbE SFP+
+		8086 000b  Ethernet Server Adapter X710-DA2 for OCP
+		8086 000d  Ethernet Controller X710 for 10GbE SFP+
+		8086 000e  Ethernet Server Adapter OCP X710-2
+		8086 000f  Ethernet Server Adapter OCP X710-2
+		8086 0010  Ethernet Converged Network Adapter X710
+		8086 0011  Ethernet Network Adapter X710-2 for OCP NIC 3.0
+		8086 0012  Ethernet Network Adapter X710-4 for OCP NIC 3.0
+		8086 0013  Ethernet 10G 2P X710 OCP
+		8086 0014  Ethernet 10G 4P X710 OCP
+		8086 0015  Ethernet Server Adapter X710-DA2 for OCP
+		8086 00a1  Ethernet Network Adapter X710-2 for OCP NIC 3.0
+		8086 00a2  Ethernet Network Adapter X710-4 for OCP NIC 3.0
+		8086 4005  Ethernet Controller X710 for 10GbE SFP+
+		8086 4006  Ethernet Controller X710 for 10GbE SFP+
+		8086 4007  Ethernet Controller X710 for 10GbE SFP+
+	1574  Ethernet Controller XL710 Emulation
+	1575  DSL6340 Thunderbolt 3 NHI [Alpine Ridge 2C 2015]
+	1576  DSL6340 Thunderbolt 3 Bridge [Alpine Ridge 2C 2015]
+	1577  DSL6540 Thunderbolt 3 NHI [Alpine Ridge 4C 2015]
+	1578  DSL6540 Thunderbolt 3 Bridge [Alpine Ridge 4C 2015]
+	157b  I210 Gigabit Network Connection
+		ea50 cc10  RXi2-BP
+	157c  I210 Gigabit Backplane Connection
+	157d  DSL5110 Thunderbolt 2 NHI (Low Power) [Win Ridge 2C 2014]
+	157e  DSL5110 Thunderbolt 2 Bridge (Low Power) [Win Ridge 2C 2014]
+	1580  Ethernet Controller XL710 for 40GbE backplane
+	1581  Ethernet Controller X710 for 10GbE backplane
+		1028 0000  Ethernet 10G X710-k bNDC
+		1028 1f98  Ethernet 10G 4P X710-k bNDC
+		1028 1f9e  Ethernet 10G 2P X710-k bNDC
+		1059 0150  RD-01068 10GbE-KR interface
+		1059 0170  RD-01213 10GbE interface
+		1590 0000  Ethernet 2-port 563i Adapter
+		1590 00f8  Ethernet 2-port 563i Adapter
+		193d 100e  NIC-ETH561i-Mb-4x10G
+		8086 0000  Ethernet Converged Network Adapter XL710-Q2
+	1583  Ethernet Controller XL710 for 40GbE QSFP+
+		1028 0000  Ethernet 40G 2P XL710 QSFP+ rNDC
+		1028 1f9f  Ethernet 40G 2P XL710 QSFP+ rNDC
+		108e 0000  10 Gb/40 Gb Ethernet Adapter
+		108e 7b1b  10 Gb/40 Gb Ethernet Adapter
+		108e 7b1d  10Gb/40Gb Ethernet Adapter
+		1137 0000  Ethernet Converged NIC XL710-QDA2
+		1137 013c  Ethernet Converged NIC XL710-QDA2
+		4c52 3042  LRES3042PF Dual-port 40Gb Ethernet Server Adapter for OCP
+		4c52 9902  LREC9902BF Dual-port 40Gb Ethernet Server Adapter
+		8086 0000  Ethernet Converged Network Adapter XL710-Q2
+		8086 0001  Ethernet Converged Network Adapter XL710-Q2
+		8086 0002  Ethernet Converged Network Adapter XL710-Q2
+		8086 0003  Ethernet I/O Module XL710-Q2
+		8086 0004  Ethernet Server Adapter XL710-Q2OCP
+		8086 0006  Ethernet Converged Network Adapter XL710-Q2
+	1584  Ethernet Controller XL710 for 40GbE QSFP+
+		4c52 9901  LREC9901BF Single-port 40Gb Ethernet Server Adapter
+		8086 0000  Ethernet Converged Network Adapter XL710-Q1
+		8086 0001  Ethernet Converged Network Adapter XL710-Q1
+		8086 0002  Ethernet Converged Network Adapter XL710-Q1
+		8086 0003  Ethernet I/O Module XL710-Q1
+		8086 0004  Ethernet Server Adapter XL710-Q1OCP
+	1585  Ethernet Controller X710 for 10GbE QSFP+
+	1586  Ethernet Controller X710 for 10GBASE-T
+		108e 0000  Ethernet Controller X710 for 10GBASE-T
+		108e 4857  Ethernet Controller X710 for 10GBASE-T
+	1587  Ethernet Controller XL710 for 20GbE backplane
+		103c 0000  Ethernet 10/20Gb 2-port 660FLB Adapter
+		103c 22fe  Ethernet 10/20Gb 2-port 660FLB Adapter
+	1588  Ethernet Controller XL710 for 20GbE backplane
+		103c 0000  Ethernet 10/20Gb 2-port 660M Adapter
+		103c 22ff  Ethernet 10/20Gb 2-port 660M Adapter
+		1137 0000  Ethernet Network Adapter XXV710
+		1137 02b4  Ethernet Network Adapter XXV710 OCP 2.0
+	1589  Ethernet Controller X710/X557-AT 10GBASE-T
+		108e 0000  Quad Port 10GBase-T Adapter
+		108e 7b1c  Quad Port 10GBase-T Adapter
+		4c52 9804  LREC9804BT Quad-port 10Gb Ethernet Network Adapter
+		8086 0000  Ethernet Converged Network Adapter X710-T
+		8086 0001  Ethernet Converged Network Adapter X710-T4
+		8086 0002  Ethernet Converged Network Adapter X710-T4
+		8086 0003  Ethernet Converged Network Adapter X710-T
+		8086 00a0  Ethernet Converged Network Adapter X710-T4
+		8086 1003  Ethernet Converged Network Adapter X710-T
+	158a  Ethernet Controller XXV710 for 25GbE backplane
+		1590 0000  10/25Gb Ethernet Adapter
+		1590 0286  Synergy 4610C 10/25Gb Ethernet Adapter
+		8086 0000  Ethernet Controller XXV710 for 25GbE backplane
+		8086 000a  Ethernet 25G 2P XXV710 Mezz
+	158b  Ethernet Controller XXV710 for 25GbE SFP28
+		1137 0000  Ethernet Network Adapter XXV710
+		1137 0225  Ethernet Network Adapter XXV710
+		1137 02b4  Ethernet Network Adapter XXV710 OCP 2.0
+
+		1374 0230  Single Port 25 Gigabit Ethernet PCI Express Server Adapter (PE325G1I71)
+
+		1374 0231  Single Port 25 Gigabit Ethernet PCI Express Server Adapter (PE325G1I71EU)
+
+		1374 0234  Dual Port 25 Gigabit Ethernet PCI Express Server Adapter (PE325G2I71)
+
+		1374 0235  Dual Port 25 Gigabit Ethernet PCI Express Server Adapter (PE325G2I71EU)
+
+		1374 0238  Quad Port 25 Gigabit Ethernet PCI Express Server Adapter (PE325G4I71L)
+
+		1374 0239  Quad Port 25 Gigabit Ethernet PCI Express Server Adapter (PE325G4I71LEU)
+
+		1374 023a  Quad Port 25 Gigabit Ethernet PCI Express Server Adapter (PE31625G4I71L)
+
+		1374 023b  Quad Port 25 Gigabit Ethernet PCI Express Server Adapter (PE31625G4I71LEU)
+		1590 0000  Ethernet Network Adapter XXV710-2
+		1590 0253  Ethernet 10/25/Gb 2-port 661SFP28 Adapter
+		4c52 3017  LRES3017PF Dual-port 25Gb Ethernet Server Adapter for OCP
+		4c52 8004  LRES8004PT Quad-port 25Gb Ethernet Bypass Network Adapter
+		8086 0000  Ethernet Network Adapter XXV710
+		8086 0001  Ethernet Network Adapter XXV710-2
+		8086 0002  Ethernet Network Adapter XXV710-2
+		8086 0003  Ethernet Network Adapter XXV710-1
+		8086 0004  Ethernet Network Adapter XXV710-1
+		8086 0005  Ethernet Network Adapter OCP XXV710-2
+		8086 0006  Ethernet Network Adapter OCP XXV710-2
+		8086 0007  Ethernet Network Adapter OCP XXV710-1
+		8086 0008  Ethernet Network Adapter OCP XXV710-1
+		8086 0009  Ethernet 25G 2P XXV710 Adapter
+		8086 000a  Ethernet 25G 2P XXV710 OCP
+		8086 000c  Ethernet Network Adapter XXV710-DA2 for OCP 3.0
+		8086 000d  Ethernet 25G 2P XXV710 OCP
+		8086 4001  Ethernet Network Adapter XXV710-2
+	1590  Ethernet Connection E810-C
+	1591  Ethernet Controller E810-C for backplane
+		8086 bcce  Ethernet Controller E810-C for Intel(R) Open FPGA Stack
+	1592  Ethernet Controller E810-C for QSFP
+		1137 02bf  E810CQDA2 2x100 GbE QSFP28 PCIe NIC
+		193d 1050  NIC-ETH1060F-LP-2P 2x100GbE Ethernet PCIe Card
+		4c52 1014  LRES1014PF Dual-port 100Gb Ethernet Server Adapter
+		4c52 3026  LRES3026PF Dual-port 100Gb Ethernet Server Adapter for OCP
+		8086 0001  Ethernet Network Adapter E810-C-Q1
+		8086 0002  Ethernet Network Adapter E810-C-Q2
+		8086 0004  Ethernet Network Adapter E810-C-Q2
+		8086 0005  Ethernet Network Adapter E810-C-Q1 for OCP3.0
+		8086 0006  Ethernet Network Adapter E810-C-Q2 for OCP3.0
+		8086 0009  Ethernet Network Adapter E810-C-Q1
+		8086 000a  Ethernet Network Adapter E810-C-Q1 for OCP
+		8086 000b  Ethernet 100G 2P E810-C Adapter
+		8086 000c  Ethernet 100G 2P E810-C OCP
+		8086 000d  Ethernet Network Adapter E810-L-Q2 for OCP 3.0
+		8086 000e  Ethernet Network Adapter E810-2C-Q2
+		8086 000f  Ethernet Network Adapter E810-C-Q2T
+		8086 0010  Ethernet 100G 2P E810-C-stg Adapter
+		8086 0011  Ethernet Network Adapter E810-C-Q1 for OCP3.0
+		8086 0012  Ethernet 100G 2P E810-C-st Adapter
+		8086 0013  Ethernet Network Adapter E810-C-Q1 for OCP 3.0
+		8086 0014  Ethernet 100G 2P E810-2C Adapter
+	1593  Ethernet Controller E810-C for SFP
+		1137 02c3  E810XXVDA4 4x25/10 GbE SFP28 PCIe NIC
+		1137 02e9  E810XXVDA4TG 4x25/10 GbE SFP28 PCIe NIC
+		1137 02ea  E810XXVDA4T 4x25/10 GbE SFP28 PCIe NIC
+		4c52 1023  LRES1023PF Quad-port 25Gb Ethernet Server Adapter
+		4c52 3027  LRES3027PF Quad-port 25Gb Ethernet Server Adapter for OCP
+		4c52 6080  LRES6080PF TimeSync 25G/10GbE Quad-Port Time Synchronization Ethernet Card
+		8086 0002  Ethernet Network Adapter E810-L-2
+		8086 0005  Ethernet Network Adapter E810-XXV-4
+		8086 0006  Ethernet Network Adapter E810-XXV-4
+		8086 0007  Ethernet Network Adapter E810-XXV-4
+		8086 0008  Ethernet Network Adapter E810-XXV-2
+		8086 0009  Ethernet Network Adapter E810-XXV-2 for OCP 2.0
+		8086 000a  Ethernet 25G 4P E810-XXV Adapter
+		8086 000b  Ethernet Network Adapter E810-XXV-2 for OCP 3.0
+		8086 000c  Ethernet Network Adapter E810-XXV-4 for OCP 3.0
+		8086 000d  Ethernet 25G 4P E810-XXV OCP
+		8086 000e  Ethernet Network Adapter E810-XXV-4T
+		8086 000f  Ethernet 25G 4P E810-XXV-stg Adapter
+		8086 0010  Ethernet 25G 4P E810-XXV-st Adapter
+		8086 0012  Ethernet 25G 4P E810-XXV Adapter
+		8086 4010  Ethernet Network Adapter E810-XXV-4
+		8086 4013  Ethernet Network Adapter E810-XXV-4 for OCP 3.0
+		8086 401c  Ethernet Network Adapter E810-XXV-4 for OCP 3.0
+	1594  Ethernet Controller E810-C/X557-AT 10GBASE-T
+	1595  Ethernet Controller E810-C 1GbE
+	1598  Ethernet Connection E810-XXV
+	1599  Ethernet Controller E810-XXV for backplane
+		8086 0001  Ethernet 25G 2P E810-XXV-k Mezz
+	159a  Ethernet Controller E810-XXV for QSFP
+	159b  Ethernet Controller E810-XXV for SFP
+		1137 02be  E810XXVDA2 2x25/10 GbE SFP28 PCIe NIC
+
+		193d 1085  NIC-ETH660F-3S-2P
+		1bd4 0057  Ethernet Network Adapter E810-XXVAM2
+		1bd4 0058  Ethernet Network Adapter E810-XXVAM2 for OCP 3.0
+		1bd4 006e  Ethernet Network Adapter E810-XXVAM2 for BD
+		1bd4 0083  Ethernet Network Adapter E810-XXVAM2 for lldp
+		1bd4 00a0  S252IE810
+		1eec 0102  VSE-225-41E Dual-port 10Gb/25Gb Etherent PCIe
+		4c52 0003  LRES1021PF Dual-port 25Gb Ethernet Server Adapter
+		4c52 3029  LRES3029PF Dual-port 25Gb Ethernet Server Adapter for OCP
+		8086 0001  Ethernet 25G 2P E810-XXV OCP
+		8086 0002  Ethernet 25G 2P E810-XXV Adapter
+		8086 0003  Ethernet Network Adapter E810-XXV-2
+		8086 0005  Ethernet Network Adapter E810-XXV-2 for OCP 3.0
+		8086 4001  Ethernet Network Adapter E810-XXV-2
+		8086 4002  Ethernet Network Adapter E810-XXV-2 for OCP 3.0
+		8086 4003  Ethernet Network Adapter E810-XXV-2
+		8086 4015  Ethernet Network Adapter E810-XXV-2 for OCP 3.0
+	159c  Ethernet Controller E810-XXV/X557-AT 10GBASE-T
+	159d  Ethernet Controller E810-XXV 1GbE
+	15a0  Ethernet Connection (2) I218-LM
+	15a1  Ethernet Connection (2) I218-V
+	15a2  Ethernet Connection (3) I218-LM
+	15a3  Ethernet Connection (3) I218-V
+	15a4  Ethernet Switch FM10000 Host Interface
+	15a5  Ethernet Switch FM10000 Host Virtual Interface
+	15a8  Ethernet Connection X552 Virtual Function
+	15a9  X552 Virtual Function
+	15aa  Ethernet Connection X552 10 GbE Backplane
+		1059 0120  T4008 10GbE interface
+	15ab  Ethernet Connection X552 10 GbE Backplane
+		1059 0150  RD-01068 10GbE interface
+		1059 0170  RD-01213 10GbE interface
+	15ac  Ethernet Connection X552 10 GbE SFP+
+		1059 0160  RD-01167 10GbE interface
+	15ad  Ethernet Connection X552/X557-AT 10GBASE-T
+	15ae  Ethernet Connection X552 1000BASE-T
+	15b0  Ethernet Connection X552 Backplane
+	15b4  X553 Virtual Function
+	15b5  DSL6340 USB 3.1 Controller [Alpine Ridge]
+	15b6  DSL6540 USB 3.1 Controller [Alpine Ridge]
+	15b7  Ethernet Connection (2) I219-LM
+	15b8  Ethernet Connection (2) I219-V
+		1462 7994  H110M ECO/GAMING
+		1462 7a72  H270 PC MATE
+	15b9  Ethernet Connection (3) I219-LM
+	15bb  Ethernet Connection (7) I219-LM
+	15bc  Ethernet Connection (7) I219-V
+	15bd  Ethernet Connection (6) I219-LM
+	15be  Ethernet Connection (6) I219-V
+	15bf  JHL6240 Thunderbolt 3 NHI (Low Power) [Alpine Ridge LP 2016]
+	15c0  JHL6240 Thunderbolt 3 Bridge (Low Power) [Alpine Ridge LP 2016]
+	15c1  JHL6240 Thunderbolt 3 USB 3.1 Controller (Low Power) [Alpine Ridge LP 2016]
+	15c2  Ethernet Connection X553 Backplane
+	15c3  Ethernet Connection X553 Backplane
+	15c4  Ethernet Connection X553 10 GbE SFP+
+	15c5  X553 Virtual Function
+	15c6  Ethernet Connection X553 1GbE
+	15c7  Ethernet Connection X553 1GbE
+	15c8  Ethernet Connection X553/X557-AT 10GBASE-T
+	15ce  Ethernet Connection X553 10 GbE SFP+
+	15d0  Ethernet SDI Adapter
+		8086 0001  Ethernet SDI Adapter FM10420-100GbE-QDA2
+		8086 0002  Ethernet SDI Adapter FM10840-MTP2
+	15d1  Ethernet Controller 10G X550T
+		4c52 9811  LREC9811BT Single-port 10Gb Ethernet Network Adapter
+		8086 0002  Ethernet Converged Network Adapter X550-T1
+		8086 001b  Ethernet Server Adapter X550-T1 for OCP
+		8086 0021  Ethernet Converged Network Adapter X550-T1
+		8086 00a2  Ethernet Converged Network Adapter X550-T1
+	15d2  JHL6540 Thunderbolt 3 NHI (C step) [Alpine Ridge 4C 2016]
+	15d3  JHL6540 Thunderbolt 3 Bridge (C step) [Alpine Ridge 4C 2016]
+	15d4  JHL6540 Thunderbolt 3 USB Controller (C step) [Alpine Ridge 4C 2016]
+	15d5  Ethernet SDI Adapter FM10420-25GbE-DA2
+		8086 0001  Ethernet SDI Adapter FM10420-25GbE-DA2
+	15d6  Ethernet Connection (5) I219-V
+	15d7  Ethernet Connection (4) I219-LM
+	15d8  Ethernet Connection (4) I219-V
+		17aa 2247  ThinkPad T570
+		17aa 224f  ThinkPad X1 Carbon 5th Gen
+		17aa 225d  ThinkPad T480
+	15d9  JHL6340 Thunderbolt 3 NHI (C step) [Alpine Ridge 2C 2016]
+	15da  JHL6340 Thunderbolt 3 Bridge (C step) [Alpine Ridge 2C 2016]
+	15db  JHL6340 Thunderbolt 3 USB 3.1 Controller (C step) [Alpine Ridge 2C 2016]
+	15df  Ethernet Connection (8) I219-LM
+	15e0  Ethernet Connection (8) I219-V
+	15e1  Ethernet Connection (9) I219-LM
+	15e2  Ethernet Connection (9) I219-V
+	15e3  Ethernet Connection (5) I219-LM
+	15e4  Ethernet Connection X553 1GbE
+	15e5  Ethernet Connection X553 1GbE
+	15e7  JHL7540 Thunderbolt 3 Bridge [Titan Ridge 2C 2018]
+	15e8  JHL7540 Thunderbolt 3 NHI [Titan Ridge 2C 2018]
+	15e9  JHL7540 Thunderbolt 3 USB Controller [Titan Ridge 2C 2018]
+	15ea  JHL7540 Thunderbolt 3 Bridge [Titan Ridge 4C 2018]
+	15eb  JHL7540 Thunderbolt 3 NHI [Titan Ridge 4C 2018]
+		1028 09be  Latitude 7410
+	15ec  JHL7540 Thunderbolt 3 USB Controller [Titan Ridge 4C 2018]
+		1028 09be  Latitude 7410
+	15ef  JHL7440 Thunderbolt 3 Bridge [Titan Ridge DD 2018]
+	15f0  JHL7440 Thunderbolt 3 USB Controller [Titan Ridge DD 2018]
+	15f2  Ethernet Controller I225-LM
+		4c52 2031  LRES2031PT Single-port 2.5Gb Ethernet Network Adapter
+		8086 0001  Ethernet Network Adapter I225-T1
+		8086 0002  Ethernet Network Adapter I225-T1
+	15f3  Ethernet Controller I225-V
+		4c52 2031  LRES2031PT Single-port 2.5Gb Ethernet Network Adapter
+		8086 0003  Intel(R) Ethernet Controller (3) I225-V
+	15f4  Ethernet Connection (15) I219-LM
+	15f5  Ethernet Connection (15) I219-V
+	15f6  I210 Gigabit Ethernet Connection
+	15f9  500 Series Chipset Family GbE Controller (Corporate/vPro)
+	15fa  500 Series Chipset Family GbE Controller (Consumer)
+	15fb  Ethernet Connection (13) I219-LM
+	15fc  Ethernet Connection (13) I219-V
+	15ff  Ethernet Controller X710 for 10GBASE-T
+		1014 0000  PCIe3 4-port 10GbE Base-T Adapter
+		108e 0000  Quad Port 10GBase-T Adapter - CP
+		108e 7b1f  Quad Port 10GBase-T Adapter - CP
+		1137 0000  X710TLG GbE RJ45 PCIe NIC
+		1137 02c1  X710T2LG 2x10 GbE RJ45 PCIe NIC
+		1137 02c2  X710T4LG 4x10 GbE RJ45 PCIe NIC
+		1137 02d9  Ethernet Network Adapter X710-T2L OCP 3.0
+		1137 02da  Ethernet Network Adapter X710-T4L OCP 3.0
+		15d9 1c76  AOM-PTG-I2T-P
+
+		193d 1082  NIC-ETH565T-3S-2P
+		4c52 1012  LRES1012PT Dual-port 10Gb Ethernet Network Adapter
+		4c52 3021  LRES3021PT Dual-port 10Gb Ethernet Server Adapter for OCP
+		8086 0000  Ethernet Network Adapter X710-TL
+		8086 0001  Ethernet Network Adapter X710-T4L
+		8086 0002  Ethernet Network Adapter X710-T4L
+		8086 0003  Ethernet Network Adapter X710-T2L
+		8086 0004  Ethernet Network Adapter X710-T2L
+		8086 0005  Ethernet 10G 2P X710-T2L-t Adapter
+		8086 0006  Ethernet 10G 4P X710-T4L-t Adapter
+		8086 0007  Ethernet 10G 2P X710-T2L-t OCP
+		8086 0008  Ethernet 10G 4P X710-T4L-t OCP
+		8086 0009  Ethernet Network Adapter X710-T4L for OCP 3.0
+		8086 000a  Ethernet Network Adapter X710-T4L for OCP 3.0
+		8086 000b  Ethernet Network Adapter X710-T2L for OCP 3.0
+		8086 000c  Ethernet Network Adapter X710-T2L for OCP 3.0
+		8086 000d  Ethernet 10G 2P X710-T2L-t OCP
+		8086 000f  Ethernet Network Adapter X710-T2L for OCP 3.0
+		8086 4009  Ethernet Network Adapter X710-T2L
+		8086 4012  Ethernet Network Adapter X710-T4L for OCP 3.0
+		8086 4018  Ethernet Network Adapter X710-T2L for OCP 3.0
+		8086 4019  Ethernet Network Adapter X710-T4L
+	1600  Broadwell-U Host Bridge -OPI
+	1601  Broadwell-U PCI Express x16 Controller
+	1602  Broadwell-U Integrated Graphics
+	1603  Broadwell-U Processor Thermal Subsystem
+	1604  Broadwell-U Host Bridge -OPI
+	1605  Broadwell-U PCI Express x8 Controller
+	1606  Broadwell-U GT1 [HD Graphics]
+	1607  Broadwell-U CHAPS Device
+	1608  Broadwell-U Host Bridge -OPI
+	1609  Broadwell-U x4 PCIe
+	160a  Broadwell-U Integrated Graphics
+	160b  Broadwell-U Integrated Graphics
+	160c  Broadwell-U Audio Controller
+	160d  Broadwell-U Integrated Graphics
+	160e  Broadwell-U Integrated Graphics
+	160f  Broadwell-U SoftSKU
+	1610  Broadwell-U Host Bridge - DMI
+	1612  Broadwell-H GT2 [HD Graphics 5600]
+	1614  Broadwell-U Host Bridge - DMI
+	1616  Broadwell-U GT2 [HD Graphics 5500]
+		103c 2216  ZBook 15u G2 Mobile Workstation
+	1618  Broadwell-U Host Bridge - DMI
+	161a  Broadwell-U Integrated Graphics
+	161b  Broadwell-U Integrated Graphics
+	161d  Broadwell-U Integrated Graphics
+	161e  Broadwell-Y GT2 [HD Graphics 5300]
+	1622  Broadwell-DT/H GT3 [Iris Pro Graphics 6200]
+	1626  Broadwell-U GT3 [HD Graphics 6000]
+	162a  Broadwell-DT GT3 [Iris Pro Graphics P6300]
+	162b  Broadwell-U GT3 [Iris Graphics 6100]
+	162d  Broadwell-U Integrated Graphics
+	162e  Broadwell-U Integrated Graphics
+	1632  Broadwell-U Integrated Graphics
+	1636  Broadwell-U Integrated Graphics
+	163a  Broadwell-U Integrated Graphics
+	163b  Broadwell-U Integrated Graphics
+	163d  Broadwell-U Integrated Graphics
+	163e  Broadwell-U Integrated Graphics
+	1889  Ethernet Adaptive Virtual Function
+	188a  Ethernet Connection E823-C for backplane
+	188b  Ethernet Connection E823-C for QSFP
+	188c  Ethernet Connection E823-C for SFP
+		1028 0abd  Ethernet Connection 25G 4P E823-C LOM
+		17aa 405e  E823 25G/10G Ethernet LOM Controller
+	188d  Ethernet Connection E823-C/X557-AT 10GBASE-T
+	188e  Ethernet Connection E823-C 1GbE
+		17aa 405f  E823 1G Ethernet LOM Controller
+	1890  Ethernet Connection E822-C for backplane
+	1891  Ethernet Connection E822-C for QSFP
+	1892  Ethernet Connection E822-C for SFP
+	1893  Ethernet Connection E822-C/X557-AT 10GBASE-T
+	1894  Ethernet Connection E822-C 1GbE
+	1897  Ethernet Connection E822-L for backplane
+	1898  Ethernet Connection E822-L for SFP
+	1899  Ethernet Connection E822-L/X557-AT 10GBASE-T
+	189a  Ethernet Connection E822-L 1GbE
+	18a0  Atom Processor P5xxx Series QAT
+	18a1  C4XXX Series QAT Virtual Function
+	18a2  Ice Lake-D PCH PCIe Cluster 2 Root Port 11
+	18a4  Ice Lake-D PCH PCIe Cluster 0 Root Port 0
+	18a5  Ice Lake-D PCH PCIe Cluster 0 Root Port 1
+	18a6  Ice Lake-D PCH PCIe Cluster 0 Root Port 2
+	18a7  Ice Lake-D PCH PCIe Cluster 0 Root Port 3
+	18a8  Ice Lake-D PCH PCIe Cluster 1 Root Port 4
+	18a9  Ice Lake-D PCH PCIe Cluster 1 Root Port 5
+	18aa  Ice Lake-D PCH PCIe Cluster 1 Root Port 6
+	18ab  Ice Lake-D PCH PCIe Cluster 1 Root Port 7
+	18ac  Ice Lake-D Host SMBus Controller
+	18ad  Ice Lake-D PCH PCIe Cluster 2 Root Port 8
+	18ae  Ice Lake-D PCH PCIe Cluster 2 Root Port 9
+	18af  Ice Lake-D PCH PCIe Cluster 2 Root Port 10
+	18b3  Atom Processor P5xxx Series SATA Controller
+	18d0  Atom Processor P5xxx Series USB xHCI Controller
+	18d3  Atom Processor P5xxx Series MEI Controller
+	18d4  Ice Lake-D MEI Controller
+	18d6  Atom Processor P5xxx Series MEI Controller
+	18d8  Ice Lake-D HSUART
+	18da  Ice Lake-D Virtual Root Port for Intel QAT
+	18db  Ice Lake-D eMMC Controller
+	18dc  Ice Lake-D LPC/eSPI Controller
+	18dd  Ice Lake-D PCH Bridge Control
+	18de  Ice Lake-D PMC
+	18df  Atom Processor P5xxx Series SMBus Controller
+	18e0  Atom Processor P5xxx Series SPI Controller
+	18e1  Atom Processor P5xxx Series Trace Hub
+	18ee  200xx Series QAT
+	18ef  200xx Series QAT Virtual Function
+	18f2  Ice Lake-D SATA Controller
+	18f3  Atom Processor P5xxx Series SATA Controller
+	1900  Xeon E3-1200 v5/E3-1500 v5/6th Gen Core Processor Host Bridge/DRAM Registers
+	1901  6th-10th Gen Core Processor PCIe Root Port
+	1902  Skylake-S GT1 [HD Graphics 510]
+	1903  Xeon E3-1200 v5/E3-1500 v5/6th Gen Core Processor Thermal Subsystem
+		1028 06d6  Latitude 7275 tablet
+		1028 06dc  Latitude E7470
+		1028 06e4  XPS 15 9550
+		1028 06e6  Latitude 11 5175 2-in-1
+		1028 0704  XPS 13 9350
+		1028 09be  Latitude 7410
+		103c 825b  OMEN-17-w001nv
+		17aa 225d  ThinkPad T480
+	1904  Xeon E3-1200 v5/E3-1500 v5/6th Gen Core Processor Host Bridge/DRAM Registers
+		1028 06dc  Latitude E7470
+		1028 06f3  Latitude 3570
+		1028 0704  XPS 13 9350
+		103c 8079  EliteBook 840 G3
+		17aa 2247  ThinkPad T570
+		17aa 382a  B51-80 Laptop
+	1905  Xeon E3-1200 v5/E3-1500 v5 / 6th/8th/9th Gen Core Processor PCIe Root Port
+	1906  Skylake-U GT1 [HD Graphics 510]
+		17aa 382a  B51-80 Laptop
+	1908  Xeon E3-1200 v5/E3-1500 v5/6th Gen Core Processor Host Bridge/DRAM Registers
+	1909  Xeon E3-1200 v5/E3-1500 v5 / 6th/8th/9th Gen Core Processor PCIe Root Port
+	190b  HD Graphics 510
+	190c  Xeon E3-1200 v5/E3-1500 v5/6th Gen Core Processor Host Bridge/DRAM Registers
+		1028 06d6  Latitude 7275 tablet
+		1028 06e6  Latitude 11 5175 2-in-1
+	190f  Xeon E3-1200 v5/E3-1500 v5/6th Gen Core Processor Host Bridge/DRAM Registers
+	1910  Xeon E3-1200 v5/E3-1500 v5/6th Gen Core Processor Host Bridge/DRAM Registers
+		1028 06e4  XPS 15 9550
+		103c 825b  OMEN-17-w001nv
+	1911  Xeon E3-1200 v5/v6/E3-1500 v5 / 6th-9th Gen Core Processor GNA
+		1028 0869  Vostro 3470
+		1028 09be  Latitude 7410
+		1462 7994  H110M ECO/GAMING
+		1462 7a72  H270 PC MATE
+		17aa 2247  ThinkPad T570
+		17aa 224f  ThinkPad X1 Carbon 5th Gen
+		17aa 225d  ThinkPad T480
+	1912  Skylake-S GT2 [HD Graphics 530]
+	1916  Skylake-U GT2 [HD Graphics 520]
+		1028 06dc  Latitude E7470
+		1028 06f3  Latitude 3570
+		103c 8079  EliteBook 840 G3
+		17aa 2247  ThinkPad T570
+	1918  Xeon E3-1200 v5/E3-1500 v5/6th Gen Core Processor Host Bridge/DRAM Registers
+	1919  Xeon E3-1200 v5/E3-1500 v5/6th Gen Core Processor Imaging Unit
+		1028 06d6  Latitude 7275 tablet
+		1028 06e6  Latitude 11 5175 2-in-1
+	191b  Skylake-H GT2 [HD Graphics 530]
+		1028 06e4  XPS 15 9550
+		103c 825b  OMEN-17-w001nv
+	191d  Skylake-DT/H GT2 [HD Graphics P530]
+	191e  Skylake-Y GT2 [HD Graphics 515]
+		1028 06d6  Latitude 7275 tablet
+		1028 06e6  Latitude 11 5175 2-in-1
+	191f  Xeon E3-1200 v5/E3-1500 v5/6th Gen Core Processor Host Bridge/DRAM Registers
+	1921  HD Graphics 520
+	1923  HD Graphics 535
+	1926  Skylake-U GT3 [Iris Graphics 540]
+		1028 0704  XPS 13 9350
+	1927  Skylake-U GT3 [Iris Graphics 550]
+	192b  Iris Graphics 555
+	192d  Skylake-H GT3 [Iris Graphics P555]
+	1932  Iris Pro Graphics 580
+	193a  Skylake-H GT4 [Iris Pro Graphics P580]
+	193b  Skylake-H GT4 [Iris Pro Graphics 580]
+	193d  Skylake-H GT4 [Iris Pro Graphics P580]
+	1960  80960RP (i960RP) Microprocessor
+		101e 0431  MegaRAID 431 RAID Controller
+		101e 0438  MegaRAID 438 Ultra2 LVD RAID Controller
+		101e 0466  MegaRAID 466 Express Plus RAID Controller
+		101e 0467  MegaRAID 467 Enterprise 1500 RAID Controller
+		101e 0490  MegaRAID 490 Express 300 RAID Controller
+		101e 0762  MegaRAID 762 Express RAID Controller
+		101e 09a0  PowerEdge Expandable RAID Controller 2/SC
+		1028 0467  PowerEdge Expandable RAID Controller 2/DC
+		1028 1111  PowerEdge Expandable RAID Controller 2/SC
+		103c 03a2  MegaRAID
+		103c 10c6  MegaRAID 438, NetRAID-3Si
+		103c 10c7  MegaRAID T5, Integrated NetRAID
+		103c 10cc  MegaRAID, Integrated NetRAID
+		103c 10cd  NetRAID-1Si
+		105a 0000  SuperTrak
+		105a 2168  SuperTrak Pro
+		105a 5168  SuperTrak66/100
+		1111 1111  MegaRAID 466, PowerEdge Expandable RAID Controller 2/SC
+		1111 1112  PowerEdge Expandable RAID Controller 2/SC
+		113c 03a2  MegaRAID
+		e4bf 1010  CG1-RADIO
+		e4bf 1020  CU2-QUARTET
+		e4bf 1040  CU1-CHORUS
+		e4bf 3100  CX1-BAND
+	1962  80960RM (i960RM) Microprocessor
+		105a 0000  SuperTrak SX6000 I2O CPU
+	1964  80960RN (i960RN) Microprocessor
+	1980  Atom Processor C3000 Series System Agent
+	19a1  Atom Processor C3000 Series Error Registers
+	19a2  Atom Processor C3000 Series Root Complex Event Collector
+	19a3  Atom Processor C3000 Series Integrated QAT Root Port
+	19a4  Atom Processor C3000 Series PCI Express Root Port #0
+	19a5  Atom Processor C3000 Series PCI Express Root Port #1
+	19a6  Atom Processor C3000 Series PCI Express Root Port #2
+	19a7  Atom Processor C3000 Series PCI Express Root Port #3
+	19a8  Atom Processor C3000 Series PCI Express Root Port #4
+	19a9  Atom Processor C3000 Series PCI Express Root Port #5
+	19aa  Atom Processor C3000 Series PCI Express Root Port #6
+	19ab  Atom Processor C3000 Series PCI Express Root Port #7
+	19ac  Atom Processor C3000 Series SMBus Contoller - Host
+	19b0  Atom Processor C3000 Series SATA Controller 0
+	19b1  Atom Processor C3000 Series SATA Controller 0
+	19b2  Atom Processor C3000 Series SATA Controller 0
+	19b3  Atom Processor C3000 Series SATA Controller 0
+	19b4  Atom Processor C3000 Series SATA Controller 0
+	19b5  Atom Processor C3000 Series SATA Controller 0
+	19b6  Atom Processor C3000 Series SATA Controller 0
+	19b7  Atom Processor C3000 Series SATA Controller 0
+	19be  Atom Processor C3000 Series SATA Controller 0
+	19bf  Atom Processor C3000 Series SATA Controller 0
+	19c0  Atom Processor C3000 Series SATA Controller 1
+	19c1  Atom Processor C3000 Series SATA Controller 1
+	19c2  Atom Processor C3000 Series SATA Controller 1
+	19c3  Atom Processor C3000 Series SATA Controller 1
+	19c4  Atom Processor C3000 Series SATA Controller 1
+	19c5  Atom Processor C3000 Series SATA Controller 1
+	19c6  Atom Processor C3000 Series SATA Controller 1
+	19c7  Atom Processor C3000 Series SATA Controller 1
+	19ce  Atom Processor C3000 Series SATA Controller 1
+	19cf  Atom Processor C3000 Series SATA Controller 1
+	19d0  Atom Processor C3000 Series USB 3.0 xHCI Controller
+	19d1  Atom Processor C3000 Series Integrated LAN Root Port #0
+	19d2  Atom Processor C3000 Series Integrated LAN Root Port #1
+	19d3  Atom Processor C3000 Series ME HECI 1
+	19d4  Atom Processor C3000 Series ME HECI 2
+	19d5  Atom Processor C3000 Series ME KT Controller
+	19d6  Atom Processor C3000 Series ME HECI 3
+	19d8  Atom Processor C3000 Series HSUART Controller
+	19db  Atom Processor C3000 Series SD Host Controller
+	19dc  Atom Processor C3000 Series LPC or eSPI
+	19dd  Atom Processor C3000 Series Primary to Side Band (P2SB) Bridge
+	19de  Atom Processor C3000 Series Power Management Controller
+	19df  Atom Processor C3000 Series SMBus controller
+	19e0  Atom Processor C3000 Series SPI Controller
+	19e2  Atom Processor C3000 Series QuickAssist Technology
+	19e3  Atom Processor C3000 Series QuickAssist Technology Virtual Function
+	1a12  Timna CPU Graphics
+	1a1c  Ethernet Connection (17) I219-LM
+	1a1d  Ethernet Connection (17) I219-V
+	1a1e  Ethernet Connection (16) I219-LM
+		1028 0b10  Precision 3571
+	1a1f  Ethernet Connection (16) I219-V
+	1a21  82840 840 [Carmel] Chipset Host Bridge (Hub A)
+	1a23  82840 840 [Carmel] Chipset AGP Bridge
+	1a24  82840 840 [Carmel] Chipset PCI Bridge (Hub B)
+	1a30  82845 845 [Brookdale] Chipset Host Bridge
+		0e11 00b7  Evo N610c
+		1028 010e  Optiplex GX240
+		147b 0505  BL7 motherboard
+		15d9 3280  Supermicro P4SBE Mainboard
+	1a31  82845 845 [Brookdale] Chipset AGP Bridge
+	1a38  5000 Series Chipset DMA Engine
+		15d9 8680  X7DVL-E-O motherboard
+		8086 3476  S5000PSLSATA Server Board
+	1a48  82597EX 10GbE Ethernet Controller
+		8086 a01f  PRO/10GbE SR Server Adapter
+		8086 a11f  PRO/10GbE SR Server Adapter
+	1b48  82597EX 10GbE Ethernet Controller
+		8086 a01f  PRO/10GbE LR Server Adapter
+		8086 a11f  PRO/10GbE LR Server Adapter
+	1b81  C740 Series (Emmitsburg) Chipsets eSPI Controller
+	1ba2  C740 Series (Emmitsburg) Chipsets SATA0 Controller (AHCI)
+	1ba6  C740 Series (Emmitsburg) Chipsets SATA0 Controller (RAID)
+	1bad  C740 Series (Emmitsburg) Chipsets UART0
+	1bae  C740 Series (Emmitsburg) Chipsets UART1
+	1bb0  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #8
+	1bb1  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #9
+	1bb2  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #10
+	1bb3  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #11
+	1bb4  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #12
+	1bb5  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #13
+	1bb8  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #0
+	1bb9  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #1
+	1bba  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #2
+	1bbb  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #3
+	1bbc  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #4
+	1bbd  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #5
+	1bbe  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #6
+	1bbf  C740 Series (Emmitsburg) Chipsets PCI Express Root Port #7
+	1bc7  C740 Series (Emmitsburg) Chipsets Power Management Controller
+	1bc8  C740 Series (Emmitsburg) Chipsets Audio
+	1bc9  C740 Series (Emmitsburg) Chipsets SMBus
+	1bca  C740 Series SPI Controller [Emmitsburg]
+	1bcd  C740 Series (Emmitsburg) Chipsets USB 3.2 Gen 1 xHCI Controller
+		1bd4 00a5  RS0800I5H16i
+	1bce  C740 Series Shared SRAM
+	1bd2  Sapphire Rapids SATA AHCI Controller
+	1bd6  C740 Series (Emmitsburg) Chipsets SATA2 Controller (RAID)
+	1be0  C740 Series ME HECI #1
+	1be1  C740 Series ME HECI #2
+	1be2  C740 Series ME IDE Redirection (IDER-R)
+	1be3  C740 Series ME Keyboard and Text (KT) Redirection
+	1be4  C740 Series ME HECI #3
+	1bf2  Sapphire Rapids SATA AHCI Controller
+	1bf6  C740 Series (Emmitsburg) Chipsets SATA1 Controller (RAID)
+	1c00  6 Series/C200 Series Chipset Family Desktop SATA Controller (IDE mode, ports 0-3)
+	1c01  6 Series/C200 Series Chipset Family Mobile SATA Controller (IDE mode, ports 0-3)
+	1c02  6 Series/C200 Series Chipset Family 6 port Desktop SATA AHCI Controller
+		1028 04aa  XPS 8300
+		1043 844d  P8 series motherboard
+		17aa 3070  ThinkCentre M91p
+		8086 200d  DH61CR motherboard
+		8086 7270  Server Board S1200BT Family
+	1c03  6 Series/C200 Series Chipset Family 6 port Mobile SATA AHCI Controller
+		1028 04a3  Precision M4600
+		1028 04b2  Vostro 3350
+		1028 04da  Vostro 3750
+		17aa 21cf  ThinkPad T520
+		8086 7270  Apple MacBookPro8,2 [Core i7, 15", 2011]
+	1c04  6 Series/C200 Series Desktop SATA RAID Controller
+		103c 3118  Smart Array B110i SATA RAID Controller
+	1c05  6 Series/C200 Series Mobile SATA RAID Controller
+	1c06  Z68 Express Chipset SATA RAID Controller
+	1c08  6 Series/C200 Series Chipset Family Desktop SATA Controller (IDE mode, ports 4-5)
+	1c09  6 Series/C200 Series Chipset Family Mobile SATA Controller (IDE mode, ports 4-5)
+	1c10  6 Series/C200 Series Chipset Family PCI Express Root Port 1
+		1028 04aa  XPS 8300
+		1028 04da  Vostro 3750
+		1043 844d  P8 series motherboard
+		17aa 21cf  ThinkPad T520
+		8086 7270  Server Board S1200BTS / Apple MacBook Pro 8,1/8,2
+	1c12  6 Series/C200 Series Chipset Family PCI Express Root Port 2
+		1028 04aa  XPS 8300
+		17aa 21cf  ThinkPad T520
+		8086 7270  Apple MacBookPro8,2 [Core i7, 15", 2011]
+	1c14  6 Series/C200 Series Chipset Family PCI Express Root Port 3
+		1028 04da  Vostro 3750
+		8086 7270  Apple MacBookPro8,2 [Core i7, 15", 2011]
+	1c16  6 Series/C200 Series Chipset Family PCI Express Root Port 4
+		1028 04aa  XPS 8300
+		17aa 21cf  ThinkPad T520
+	1c18  6 Series/C200 Series Chipset Family PCI Express Root Port 5
+		1028 04da  Vostro 3750
+		17aa 21cf  ThinkPad T520
+		8086 7270  Server Board S1200BTS
+	1c1a  6 Series/C200 Series Chipset Family PCI Express Root Port 6
+		1028 04da  Vostro 3750
+		1043 844d  P8 series motherboard
+	1c1c  6 Series/C200 Series Chipset Family PCI Express Root Port 7
+	1c1e  6 Series/C200 Series Chipset Family PCI Express Root Port 8
+		1043 844d  P8 series motherboard
+	1c20  6 Series/C200 Series Chipset Family High Definition Audio Controller
+		1028 0490  Alienware M17x R3
+		1028 04a3  Precision M4600
+		1028 04aa  XPS 8300
+		1028 04b2  Vostro 3350
+		1028 04da  Vostro 3750
+
+		103c 2abf  HP Pavilion p6-2100 Desktop PC Series
+		1043 8418  P8P67 Deluxe Motherboard
+		1043 841b  P8H67 Series Motherboard
+		17aa 21cf  ThinkPad T520
+		17aa 3070  ThinkCentre M91p
+
+		8086 2008  DQ67SW board
+		8086 200d  DH61CR motherboard
+		8086 7270  Apple MacBookPro8,2 [Core i7, 15", 2011]
+	1c22  6 Series/C200 Series Chipset Family SMBus Controller
+		1028 04a3  Precision M4600
+		1028 04aa  XPS 8300
+		1028 04b2  Vostro 3350
+		1028 04da  Vostro 3750
+		1043 844d  P8 series motherboard
+		17aa 21cf  ThinkPad T520
+		17aa 3070  ThinkCentre M91p
+		8086 200d  DH61CR motherboard
+		8086 7270  Server Board S1200BT Family / Apple MacBook Pro 8,1/8,2
+	1c24  6 Series/C200 Series Chipset Family Thermal Management Controller
+	1c25  6 Series/C200 Series Chipset Family DMI to PCI Bridge
+	1c26  6 Series/C200 Series Chipset Family USB Enhanced Host Controller #1
+		1028 04a3  Precision M4600
+		1028 04aa  XPS 8300
+		1028 04b2  Vostro 3350
+		1028 04da  Vostro 3750
+		1043 844d  P8 series motherboard
+		17aa 21cf  ThinkPad T520
+		17aa 3070  ThinkCentre M91p
+		8086 200d  DH61CR motherboard
+		8086 7270  Server Board S1200BT Family / Apple MacBook Pro 8,1/8,2
+	1c27  6 Series/C200 Series Chipset Family USB Universal Host Controller #1
+		8086 7270  Apple MacBookPro8,2 [Core i7, 15", 2011]
+	1c2c  6 Series/C200 Series Chipset Family USB Universal Host Controller #5
+		8086 7270  Apple MacBookPro8,2 [Core i7, 15", 2011]
+	1c2d  6 Series/C200 Series Chipset Family USB Enhanced Host Controller #2
+		1028 04a3  Precision M4600
+		1028 04aa  XPS 8300
+		1028 04b2  Vostro 3350
+		1028 04da  Vostro 3750
+		1043 844d  P8 series motherboard
+		17aa 21cf  ThinkPad T520
+		17aa 3070  ThinkCentre M91p
+		8086 200d  DH61CR motherboard
+		8086 7270  Server Board S1200BT Family / Apple MacBook Pro 8,1/8,2
+	1c33  6 Series/C200 Series Chipset Family LAN Controller
+	1c35  6 Series/C200 Series Chipset Family VECI Controller
+	1c3a  6 Series/C200 Series Chipset Family MEI Controller #1
+		1028 0493  Latitude E6420
+		1028 04a3  Precision M4600
+		1028 04aa  XPS 8300
+		1028 04b2  Vostro 3350
+		1028 04da  Vostro 3750
+		1043 844d  P8 series motherboard
+		17aa 21cf  ThinkPad T520
+		17aa 3070  ThinkCentre M91p
+		8086 200d  DH61CR motherboard
+		8086 7270  Apple MacBookPro8,2 [Core i7, 15", 2011]
+	1c3b  6 Series/C200 Series Chipset Family MEI Controller #2
+	1c3c  6 Series/C200 Series Chipset Family IDE-r Controller
+	1c3d  6 Series/C200 Series Chipset Family KT Controller
+		17aa 3070  ThinkCentre M91p
+	1c40  6 Series/C200 Series Chipset Family LPC Controller
+	1c41  Mobile SFF 6 Series Chipset Family LPC Controller
+	1c42  6 Series/C200 Series Chipset Family LPC Controller
+	1c43  Mobile 6 Series Chipset Family LPC Controller
+	1c44  Z68 Express Chipset LPC Controller
+	1c45  6 Series/C200 Series Chipset Family LPC Controller
+	1c46  P67 Express Chipset LPC Controller
+		1043 844d  P8P67 Deluxe Motherboard
+	1c47  UM67 Express Chipset LPC Controller
+	1c48  6 Series/C200 Series Chipset Family LPC Controller
+	1c49  HM65 Express Chipset LPC Controller
+		8086 7270  Apple MacBookPro8,2 [Core i7, 15", 2011]
+	1c4a  H67 Express Chipset LPC Controller
+		1028 04aa  XPS 8300
+		1043 844d  P8H67 Series Motherboard
+	1c4b  HM67 Express Chipset LPC Controller
+		1028 04b2  Vostro 3350
+		1028 04da  Vostro 3750
+	1c4c  Q65 Express Chipset LPC Controller
+	1c4d  QS67 Express Chipset LPC Controller
+	1c4e  Q67 Express Chipset LPC Controller
+		17aa 3070  ThinkCentre M91p
+	1c4f  QM67 Express Chipset LPC Controller
+		1028 04a3  Precision M4600
+		17aa 21cf  ThinkPad T520
+	1c50  B65 Express Chipset LPC Controller
+	1c51  6 Series/C200 Series Chipset Family LPC Controller
+	1c52  C202 Chipset LPC Controller
+		8086 7270  Server Board S1200BTS
+	1c53  6 Series/C200 Series Chipset Family LPC Controller
+	1c54  C204 Chipset LPC Controller
+	1c55  6 Series/C200 Series Chipset Family LPC Controller
+	1c56  C206 Chipset LPC Controller
+		1043 844d  P8B WS Motherboard
+	1c57  6 Series/C200 Series Chipset Family LPC Controller
+	1c58  Upgraded B65 Express Chipset LPC Controller
+	1c59  Upgraded HM67 Express Chipset LPC Controller
+	1c5a  Upgraded Q67 Express Chipset LPC Controller
+	1c5b  6 Series/C200 Series Chipset Family LPC Controller
+	1c5c  H61 Express Chipset LPC Controller
+		8086 200d  DH61CR motherboard
+	1c5d  6 Series/C200 Series Chipset Family LPC Controller
+	1c5e  6 Series/C200 Series Chipset Family LPC Controller
+	1c5f  6 Series/C200 Series Chipset Family LPC Controller
+	1d00  C600/X79 series chipset 4-Port SATA IDE Controller
+	1d02  C600/X79 series chipset 6-Port SATA AHCI Controller
+		1028 04f7  C602J on PowerEdge R320 server
+	1d04  C600/X79 series chipset SATA RAID Controller
+	1d06  C600/X79 series chipset SATA Premium RAID Controller
+	1d08  C600/X79 series chipset 2-Port SATA IDE Controller
+	1d10  C600/X79 series chipset PCI Express Root Port 1
+		1028 04f7  C602J on PowerEdge R320 server
+	1d11  C600/X79 series chipset PCI Express Root Port 1
+	1d12  C600/X79 series chipset PCI Express Root Port 2
+	1d13  C600/X79 series chipset PCI Express Root Port 2
+	1d14  C600/X79 series chipset PCI Express Root Port 3
+	1d15  C600/X79 series chipset PCI Express Root Port 3
+	1d16  C600/X79 series chipset PCI Express Root Port 4
+	1d17  C600/X79 series chipset PCI Express Root Port 4
+	1d18  C600/X79 series chipset PCI Express Root Port 5
+		1028 04f7  C602J on PowerEdge R320 server
+	1d19  C600/X79 series chipset PCI Express Root Port 5
+	1d1a  C600/X79 series chipset PCI Express Root Port 6
+	1d1b  C600/X79 series chipset PCI Express Root Port 6
+	1d1c  C600/X79 series chipset PCI Express Root Port 7
+	1d1d  C600/X79 series chipset PCI Express Root Port 7
+	1d1e  C600/X79 series chipset PCI Express Root Port 8
+		1028 04f7  C602J on PowerEdge R320 server
+	1d1f  C600/X79 series chipset PCI Express Root Port 8
+	1d20  C600/X79 series chipset High Definition Audio Controller
+	1d22  C600/X79 series chipset SMBus Host Controller
+		15d9 066b  X9SRL-F
+	1d24  C600/X79 series chipset Thermal Management Controller
+		15d9 066b  X9SRL-F
+	1d25  C600/X79 series chipset DMI to PCI Bridge
+	1d26  C600/X79 series chipset USB2 Enhanced Host Controller #1
+		1028 04f7  C602J on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	1d2d  C600/X79 series chipset USB2 Enhanced Host Controller #2
+		1028 04f7  C602J on PowerEdge R320 server
+		103c 18a9  HP DL360e G8
+		15d9 066b  X9SRL-F
+	1d33  C600/X79 series chipset LAN Controller
+	1d35  C600/X79 series chipset VECI Controller
+	1d3a  C600/X79 series chipset MEI Controller #1
+		1028 04f7  C602J on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	1d3b  C600/X79 series chipset MEI Controller #2
+		1028 04f7  C602J on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	1d3c  C600/X79 series chipset IDE-r Controller
+	1d3d  C600/X79 series chipset KT Controller
+	1d3e  C600/X79 series chipset PCI Express Virtual Root Port
+		1028 04f7  C602J on PowerEdge R320 server
+	1d3f  C608/C606/X79 series chipset PCI Express Virtual Switch Port
+	1d40  C600/X79 series chipset LPC Controller
+	1d41  C600/X79 series chipset LPC Controller
+		1028 04f7  C602J on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	1d50  C608 chipset Dual 4-Port SATA/SAS Storage Control Unit
+	1d54  C600/X79 series chipset Dual 4-Port SATA/SAS Storage Control Unit
+	1d55  C600/X79 series chipset 4-Port SATA/SAS Storage Control Unit
+	1d58  C606 chipset Dual 4-Port SATA/SAS Storage Control Unit
+	1d59  C604/X79 series chipset 4-Port SATA/SAS Storage Control Unit
+	1d5a  C600/X79 series chipset Dual 4-Port SATA Storage Control Unit
+	1d5b  C602 chipset 4-Port SATA Storage Control Unit
+	1d5c  C600/X79 series chipset Dual 4-Port SATA/SAS Storage Control Unit
+	1d5d  C600/X79 series chipset 4-Port SATA/SAS Storage Control Unit
+	1d5e  C600/X79 series chipset Dual 4-Port SATA Storage Control Unit
+	1d5f  C600/X79 series chipset 4-Port SATA Storage Control Unit
+	1d60  C608 chipset Dual 4-Port SATA/SAS Storage Control Unit
+	1d64  C600/X79 series chipset Dual 4-Port SATA/SAS Storage Control Unit
+	1d65  C600/X79 series chipset 4-Port SATA/SAS Storage Control Unit
+	1d68  C606 chipset Dual 4-Port SATA/SAS Storage Control Unit
+	1d69  C604/X79 series chipset 4-Port SATA/SAS Storage Control Unit
+	1d6a  C600/X79 series chipset Dual 4-Port SATA Storage Control Unit
+	1d6b  C602 chipset 4-Port SATA Storage Control Unit
+		0497 1028  Dell Precision T3600
+	1d6c  C600/X79 series chipset Dual 4-Port SATA/SAS Storage Control Unit
+	1d6d  C600/X79 series chipset 4-Port SATA/SAS Storage Control Unit
+	1d6e  C600/X79 series chipset Dual 4-Port SATA Storage Control Unit
+	1d6f  C600/X79 series chipset 4-Port SATA Storage Control Unit
+	1d70  C600/X79 series chipset SMBus Controller 0
+	1d71  C608/C606/X79 series chipset SMBus Controller 1
+	1d72  C608 chipset SMBus Controller 2
+	1d74  C608/C606/X79 series chipset PCI Express Upstream Port
+	1d76  C600/X79 series chipset Multi-Function Glue
+	1e00  7 Series/C210 Series Chipset Family 4-port SATA Controller [IDE mode]
+		1734 11d6  B75 [Ivy Bridge] chipset on Esprimo P510 D3171 motherboard
+	1e01  7 Series Chipset Family 4-port SATA Controller [IDE mode]
+		144d c652  NP300E5C series laptop
+	1e02  7 Series/C210 Series Chipset Family 6-port SATA Controller [AHCI mode]
+		1043 84ca  P8 series motherboard
+		1734 11d6  B75 [Ivy Bridge] chipset on Esprimo P510 D3171 motherboard
+		1849 1e02  Motherboard
+	1e03  7 Series Chipset Family 6-port SATA Controller [AHCI mode]
+		1043 108d  VivoBook X202EV
+		1043 1477  N56VZ
+		1043 1517  Zenbook Prime UX31A
+		10cf 16e2  LIFEBOOK E752
+		144d c652  NP300E5C series laptop
+	1e04  7 Series/C210 Series Chipset Family SATA Controller [RAID mode]
+	1e05  7 Series Chipset SATA Controller [RAID mode]
+	1e06  7 Series/C210 Series Chipset Family SATA Controller [RAID mode]
+	1e07  7 Series Chipset Family SATA Controller [RAID mode]
+	1e08  7 Series/C210 Series Chipset Family 2-port SATA Controller [IDE mode]
+	1e09  7 Series Chipset Family 2-port SATA Controller [IDE mode]
+		144d c652  NP300E5C series laptop
+	1e0e  7 Series/C210 Series Chipset Family SATA Controller [RAID mode]
+	1e10  7 Series/C216 Chipset Family PCI Express Root Port 1
+		1043 108d  VivoBook X202EV
+		1043 1477  N56VZ
+		1043 1517  Zenbook Prime UX31A
+		1043 84ca  P8H77-I Motherboard
+		10cf 16e9  LIFEBOOK E752
+		144d c652  NP300E5C series laptop
+		1734 11d6  B75 [Ivy Bridge] chipset on Esprimo P510 D3171 motherboard
+		1849 1e10  Motherboard
+	1e12  7 Series/C210 Series Chipset Family PCI Express Root Port 2
+		1043 108d  VivoBook X202EV
+		1043 1477  N56VZ
+		1043 1517  Zenbook Prime UX31A
+	1e14  7 Series/C210 Series Chipset Family PCI Express Root Port 3
+		10cf 16e9  LIFEBOOK E752
+	1e16  7 Series/C216 Chipset Family PCI Express Root Port 4
+		1043 108d  VivoBook X202EV
+		1043 1477  N56VZ
+		144d c652  NP300E5C series laptop
+		1849 1618  Z77 Extreme4 motherboard
+	1e18  7 Series/C210 Series Chipset Family PCI Express Root Port 5
+		1043 84ca  P8H77-I Motherboard
+		1849 1e18  Motherboard
+	1e1a  7 Series/C210 Series Chipset Family PCI Express Root Port 6
+		1734 11d6  B75 [Ivy Bridge] chipset on Esprimo P510 D3171 motherboard
+		1849 1e1a  Motherboard
+	1e1c  7 Series/C210 Series Chipset Family PCI Express Root Port 7
+	1e1e  7 Series/C210 Series Chipset Family PCI Express Root Port 8
+		10cf 16e9  LIFEBOOK E752
+		1849 1e1e  Motherboard
+	1e20  7 Series/C216 Chipset Family High Definition Audio Controller
+		1028 054b  XPS One 2710
+		1043 108d  VivoBook X202EV
+		1043 1477  N56VZ
+		1043 1517  Zenbook Prime UX31A
+		1043 8415  P8H77-I Motherboard
+		1043 8445  P8Z77-V LX Motherboard
+		10cf 1757  LIFEBOOK E752
+		144d c652  NP300E5C series laptop
+		1734 11d8  B75 [Ivy Bridge] chipset CX20642 audio controller on Esprimo P510 D3171 motherboard
+		1849 1898  Z77 Extreme4 motherboard
+	1e22  7 Series/C216 Chipset Family SMBus Controller
+		1043 108d  VivoBook X202EV
+		1043 1477  N56VZ
+		1043 1517  Zenbook Prime UX31A
+		1043 84ca  P8 series motherboard
+		10cf 16e6  LIFEBOOK E752
+		144d c652  NP300E5C series laptop
+		1734 11d6  B75 [Ivy Bridge] chipset on Esprimo P510 D3171 motherboard
+		1849 1e22  Motherboard
+	1e24  7 Series/C210 Series Chipset Family Thermal Management Controller
+		1043 1517  Zenbook Prime UX31A
+	1e25  7 Series/C210 Series Chipset Family DMI to PCI Bridge
+	1e26  7 Series/C216 Chipset Family USB Enhanced Host Controller #1
+		1043 108d  VivoBook X202EV
+		1043 1477  N56VZ
+		1043 1517  Zenbook Prime UX31A
+		1043 84ca  P8 series motherboard
+		10cf 16e8  LIFEBOOK E752
+		144d c652  NP300E5C series laptop
+		1734 11d6  B75 [Ivy Bridge] chipset USB 2.0 controller on Esprimo P510 D3171 motherboard
+		1849 1e26  Motherboard
+	1e2d  7 Series/C216 Chipset Family USB Enhanced Host Controller #2
+		1043 108d  VivoBook X202EV
+		1043 1477  N56VZ
+		1043 1517  Zenbook Prime UX31A
+		1043 84ca  P8 series motherboard
+		10cf 16e8  LIFEBOOK E752
+		144d c652  NP300E5C series laptop
+		1734 11d6  B75 [Ivy Bridge] chipset USB 2.0 controller on Esprimo P510 D3171 motherboard
+		1849 1e2d  Motherboard
+	1e31  7 Series/C210 Series Chipset Family USB xHCI Host Controller
+		103c 179b  Elitebook 8470p
+		103c 17ab  ProBook 6570b
+		1043 108d  VivoBook X202EV
+		1043 1477  N56VZ
+		1043 1517  Zenbook Prime UX31A
+		1043 84ca  P8 series motherboard
+		10cf 16ee  LIFEBOOK E752
+		1734 11d6  B75 [Ivy Bridge] chipset USB 3.0 controller on Esprimo P510 D3171 motherboard
+		17aa 21f3  ThinkPad T430
+		1849 1e31  Motherboard
+	1e33  7 Series/C210 Series Chipset Family LAN Controller
+	1e3a  7 Series/C216 Chipset Family MEI Controller #1
+		1043 108d  VivoBook X202EV
+		1043 1477  N56VZ
+		1043 1517  Zenbook Prime UX31A
+		1043 84ca  P8 series motherboard
+		10cf 16ea  LIFEBOOK E752
+		144d c652  NP300E5C series laptop
+		1734 11d6  B75 [Ivy Bridge] chipset on Esprimo P510 D3171 motherboard
+		1849 1e3a  Motherboard
+	1e3b  7 Series/C210 Series Chipset Family MEI Controller #2
+	1e3c  7 Series/C210 Series Chipset Family IDE-r Controller
+	1e3d  7 Series/C210 Series Chipset Family KT Controller
+	1e41  7 Series Chipset Family LPC Controller
+	1e42  7 Series Chipset Family LPC Controller
+	1e43  7 Series Chipset Family LPC Controller
+	1e44  Z77 Express Chipset LPC Controller
+		1043 84ca  P8 series motherboard
+		1849 1e44  Motherboard
+	1e45  7 Series Chipset Family LPC Controller
+	1e46  Z75 Express Chipset LPC Controller
+	1e47  Q77 Express Chipset LPC Controller
+	1e48  Q75 Express Chipset LPC Controller
+	1e49  B75 Express Chipset LPC Controller
+		1734 11d6  Esprimo P510 D3171 motherboard
+	1e4a  H77 Express Chipset LPC Controller
+		1043 84ca  P8H77-I Motherboard
+	1e4b  7 Series Chipset Family LPC Controller
+	1e4c  7 Series Chipset Family LPC Controller
+	1e4d  7 Series Chipset Family LPC Controller
+	1e4e  7 Series Chipset Family LPC Controller
+	1e4f  7 Series Chipset Family LPC Controller
+	1e50  7 Series Chipset Family LPC Controller
+	1e51  7 Series Chipset Family LPC Controller
+	1e52  7 Series Chipset Family LPC Controller
+	1e53  C216 Series Chipset LPC Controller
+	1e54  7 Series Chipset Family LPC Controller
+	1e55  QM77 Express Chipset LPC Controller
+	1e56  QS77 Express Chipset LPC Controller
+	1e57  HM77 Express Chipset LPC Controller
+	1e58  UM77 Express Chipset LPC Controller
+	1e59  HM76 Express Chipset LPC Controller
+		1043 1477  N56VZ
+		1043 1517  Zenbook Prime UX31A
+		10cf 16e0  LIFEBOOK E752
+	1e5a  7 Series Chipset Family LPC Controller
+	1e5b  UM77 Express Chipset LPC Controller
+	1e5c  7 Series Chipset Family LPC Controller
+	1e5d  HM75 Express Chipset LPC Controller
+		144d c652  NP300E5C series laptop
+	1e5e  HM70 Express Chipset LPC Controller
+		1043 108d  VivoBook X202EV
+	1e5f  NM70 Express Chipset LPC Controller
+	1f00  Atom processor C2000 SoC Transaction Router
+	1f01  Atom processor C2000 SoC Transaction Router
+	1f02  Atom processor C2000 SoC Transaction Router
+	1f03  Atom processor C2000 SoC Transaction Router
+	1f04  Atom processor C2000 SoC Transaction Router
+	1f05  Atom processor C2000 SoC Transaction Router
+	1f06  Atom processor C2000 SoC Transaction Router
+	1f07  Atom processor C2000 SoC Transaction Router
+	1f08  Atom processor C2000 SoC Transaction Router
+	1f09  Atom processor C2000 SoC Transaction Router
+	1f0a  Atom processor C2000 SoC Transaction Router
+	1f0b  Atom processor C2000 SoC Transaction Router
+	1f0c  Atom processor C2000 SoC Transaction Router
+	1f0d  Atom processor C2000 SoC Transaction Router
+	1f0e  Atom processor C2000 SoC Transaction Router
+	1f0f  Atom processor C2000 SoC Transaction Router
+	1f10  Atom processor C2000 PCIe Root Port 1
+	1f11  Atom processor C2000 PCIe Root Port 2
+	1f12  Atom processor C2000 PCIe Root Port 3
+	1f13  Atom processor C2000 PCIe Root Port 4
+	1f14  Atom processor C2000 RAS
+	1f15  Atom processor C2000 SMBus 2.0
+	1f16  Atom processor C2000 RCEC
+	1f18  Atom processor C2000 QAT
+	1f19  Atom processor C2000 QAT
+	1f20  Atom processor C2000 4-Port IDE SATA2 Controller
+	1f21  Atom processor C2000 4-Port IDE SATA2 Controller
+	1f22  Atom processor C2000 AHCI SATA2 Controller
+	1f23  Atom processor C2000 AHCI SATA2 Controller
+	1f24  Atom processor C2000 RAID SATA2 Controller
+	1f25  Atom processor C2000 RAID SATA2 Controller
+	1f26  Atom processor C2000 RAID SATA2 Controller
+	1f27  Atom processor C2000 RAID SATA2 Controller
+	1f2c  Atom processor C2000 USB Enhanced Host Controller
+		0200 1028  Atom C2338 on Dell 0K8Y0N motherboard
+	1f2e  Atom processor C2000 RAID SATA2 Controller
+	1f2f  Atom processor C2000 RAID SATA2 Controller
+	1f30  Atom processor C2000 2-Port IDE SATA3 Controller
+	1f31  Atom processor C2000 2-Port IDE SATA3 Controller
+	1f32  Atom processor C2000 AHCI SATA3 Controller
+	1f33  Atom processor C2000 AHCI SATA3 Controller
+	1f34  Atom processor C2000 RAID SATA3 Controller
+	1f35  Atom processor C2000 RAID SATA3 Controller
+	1f36  Atom processor C2000 RAID SATA3 Controller
+	1f37  Atom processor C2000 RAID SATA3 Controller
+	1f38  Atom processor C2000 PCU
+	1f39  Atom processor C2000 PCU
+	1f3a  Atom processor C2000 PCU
+	1f3b  Atom processor C2000 PCU
+	1f3c  Atom processor C2000 PCU SMBus
+	1f3d  Atom Processor C2000 PECI SMBus
+	1f3e  Atom processor C2000 RAID SATA3 Controller
+	1f3f  Atom processor C2000 RAID SATA3 Controller
+	1f40  Ethernet Connection I354 1.0 GbE Backplane
+		1028 05f1  Ethernet Connection I354 1.0 GbE Backplane
+	1f41  Ethernet Connection I354
+	1f42  Atom processor C2000 GbE
+	1f44  Atom processor C2000 GbE Virtual Function
+	1f45  Ethernet Connection I354 2.5 GbE Backplane
+	2014  Sky Lake-E Ubox Registers
+	2015  Sky Lake-E Ubox Registers
+	2016  Sky Lake-E Ubox Registers
+	2018  Sky Lake-E M2PCI Registers
+	201a  Sky Lake-E Non-Transparent Bridge Registers
+	201c  Sky Lake-E Non-Transparent Bridge Registers
+	201d  Volume Management Device NVMe RAID Controller
+	2020  Sky Lake-E DMI3 Registers
+		15d9 0917  X11DPi-N(T)
+		15d9 095d  X11SPM-TF
+	2021  Sky Lake-E CBDMA Registers
+	2024  Sky Lake-E MM/Vt-d Configuration Registers
+	2025  Sky Lake-E RAS
+	2026  Sky Lake-E IOAPIC
+	2030  Sky Lake-E PCI Express Root Port A
+	2031  Sky Lake-E PCI Express Root Port B
+	2032  Sky Lake-E PCI Express Root Port C
+	2033  Sky Lake-E PCI Express Root Port D
+	2034  Sky Lake-E VT-d
+	2035  Sky Lake-E RAS Configuration Registers
+	2036  Sky Lake-E IOxAPIC Configuration Registers
+	2040  Sky Lake-E Integrated Memory Controller
+	2041  Sky Lake-E Integrated Memory Controller
+	2042  Sky Lake-E Integrated Memory Controller
+	2043  Sky Lake-E Integrated Memory Controller
+	2044  Sky Lake-E Integrated Memory Controller
+	2045  Sky Lake-E LM Channel 1
+	2046  Sky Lake-E LMS Channel 1
+	2047  Sky Lake-E LMDP Channel 1
+	2048  Sky Lake-E DECS Channel 2
+	2049  Sky Lake-E LM Channel 2
+	204a  Sky Lake-E LMS Channel 2
+	204b  Sky Lake-E LMDP Channel 2
+	204c  Sky Lake-E M3KTI Registers
+	204d  Sky Lake-E M3KTI Registers
+	204e  Sky Lake-E M3KTI Registers
+	2054  Sky Lake-E CHA Registers
+	2055  Sky Lake-E CHA Registers
+	2056  Sky Lake-E CHA Registers
+	2057  Sky Lake-E CHA Registers
+	2058  Sky Lake-E KTI 0
+	2059  Sky Lake-E UPI Registers
+	2066  Sky Lake-E Integrated Memory Controller
+	2068  Sky Lake-E DDRIO Registers
+	2069  Sky Lake-E DDRIO Registers
+	206a  Sky Lake-E IOxAPIC Configuration Registers
+	206e  Sky Lake-E DDRIO Registers
+	206f  Sky Lake-E DDRIO Registers
+	2078  Sky Lake-E PCU Registers
+	207a  Sky Lake-E PCU Registers
+	2080  Sky Lake-E PCU Registers
+	2081  Sky Lake-E PCU Registers
+	2082  Sky Lake-E PCU Registers
+	2083  Sky Lake-E PCU Registers
+	2084  Sky Lake-E PCU Registers
+	2085  Sky Lake-E PCU Registers
+	2086  Sky Lake-E PCU Registers
+	2088  Sky Lake-E DDRIO Registers
+	208d  Sky Lake-E CHA Registers
+	208e  Sky Lake-E CHA Registers
+	2240  Larrabee E0
+	2241  Larrabee E1
+	2242  Larrabee Ec
+	2243  Larrabee E3
+	2249  Knights Ferry coprocessor
+	224a  Knights Ferry coprocessor
+	2250  Xeon Phi coprocessor 5100 series
+	225c  Xeon Phi coprocessor SE10/7120 series
+	225d  Xeon Phi coprocessor 3120 series
+	225e  Xeon Phi coprocessor 31S1
+	2262  Xeon Phi coprocessor 7220
+	2280  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series SoC Transaction Register
+	2284  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series High Definition Audio Controller
+	2286  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series LPIO1 DMA Controller
+	228a  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series LPIO1 HSUART Controller #1
+	228c  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series LPIO1 HSUART Controller #2
+	2292  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx SMBus Controller
+	2294  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series MMC Controller
+	2295  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series SDIO Controller
+	2296  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series SD Controller
+	2298  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series Trusted Execution Engine
+	229c  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series PCU
+	22a3  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series SATA Controller
+	22a4  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series SATA AHCI Controller
+	22a8  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series Low Power Engine Audio
+	22b0  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Integrated Graphics Controller
+	22b1  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Integrated Graphics Controller
+	22b5  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series USB xHCI Controller
+	22b8  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series Imaging Unit
+	22c0  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series LPIO2 DMA Controller
+	22c1  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series LPIO2 I2C Controller #1
+	22c2  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series LPIO2 I2C Controller #2
+	22c3  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series LPIO2 I2C Controller #3
+	22c4  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series LPIO2 I2C Controller #4
+	22c5  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series LPIO2 I2C Controller #5
+	22c6  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series LPIO2 I2C Controller #6
+	22c7  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series LPIO2 I2C Controller #7
+	22c8  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series PCI Express Port #1
+	22ca  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series PCI Express Port #2
+	22cc  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series PCI Express Port #3
+	22ce  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series PCI Express Port #4
+	22dc  Atom/Celeron/Pentium Processor x5-E8000/J3xxx/N3xxx Series Power Management Controller
+	2310  DH89xxCC LPC Controller
+	2323  DH89xxCC 4 Port SATA AHCI Controller
+	2330  DH89xxCC SMBus Controller
+	2331  DH89xxCC Chap Counter
+	2332  DH89xxCC Thermal Subsystem
+	2334  DH89xxCC USB2 Enhanced Host Controller #1
+	2335  DH89xxCC USB2 Enhanced Host Controller #1
+	2342  DH89xxCC PCI Express Root Port #1
+	2343  DH89xxCC PCI Express Root Port #1
+	2344  DH89xxCC PCI Express Root Port #2
+	2345  DH89xxCC PCI Express Root Port #2
+	2346  DH89xxCC PCI Express Root Port #3
+	2347  DH89xxCC PCI Express Root Port #3
+	2348  DH89xxCC PCI Express Root Port #4
+	2349  DH89xxCC PCI Express Root Port #4
+	2360  DH89xxCC Watchdog Timer
+	2364  DH89xxCC MEI 0
+	2365  DH89xxCC MEI 1
+	2390  DH895XCC Series LPC Controller
+	23a1  DH895XCC Series 2-Port SATA Controller [IDE Mode]
+	23a3  DH895XCC Series 4-Port SATA Controller [AHCI Mode]
+	23a6  DH895XCC Series 2-Port SATA Controller [IDE Mode]
+	23b0  DH895XCC Series SMBus Controller
+	23b1  DH895XCC Series CHAP Counter
+	23b2  DH895XCC Series Thermal Management Controller
+	23b4  DH895XCC Series USB2 Enhanced Host Controller #1
+	23b5  DH895XCC Series USB2 Enhanced Host Controller #1
+	23c2  DH895XCC Series PCI Express Root Port #1
+	23c3  DH895XCC Series PCI Express Root Port #1
+	23c4  DH895XCC Series PCI Express Root Port #2
+	23c5  DH895XCC Series PCI Express Root Port #2
+	23c6  CDH895XCC Series PCI Express Root Port #3
+	23c7  DH895XCC Series PCI Express Root Port #3
+	23c8  DH895XCC Series PCI Express Root Port #4
+	23c9  DH895XCC Series PCI Express Root Port #4
+	23e0  DH895XCC Series Watchdog Timer
+	23e4  DH895XCC Series MEI Controller #1
+	23e5  DH895XCC Series MEI Controller #2
+	2410  82801AA ISA Bridge (LPC)
+	2411  82801AA IDE Controller
+	2412  82801AA USB Controller
+	2413  82801AA SMBus Controller
+	2415  82801AA AC'97 Audio Controller
+		1028 0095  Precision Workstation 220 Integrated Digital Audio
+		1028 00b4  OptiPlex GX110
+		110a 0051  Activy 2xx
+		11d4 0040  SoundMAX Integrated Digital Audio
+		11d4 0048  SoundMAX Integrated Digital Audio
+		11d4 5340  SoundMAX Integrated Digital Audio
+		1734 1025  Activy 3xx
+		1af4 1100  QEMU Virtual Machine
+	2416  82801AA AC'97 Modem Controller
+	2418  82801AA PCI Bridge
+	2420  82801AB ISA Bridge (LPC)
+	2421  82801AB IDE Controller
+	2422  82801AB USB Controller
+	2423  82801AB SMBus Controller
+	2425  82801AB AC'97 Audio Controller
+		11d4 0040  SoundMAX Integrated Digital Audio
+		11d4 0048  SoundMAX Integrated Digital Audio
+	2426  82801AB AC'97 Modem Controller
+	2428  82801AB PCI Bridge
+	2440  82801BA ISA Bridge (LPC)
+		8086 5744  S845WD1-E
+	2442  82801BA/BAM UHCI USB 1.1 Controller #1
+		1014 01c6  Netvista A40/A40p
+		1025 1016  Travelmate 612 TX
+		1028 00c7  Dimension 8100
+		1028 00d8  Precision 530
+		1028 010e  Optiplex GX240
+		103c 126f  e-pc 40
+		1043 8027  CUSL2-C/TUSL2-C Mainboard
+		104d 80df  Vaio PCG-FX403
+		147b 0505  BL7 motherboard
+		147b 0507  TH7II-RAID
+		8086 4532  Desktop Board D815EEA2/D815EFV
+		8086 4557  D815EGEW Mainboard
+		8086 4d44  D850EMV2 motherboard
+		8086 5744  S845WD1-E mainboard
+	2443  82801BA/BAM SMBus Controller
+		1014 01c6  Netvista A40/A40p
+		1025 1016  Travelmate 612 TX
+		1028 00c7  Dimension 8100
+		1028 00d8  Precision 530
+		1028 010e  Optiplex GX240
+		103c 126f  e-pc 40
+		1043 8027  CUSL2-C/TUSL2-C Mainboard
+		104d 80df  Vaio PCG-FX403
+		147b 0505  BL7 motherboard
+		147b 0507  TH7II-RAID
+		15d9 3280  Supermicro P4SBE Mainboard
+		8086 4532  Desktop Board D815EEA2/D815EFV
+		8086 4557  D815EGEW Mainboard
+		8086 5744  S845WD1-E mainboard
+	2444  82801BA/BAM UHCI USB 1.1 Controller #2
+		1025 1016  Travelmate 612 TX
+		1028 00c7  Dimension 8100
+		1028 00d8  Precision 530
+		1028 010e  Optiplex GX240
+		103c 126f  e-pc 40
+		1043 8027  CUSL2-C/TUSL2-C Mainboard
+		104d 80df  Vaio PCG-FX403
+		147b 0505  BL7 motherboard
+		147b 0507  TH7II-RAID
+		8086 4532  Desktop Board D815EEA2/D815EFV
+		8086 5744  S845WD1-E mainboard
+	2445  82801BA/BAM AC'97 Audio Controller
+		0e11 000b  Compaq Deskpro EN Audio
+		0e11 0088  Evo D500
+		1014 01c6  Netvista A40/A40p
+		1025 1016  Travelmate 612 TX
+		1028 00d8  Precision 530
+		103c 126f  e-pc 40
+		104d 80df  Vaio PCG-FX403
+		11d4 5340  AD1885 AC97 codec
+		1462 3370  STAC9721 AC
+		147b 0505  BL7 motherboard
+		147b 0507  TH7II-RAID
+		8086 4557  D815EGEW Mainboard
+		8086 4656  Desktop Board D815EFV
+		8086 4d44  D850EMV2 motherboard
+	2446  82801BA/BAM AC'97 Modem Controller
+		1025 1016  Travelmate 612 TX
+		104d 80df  Vaio PCG-FX403
+	2448  82801 Mobile PCI Bridge
+		1028 040a  Latitude E6410
+		1028 040b  Latitude E6510
+		103c 0934  Compaq nw8240 Mobile Workstation
+		103c 0944  Compaq nc6220 Notebook PC
+		103c 099c  NX6110/NC6120
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a3  Compaq nw8440
+		103c 30c1  Compaq 6910p
+		1043 1017  X58LE
+		104d 902d  VAIO VGN-NR120E
+		105b 0d7c  D270S/D250S Motherboard
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		144d c00c  P30 notebook
+		144d c06a  R730 Laptop
+		144d c072  Notebook N150P
+		1458 5000  GA-D525TUD
+		1734 1055  Amilo M1420
+		17aa 2013  ThinkPad R60e
+		17aa 20ae  ThinkPad T61/R61
+		17aa 20f4  ThinkPad T400
+		17c0 10d2  Medion Akoya E7214 Notebook PC [MD98410]
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+		8086 544b  Desktop Board D425KT
+		e4bf cc47  CCG-RUMBA
+	2449  82801BA/BAM/CA/CAM Ethernet Controller
+		0e11 0012  EtherExpress PRO/100 VM
+		0e11 0091  EtherExpress PRO/100 VE
+		1014 01ce  EtherExpress PRO/100 VE
+		1014 01dc  EtherExpress PRO/100 VE
+		1014 01eb  EtherExpress PRO/100 VE
+		1014 01ec  EtherExpress PRO/100 VE
+		1014 0202  EtherExpress PRO/100 VE
+		1014 0205  EtherExpress PRO/100 VE
+		1014 0217  EtherExpress PRO/100 VE
+		1014 0234  EtherExpress PRO/100 VE
+		1014 023d  EtherExpress PRO/100 VE
+		1014 0244  EtherExpress PRO/100 VE
+		1014 0245  EtherExpress PRO/100 VE
+		1014 0265  PRO/100 VE Desktop Connection
+		1014 0267  PRO/100 VE Desktop Connection
+		1014 026a  PRO/100 VE Desktop Connection
+		109f 315d  EtherExpress PRO/100 VE
+		109f 3181  EtherExpress PRO/100 VE
+		1179 ff01  PRO/100 VE Network Connection
+		1186 7801  EtherExpress PRO/100 VE
+		144d 2602  HomePNA 1M CNR
+		1af4 1100  QEMU Virtual Machine
+		8086 3010  EtherExpress PRO/100 VE
+		8086 3011  EtherExpress PRO/100 VM
+		8086 3012  82562EH based Phoneline
+		8086 3013  EtherExpress PRO/100 VE
+		8086 3014  EtherExpress PRO/100 VM
+		8086 3015  82562EH based Phoneline
+		8086 3016  EtherExpress PRO/100 P Mobile Combo
+		8086 3017  EtherExpress PRO/100 P Mobile
+		8086 3018  EtherExpress PRO/100
+	244a  82801BAM IDE U100 Controller
+		1025 1016  Travelmate 612TX
+		104d 80df  Vaio PCG-FX403
+	244b  82801BA IDE U100 Controller
+		1014 01c6  Netvista A40/A40p
+		1028 00c7  Dimension 8100
+		1028 00d8  Precision 530
+		1028 010e  Optiplex GX240
+		103c 126f  e-pc 40
+		1043 8027  CUSL2-C/TUSL2-C Mainboard
+		147b 0505  BL7 motherboard
+		147b 0507  TH7II-RAID
+		15d9 3280  Supermicro P4SBE Mainboard
+		8086 4532  Desktop Board D815EEA2/D815EFV
+		8086 4557  D815EGEW Mainboard
+		8086 4d44  D850EMV2 motherboard
+		8086 5744  S845WD1-E mainboard
+	244c  82801BAM ISA Bridge (LPC)
+	244e  82801 PCI Bridge
+		1014 0267  NetVista A30p
+		1028 020d  Inspiron 530
+		1028 0211  Optiplex 755
+		1028 02da  OptiPlex 980
+		1028 04f7  PowerEdge R320 server
+		103c 130a  Z600 Workstation
+		103c 2a3b  Pavilion A1512X
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		103c 31fe  ProLiant DL140 G3
+		103c 330b  ProLiant ML150 G6 Server
+		1043 81ec  P5B Motherboard
+
+		1043 8277  P5K PRO Motherboard
+		1043 844d  P8 series motherboard
+		1043 8534  ASUS B85-PLUS
+		1458 5000  Motherboard
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		1462 7418  Wind PC MS-7418
+		15d9 060d  C7SIM-Q Motherboard
+		15d9 9680  X7DBN Motherboard
+		1734 11d6  B75 [Ivy Bridge] chipset on Esprimo P510 D3171 motherboard
+		1775 11cc  CC11/CL11
+		17aa 3070  ThinkCentre M91p
+		8086 7270  Server Board S1200BTS
+	2450  82801E ISA Bridge (LPC)
+	2452  82801E USB Controller
+	2453  82801E SMBus Controller
+	2459  82801E Ethernet Controller 0
+	245b  82801E IDE U100 Controller
+	245d  82801E Ethernet Controller 1
+	245e  82801E PCI Bridge
+	2480  82801CA LPC Interface Controller
+	2482  82801CA/CAM USB Controller #1
+		0e11 0030  Evo N600c
+		1014 0220  ThinkPad A/T/X Series
+		104d 80e7  VAIO PCG-GR214EP/GR214MP/GR215MP/GR314MP/GR315MP
+		15d9 3480  P4DP6
+		8086 1958  vpr Matrix 170B4
+		8086 3424  SE7501HG2 Mainboard
+		8086 4541  Latitude C640
+	2483  82801CA/CAM SMBus Controller
+		1014 0220  ThinkPad A/T/X Series
+		104d 80e7  VAIO PCG-GR214EP/GR214MP/GR215MP/GR314MP/GR315MP
+		15d9 3480  P4DP6
+		8086 1958  vpr Matrix 170B4
+	2484  82801CA/CAM USB Controller #2
+		0e11 0030  Evo N600c
+		1014 0220  ThinkPad A/T/X Series
+		104d 80e7  VAIO PCG-GR214EP/GR214MP/GR215MP/GR314MP/GR315MP
+		15d9 3480  P4DP6
+		8086 1958  vpr Matrix 170B4
+	2485  82801CA/CAM AC'97 Audio Controller
+		0e11 00b7  Evo N610c
+		1013 5959  Crystal WMD Audio Codec
+		1014 0222  ThinkPad A30/A30p/T23
+		1014 0508  ThinkPad T30
+		1014 051c  ThinkPad A/T/X Series
+		1043 1583  L3C (SPDIF)
+		1043 1623  L2B (no SPDIF)
+		1043 1643  L3F
+		104d 80e7  VAIO PCG-GR214EP/GR214MP/GR215MP/GR314MP/GR315MP
+		144d c006  vpr Matrix 170B4
+	2486  82801CA/CAM AC'97 Modem Controller
+		1014 0223  ThinkPad A/T/X Series
+		1014 0503  ThinkPad R31
+		1014 051a  ThinkPad A/T/X Series
+		101f 1025  620 Series
+		1043 1496  PCtel HSP56 MR
+		104d 80e7  VAIO PCG-GR214EP/GR214MP/GR215MP/GR314MP/GR315MP
+		134d 4c21  Dell Inspiron 2100 internal modem
+		144d 2115  vpr Matrix 170B4 internal modem
+		14f1 5421  MD56ORD V.92 MDC Modem
+	2487  82801CA/CAM USB Controller #3
+		0e11 0030  Evo N600c
+		1014 0220  ThinkPad A/T/X Series
+		104d 80e7  VAIO PCG-GR214EP/GR214MP/GR215MP/GR314MP/GR315MP
+		15d9 3480  P4DP6
+		8086 1958  vpr Matrix 170B4
+	248a  82801CAM IDE U100 Controller
+		0e11 0030  Evo N600c
+		0e11 00b7  Evo N610c
+		1014 0220  ThinkPad A/T/X Series
+		104d 80e7  VAIO PCG-GR214EP/GR214MP/GR215MP/GR314MP/GR315MP
+		8086 1958  vpr Matrix 170B4
+		8086 4541  Latitude C640
+	248b  82801CA Ultra ATA Storage Controller
+		15d9 3480  P4DP6
+	248c  82801CAM ISA Bridge (LPC)
+	24c0  82801DB/DBL (ICH4/ICH4-L) LPC Interface Bridge
+		1014 0267  NetVista A30p
+		1462 5800  845PE Max (MS-6580)
+	24c1  82801DBL (ICH4-L) IDE Controller
+	24c2  82801DB/DBL/DBM (ICH4/ICH4-L/ICH4-M) USB UHCI Controller #1
+		1014 0267  NetVista A30p
+		1014 052d  ThinkPad
+		1025 005a  TravelMate 290
+		1025 0064  Extensa 3000 series laptop: Intel 82801DBM (ICH4-M)
+		1028 0126  Optiplex GX260
+		1028 0160  Dimension 2400
+		1028 0163  Latitude D505
+		1028 018d  Inspiron 700m/710m
+		1028 0196  Inspiron 5160
+		103c 088c  NC8000 laptop
+		103c 0890  NC6000 laptop
+		103c 08b0  tc1100 tablet
+		1043 8089  P4B533
+		1071 8160  MIM2000
+		114a 0582  PC8 onboard USB 1.x
+		144d c005  X10 Laptop
+		144d c00c  P30/P35 notebook
+		1462 5800  845PE Max (MS-6580)
+		1509 2990  Averatec 5110H laptop
+		1734 1004  D1451 Mainboard (SCENIC N300, i845GV)
+		1734 1055  Amilo M1420
+		4c53 1090  Cx9 / Vx9 mainboard
+		8086 24c2  Latitude X300
+		8086 4541  Latitude D400/D500
+		e4bf 0cc9  CC9-SAMBA
+		e4bf 0cd2  CD2-BEBOP
+	24c3  82801DB/DBL/DBM (ICH4/ICH4-L/ICH4-M) SMBus Controller
+		1014 0267  NetVista A30p
+		1014 052d  ThinkPad
+		1025 005a  TravelMate 290
+		1025 0064  Extensa 3000 series laptop: Intel 82801DBM (ICH4-M)
+		1028 0126  Optiplex GX260
+		1028 014f  Latitude X300
+		1028 0160  Dimension 2400
+		1028 018d  Inspiron 700m/710m
+		103c 088c  NC8000 laptop
+		103c 0890  NC6000 laptop
+		103c 08b0  tc1100 tablet
+		1071 8160  MIM2000
+		114a 0582  PC8 onboard SMbus
+		144d c005  X10 Laptop
+		144d c00c  P30/P35 notebook
+		1458 24c2  GA-8PE667 Ultra
+		1462 5800  845PE Max (MS-6580)
+		1734 1004  D1451 Mainboard (SCENIC N300, i845GV)
+		1734 1055  Amilo M1420
+		4c53 1090  Cx9 / Vx9 mainboard
+		e4bf 0cc9  CC9-SAMBA
+		e4bf 0cd2  CD2-BEBOP
+	24c4  82801DB/DBL/DBM (ICH4/ICH4-L/ICH4-M) USB UHCI Controller #2
+		1014 0267  NetVista A30p
+		1014 052d  ThinkPad
+		1025 005a  TravelMate 290
+		1025 0064  Extensa 3000 series laptop: Intel 82801DBM (ICH4-M)
+		1028 0126  Optiplex GX260
+		1028 0160  Dimension 2400
+		1028 0163  Latitude D505
+		1028 018d  Inspiron 700m/710m
+		1028 0196  Inspiron 5160
+		103c 088c  NC8000 laptop
+		103c 0890  NC6000 laptop
+		103c 08b0  tc1100 tablet
+		1043 8089  P4B533
+		1071 8160  MIM2000
+		144d c00c  P30/P35 notebook
+		1462 5800  845PE Max (MS-6580)
+		1509 2990  Averatec 5110H
+		1734 1004  D1451 Mainboard (SCENIC N300, i845GV)
+		4c53 1090  Cx9 / Vx9 mainboard
+		8086 24c2  Latitude X300
+		8086 4541  Latitude D400/D500
+		e4bf 0cc9  CC9-SAMBA
+		e4bf 0cd2  CD2-BEBOP
+	24c5  82801DB/DBL/DBM (ICH4/ICH4-L/ICH4-M) AC'97 Audio Controller
+		0e11 00b8  Analog Devices Inc. codec [SoundMAX]
+		1014 0267  NetVista A30p
+		1014 0537  ThinkPad T4x Series
+		1014 055f  Thinkpad R50e model 1634
+		1025 005a  TravelMate 290
+		1025 0064  Extensa 3000 series laptop: Intel 82801DBM (ICH4-M)
+		1028 0139  Latitude D400
+		1028 014f  Latitude X300
+		1028 0152  Latitude D500
+		1028 0160  Dimension 2400
+		1028 0163  Latitude D505
+		1028 018d  Inspiron 700m/710m [SigmaTel STAC9750,51]
+		1028 0196  Inspiron 5160
+		103c 088c  NC8000 laptop
+		103c 0890  NC6000 laptop
+		103c 08b0  tc1100 tablet
+		1043 1713  M2400N/M6800N laptop
+		1043 80b0  P4B533
+		1071 8160  MIM2000
+		1179 0201  Toshiba Tecra M1
+		144d c005  X10 Laptop
+		144d c00c  P30/P35 notebook
+		1458 a002  GA-8PE667 Ultra
+		1462 5800  845PE Max (MS-6580)
+		1734 1005  D1451 (SCENIC N300, i845GV) Sigmatel STAC9750T
+		1734 1055  Amilo M1420
+	24c6  82801DB/DBL/DBM (ICH4/ICH4-L/ICH4-M) AC'97 Modem Controller
+		1014 0524  ThinkPad T4x Series
+		1014 0525  ThinkPad
+		1014 0559  ThinkPad R50e
+		1025 003c  Aspire 2001WLCi (Compal CL50 motherboard) implementation
+		1025 005a  TravelMate 290
+		1025 0064  Extensa 3000 series laptop: Intel 82801DBM (ICH4-M)
+		1028 0196  Inspiron 5160
+		103c 088c  NC8000 laptop
+		103c 0890  NC6000 laptop
+		103c 08b0  tc1100 tablet
+		1043 1716  M2400N laptop
+		1043 1826  M6800N
+		1071 8160  MIM2000
+		134d 4c21  Latitude D500
+		144d 2115  X10 Laptop
+		144d c00c  P30/P35 notebook
+
+		14f1 5422  D480 MDC V.9x Modem
+	24c7  82801DB/DBL/DBM (ICH4/ICH4-L/ICH4-M) USB UHCI Controller #3
+		1014 0267  NetVista A30p
+		1014 052d  ThinkPad
+		1025 005a  TravelMate 290
+		1025 0064  Extensa 3000 series laptop: Intel 82801DBM (ICH4-M)
+		1028 0126  Optiplex GX260
+		1028 0160  Dimension 2400
+		1028 0163  Latitude D505
+		1028 018d  Inspiron 700m/710m
+		1028 0196  Inspiron 5160
+		103c 088c  NC8000 laptop
+		103c 0890  NC6000 laptop
+		103c 08b0  tc1100 tablet
+		1043 8089  P4B533
+		1071 8160  MIM2000
+		144d c00c  P30/P35 notebook
+		1462 5800  845PE Max (MS-6580)
+		1509 2990  Averatec 5110H
+		1734 1004  D1451 Mainboard (SCENIC N300, i845GV)
+		4c53 1090  Cx9 / Vx9 mainboard
+		8086 24c2  Latitude X300
+		8086 4541  Latitude D400/D500
+		e4bf 0cc9  CC9-SAMBA
+		e4bf 0cd2  CD2-BEBOP
+	24ca  82801DBM (ICH4-M) IDE Controller
+		1014 052d  ThinkPad
+		1025 005a  TravelMate 290
+		1025 0064  Extensa 3000 series laptop: Intel 82801DBM (ICH4-M)
+		1028 014f  Latitude X300
+		1028 0163  Latitude D505
+		1028 018d  Inspiron 700m/710m
+		1028 0196  Inspiron 5160
+		103c 088c  NC8000 laptop
+		103c 0890  NC6000 laptop
+		103c 08b0  tc1100 tablet
+		1071 8160  MIM2000
+		144d c005  X10 Laptop
+		144d c00c  P30/P35 notebook
+		1734 1055  Amilo M1420
+		8086 4541  Latitude D400/D500
+	24cb  82801DB (ICH4) IDE Controller
+		1014 0267  NetVista A30p
+		1028 0126  Optiplex GX260
+		1028 0160  Dimension 2400
+		1043 8089  P4B533
+		114a 0582  PC8 onboard IDE
+		1458 24c2  GA-8PE667 Ultra
+		1462 5800  845PE Max (MS-6580)
+		1734 1004  D1451 Mainboard (SCENIC N300, i845GV)
+		4c53 1090  Cx9 / Vx9 mainboard
+		e4bf 0cc9  CC9-SAMBA
+		e4bf 0cd2  CD2-BEBOP
+	24cc  82801DBM (ICH4-M) LPC Interface Bridge
+		144d c00c  P30 notebook
+		1734 1055  Amilo M1420
+	24cd  82801DB/DBM (ICH4/ICH4-M) USB2 EHCI Controller
+		1014 0267  NetVista A30p
+		1014 052e  ThinkPad
+		1025 005a  TravelMate 290
+		1025 0064  Extensa 3000 series laptop: Intel 82801DBM (ICH4-M)
+		1028 011d  Latitude D600
+		1028 0126  Optiplex GX260
+		1028 0139  Latitude D400
+		1028 0152  Latitude D500
+		1028 0160  Dimension 2400
+		1028 0163  Latitude D505
+		1028 018d  Inspiron 700m/710m
+		1028 0196  Inspiron 5160
+		103c 088c  NC8000 laptop
+		103c 0890  NC6000 laptop
+		103c 08b0  tc1100 tablet
+		1043 8089  P4B533
+		1071 8160  MIM2000
+		114a 0582  PC8 onboard USB 2.0
+		1179 ff00  Satellite 2430
+		144d c005  X10 Laptop
+		144d c00c  P30/P35 notebook
+		1462 3981  845PE Max (MS-6580)
+		1509 1968  Averatec 5110H
+		1734 1004  D1451 Mainboard (SCENIC N300, i845GV)
+		1734 1055  Amilo M1420
+		1af4 1100  QEMU Virtual Machine
+		4c53 1090  Cx9 / Vx9 mainboard
+		8086 24c2  Latitude X300
+		e4bf 0cc9  CC9-SAMBA
+		e4bf 0cd2  CD2-BEBOP
+	24d0  82801EB/ER (ICH5/ICH5R) LPC Interface Bridge
+	24d1  82801EB (ICH5) SATA Controller
+		1028 0168  Precision Workstation 670 Mainboard
+		1028 0169  Precision 470
+		1028 019a  PowerEdge SC1425
+		103c 12bc  d530 CMT (DG746A)
+		103c 3208  ProLiant DL140 G2
+		1043 80a6  P4P800 series motherboard
+		1458 24d1  GA-8IPE1000 Pro2 motherboard (865PE)
+		1462 7280  865PE Neo2 (MS-6728)
+		1462 7650  Hetis 865GV-E (MS-7065)
+		1565 5200  P4TSV Motherboard (865G)
+		15d9 4580  P4SCE Mainboard
+		8086 3427  S875WP1-E mainboard
+		8086 4246  Desktop Board D865GBF
+		8086 4c43  Desktop Board D865GLC
+		8086 524c  D865PERL mainboard
+	24d2  82801EB/ER (ICH5/ICH5R) USB UHCI Controller #1
+		1014 0287  ThinkCentre S50
+		1014 02dd  eServer xSeries server mainboard
+		1014 02ed  eServer xSeries server mainboard
+		1028 0168  Precision Workstation 670 Mainboard
+		1028 0169  Precision 470
+		1028 016c  PowerEdge 1850 onboard UHCI
+		1028 016d  PowerEdge 2850 onboard UHCI
+		1028 0170  PowerEdge 6850 onboard UHCI
+		1028 0183  PowerEdge 1800
+		1028 019a  PowerEdge SC1425
+		103c 006a  NX9500
+		103c 12bc  d530 CMT (DG746A)
+		103c 3208  ProLiant DL140 G2
+		1043 80a6  P4P800/P5P800 series motherboard
+		1458 24d2  GA-8IPE1000/8KNXP motherboard
+		1462 7280  865PE Neo2 (MS-6728)
+		1565 3101  P4TSV Motherboard (865G)
+		15d9 4580  P4SCE Mainboard
+		1734 101c  PRIMERGY RX/TX series onboard UHCI
+		8086 3427  S875WP1-E mainboard
+		8086 4246  Desktop Board D865GBF
+		8086 4c43  Desktop Board D865GLC
+		8086 524c  D865PERL mainboard
+	24d3  82801EB/ER (ICH5/ICH5R) SMBus Controller
+		1014 0287  ThinkCentre S50
+		1014 02dd  eServer xSeries server mainboard
+		1014 02ed  eServer xSeries server mainboard
+		1028 0156  Precision 360
+		1028 0168  Precision Workstation 670 Mainboard
+		1028 0169  Precision 470
+		103c 12bc  d330 uT
+		103c 3208  ProLiant DL140 G2
+		1043 80a6  P4P800/P5P800 series motherboard
+		1458 24d2  GA-8IPE1000 Pro2 motherboard (865PE)
+		1462 7280  865PE Neo2 (MS-6728)
+		1462 7650  Hetis 865GV-E (MS-7065)
+		1565 3101  P4TSV Motherboard (865G)
+		15d9 4580  P4SCE Mainboard
+		1734 101c  PRIMERGY RX/TX S2 series SMBus
+		8086 3427  S875WP1-E mainboard
+		8086 4246  Desktop Board D865GBF
+		8086 4c43  Desktop Board D865GLC
+		8086 524c  D865PERL mainboard
+	24d4  82801EB/ER (ICH5/ICH5R) USB UHCI Controller #2
+		1014 0287  ThinkCentre S50
+		1014 02dd  eServer xSeries server mainboard
+		1014 02ed  eServer xSeries server mainboard
+		1028 0168  Precision Workstation 670 Mainboard
+		1028 0169  Precision 470
+		1028 016c  PowerEdge 1850 onboard UHCI
+		1028 016d  PowerEdge 2850 onboard UHCI
+		1028 0170  PowerEdge 6850 onboard UHCI
+		1028 0183  PowerEdge 1800
+		1028 019a  PowerEdge SC1425
+		103c 006a  NX9500
+		103c 12bc  d530 CMT (DG746A)
+		103c 3208  ProLiant DL140 G2
+		1043 80a6  P4P800/P5P800 series motherboard
+		1458 24d2  GA-8IPE1000 Pro2 motherboard (865PE)
+		1462 7280  865PE Neo2 (MS-6728)
+		1462 7650  Hetis 865GV-E (MS-7065)
+		1565 3101  P4TSV Motherboard (865G)
+		15d9 4580  P4SCE Mainboard
+		1734 101c  PRIMERGY RX/TX S2 series onboard UHCI
+		8086 3427  S875WP1-E mainboard
+		8086 4246  Desktop Board D865GBF
+		8086 4c43  Desktop Board D865GLC
+		8086 524c  D865PERL mainboard
+	24d5  82801EB/ER (ICH5/ICH5R) AC'97 Audio Controller
+		100a 147b  Abit IS7-E motherboard
+		1014 0287  ThinkCentre S50
+		1028 0168  Precision Workstation 670 Mainboard
+		1028 0169  Precision 470
+		103c 006a  NX9500
+		103c 12bc  d330 uT
+		1043 80f3  P4P800 series motherboard
+		1043 810f  P5P800-MX Mainboard
+		1458 a002  GA-8IPE1000/8KNXP motherboard
+		1462 0080  865PE Neo2-V (MS-6788) Mainboard
+		1462 7280  865PE Neo2 (MS-6728)
+		1462 7650  Hetis 865GV-E (MS-7065)
+		8086 a000  D865PERL mainboard
+		8086 e000  D865PERL mainboard
+		8086 e001  Desktop Board D865GBF
+		8086 e002  SoundMax Integrated Digital Audio
+	24d6  82801EB/ER (ICH5/ICH5R) AC'97 Modem Controller
+		103c 006a  NX9500
+	24d7  82801EB/ER (ICH5/ICH5R) USB UHCI Controller #3
+		1014 0287  ThinkCentre S50
+		1014 02ed  xSeries server mainboard
+		1028 0168  Precision Workstation 670 Mainboard
+		1028 0169  Precision 470
+		1028 016c  PowerEdge 1850 onboard UHCI
+		1028 016d  PowerEdge 2850 onboard UHCI
+		1028 0170  PowerEdge 6850 onboard UHCI
+		1028 0183  PowerEdge 1800
+		103c 006a  NX9500
+		103c 12bc  d530 CMT (DG746A)
+		1043 80a6  P4P800/P5P800 series motherboard
+		1458 24d2  GA-8IPE1000 Pro2 motherboard (865PE)
+		1462 7280  865PE Neo2 (MS-6728)
+		1462 7650  Hetis 865GV-E (MS-7065)
+		1565 3101  P4TSV Motherboard (865G)
+		15d9 4580  P4SCE Mainboard
+		1734 101c  PRIMERGY RX/TX S2 series onboard UHCI
+		8086 3427  S875WP1-E mainboard
+		8086 4246  Desktop Board D865GBF
+		8086 4c43  Desktop Board D865GLC
+		8086 524c  D865PERL mainboard
+	24db  82801EB/ER (ICH5/ICH5R) IDE Controller
+		1014 0287  ThinkCentre S50
+		1014 02dd  eServer xSeries server mainboard
+		1014 02ed  eServer xSeries server mainboard
+		1028 0168  Precision Workstation 670 Mainboard
+		1028 0169  Precision 470
+		1028 016c  PowerEdge 1850 IDE Controller
+		1028 016d  PowerEdge 2850 IDE Controller
+		1028 0170  PowerEdge 6850 IDE Controller
+		1028 019a  PowerEdge SC1425
+		103c 006a  NX9500
+		103c 12bc  d530 CMT (DG746A)
+		1043 80a6  P4P800/P5P800 series motherboard
+		1458 24d2  GA-8IPE1000 Pro2 motherboard (865PE)
+		1462 7280  865PE Neo2 (MS-6728)
+		1462 7580  MSI 875P
+		1462 7650  Hetis 865GV-E (MS-7065)
+		1565 3101  P4TSV Motherboard (865G)
+		15d9 4580  P4SCE Mainboard
+		1734 101c  PRIMERGY RX/TX S2 series onboard IDE
+		8086 24db  P4C800 Mainboard
+		8086 3427  S875WP1-E mainboard
+		8086 4246  Desktop Board D865GBF
+		8086 4c43  Desktop Board D865GLC
+		8086 524c  D865PERL mainboard
+	24dc  82801EB (ICH5) LPC Interface Bridge
+	24dd  82801EB/ER (ICH5/ICH5R) USB2 EHCI Controller
+		1014 0287  ThinkCentre S50
+		1014 02dd  eServer xSeries server mainboard
+		1014 02ed  eServer xSeries server mainboard
+		1028 0168  Precision Workstation 670 Mainboard
+		1028 0169  Precision 470
+		1028 016c  PowerEdge 1850 onboard EHCI
+		1028 016d  PowerEdge 2850 onboard EHCI
+		1028 0170  PowerEdge 6850 onboard EHCI
+		1028 0183  PowerEdge 1800
+		1028 019a  PowerEdge SC1425
+		103c 006a  NX9500
+		103c 12bc  d530 CMT (DG746A)
+		103c 3208  ProLiant DL140 G2
+		1043 80a6  P4P800/P5P800 series motherboard
+		1458 5006  GA-8IPE1000 Pro2 motherboard (865PE)
+		1462 7280  865PE Neo2 (MS-6728)
+		1462 7650  Hetis 865GV-E (MS-7065)
+		8086 3427  S875WP1-E mainboard
+		8086 4246  Desktop Board D865GBF
+		8086 4c43  Desktop Board D865GLC
+		8086 524c  D865PERL mainboard
+	24de  82801EB/ER (ICH5/ICH5R) USB UHCI Controller #4
+		1014 0287  ThinkCentre S50
+		1014 02ed  xSeries server mainboard
+		1028 0168  Precision Workstation 670 Mainboard
+		1028 0169  Precision 470
+		1043 80a6  P4P800/P5P800 series motherboard
+		1458 24d2  GA-8IPE1000 Pro2 motherboard (865PE)
+		1462 7280  865PE Neo2 (MS-6728)
+		1462 7650  Hetis 865GV-E (MS-7065)
+		1565 3101  P4TSV Motherboard (865G)
+		15d9 4580  P4SCE Mainboard
+		1734 101c  PRIMERGY RX/TX S2 series onboard UHCI
+		8086 3427  S875WP1-E mainboard
+		8086 4246  Desktop Board D865GBF
+		8086 4c43  Desktop Board D865GLC
+		8086 524c  D865PERL mainboard
+	24df  82801ER (ICH5R) SATA Controller
+		1028 0168  Precision Workstation 670 Mainboard
+	24f0  Omni-Path HFI Silicon 100 Series [discrete]
+		10a9 802e  Omni-path HFI 100 Series, 1-port A-board
+		10a9 802f  Omni-path HFI 100 Series, 2-port A-board
+		10a9 8030  Omni-path HFI 100 Series, 1-port B-board
+		10a9 8031  Omni-path HFI 100 Series, 2-port B-board
+		1590 00e7  100Gb 1-port OP101 QSFP28 x8 PCIe Gen3 with Intel Omni-Path Adapter
+		1590 00e8  100Gb 1-port OP101 QSFP28 x16 PCIe Gen3 with Intel Omni-Path Adapter
+		1590 021c  Apollo 100Gb 1-port Intel Omni-Path Architecture 860z Mezzanine FIO Adapter
+		15d9 0934  Omni-Path HFI Adapter 100 Series, 1 Port, PCIe x16, SIOM Module
+		15d9 099b  Omni-path HFI Mezz AOC, 1 Port, PCIe x16.
+		1cb8 0001  Omni-Path HFI Adapter 100 Series, 1 Port, PCIe x16, TC4600 QSFP28
+		1cb8 0002  Omni-Path HFI Adapter 100 Series, 1 Port, PCIe x16, TC6600 Fixed Port
+		1cb8 0003  Omni-Path HFI Adapter 100 Series, 2 Port, 2 PCIe x16, Earth Simulation QSFP28
+		1cb8 0004  Omni-Path HFI Adapter 100 Series, 1 Port, PCIe x16, TC4600E QSFP28
+		434e 0001  Omni-Path HFI Adapter 100 Series, 1 Port, OCP 3.0
+		434e 2628  Omni-Path HFI Adapter 100 Series, 1 Port, PCIe x16
+		8086 2628  Omni-Path HFI Adapter 100 Series, 1 Port, PCIe x16
+		8086 2629  Omni-Path HFI Adapter 100 Series, 1 Port, PCIe x8
+		8086 262a  Omni-Path HFI Adapter 100 Series, 2 Ports, Split PCIe x16
+		8086 262d  Omni-Path HFI Adapter 100 Series, 1 Port, PCIe x16, IO Module AHWKPTP100HF
+	24f1  Omni-Path HFI Silicon 100 Series [integrated]
+	24f3  Wireless 8260
+		8086 0010  Dual Band Wireless-AC 8260 [Snow Field Peak AC]
+		8086 1010  Dual Band Wireless-AC 8260
+	24f4  Wireless 8260
+		8086 0030  Dual Band Wireless-AC 8260 [Snow Field Peak AC]
+	24fb  Dual Band Wireless-AC 3168NGW [Stone Peak]
+	24fd  Wireless 8265 / 8275
+		8086 0010  Dual Band Wireless-AC 8265 [Windstorm Peak]
+		8086 0150  Dual Band Wireless-AC 8265
+		8086 1010  Dual Band Wireless-AC 8265
+		8086 1130  Dual Band Wireless-AC 8265
+	2500  82820 820 (Camino) Chipset Host Bridge (MCH)
+		1028 0095  Precision Workstation 220 Chipset
+		1043 801c  P3C-2000 system chipset
+	2501  82820 820 (Camino) Chipset Host Bridge (MCH)
+		1043 801c  P3C-2000 system chipset
+	250b  82820 820 (Camino) Chipset Host Bridge
+	250f  82820 820 (Camino) Chipset AGP Bridge
+	2520  82805AA MTH Memory Translator Hub
+	2521  82804AA MRH-S Memory Repeater Hub for SDRAM
+	2522  NVMe Optane Memory Series
+
+		8086 0000  NVMe Optane Memory Series
+
+		8086 3800  Optane Memory M15 16GB/32GB
+		8086 3806  Optane Memory 16GB
+		8086 3810  Optane Memory M10 16GB
+
+	2524  NVMe Optane Memory M15 Series
+
+		8086 3800  Optane Memory M15 16GB/32GB
+	2525  Optane NVME SSD P1600X Series
+	2526  Wi-Fi 5(802.11ac) Wireless-AC 9x6x [Thunder Peak]
+		8086 0014  Dual Band Wi-Fi 5 Wireless-AC 9260 160MHz 2x2
+		8086 0210  Dual Band Wi-Fi 5 Wireless-AC 9260 80MHz 2x2
+		8086 0214  Dual Band Wi-Fi 5 Wireless-AC 9260 80MHz 2x2
+		8086 0230  Dual Band Wi-Fi 5 Wireless-AC 9560 80MHz 2x2
+		8086 0234  Dual Band Wi-Fi 5 Wireless-AC 9560 80MHz 2x2
+		8086 0238  Dual Band Wi-Fi 5 Wireless-AC 9560 80MHz 2x2
+		8086 023c  Dual Band Wi-Fi 5 Wireless-AC 9560 80MHz 2x2
+		8086 0260  Dual Band Wi-Fi 5 Wireless-AC 9461 80MHz 1x1
+		8086 0264  Dual Band Wi-Fi 5 Wireless-AC 9461 80MHz 1x1
+		8086 02a0  Dual Band Wi-Fi 5 Wireless-AC 9462 80MHz 1x1
+		8086 02a4  Dual Band Wi-Fi 5 Wireless-AC 9462 80MHz 1x1
+	2530  82850 850 (Tehama) Chipset Host Bridge (MCH)
+		1028 00c7  Dimension 8100
+		147b 0507  TH7II-RAID
+	2531  82860 860 (Wombat) Chipset Host Bridge (MCH)
+		1028 00d8  Precision 530
+	2532  82850 850 (Tehama) Chipset AGP Bridge
+	2533  82860 860 (Wombat) Chipset AGP Bridge
+	2534  82860 860 (Wombat) Chipset PCI Bridge
+	2540  E7500 Memory Controller Hub
+		15d9 3480  P4DP6
+	2541  E7500/E7501 Host RASUM Controller
+		15d9 3480  P4DP6
+		4c53 1090  Cx9 / Vx9 mainboard
+		8086 3424  SE7501HG2 Mainboard
+	2543  E7500/E7501 Hub Interface B PCI-to-PCI Bridge
+	2544  E7500/E7501 Hub Interface B RASUM Controller
+		4c53 1090  Cx9 / Vx9 mainboard
+	2545  E7500/E7501 Hub Interface C PCI-to-PCI Bridge
+	2546  E7500/E7501 Hub Interface C RASUM Controller
+	2547  E7500/E7501 Hub Interface D PCI-to-PCI Bridge
+	2548  E7500/E7501 Hub Interface D RASUM Controller
+	254c  E7501 Memory Controller Hub
+		4c53 1090  Cx9 / Vx9 mainboard
+		8086 3424  SE7501HG2 Mainboard
+	2550  E7505 Memory Controller Hub
+	2551  E7505/E7205 Series RAS Controller
+	2552  E7505/E7205 PCI-to-AGP Bridge
+	2553  E7505 Hub Interface B PCI-to-PCI Bridge
+	2554  E7505 Hub Interface B PCI-to-PCI Bridge RAS Controller
+	255d  E7205 Memory Controller Hub
+	2560  82845G/GL[Brookdale-G]/GE/PE DRAM Controller/Host-Hub Interface
+		1028 0126  Optiplex GX260
+		1458 2560  GA-8PE667 Ultra
+		1462 5800  845PE Max (MS-6580)
+	2561  82845G/GL[Brookdale-G]/GE/PE Host-to-AGP Bridge
+	2562  82845G/GL[Brookdale-G]/GE Chipset Integrated Graphics Device
+		0e11 00b9  Evo D510 SFF
+		1014 0267  NetVista A30p
+		1028 0160  Dimension 2400
+		1734 1003  D1521 Mainboard (Fujitsu-Siemens)
+		1734 1004  D1451 Mainboard (SCENIC N300, i845GV)
+	2570  82865G/PE/P DRAM Controller/Host-Hub Interface
+		103c 006a  NX9500
+		103c 12bc  d330 uT
+		1043 80f2  P4P800/P5P800 series motherboard
+		1458 2570  GA-8IPE1000 Pro2 motherboard (865PE)
+	2571  82865G/PE/P AGP Bridge
+	2572  82865G Integrated Graphics Controller
+		1014 0287  ThinkCentre S50
+		1028 019d  Dimension 3000
+		103c 12bc  D530 sff(dc578av)
+		1043 80a5  P5P800-MX Mainboard
+		1462 7650  Hetis 865GV-E (MS-7065)
+		1734 101b  Fujitsu-Siemens Scenic E300 i865GV
+		8086 4246  Desktop Board D865GBF
+		8086 4c43  Desktop Board D865GLC
+	2573  82865G/PE/P PCI to CSA Bridge
+	2576  82865G/PE/P Processor to I/O Memory Interface
+	2578  82875P/E7210 Memory Controller Hub
+		1458 2578  GA-8KNXP motherboard (875P)
+		1462 7580  MS-6758 (875P Neo)
+		15d9 4580  P4SCE Motherboard
+	2579  82875P Processor to AGP Controller
+	257b  82875P/E7210 Processor to PCI to CSA Bridge
+	257e  82875P/E7210 Processor to I/O Memory Interface
+	2580  82915G/P/GV/GL/PL/910GL Memory Controller Hub
+		1458 2580  GA-8I915ME-G Mainboard
+		1462 7028  915P/G Neo2
+		1734 105b  Scenic W620
+	2581  82915G/P/GV/GL/PL/910GL PCI Express Root Port
+	2582  82915G/GV/910GL Integrated Graphics Controller
+		1028 1079  Optiplex GX280
+		103c 3006  DC7100 SFF(DX878AV)
+		1043 2582  P5GD1-VW Mainboard
+		1458 2582  GA-8I915ME-G Mainboard
+		1734 105b  Scenic W620
+		1849 2582  ASRock P4Dual-915GL
+	2584  82925X/XE Memory Controller Hub
+		1028 0177  Dimension 8400
+	2585  82925X/XE PCI Express Root Port
+	2588  E7220/E7221 Memory Controller Hub
+	2589  E7220/E7221 PCI Express Root Port
+	258a  E7221 Integrated Graphics Controller
+	2590  Mobile 915GM/PM/GMS/910GML Express Processor to DRAM Controller
+		1014 0575  ThinkPad X41 / Z60t
+		1028 0182  Latitude C610
+		103c 0934  Compaq nw8240/nx8220
+		103c 0944  Compaq nc6220 Notebook PC
+		103c 099c  NX6110/NC6120
+		1043 82d9  Asus Eee PC 900
+		104d 81b7  Vaio VGN-S3XP
+		a304 81b7  Vaio VGN-S3XP
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	2591  Mobile 915GM/PM Express PCI Express Root Port
+		103c 0934  Compaq nw8240 Mobile Workstation
+	2592  Mobile 915GM/GMS/910GML Express Graphics Controller
+		1014 0582  ThinkPad X41
+		103c 099c  NX6110/NC6120
+		103c 308a  NC6220
+		1043 1881  GMA 900 915GM Integrated Graphics
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	25a1  6300ESB LPC Interface Controller
+	25a2  6300ESB PATA Storage Controller
+		1734 1073  Primergy Econel 200 D2020 mainboard
+		1775 10d0  V5D Single Board Computer IDE
+		1775 1100  CR11/VR11 Single Board Computer
+		1775 ce90  CE9
+		4c53 10b0  CL9 mainboard
+		4c53 10e0  PSL09 PrPMC
+	25a3  6300ESB SATA Storage Controller
+		1734 1073  Primergy Econel 200 D2020 mainboard
+		1775 1100  CR11/VR11 Single Board Computer
+		1775 ce90  CE9
+		4c53 10b0  CL9 mainboard
+		4c53 10d0  Telum ASLP10 Processor AMC
+		4c53 10e0  PSL09 PrPMC
+	25a4  6300ESB SMBus Controller
+		1734 1073  Primergy Econel 200 D2020 mainboard
+		1775 10d0  V5D Single Board Computer
+		1775 1100  CR11/VR11 Single Board Computer
+		1775 ce90  CE9
+		4c53 10b0  CL9 mainboard
+		4c53 10d0  Telum ASLP10 Processor AMC
+		4c53 10e0  PSL09 PrPMC
+	25a6  6300ESB AC'97 Audio Controller
+		1775 1100  CR11/VR11 Single Board Computer
+		1775 ce90  CE9
+		4c53 10b0  CL9 mainboard
+	25a7  6300ESB AC'97 Modem Controller
+	25a9  6300ESB USB Universal Host Controller
+		1734 1073  Primergy Econel 200 D2020 mainboard
+		1775 10d0  V5D Single Board Computer USB
+		1775 1100  CR11/VR11 Single Board Computer
+		1775 ce90  CE9
+		4c53 10b0  CL9 mainboard
+		4c53 10d0  Telum ASLP10 Processor AMC
+		4c53 10e0  PSL09 PrPMC
+	25aa  6300ESB USB Universal Host Controller
+		1734 1073  Primergy Econel 200 D2020 mainboard
+		1775 1100  CR11/VR11 Single Board Computer
+		1775 ce90  CE9
+		4c53 10b0  CL9 mainboard
+		4c53 10d0  Telum ASLP10 Processor AMC
+		4c53 10e0  PSL09 PrPMC
+	25ab  6300ESB Watchdog Timer
+		1734 1073  Primergy Econel 200 D2020 mainboard
+		1775 10d0  V5D Single Board Computer
+		1775 1100  CR11/VR11 Single Board Computer
+		1775 ce90  CE9
+		1af4 1100  QEMU Virtual Machine
+		4c53 10b0  CL9 mainboard
+		4c53 10d0  Telum ASLP10 Processor AMC
+		4c53 10e0  PSL09 PrPMC
+	25ac  6300ESB I/O Advanced Programmable Interrupt Controller
+		1734 1073  Primergy Econel 200 D2020 mainboard
+		1775 10d0  V5D Single Board Computer
+		1775 1100  CR11/VR11 Single Board Computer
+		1775 ce90  CE9
+		4c53 10b0  CL9 mainboard
+		4c53 10d0  Telum ASLP10 Processor AMC
+		4c53 10e0  PSL09 PrPMC
+	25ad  6300ESB USB2 Enhanced Host Controller
+		1734 1073  Primergy Econel 200 D2020 mainboard
+		1775 10d0  V5D Single Board Computer USB 2.0
+		1775 1100  CR11/VR11 Single Board Computer
+		1775 ce90  CE9
+		4c53 10b0  CL9 mainboard
+		4c53 10d0  Telum ASLP10 Processor AMC
+		4c53 10e0  PSL09 PrPMC
+	25ae  6300ESB 64-bit PCI-X Bridge
+	25b0  6300ESB SATA RAID Controller
+		1775 1100  CR11/VR11 Single Board Computer
+		4c53 10d0  Telum ASLP10 Processor AMC
+		4c53 10e0  PSL09 PrPMC
+	25c0  5000X Chipset Memory Controller Hub
+	25d0  5000Z Chipset Memory Controller Hub
+	25d4  5000V Chipset Memory Controller Hub
+		15d9 8680  X7DVL-E-O motherboard
+	25d8  5000P Chipset Memory Controller Hub
+		103c 31fd  ProLiant DL360 G5
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	25e2  5000 Series Chipset PCI Express x4 Port 2
+	25e3  5000 Series Chipset PCI Express x4 Port 3
+	25e4  5000 Series Chipset PCI Express x4 Port 4
+	25e5  5000 Series Chipset PCI Express x4 Port 5
+	25e6  5000 Series Chipset PCI Express x4 Port 6
+	25e7  5000 Series Chipset PCI Express x4 Port 7
+	25f0  5000 Series Chipset FSB Registers
+		1028 01bb  PowerEdge 1955 FSB Registers
+		103c 31fd  ProLiant DL140 G3, DL360 G5
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	25f1  5000 Series Chipset Reserved Registers
+		103c 31fd  ProLiant DL140 G3, DL360 G5
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	25f3  5000 Series Chipset Reserved Registers
+		103c 31fd  ProLiant DL140 G3, DL360 G5
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	25f5  5000 Series Chipset FBD Registers
+		103c 31fd  ProLiant DL140 G3, DL360 G5
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	25f6  5000 Series Chipset FBD Registers
+		103c 31fd  ProLiant DL140 G3, DL360 G5
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	25f7  5000 Series Chipset PCI Express x8 Port 2-3
+	25f8  5000 Series Chipset PCI Express x8 Port 4-5
+	25f9  5000 Series Chipset PCI Express x8 Port 6-7
+	25fa  5000X Chipset PCI Express x16 Port 4-7
+	2600  E8500/E8501 Hub Interface 1.5
+		1028 0170  PowerEdge 6850 Hub Interface
+	2601  E8500/E8501 PCI Express x4 Port D
+	2602  E8500/E8501 PCI Express x4 Port C0
+	2603  E8500/E8501 PCI Express x4 Port C1
+	2604  E8500/E8501 PCI Express x4 Port B0
+	2605  E8500/E8501 PCI Express x4 Port B1
+	2606  E8500/E8501 PCI Express x4 Port A0
+	2607  E8500/E8501 PCI Express x4 Port A1
+	2608  E8500/E8501 PCI Express x8 Port C
+	2609  E8500/E8501 PCI Express x8 Port B
+	260a  E8500/E8501 PCI Express x8 Port A
+	260c  E8500/E8501 IMI Registers
+	2610  E8500/E8501 FSB Registers
+	2611  E8500/E8501 Address Mapping Registers
+	2612  E8500/E8501 RAS Registers
+	2613  E8500/E8501 Reserved Registers
+	2614  E8500/E8501 Reserved Registers
+	2615  E8500/E8501 Miscellaneous Registers
+	2617  E8500/E8501 Reserved Registers
+	2618  E8500/E8501 Reserved Registers
+	2619  E8500/E8501 Reserved Registers
+	261a  E8500/E8501 Reserved Registers
+	261b  E8500/E8501 Reserved Registers
+	261c  E8500/E8501 Reserved Registers
+	261d  E8500/E8501 Reserved Registers
+	261e  E8500/E8501 Reserved Registers
+	2620  E8500/E8501 eXternal Memory Bridge
+		1028 0170  PowerEdge 6850 Memory Bridge
+	2621  E8500/E8501 XMB Miscellaneous Registers
+		1028 0170  PowerEdge 6850 XMB Registers
+	2622  E8500/E8501 XMB Memory Interleaving Registers
+		1028 0170  PowerEdge 6850 Memory Interleaving Registers
+	2623  E8500/E8501 XMB DDR Initialization and Calibration
+		1028 0170  PowerEdge 6850 DDR Initialization and Calibration
+	2624  E8500/E8501 XMB Reserved Registers
+		1028 0170  PowerEdge 6850 Reserved Registers
+	2625  E8500/E8501 XMB Reserved Registers
+		1028 0170  PowerEdge 6850 Reserved Registers
+	2626  E8500/E8501 XMB Reserved Registers
+		1028 0170  PowerEdge 6850 Reserved Registers
+	2627  E8500/E8501 XMB Reserved Registers
+		1028 0170  PowerEdge 6850 Reserved Registers
+	2640  82801FB/FR (ICH6/ICH6R) LPC Interface Bridge
+		1462 7028  915P/G Neo2
+		1734 105c  Scenic W620
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	2641  82801FBM (ICH6M) LPC Interface Bridge
+		1014 0568  ThinkPad X41
+		103c 0934  Compaq nw8240/nx8220
+		103c 0944  Compaq nc6220 Notebook PC
+		103c 099c  NX6110/NC6120
+	2642  82801FW/FRW (ICH6W/ICH6RW) LPC Interface Bridge
+	2651  82801FB/FW (ICH6/ICH6W) SATA Controller
+		1028 0179  Optiplex GX280
+		1043 2601  P5GD1-VW Mainboard
+		1734 105c  Scenic W620
+		8086 4147  D915GAG Motherboard
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	2652  82801FR/FRW (ICH6R/ICH6RW) SATA Controller
+		1028 0177  Dimension 8400
+		1462 7028  915P/G Neo2
+	2653  82801FBM (ICH6M) SATA Controller
+		1014 056a  ThinkPad X41
+	2658  82801FB/FBM/FR/FW/FRW (ICH6 Family) USB UHCI #1
+		1014 0565  ThinkPad X41
+		1028 0177  Dimension 8400
+		1028 0179  Optiplex GX280
+		103c 0934  Compaq nw8240/nx8220
+		103c 0944  Compaq nc6220 Notebook PC
+		103c 099c  NX6110/NC6120
+		1043 80a6  P5GD1-VW Mainboard
+		1458 2558  GA-8I915ME-G Mainboard
+		1462 7028  915P/G Neo2
+		1734 105c  Scenic W620
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	2659  82801FB/FBM/FR/FW/FRW (ICH6 Family) USB UHCI #2
+		1014 0565  ThinkPad X41
+		1028 0177  Dimension 8400
+		1028 0179  Optiplex GX280
+		103c 0934  Compaq nw8240/nx8220
+		103c 0944  Compaq nc6220 Notebook PC
+		103c 099c  NX6110/NC6120
+		1043 80a6  P5GD1-VW Mainboard
+		1458 2659  GA-8I915ME-G Mainboard
+		1462 7028  915P/G Neo2
+		1734 105c  Scenic W620
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	265a  82801FB/FBM/FR/FW/FRW (ICH6 Family) USB UHCI #3
+		1014 0565  ThinkPad X41
+		1028 0177  Dimension 8400
+		1028 0179  Optiplex GX280
+		103c 0934  Compaq nw8240/nx8220
+		103c 0944  Compaq nc6220 Notebook PC
+		103c 099c  NX6110/NC6120
+		1043 80a6  P5GD1-VW Mainboard
+		1458 265a  GA-8I915ME-G Mainboard
+		1462 7028  915P/G Neo2
+		1734 105c  Scenic W620
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	265b  82801FB/FBM/FR/FW/FRW (ICH6 Family) USB UHCI #4
+		1014 0565  ThinkPad X41
+		1028 0177  Dimension 8400
+		1028 0179  Optiplex GX280
+		103c 099c  NX6110/NC6120
+		1043 80a6  P5GD1-VW Mainboard
+		1458 265a  GA-8I915ME-G Mainboard
+		1462 7028  915P/G Neo2
+		1734 105c  Scenic W620
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	265c  82801FB/FBM/FR/FW/FRW (ICH6 Family) USB2 EHCI Controller
+		1014 0566  ThinkPad X41
+		1028 0177  Dimension 8400
+		1028 0179  Optiplex GX280
+		103c 0934  Compaq nw8240/nx8220
+		103c 0944  Compaq nc6220 Notebook PC
+		103c 099c  NX6110/NC6120
+		1043 80a6  P5GD1-VW Mainboard
+		1458 5006  GA-8I915ME-G Mainboard
+		1462 7028  915P/G Neo2
+		1734 105c  Scenic W620
+		8086 265c  Dimension 3100
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	2660  82801FB/FBM/FR/FW/FRW (ICH6 Family) PCI Express Port 1
+		103c 0934  Compaq nw8240 Mobile Workstation
+		103c 0944  Compaq nc6220 Notebook PC
+		103c 099c  NX6110/NC6120
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	2662  82801FB/FBM/FR/FW/FRW (ICH6 Family) PCI Express Port 2
+		103c 0934  Compaq nw8240 Mobile Workstation
+		103c 0944  Compaq nc6220 Notebook PC
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	2664  82801FB/FBM/FR/FW/FRW (ICH6 Family) PCI Express Port 3
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	2666  82801FB/FBM/FR/FW/FRW (ICH6 Family) PCI Express Port 4
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	2668  82801FB/FBM/FR/FW/FRW (ICH6 Family) High Definition Audio Controller
+		1014 05b7  ThinkPad Z60t
+
+		103c 2a09  PufferM-UL8E
+		1043 1173  A6VC
+		1043 814e  P5GD1-VW Mainboard
+		1462 7028  915P/G Neo2
+		1af4 1100  QEMU Virtual Machine
+	266a  82801FB/FBM/FR/FW/FRW (ICH6 Family) SMBus Controller
+		1014 056b  ThinkPad X41
+		1028 0177  Dimension 8400
+		1028 0179  Optiplex GX280
+		1043 80a6  P5GD1-VW Mainboard
+		1458 266a  GA-8I915ME-G Mainboard
+		1462 7028  915P/G Neo2
+		1734 105c  Scenic W620
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	266c  82801FB/FBM/FR/FW/FRW (ICH6 Family) LAN Controller
+	266d  82801FB/FBM/FR/FW/FRW (ICH6 Family) AC'97 Modem Controller
+		1025 006a  Conexant AC'97 CoDec (in Acer TravelMate 2410 serie laptop)
+		103c 0934  Compaq nw8240/nx8220
+		103c 099c  NX6110/NC6120
+	266e  82801FB/FBM/FR/FW/FRW (ICH6 Family) AC'97 Audio Controller
+		1014 0581  ThinkPad X41 (Analog Devices AD1981B codec)
+		1025 006a  Realtek ALC 655 codec (in Acer TravelMate 2410 serie laptop)
+		1028 0177  Dimension 8400
+		1028 0179  Optiplex GX280
+		1028 0182  Latitude D610 Laptop
+		1028 0187  Precision M70 Laptop
+		1028 0188  Inspiron 6000 laptop
+		103c 0934  Compaq nw8240/nx8220
+		103c 0944  Compaq NC6220
+		103c 099c  NX6110/NC6120
+		103c 3006  DC7100 SFF(DX878AV)
+		1458 a002  GA-8I915ME-G Mainboard
+		152d 0745  Packard Bell A8550 Laptop
+		1734 105a  Scenic W620
+	266f  82801FB/FBM/FR/FW/FRW (ICH6 Family) IDE Controller
+		1028 0177  Dimension 8400
+		103c 0934  Compaq nw8240/nx8220
+		103c 0944  Compaq nc6220 Notebook PC
+		103c 099c  NX6110/NC6120
+		1043 80a6  P5GD1-VW Mainboard
+		1458 266f  GA-8I915ME-G Mainboard
+		1462 7028  915P/G Neo2
+		1734 105c  Scenic W620
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	2670  631xESB/632xESB/3100 Chipset LPC Interface Controller
+		103c 31fe  ProLiant DL140 G3
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	2680  631xESB/632xESB/3100 Chipset SATA IDE Controller
+	2681  631xESB/632xESB SATA AHCI Controller
+		103c 31fe  ProLiant DL140 G3
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	2682  631xESB/632xESB SATA RAID Controller
+		103c 31fe  Adaptec Serial ATA HostRAID
+	2683  631xESB/632xESB SATA RAID Controller
+	2688  631xESB/632xESB/3100 Chipset UHCI USB Controller #1
+		1028 01bb  PowerEdge 1955 onboard USB
+		1028 01f0  PowerEdge R900 onboard USB
+		103c 31fe  ProLiant DL140 G3, DL360 G5
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	2689  631xESB/632xESB/3100 Chipset UHCI USB Controller #2
+		1028 01bb  PowerEdge 1955 onboard USB
+		1028 01f0  PowerEdge R900 onboard USB
+		103c 31fe  ProLiant DL140 G3, DL360 G5
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	268a  631xESB/632xESB/3100 Chipset UHCI USB Controller #3
+		1028 01f0  PowerEdge R900 onboard USB
+		103c 31fe  ProLiant DL140 G3, DL360 G5
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	268b  631xESB/632xESB/3100 Chipset UHCI USB Controller #4
+		1028 01f0  PowerEdge R900 onboard USB
+		103c 31fe  ProLiant DL360 G5
+		15d9 8680  X7DVL-E-O motherboard
+		8086 3476  S5000PSLSATA Server Board
+	268c  631xESB/632xESB/3100 Chipset EHCI USB2 Controller
+		1028 01bb  PowerEdge 1955 onboard USB
+		1028 01f0  PowerEdge R900 onboard USB
+		103c 31fe  ProLiant DL140 G3, DL360 G5
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	2690  631xESB/632xESB/3100 Chipset PCI Express Root Port 1
+		103c 31fe  ProLiant DL140 G3
+		15d9 9680  X7DBN Motherboard
+	2692  631xESB/632xESB/3100 Chipset PCI Express Root Port 2
+		103c 31fe  ProLiant DL140 G3
+	2694  631xESB/632xESB/3100 Chipset PCI Express Root Port 3
+	2696  631xESB/632xESB/3100 Chipset PCI Express Root Port 4
+	2698  631xESB/632xESB AC '97 Audio Controller
+	2699  631xESB/632xESB AC '97 Modem Controller
+	269a  631xESB/632xESB High Definition Audio Controller
+	269b  631xESB/632xESB/3100 Chipset SMBus Controller
+		103c 31fe  ProLiant DL140 G3
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+		8086 3476  S5000PSLSATA Server Board
+	269e  631xESB/632xESB IDE Controller
+		103c 31fe  ProLiant DL140 G3, DL360 G5
+		15d9 8680  X7DVL-E-O motherboard
+		15d9 9680  X7DBN Motherboard
+	2700  Optane SSD 900P Series
+		8086 3900  900P Series [Add-in Card]
+		8086 3901  900P Series [2.5" SFF]
+	2701  NVMe Datacenter SSD [Optane]
+		1028 2000  Express Flash NVMe [Optane] 375GB 2.5" U.2 (P4800X)
+		1028 2001  Express Flash NVMe [Optane] 750GB 2.5" U.2 (P4800X)
+		1028 2002  Express Flash NVMe [Optane] 750GB AIC (P4800X)
+		1028 200a  Express Flash NVMe [Optane] 375GB AIC (P4800X)
+		8086 3904  NVMe Datacenter SSD [Optane] x4 AIC (P4800X)
+		8086 3905  NVMe Datacenter SSD [Optane] 15mm 2.5" U.2 (P4800X)
+	2710  Dynamic Load Balancer 2.0 (DLB)
+	2714  Dynamic Load Balancer 2.5 (DLB)
+	2715  Dynamic Load Balancer (DLB) Virtual Function
+	2723  Wi-Fi 6 AX200
+		1a56 1654  Killer Wi-Fi 6 AX1650x (AX200NGW)
+		8086 0084  Wi-Fi 6 AX200NGW
+	2725  Wi-Fi 6E(802.11ax) AX210/AX1675* 2x2 [Typhoon Peak]
+		1a56 1673  Killer AX1675w 160MHz
+		1a56 1674  Killer Wi-Fi 6E AX1675x 160MHz
+		8086 0020  Wi-Fi 6 AX210 160MHz
+		8086 0024  Wi-Fi 6 AX210 160MHz
+		8086 0310  Wi-Fi 6 AX210 160MHz
+		8086 0510  Wi-Fi 6 AX210 160MHz
+		8086 0a10  Wi-Fi 6 AX210 160MHz
+		8086 2020  Wi-Fi 6 AX210 160MHz
+		8086 4020  Wi-Fi 6 AX210 160MHz
+		8086 6020  Wi-Fi 6 AX210 160MHz
+		8086 6024  Wi-Fi 6 AX210 160MHz
+		8086 e020  Wi-Fi 6 AX210 160MHz
+		8086 e024  Wi-Fi 6 AX210 160MHz
+	272b  Wi-Fi 7(802.11be) AX1775*/AX1790*/BE20*/BE401/BE1750* 2x2
+		8086 00f0  BE200 320MHz [Gale Peak]
+		8086 00f4  BE200 320MHz [Gale Peak]
+		8086 02f4  BE202 160MHz [Misty Peak]
+		8086 40f0  BE200 320MHz [Gale Peak]
+		8086 42f4  BE202 160MHz [Misty Peak]
+		8086 e0f4  BE200 320MHz [Gale Peak]
+	2770  82945G/GZ/P/PL Memory Controller Hub
+		1028 01ad  OptiPlex GX620
+		103c 2a3b  Pavilion A1512X
+		1043 817a  P5LD2-VM Mainboard
+		107b 5048  E4500
+		1462 7418  Wind PC MS-7418
+		1849 2770  ConRoe1333-D667
+		8086 544e  DeskTop Board D945GTP
+	2771  82945G/GZ/P/PL PCI Express Root Port
+	2772  82945G/GZ Integrated Graphics Controller
+		103c 2a3b  Pavilion A1512X
+		1462 7418  Wind PC MS-7418
+		1849 2772  ConRoe1333-D667
+		8086 544e  DeskTop Board D945GTP
+		8086 d605  Desktop Board D945GCCR
+	2774  82955X Memory Controller Hub
+	2775  82955X PCI Express Root Port
+	2776  82945G/GZ Integrated Graphics Controller
+	2778  E7230/3000/3010 Memory Controller Hub
+		1028 01df  PowerEdge SC440
+		1028 01e6  PowerEdge 860
+	2779  E7230/3000/3010 PCI Express Root Port
+	277a  82975X/3010 PCI Express Root Port
+	277c  82975X Memory Controller Hub
+		1043 8178  P5WDG2 WS Professional motherboard
+	277d  82975X PCI Express Root Port
+	2780  82915G/GV/GL/910GL [Grantsdale] Graphics Device
+	2782  82915G Integrated Graphics Controller
+		1043 2582  P5GD1-VW Mainboard
+		1734 105b  Scenic W620
+	2792  Mobile 915GM/GMS/910GML Express Graphics Controller
+		1014 0582  ThinkPad X41
+		103c 099c  NX6110/NC6120
+		103c 308a  Compaq nc6220 Notebook PC
+		1043 1881  GMA 900 915GM Integrated Graphics
+		e4bf 0ccd  CCD-CALYPSO
+		e4bf 0cd3  CD3-JIVE
+		e4bf 58b1  XB1
+	27a0  Mobile 945GM/PM/GMS, 943/940GML and 945GT Express Memory Controller Hub
+		1025 006c  9814 WKMI
+		1028 01d7  XPS M1210
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a1  NC2400
+		103c 30a3  Compaq nw8440
+		103c 30d5  530 Laptop
+		1043 1237  A6J-Q008
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		17aa 2015  ThinkPad T60
+		17aa 2017  ThinkPad R60/T60/X60 series
+	27a1  Mobile 945GM/PM/GMS, 943/940GML and 945GT Express PCI Express Root Port
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a3  Compaq nw8440
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+	27a2  Mobile 945GM/GMS, 943/940GML Express Integrated Graphics Controller
+		103c 30a1  NC2400
+		103c 30d5  530 Laptop
+		17aa 201a  ThinkPad R60/T60/X60 series
+		9902 1584  CCE MPL-D10H120F
+	27a6  Mobile 945GM/GMS/GME, 943/940GML Express Integrated Graphics Controller
+		103c 30a1  NC2400
+		103c 30d5  530 Laptop
+		1775 11cc  CC11/CL11 integrated graphics (secondary)
+		17aa 201a  ThinkPad R60/T60/X60 series
+	27ac  Mobile 945GSE Express Memory Controller Hub
+		1775 11cc  CC11/CL11
+	27ad  Mobile 945GSE Express PCI Express Root Port
+	27ae  Mobile 945GSE Express Integrated Graphics Controller
+		1775 11cc  CC11/CL11 integrated graphics (primary)
+	27b0  82801GH (ICH7DH) LPC Interface Bridge
+		103c 2a3b  Pavilion A1512X
+		8086 544e  DeskTop Board D945GTP
+	27b8  82801GB/GR (ICH7 Family) LPC Interface Bridge
+		1028 01e6  PowerEdge 860
+		103c 2a8c  Compaq 500B Microtower
+		1043 8179  P5B-MX/WiFi-AP, P5KPL-VM Motherboard
+		107b 5048  E4500
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		8086 544e  DeskTop Board D945GTP
+	27b9  82801GBM (ICH7-M) LPC Interface Bridge
+		1028 01d7  XPS M1210
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a1  NC2400
+		103c 30a3  Compaq nw8440
+		103c 30d5  530 Laptop
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		10f7 8338  Panasonic CF-Y5 laptop
+		17aa 2009  ThinkPad R60/T60/X60 series
+	27bc  NM10 Family LPC Controller
+		1043 83ad  Eee PC 1015PX
+		105b 0d7c  D270S/D250S Motherboard
+		144d c072  Notebook N150P
+		1458 5001  GA-D525TUD
+		8086 4f4d  DeskTop Board D510MO
+		8086 544b  Desktop Board D425KT
+	27bd  82801GHM (ICH7-M DH) LPC Interface Bridge
+		1025 006c  9814 WKMI
+	27c0  NM10/ICH7 Family SATA Controller [IDE mode]
+		1028 01ad  OptiPlex GX620
+		1028 01df  PowerEdge SC440
+		1028 01e6  PowerEdge 860
+		103c 2a8c  Compaq 500B Microtower
+		1043 8179  P5B-MX/WiFi-AP, P5KPL-VM Motherboard
+		107b 5048  E4500
+		1462 2310  MSI Hetis 945
+		1462 7236  945P Neo3-F Rev. 2.2 motherboard
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		8086 544b  Desktop Board D425KT
+		8086 544e  DeskTop Board D945GTP
+	27c1  NM10/ICH7 Family SATA Controller [AHCI mode]
+		1028 01df  PowerEdge SC440
+		103c 2a3b  Pavilion A1512X
+		1043 83ad  Eee PC 1015PX
+		105b 0d7c  D270S/D250S Motherboard
+		144d c072  Notebook N150P
+		1458 b005  GA-D525TUD
+		1775 11cc  CC11/CL11
+		8086 4f4d  DeskTop Board D510MO
+		8086 5842  DeskTop Board D975XBX
+	27c3  82801GR/GDH (ICH7R/ICH7DH) SATA Controller [RAID mode]
+		1775 11cc  CC11/CL11
+		8086 544e  DeskTop Board D945GTP
+	27c4  82801GBM/GHM (ICH7-M Family) SATA Controller [IDE mode]
+		1025 006c  9814 WKMI
+		1028 01d7  XPS M1210
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		17aa 200e  ThinkPad T60
+	27c5  82801GBM/GHM (ICH7-M Family) SATA Controller [AHCI mode]
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a3  Compaq nw8440
+		103c 30d5  530 Laptop
+		17aa 200d  ThinkPad R60/T60/X60 series
+	27c6  82801GHM (ICH7-M DH) SATA Controller [RAID mode]
+	27c8  NM10/ICH7 Family USB UHCI Controller #1
+		1025 006c  9814 WKMI
+		1028 01ad  OptiPlex GX620
+		1028 01d7  XPS M1210
+		1028 01df  PowerEdge SC440
+		1028 01e6  PowerEdge 860
+		103c 2a3b  Pavilion A1512X
+		103c 2a8c  Compaq 500B Microtower
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a1  NC2400
+		103c 30a3  Compaq nw8440
+		103c 30d5  530 Laptop
+		1043 1237  A6J-Q008
+		1043 8179  P5B-MX/WiFi-AP, P5KPL-VM, P5LD2-VM Mainboard
+		1043 83ad  Eee PC 1015PX
+		105b 0d7c  D270S/D250S Motherboard
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		107b 5048  E4500
+		144d c072  Notebook N150P
+		1458 5004  GA-D525TUD
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		17aa 200a  ThinkPad R60/T60/X60 series
+		8086 4f4d  DeskTop Board D510MO
+		8086 544b  Desktop Board D425KT
+		8086 544e  DeskTop Board D945GTP
+	27c9  NM10/ICH7 Family USB UHCI Controller #2
+		1025 006c  9814 WKMI
+		1028 01ad  OptiPlex GX620
+		1028 01d7  XPS M1210
+		1028 01df  PowerEdge SC440
+		1028 01e6  PowerEdge 860
+		103c 2a3b  Pavilion A1512X
+		103c 2a8c  Compaq 500B Microtower
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a1  NC2400
+		103c 30a3  Compaq nw8440
+		1043 1237  A6J-Q008
+		1043 8179  P5B-MX/WiFi-AP, P5KPL-VM, P5LD2-VM Mainboard
+		1043 83ad  Eee PC 1015PX
+		105b 0d7c  D270S/D250S Motherboard
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		107b 5048  E4500
+		144d c072  Notebook N150P
+		1458 5004  GA-D525TUD
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		17aa 200a  ThinkPad R60/T60/X60 series
+		8086 4f4d  DeskTop Board D510MO
+		8086 544b  Desktop Board D425KT
+		8086 544e  DeskTop Board D945GTP
+	27ca  NM10/ICH7 Family USB UHCI Controller #3
+		1025 006c  9814 WKMI
+		1028 01ad  OptiPlex GX620
+		1028 01d7  XPS M1210
+		1028 01df  PowerEdge SC440
+		1028 01e6  PowerEdge 860
+		103c 2a3b  Pavilion A1512X
+		103c 2a8c  Compaq 500B Microtower
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a1  NC2400
+		103c 30a3  Compaq nw8440
+		1043 1237  A6J-Q008
+		1043 8179  P5B-MX/WiFi-AP, P5KPL-VM, P5LD2-VM Mainboard
+		1043 83ad  Eee PC 1015PX
+		105b 0d7c  D270S/D250S Motherboard
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		107b 5048  E4500
+		144d c072  Notebook N150P
+		1458 5004  GA-D525TUD
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		17aa 200a  ThinkPad R60/T60/X60 series
+		8086 4f4d  DeskTop Board D510MO
+		8086 544e  DeskTop Board D945GTP
+	27cb  NM10/ICH7 Family USB UHCI Controller #4
+		1025 006c  9814 WKMI
+		1028 01ad  OptiPlex GX620
+		1028 01d7  XPS M1210
+		1028 01df  PowerEdge SC440
+		103c 2a3b  Pavilion A1512X
+		103c 2a8c  Compaq 500B Microtower
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a1  NC2400
+		103c 30a3  Compaq nw8440
+		1043 1237  A6J-Q008
+		1043 8179  P5B-MX/WiFi-AP, P5KPL-VM, P5LD2-VM Mainboard
+		1043 83ad  Eee PC 1015PX
+		105b 0d7c  D270S/D250S Motherboard
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		107b 5048  E4500
+		144d c072  Notebook N150P
+		1458 5004  GA-D525TUD
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		17aa 200a  ThinkPad R60/T60/X60 series
+		8086 4f4d  DeskTop Board D510MO
+		8086 544e  DeskTop Board D945GTP
+	27cc  NM10/ICH7 Family USB2 EHCI Controller
+		1025 006c  9814 WKMI
+		1028 01ad  OptiPlex GX620
+		1028 01d7  XPS M1210
+		1028 01df  PowerEdge SC440
+		1028 01e6  PowerEdge 860
+		103c 2a3b  Pavilion A1512X
+		103c 2a8c  Compaq 500B Microtower
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a1  NC2400
+		103c 30a3  Compaq nw8440
+		103c 30d5  530 Laptop
+		1043 1237  A6J-Q008
+		1043 8179  P5B-MX/WiFi-AP, P5KPL-VM, P5LD2-VM Mainboard
+		1043 83ad  Eee PC 1015PX
+		105b 0d7c  D270S/D250S Motherboard
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		144d c072  Notebook N150P
+		1458 5006  GA-D525TUD
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		17aa 200b  ThinkPad R60/T60/X60 series
+		8086 4f4d  DeskTop Board D510MO
+		8086 544b  Desktop Board D425KT
+		8086 544e  DeskTop Board D945GTP
+	27d0  NM10/ICH7 Family PCI Express Port 1
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a3  Compaq nw8440
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		144d c072  Notebook N150P
+		1458 5001  GA-D525TUD
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		17aa 2011  ThinkPad R60e
+		8086 544b  Desktop Board D425KT
+	27d2  NM10/ICH7 Family PCI Express Port 2
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a3  Compaq nw8440
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		144d c072  Notebook N150P
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		17aa 2011  ThinkPad R60e
+		8086 544b  Desktop Board D425KT
+	27d4  NM10/ICH7 Family PCI Express Port 3
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		144d c072  Notebook N150P
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		17aa 2011  ThinkPad R60e
+		8086 544b  Desktop Board D425KT
+	27d6  NM10/ICH7 Family PCI Express Port 4
+		103c 30a3  Compaq nw8440
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		144d c072  Notebook N150P
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		17aa 2011  ThinkPad R60e
+		8086 544b  Desktop Board D425KT
+	27d8  NM10/ICH7 Family High Definition Audio Controller
+		1025 006c  9814 WKMI
+		1028 01d7  XPS M1210
+		103c 2a3b  Pavilion A1512X
+		103c 2a8c  Compaq 500B Microtower
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a1  NC2400
+		103c 30a3  Compaq nw8440
+		103c 30d5  530 Laptop
+		1043 1123  A6J-Q008
+		1043 13c4  G2P
+		1043 817f  P5LD2-VM Mainboard (Realtek ALC 882 codec)
+		1043 8249  P5B-MX/WiFi-AP
+		1043 8290  P5KPL-VM Motherboard
+		1043 82ea  P5KPL-CM Motherboard
+		1043 8437  Eee PC 1015PX
+		105b 0d7c  D270S/D250S Motherboard
+		1071 8207  Medion MIM 2240 Notebook PC [MD98100]
+		107b 5048  E4500
+		10f7 8338  Panasonic CF-Y5 laptop
+		1179 ff10  Toshiba Satellite A100-796 audio (Realtek ALC861)
+		1179 ff31  AC97 Data Fax SoftModem with SmartCP
+		1447 1043  Asus A8JP (Analog Devices AD1986A)
+		144d c072  Notebook N150P
+		1458 a002  GA-D525TUD (Realtek ALC887)
+		1458 a102  GA-8I945PG-RH Mainboard
+		1462 7418  Wind PC MS-7418
+		152d 0753  Softmodem
+		1734 10ad  Conexant softmodem SmartCP
+		17aa 2010  ThinkPad R60/T60/X60 series
+		17aa 3802  3000 C200 audio [Realtek ALC861VD]
+		8086 1112  DeskTop Board D945GTP
+		8086 27d8  DeskTop Board D945GTP
+		8086 d618  DeskTop Board D510MO
+		8384 7680  STAC9221 HD Audio Codec
+	27da  NM10/ICH7 Family SMBus Controller
+		1025 006c  9814 WKMI
+		1028 01ad  OptiPlex GX620
+		1028 01d7  XPS M1210
+		1028 01df  PowerEdge SC440
+		1028 01e6  PowerEdge 860
+		103c 2a3b  Pavilion A1512X
+		103c 2a8c  Compaq 500B Microtower
+		1043 8179  P5B-MX/WiFi-AP, P5KPL-VM Motherboard
+		105b 0d7c  D270S/D250S Motherboard
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		10f7 8338  Panasonic CF-Y5 laptop
+		144d c072  Notebook N150P
+		1458 5001  GA-8I945PG-RH/GA-D525TUD Mainboard
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		17aa 200f  ThinkPad R60/T60/X60 series
+		8086 4f4d  DeskTop Board D510MO
+		8086 544b  Desktop Board D425KT
+		8086 544e  DeskTop Board D945GTP
+		8086 5842  DeskTop Board D975XBX
+	27dc  NM10/ICH7 Family LAN Controller
+		103c 2a3b  Pavilion A1512X
+		8086 308d  DeskTop Board D945GTP
+	27dd  82801G (ICH7 Family) AC'97 Modem Controller
+	27de  82801G (ICH7 Family) AC'97 Audio Controller
+		1028 01ad  OptiPlex GX620
+		1462 7267  Realtek ALC883 Audio Controller
+		1775 11cc  CC11 integrated audio (AD1981BL codec)
+	27df  82801G (ICH7 Family) IDE Controller
+		1028 01df  PowerEdge SC440
+		1028 01e6  PowerEdge 860
+		103c 2a3b  Pavilion A1512X
+		103c 2a8c  Compaq 500B Microtower
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a1  NC2400
+		103c 30a3  Compaq nw8440
+		103c 30d5  530 Laptop
+		1043 1237  A6J-Q008
+		1043 8179  P5B-MX/WiFi-AP, P5KPL-VM Motherboard
+		107b 5048  E4500
+		10f7 8338  Panasonic CF-Y5 laptop
+		1462 7418  Wind PC MS-7418
+		1775 11cc  CC11/CL11
+		17aa 200c  ThinkPad R60/T60/X60 series
+		8086 544e  DeskTop Board D945GTP
+	27e0  82801GR/GH/GHM (ICH7 Family) PCI Express Port 5
+		1775 11cc  CC11/CL11
+	27e2  82801GR/GH/GHM (ICH7 Family) PCI Express Port 6
+		1775 11cc  CC11/CL11
+	2810  82801HB/HR (ICH8/R) LPC Interface Controller
+		1043 81ec  P5B
+	2811  82801HEM (ICH8M-E) LPC Interface Controller
+		103c 30c1  Compaq 6910p
+		17aa 20b6  ThinkPad T61/R61
+		e4bf cc47  CCG-RUMBA
+	2812  82801HH (ICH8DH) LPC Interface Controller
+	2814  82801HO (ICH8DO) LPC Interface Controller
+	2815  82801HM (ICH8M) LPC Interface Controller
+		1025 0121  Aspire 5920G
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 30c0  Compaq 6710b
+		103c 30cc  Pavilion dv6700
+		103c 30d9  Presario C700
+		1043 1017  X58LE
+		104d 9005  Vaio VGN-FZ260E
+		104d 902d  VAIO VGN-NR120E
+		17aa 20a5  ThinkPad R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+	2820  82801H (ICH8 Family) 4 port SATA Controller [IDE mode]
+		1028 01da  OptiPlex 745
+		1462 7235  P965 Neo MS-7235 mainboard
+	2821  82801HR/HO/HH (ICH8R/DO/DH) 6 port SATA Controller [AHCI mode]
+	2822  SATA Controller (RAID 0/1/5/10) In-box Compatible ID (Desktop RST)
+		1028 020d  Inspiron 530
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+	2823  SSATA Controller (RAID 0/1/5/10)
+	2824  82801HB (ICH8) 4 port SATA Controller [AHCI mode]
+		1043 81ec  P5B
+	2825  82801HR/HO/HH (ICH8R/DO/DH) 2 port SATA Controller [IDE mode]
+		1028 01da  OptiPlex 745
+		1462 7235  P965 Neo MS-7235 mainboard
+	2826  SATA Controller (RAID 0/1/5/10) In-box Compatible ID (Server/Desktop RST)
+		1d49 0100  Intel RSTe SATA Software RAID
+		1d49 0101  Intel RSTe SATA Software RAID
+		1d49 0102  Intel RSTe SATA Software RAID
+		1d49 0103  Intel RSTe SATA Software RAID
+		1d49 0104  Intel RSTe SATA Software RAID
+		1d49 0105  Intel RSTe SATA Software RAID
+	2827  SSATA Controller (RAID 0/1/5/10)
+	2828  82801HM/HEM (ICH8M/ICH8M-E) SATA Controller [IDE mode]
+		1028 01f3  Inspiron 1420
+		103c 30c0  Compaq 6710b
+		17aa 20a8  ThinkPad R61
+		e4bf cc47  CCG-RUMBA
+	2829  82801HM/HEM (ICH8M/ICH8M-E) SATA Controller [AHCI mode]
+		1025 0121  Aspire 5920G
+		1028 022f  Inspiron 1525
+		103c 30c0  Compaq 6710b
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		103c 30d9  Presario C700
+		1043 1017  X58LE
+		104d 9005  Vaio VGN-FZ260E
+		104d 902d  VAIO VGN-NR120E
+		17aa 20a7  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+		e4bf cc47  CCG-RUMBA
+	282a  SATA Controller (RAID 0/1/5/10) In-box Compatible ID (Mobile RST)
+		1028 040b  Latitude E6510
+		1028 0704  XPS 13 9350
+		e4bf 50c1  PC1-GROOVE
+	282b  C740 Series (Emmitsburg) Chipsets SATA2 Controller (RAID) Alternate ID
+	282f  tSATA Controller [RAID Mode]
+	2830  82801H (ICH8 Family) USB UHCI Controller #1
+		1025 0121  Aspire 5920G
+		1028 01da  OptiPlex 745
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 30c0  Compaq 6710b
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		103c 30d9  Presario C700
+		1043 1017  X58LE
+		1043 81ec  P5B
+		104d 9005  Vaio VGN-FZ260E
+		104d 902d  VAIO VGN-NR120E
+		1462 7235  P965 Neo MS-7235 mainboard
+		17aa 20aa  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+		e4bf cc47  CCG-RUMBA
+	2831  82801H (ICH8 Family) USB UHCI Controller #2
+		1025 0121  Aspire 5920G
+		1028 01da  OptiPlex 745
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 30c0  Compaq 6710b
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		103c 30d9  Presario C700
+		1043 1017  X58LE
+		1043 81ec  P5B
+		104d 9005  Vaio VGN-FZ260E
+		104d 902d  VAIO VGN-NR120E
+		1462 7235  P965 Neo MS-7235 mainboard
+		17aa 20aa  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+		e4bf cc47  CCG-RUMBA
+	2832  82801H (ICH8 Family) USB UHCI Controller #3
+		1025 0121  Aspire 5920G
+		1028 01da  OptiPlex 745
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 30c0  Compaq 6710b
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		103c 30d9  Presario C700
+		1043 1017  X58LE
+		1043 81ec  P5B
+		104d 9005  Vaio VGN-FZ260E
+		104d 902d  VAIO VGN-NR120E
+		17aa 20aa  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+		e4bf cc47  CCG-RUMBA
+	2833  82801H (ICH8 Family) USB UHCI Controller #4
+		1043 81ec  P5B
+	2834  82801H (ICH8 Family) USB UHCI Controller #4
+		1025 0121  Aspire 5920G
+		1028 01da  OptiPlex 745
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 30c0  Compaq 6710b
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		1043 1017  X58LE
+		1043 81ec  P5B
+		104d 9005  Vaio VGN-FZ260E
+		104d 902d  VAIO VGN-NR120E
+		1462 7235  P965 Neo MS-7235 mainboard
+		17aa 20aa  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+		e4bf cc47  CCG-RUMBA
+	2835  82801H (ICH8 Family) USB UHCI Controller #5
+		1025 0121  Aspire 5920G
+		1028 01da  OptiPlex 745
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 30c0  Compaq 6710b
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		1043 1017  X58LE
+		1043 81ec  P5B
+		104d 9005  Vaio VGN-FZ260E
+		104d 902d  VAIO VGN-NR120E
+		17aa 20aa  Thinkpad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+		e4bf cc47  CCG-RUMBA
+	2836  82801H (ICH8 Family) USB2 EHCI Controller #1
+		1025 0121  Aspire 5920G
+		1028 01da  OptiPlex 745
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 30c0  Compaq 6710b
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		103c 30d9  Presario C700
+		1043 1017  X58LE
+		1043 81ec  P5B
+		104d 9005  Vaio VGN-FZ260E
+		104d 902d  VAIO VGN-NR120E
+		1462 7235  P965 Neo MS-7235 mainboard
+		17aa 20ab  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+		e4bf cc47  CCG-RUMBA
+	283a  82801H (ICH8 Family) USB2 EHCI Controller #2
+		1025 0121  Aspire 5920G
+		1028 01da  OptiPlex 745
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 30c0  Compaq 6710b
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		1043 1017  X58LE
+		1043 81ec  P5B
+		104d 9005  Vaio VGN-FZ260E
+		104d 902d  VAIO VGN-NR120E
+		17aa 20ab  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+		e4bf cc47  CCG-RUMBA
+	283e  82801H (ICH8 Family) SMBus Controller
+		1025 0121  Aspire 5920G
+		1028 01da  OptiPlex 745
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 30d9  Presario C700
+		1043 1017  X58LE
+		1043 81ec  P5B
+		104d 9005  Vaio VGN-FZ260E
+		104d 9008  Vaio VGN-SZ79SN_C
+		104d 902d  VAIO VGN-NR120E
+		1462 7235  P965 Neo MS-7235 mainboard
+		17aa 20a9  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+		e4bf cc47  CCG-RUMBA
+	283f  82801H (ICH8 Family) PCI Express Port 1
+		1028 01da  OptiPlex 745
+		103c 30c1  Compaq 6910p
+		1043 1017  X58LE
+		1043 81ec  P5B
+		104d 902d  VAIO VGN-NR120E
+		17aa 20ad  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+	2841  82801H (ICH8 Family) PCI Express Port 2
+		103c 30c1  Compaq 6910p
+		1043 1017  X58LE
+		1043 81ec  P5B
+		104d 902d  VAIO VGN-NR120E
+		17aa 20ad  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+	2843  82801H (ICH8 Family) PCI Express Port 3
+		1043 1017  X58LE
+		1043 81ec  P5B
+		104d 902d  VAIO VGN-NR120E
+		17aa 20ad  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+	2845  82801H (ICH8 Family) PCI Express Port 4
+		1043 1017  X58LE
+		1043 81ec  P5B
+		17aa 20ad  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+	2847  82801H (ICH8 Family) PCI Express Port 5
+		1028 01da  OptiPlex 745
+		103c 30c1  Compaq 6910p
+		1043 81ec  P5B
+		17aa 20ad  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+	2849  82801H (ICH8 Family) PCI Express Port 6
+	284b  82801H (ICH8 Family) HD Audio Controller
+		1025 011f  Realtek ALC268 audio codec
+		1025 0121  Aspire 5920G
+		1025 0145  Realtek ALC889 (Aspire 8920G w. Dolby Theater)
+		1028 01da  OptiPlex 745
+		1028 01f3  Inspiron 1420
+		1028 01f9  Latitude D630
+		1028 01ff  Precision M4300
+		1028 022f  Inspiron 1525
+		1028 0256  Studio 1735
+		103c 2802  Compaq dc7700p
+		103c 30c0  Compaq 6710b
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		1043 1339  M51S series
+		1043 17f3  X58LE
+		1043 81ec  P5B
+		104d 9005  Vaio VGN-FZ260E
+		104d 9008  Vaio VGN-SZ79SN_C
+		104d 9016  Sony VAIO VGN-AR51M
+		104d 902d  VAIO VGN-NR120E
+		14f1 5051  Presario C700
+		17aa 20ac  ThinkPad T61/R61
+		17c0 4088  Medion WIM 2210 Notebook PC [MD96850]
+		8384 7616  Dell Vostro 1400
+		e4bf cc47  CCG-RUMBA
+	284f  82801H (ICH8 Family) Thermal Reporting Device
+	2850  82801HM/HEM (ICH8M/ICH8M-E) IDE Controller
+		1025 0121  Aspire 5920G
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 30c0  Compaq 6710b
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		103c 30d9  Presario C700
+		1043 1017  X58LE
+		104d 9005  Vaio VGN-FZ260E
+		104d 902d  VAIO VGN-NR120E
+		17aa 20a6  ThinkPad T61/R61
+		17c0 4083  Medion WIM 2210 Notebook PC [MD96850]
+		e4bf cc47  CCG-RUMBA
+	2880  Ice Lake DDRIO Registers
+
+	28c0  Volume Management Device (VMD)
+		1d49 011a  Intel VROC (VMD NVMe RAID) for ThinkSystem V4 PL
+	2912  82801IH (ICH9DH) LPC Interface Controller
+	2914  82801IO (ICH9DO) LPC Interface Controller
+		1028 0211  Optiplex 755
+	2916  82801IR (ICH9R) LPC Interface Controller
+		1028 020d  Inspiron 530
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8277  P5K PRO Motherboard
+		1462 7345  MS-7345 Motherboard
+		8086 5044  Desktop Board DP35DP
+	2917  ICH9M-E LPC Interface Controller
+		17aa 20f5  ThinkPad T400
+		e4bf cc4d  CCM-BOOGIE
+	2918  82801IB (ICH9) LPC Interface Controller
+		1028 0236  PowerEdge R610 82801IB (ICH9) LPC Interface Controller
+		1462 7360  G33/P35 Neo
+		1af4 1100  QEMU Virtual Machine
+	2919  ICH9M LPC Interface Controller
+	2920  82801IR/IO/IH (ICH9R/DO/DH) 4 port SATA Controller [IDE mode]
+		1028 020d  Inspiron 530
+		1028 020f  PowerEdge R300 onboard SATA Controller
+		1028 0210  PowerEdge T300 onboard SATA Controller
+		1028 0211  Optiplex 755
+		1028 023c  PowerEdge R200 onboard SATA Controller
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801IR [ICH9R]
+	2921  82801IB (ICH9) 2 port SATA Controller [IDE mode]
+		1028 0235  PowerEdge R710 SATA IDE Controller
+		1028 0236  PowerEdge R610 SATA IDE Controller
+		1028 0237  PowerEdge T610 SATA IDE Controller
+		1462 7360  G33/P35 Neo
+	2922  82801IR/IO/IH (ICH9R/DO/DH) 6 port SATA Controller [AHCI mode]
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801IR [ICH9R]
+		1af4 1100  QEMU Virtual Machine
+		8086 5044  Desktop Board DP35DP
+	2923  82801IB (ICH9) 4 port SATA Controller [AHCI mode]
+	2925  82801IR/IO (ICH9R/DO) SATA Controller [RAID mode]
+		1734 10e0  System Board D2542
+		8086 2925  System Board D2542
+	2926  82801I (ICH9 Family) 2 port SATA Controller [IDE mode]
+		1028 020d  Inspiron 530
+		1028 020f  PowerEdge R300 onboard SATA Controller
+		1028 0210  PowerEdge T300 onboard SATA Controller
+		1028 0211  Optiplex 755
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801IR [ICH9R]
+		1462 7360  G33/P35 Neo
+	2928  82801IBM/IEM (ICH9M/ICH9M-E) 2 port SATA Controller [IDE mode]
+	2929  82801IBM/IEM (ICH9M/ICH9M-E) 4 port SATA Controller [AHCI mode]
+		103c 3628  dv6-1190en
+		17aa 20f8  ThinkPad T400
+		e4bf cc4d  CCM-BOOGIE
+	292c  82801IEM (ICH9M-E) SATA Controller [RAID mode]
+	292d  82801IBM/IEM (ICH9M/ICH9M-E) 2 port SATA Controller [IDE mode]
+		e4bf cc4d  CCM-BOOGIE
+	2930  82801I (ICH9 Family) SMBus Controller
+		1028 020d  Inspiron 530
+		1028 0211  Optiplex 755
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		103c 3628  dv6-1190en
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		1462 7360  G33/P35 Neo
+		17aa 20f9  ThinkPad T400
+		1af4 1100  QEMU Virtual Machine
+		8086 5044  Desktop Board DP35DP
+		e4bf cc4d  CCM-BOOGIE
+	2932  82801I (ICH9 Family) Thermal Subsystem
+		103c 3628  dv6-1190en
+	2934  82801I (ICH9 Family) USB UHCI Controller #1
+		1028 020d  Inspiron 530
+		1028 020f  PowerEdge R300 onboard UHCI
+		1028 0210  PowerEdge T300 onboard UHCI
+		1028 0211  Optiplex 755
+		1028 0235  PowerEdge R710 USB UHCI Controller
+		1028 0236  PowerEdge R610 USB UHCI Controller
+		1028 0237  PowerEdge T610 USB UHCI Controller
+		1028 023c  PowerEdge R200 onboard UHCI
+		1028 0287  PowerEdge M610 onboard UHCI
+		1028 029c  PowerEdge M710 USB UHCI Controller
+		1028 2011  Optiplex 755
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		1462 7360  G33/P35 Neo
+		17aa 20f0  ThinkPad T400
+		1af4 1100  QEMU Virtual Machine
+		8086 5044  Desktop Board DP35DP
+		e4bf cc4d  CCM-BOOGIE
+	2935  82801I (ICH9 Family) USB UHCI Controller #2
+		1028 020d  Inspiron 530
+		1028 020f  PowerEdge R300 onboard UHCI
+		1028 0210  PowerEdge T300 onboard UHCI
+		1028 0211  Optiplex 755
+		1028 0235  PowerEdge R710 USB UHCI Controller
+		1028 0236  PowerEdge R610 USB UHCI Controller
+		1028 0237  PowerEdge T610 USB UHCI Controller
+		1028 023c  PowerEdge R200 onboard UHCI
+		1028 0287  PowerEdge M610 onboard UHCI
+		1028 029c  PowerEdge M710 USB UHCI Controller
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		1462 7360  G33/P35 Neo
+		17aa 20f0  ThinkPad T400
+		1af4 1100  QEMU Virtual Machine
+		8086 5044  Desktop Board DP35DP
+		e4bf cc4d  CCM-BOOGIE
+	2936  82801I (ICH9 Family) USB UHCI Controller #3
+		1028 020d  Inspiron 530
+		1028 020f  PowerEdge R300 onboard UHCI
+		1028 0210  PowerEdge T300 onboard UHCI
+		1028 0211  Optiplex 755
+		1028 0237  PowerEdge T610 USB UHCI Controller
+		1028 023c  PowerEdge R200 onboard UHCI
+		1028 0287  PowerEdge M610 onboard UHCI
+		1028 029c  PowerEdge M710 USB UHCI Controller
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		1462 7360  G33/P35 Neo
+		17aa 20f0  ThinkPad T400
+		1af4 1100  QEMU Virtual Machine
+		8086 5044  Desktop Board DP35DP
+		e4bf cc4d  CCM-BOOGIE
+	2937  82801I (ICH9 Family) USB UHCI Controller #4
+		1028 020d  Inspiron 530
+		1028 0211  Optiplex 755
+		1028 0235  PowerEdge R710 USB UHCI Controller
+		1028 0236  PowerEdge R610 USB UHCI Controller
+		1028 0237  PowerEdge T610 USB UHCI Controller
+		1028 0287  PowerEdge M610 onboard UHCI
+		1028 029c  PowerEdge M710 USB UHCI Controller
+		1028 2011  Optiplex 755
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		1462 7360  G33/P35 Neo
+		17aa 20f0  ThinkPad T400
+		1af4 1100  QEMU Virtual Machine
+		8086 2937  Optiplex 755
+		8086 2942  828011 (ICH9 Family ) USB UHCI Controller
+		8086 5044  Desktop Board DP35DP
+		e4bf cc4d  CCM-BOOGIE
+	2938  82801I (ICH9 Family) USB UHCI Controller #5
+		1028 020d  Inspiron 530
+		1028 0211  Optiplex 755
+		1028 0235  PowerEdge R710 USB UHCI Controller
+		1028 0236  PowerEdge R610 USB UHCI Controller
+		1028 0237  PowerEdge T610 USB UHCI Controller
+		1028 0287  PowerEdge M610 onboard UHCI
+		1028 029c  PowerEdge M710 USB UHCI Controller
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		1462 7360  G33/P35 Neo
+		17aa 20f0  ThinkPad T400
+		1af4 1100  QEMU Virtual Machine
+		8086 2938  Optiplex 755
+		8086 5044  Desktop Board DP35DP
+		e4bf cc4d  CCM-BOOGIE
+	2939  82801I (ICH9 Family) USB UHCI Controller #6
+		1028 020d  Inspiron 530
+		1028 0210  PowerEdge T300 onboard UHCI
+		1028 0237  PowerEdge T610 USB UHCI Controller
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		1462 7360  G33/P35 Neo
+		17aa 20f0  ThinkPad T400
+		1af4 1100  QEMU Virtual Machine
+		8086 5044  Desktop Board DP35DP
+		e4bf cc4d  CCM-BOOGIE
+	293a  82801I (ICH9 Family) USB2 EHCI Controller #1
+		1028 020d  Inspiron 530
+		1028 020f  PowerEdge R300 onboard EHCI
+		1028 0210  PowerEdge T300 onboard EHCI
+		1028 0211  Optiplex 755
+		1028 0235  PowerEdge R710 USB EHCI Controller
+		1028 0236  PowerEdge R610 USB EHCI Controller
+		1028 0237  PowerEdge T610 USB EHCI Controller
+		1028 023c  PowerEdge R200 onboard EHCI
+		1028 0287  PowerEdge M610 onboard EHCI
+		1028 029c  PowerEdge M710 USB EHCI Controller
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		1462 7360  G33/P35 Neo
+		17aa 20f1  ThinkPad T400
+		1af4 1100  QEMU Virtual Machine
+		8086 5044  Desktop Board DP35DP
+		e4bf cc4d  CCM-BOOGIE
+	293c  82801I (ICH9 Family) USB2 EHCI Controller #2
+		1028 020d  Inspiron 530
+		1028 0211  Optiplex 755
+		1028 0235  PowerEdge R710 USB EHCI Controller
+		1028 0236  PowerEdge R610 USB EHCI Controller
+		1028 0237  PowerEdge T610 USB EHCI Controller
+		1028 0287  PowerEdge M610 onboard EHCI
+		1028 029c  PowerEdge M710 USB EHCI Controller
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		1462 7360  G33/P35 Neo
+		17aa 20f1  ThinkPad T400
+		1af4 1100  QEMU Virtual Machine
+		8086 293c  Optiplex 755
+		8086 5044  Desktop Board DP35DP
+		e4bf cc4d  CCM-BOOGIE
+	293e  82801I (ICH9 Family) HD Audio Controller
+		1028 020d  Inspiron 530
+		1028 0211  Optiplex 755
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		103c 3628  dv6-1190en
+		1043 829f  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 735a  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		1462 7360  G33/P35 Neo
+		17aa 20f2  ThinkPad T400
+		1af4 1100  QEMU Virtual Machine
+		8086 293e  Optiplex 755
+		8086 2940  Optiplex 755
+		e4bf cc4d  CCM-BOOGIE
+	2940  82801I (ICH9 Family) PCI Express Port 1
+		1028 020d  Inspiron 530
+		1028 0211  Optiplex 755
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		17aa 20f3  ThinkPad T400
+		8086 2940  Optiplex 755
+	2942  82801I (ICH9 Family) PCI Express Port 2
+		1028 020d  Inspiron 530
+		17aa 20f3  ThinkPad T400
+	2944  82801I (ICH9 Family) PCI Express Port 3
+		1028 020d  Inspiron 530
+		103c 2a6f  Asus IPIBL-LB Motherboard
+	2946  82801I (ICH9 Family) PCI Express Port 4
+		1028 020d  Inspiron 530
+		17aa 20f3  ThinkPad T400
+	2948  82801I (ICH9 Family) PCI Express Port 5
+		1028 020d  Inspiron 530
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+		17aa 20f3  ThinkPad T400
+	294a  82801I (ICH9 Family) PCI Express Port 6
+		1028 020d  Inspiron 530
+		1043 8277  P5K PRO Motherboard: 82801IR [ICH9R]
+		1462 7345  MS-7345 Motherboard: Intel 82801I/IR [ICH9/ICH9R]
+	294c  82566DC-2 Gigabit Network Connection
+		17aa 302e  82566DM-2 Gigabit Network Connection
+	2970  82946GZ/PL/GL Memory Controller Hub
+		1043 823b  P5B-MX/WiFi-AP
+	2971  82946GZ/PL/GL PCI Express Root Port
+	2972  82946GZ/GL Integrated Graphics Controller
+		1043 823b  P5B-MX/WiFi-AP
+	2973  82946GZ/GL Integrated Graphics Controller
+	2974  82946GZ/GL HECI Controller
+	2975  82946GZ/GL HECI Controller
+	2976  82946GZ/GL PT IDER Controller
+	2977  82946GZ/GL KT Controller
+	2980  82G35 Express DRAM Controller
+	2981  82G35 Express PCI Express Root Port
+	2982  82G35 Express Integrated Graphics Controller
+	2983  82G35 Express Integrated Graphics Controller
+	2984  82G35 Express HECI Controller
+	2990  82Q963/Q965 Memory Controller Hub
+		1028 01da  OptiPlex 745
+	2991  82Q963/Q965 PCI Express Root Port
+	2992  82Q963/Q965 Integrated Graphics Controller
+	2993  82Q963/Q965 Integrated Graphics Controller
+	2994  82Q963/Q965 HECI Controller
+	2995  82Q963/Q965 HECI Controller
+	2996  82Q963/Q965 PT IDER Controller
+	2997  82Q963/Q965 KT Controller
+	29a0  82P965/G965 Memory Controller Hub
+		1043 81ea  P5B
+		1462 7276  MS-7276 [G965MDH]
+	29a1  82P965/G965 PCI Express Root Port
+	29a2  82G965 Integrated Graphics Controller
+		1462 7276  MS-7276 [G965MDH]
+	29a3  82G965 Integrated Graphics Controller
+	29a4  82P965/G965 HECI Controller
+	29a5  82P965/G965 HECI Controller
+	29a6  82P965/G965 PT IDER Controller
+	29a7  82P965/G965 KT Controller
+	29b0  82Q35 Express DRAM Controller
+		1028 0211  OptiPlex 755
+	29b1  82Q35 Express PCI Express Root Port
+		1028 0211  OptiPlex 755
+	29b2  82Q35 Express Integrated Graphics Controller
+		1028 0211  OptiPlex 755
+	29b3  82Q35 Express Integrated Graphics Controller
+		1028 0211  OptiPlex 755
+	29b4  82Q35 Express MEI Controller
+		1028 0211  OptiPlex 755
+	29b5  82Q35 Express MEI Controller
+	29b6  82Q35 Express PT IDER Controller
+		1028 0211  OptiPlex 755
+	29b7  82Q35 Express Serial KT Controller
+		1028 0211  OptiPlex 755
+	29c0  82G33/G31/P35/P31 Express DRAM Controller
+		1028 020d  Inspiron 530
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		1043 8276  P5K PRO Motherboard: Intel 82P35 Northbridge
+		1043 82b0  P5KPL-VM Motherboard
+		1462 7345  MS-7345 Motherboard: Intel 82G33/P35 Northbridge
+		1462 7360  G33/P35 Neo
+		1af4 1100  QEMU Virtual Machine
+		8086 5044  Desktop Board DP35DP
+	29c1  82G33/G31/P35/P31 Express PCI Express Root Port
+		1028 020d  Inspiron 530
+		1043 8276  P5K PRO Motherboard: Intel 82P35 Northbridge
+	29c2  82G33/G31 Express Integrated Graphics Controller
+		1028 020d  Inspiron 530
+		1043 82b0  P5KPL-VM Motherboard
+	29c3  82G33/G31 Express Integrated Graphics Controller
+		1028 020d  Inspiron 530
+		1043 82b0  P5KPL-VM Motherboard
+	29c4  82G33/G31/P35/P31 Express MEI Controller
+		8086 5044  Desktop Board DP35DP
+	29c5  82G33/G31/P35/P31 Express MEI Controller
+	29c6  82G33/G31/P35/P31 Express PT IDER Controller
+	29c7  82G33/G31/P35/P31 Express Serial KT Controller
+	29cf  Virtual HECI Controller
+	29d0  82Q33 Express DRAM Controller
+	29d1  82Q33 Express PCI Express Root Port

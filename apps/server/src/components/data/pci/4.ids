@@ -1,0 +1,4110 @@
+	4603  T440-CR Unified Wire Storage Controller
+	4604  T420-BCH Unified Wire Storage Controller
+	4605  T440-BCH Unified Wire Storage Controller
+	4606  T440-CH Unified Wire Storage Controller
+	4607  T420-SO Unified Wire Storage Controller
+	4608  T420-CX Unified Wire Storage Controller
+	4609  T420-BT Unified Wire Storage Controller
+	460a  T404-BT Unified Wire Storage Controller
+	460b  B420-SR Unified Wire Storage Controller
+	460c  B404-BT Unified Wire Storage Controller
+	460d  T480 Unified Wire Storage Controller
+	460e  T440-LP-CR Unified Wire Storage Controller
+	460f  T440 [Amsterdam] Unified Wire Storage Controller
+	4680  T480-4080 T480 Unified Wire Storage Controller
+	4681  T440F-4081 T440-FCoE Unified Wire Storage Controller
+	4682  T420-4082  Unified Wire Storage Controller
+	4683  T420X-4083 Unified Wire Storage Controller
+	4684  T440-4084 Unified Wire Storage Controller
+	4685  T420-4085 SFP+ Unified Wire Storage Controller
+	4686  T440-4086 10Gbase-T Unified Wire Storage Controller
+	4687  T440T-4087 Unified Wire Storage Controller
+	4688  T440-4088 Unified Wire Storage Controller
+	4701  T420-CR Unified Wire Ethernet Controller
+	4702  T422-CR Unified Wire Ethernet Controller
+	4703  T440-CR Unified Wire Ethernet Controller
+	4704  T420-BCH Unified Wire Ethernet Controller
+	4705  T440-BCH Unified Wire Ethernet Controller
+	4706  T440-CH Unified Wire Ethernet Controller
+	4707  T420-SO Unified Wire Ethernet Controller
+	4708  T420-CX Unified Wire Ethernet Controller
+	4709  T420-BT Unified Wire Ethernet Controller
+	470a  T404-BT Unified Wire Ethernet Controller
+	470b  B420-SR Unified Wire Ethernet Controller
+	470c  B404-BT Unified Wire Ethernet Controller
+	470d  T480 Unified Wire Ethernet Controller
+	470e  T440-LP-CR Unified Wire Ethernet Controller
+	470f  T440 [Amsterdam] Unified Wire Ethernet Controller
+	4780  T480-4080 T480 Unified Wire Ethernet Controller
+	4781  T440F-4081 T440-FCoE Unified Wire Ethernet Controller
+	4782  T420-4082  Unified Wire Ethernet Controller
+	4783  T420X-4083 Unified Wire Ethernet Controller
+	4784  T440-4084 Unified Wire Ethernet Controller
+	4785  T420-4085 SFP+ Unified Wire Ethernet Controller
+	4786  T440-4086 10Gbase-T Unified Wire Ethernet Controller
+	4787  T440T-4087 Unified Wire Ethernet Controller
+	4788  T440-4088 Unified Wire Ethernet Controller
+	4801  T420-CR Unified Wire Ethernet Controller [VF]
+	4802  T422-CR Unified Wire Ethernet Controller [VF]
+	4803  T440-CR Unified Wire Ethernet Controller [VF]
+	4804  T420-BCH Unified Wire Ethernet Controller [VF]
+	4805  T440-BCH Unified Wire Ethernet Controller [VF]
+	4806  T440-CH Unified Wire Ethernet Controller [VF]
+	4807  T420-SO Unified Wire Ethernet Controller [VF]
+	4808  T420-CX Unified Wire Ethernet Controller [VF]
+	4809  T420-BT Unified Wire Ethernet Controller [VF]
+	480a  T404-BT Unified Wire Ethernet Controller [VF]
+	480b  B420-SR Unified Wire Ethernet Controller [VF]
+	480c  B404-BT Unified Wire Ethernet Controller [VF]
+	480d  T480 Unified Wire Ethernet Controller [VF]
+	480e  T440-LP-CR Unified Wire Ethernet Controller [VF]
+	480f  T440 [Amsterdam] Unified Wire Ethernet Controller [VF]
+	4880  T480-4080 T480 Unified Wire Ethernet Controller [VF]
+	4881  T440F-4081 T440-FCoE Unified Wire Ethernet Controller [VF]
+	4882  T420-4082 Unified Wire Ethernet Controller [VF]
+	4883  T420X-4083 Unified Wire Ethernet Controller [VF]
+	4884  T440-4084 Unified Wire Ethernet Controller [VF]
+	4885  T420-4085 SFP+ Unified Wire Ethernet Controller [VF]
+	4886  T440-4086 10Gbase-T Unified Wire Ethernet Controller [VF]
+	4887  T440T-4087 Unified Wire Ethernet Controller [VF]
+	4888  T440-4088 Unified Wire Ethernet Controller [VF]
+	5001  T520-CR Unified Wire Ethernet Controller
+		193d 1001  510F-B
+	5002  T522-CR Unified Wire Ethernet Controller
+	5003  T540-CR Unified Wire Ethernet Controller
+	5004  T520-BCH Unified Wire Ethernet Controller
+	5005  T540-BCH Unified Wire Ethernet Controller
+	5006  T540-CH Unified Wire Ethernet Controller
+	5007  T520-SO Unified Wire Ethernet Controller
+	5008  T520-CX Unified Wire Ethernet Controller
+	5009  T520-BT Unified Wire Ethernet Controller
+	500a  T504-BT Unified Wire Ethernet Controller
+	500b  B520-SR Unified Wire Ethernet Controller
+	500c  B504-BT Unified Wire Ethernet Controller
+	500d  T580-CR Unified Wire Ethernet Controller
+	500e  T540-LP-CR Unified Wire Ethernet Controller
+	500f  T540 [Amsterdam] Unified Wire Ethernet Controller
+	5010  T580-LP-CR Unified Wire Ethernet Controller
+	5011  T520-LL-CR Unified Wire Ethernet Controller
+	5012  T560-CR Unified Wire Ethernet Controller
+	5013  T580-CHR Unified Wire Ethernet Controller
+	5014  T580-SO-CR Unified Wire Ethernet Controller
+	5015  T502-BT Unified Wire Ethernet Controller
+	5016  T580-OCP-SO Unified Wire Ethernet Controller
+	5017  T520-OCP-SO Unified Wire Ethernet Controller
+	5018  T540-BT Unified Wire Ethernet Controller
+	5019  T540-LP-BT Unified Wire Ethernet Controller
+	501a  T540-SO-BT Unified Wire Ethernet Controller
+	501b  T540-SO-CR Unified Wire Ethernet Controller
+	5080  T540-5080 Unified Wire Ethernet Controller
+	5081  T540-5081 Unified Wire Ethernet Controller
+	5082  T504-5082 Unified Wire Ethernet Controller
+	5083  T540-5083 Unified Wire Ethernet Controller
+	5084  T540-5084 Unified Wire Ethernet Controller
+	5085  T580-5085 Unified Wire Ethernet Controller
+	5086  T580-5086 Unified Wire Ethernet Controller
+	5087  T580-5087 Unified Wire Ethernet Controller
+	5088  T570-5088 Unified Wire Ethernet Controller
+	5089  T520-5089 Unified Wire Ethernet Controller
+	5090  T540-5090 Unified Wire Ethernet Controller
+	5091  T522-5091 Unified Wire Ethernet Controller
+	5092  T520-5092 Unified Wire Ethernet Controller
+	5093  T580-5093 Unified Wire Ethernet Controller
+	5094  T540-5094 Unified Wire Ethernet Controller
+	5095  T540-5095 Unified Wire Ethernet Controller
+	5096  T580-5096 Unified Wire Ethernet Controller
+	5097  T520-5097 Unified Wire Ethernet Controller
+	5098  T580-5098 Unified Wire Ethernet Controller
+	5099  T580-5099 Unified Wire Ethernet Controller
+	509a  T520-509A Unified Wire Ethernet Controller
+	509b  T540-509B Unified Wire Ethernet Controller
+	509c  T520-509C Unified Wire Ethernet Controller
+	509d  T540-509D Unified Wire Ethernet Controller
+	509e  T520-509E Unified Wire Ethernet Controller
+	509f  T540-509F Unified Wire Ethernet Controller
+	50a0  T540-50A0 Unified Wire Ethernet Controller
+	50a1  T540-50A1 Unified Wire Ethernet Controller
+	50a2  T580-50A2 Unified Wire Ethernet Controller
+	50a3  T580-50A3 Unified Wire Ethernet Controller
+	50a4  T540-50A4 Unified Wire Ethernet Controller
+	50a5  T522-50A5 Unified Wire Ethernet Controller
+	50a6  T522-50A6 Unified Wire Ethernet Controller
+	50a7  T580-50A7 Unified Wire Ethernet Controller
+	50a8  T580-50A8 Unified Wire Ethernet Controller
+	50a9  T580-50A9 Unified Wire Ethernet Controller
+	50aa  T580-50AA Unified Wire Ethernet Controller
+	50ab  T520-50AB Unified Wire Ethernet Controller
+	50ac  T540-50AC Unified Wire Ethernet Controller
+	50ad  T520-50AD Unified Wire Ethernet Controller
+	50ae  T540-50AE Unified Wire Ethernet Controller
+	50af  T580-50AF Unified Wire Ethernet Controller
+	50b0  T520-50B0 Unified Wire Ethernet Controller
+	5401  T520-CR Unified Wire Ethernet Controller
+	5402  T522-CR Unified Wire Ethernet Controller
+	5403  T540-CR Unified Wire Ethernet Controller
+	5404  T520-BCH Unified Wire Ethernet Controller
+	5405  T540-BCH Unified Wire Ethernet Controller
+	5406  T540-CH Unified Wire Ethernet Controller
+	5407  T520-SO Unified Wire Ethernet Controller
+	5408  T520-CX Unified Wire Ethernet Controller
+	5409  T520-BT Unified Wire Ethernet Controller
+	540a  T504-BT Unified Wire Ethernet Controller
+	540b  B520-SR Unified Wire Ethernet Controller
+	540c  B504-BT Unified Wire Ethernet Controller
+	540d  T580-CR Unified Wire Ethernet Controller
+	540e  T540-LP-CR Unified Wire Ethernet Controller
+	540f  T540 [Amsterdam] Unified Wire Ethernet Controller
+	5410  T580-LP-CR Unified Wire Ethernet Controller
+	5411  T520-LL-CR Unified Wire Ethernet Controller
+	5412  T560-CR Unified Wire Ethernet Controller
+	5413  T580-CHR Unified Wire Ethernet Controller
+	5414  T580-SO-CR Unified Wire Ethernet Controller
+	5415  T502-BT Unified Wire Ethernet Controller
+	5416  T580-OCP-SO Unified Wire Ethernet Controller
+	5417  T520-OCP-SO Unified Wire Ethernet Controller
+	5418  T540-BT Unified Wire Ethernet Controller
+	5419  T540-LP-BT Unified Wire Ethernet Controller
+	541a  T540-SO-BT Unified Wire Ethernet Controller
+	541b  T540-SO-CR Unified Wire Ethernet Controller
+	5480  T540-5080 Unified Wire Ethernet Controller
+	5481  T540-5081 Unified Wire Ethernet Controller
+	5482  T504-5082 Unified Wire Ethernet Controller
+	5483  T540-5083 Unified Wire Ethernet Controller
+	5484  T540-5084 Unified Wire Ethernet Controller
+	5485  T580-5085 Unified Wire Ethernet Controller
+	5486  T580-5086 Unified Wire Ethernet Controller
+	5487  T580-5087 Unified Wire Ethernet Controller
+	5488  T570-5088 Unified Wire Ethernet Controller
+	5489  T520-5089 Unified Wire Ethernet Controller
+	5490  T540-5090 Unified Wire Ethernet Controller
+	5491  T522-5091 Unified Wire Ethernet Controller
+	5492  T520-5092 Unified Wire Ethernet Controller
+	5493  T580-5093 Unified Wire Ethernet Controller
+	5494  T540-5094 Unified Wire Ethernet Controller
+	5495  T540-5095 Unified Wire Ethernet Controller
+	5496  T580-5096 Unified Wire Ethernet Controller
+	5497  T520-5097 Unified Wire Ethernet Controller
+	5498  T580-5098 Unified Wire Ethernet Controller
+	5499  T580-5099 Unified Wire Ethernet Controller
+	549a  T520-509A Unified Wire Ethernet Controller
+	549b  T540-509B Unified Wire Ethernet Controller
+	549c  T520-509C Unified Wire Ethernet Controller
+	549d  T540-509D Unified Wire Ethernet Controller
+	549e  T520-509E Unified Wire Ethernet Controller
+	549f  T540-509F Unified Wire Ethernet Controller
+	54a0  T540-50A0 Unified Wire Ethernet Controller
+	54a1  T540-50A1 Unified Wire Ethernet Controller
+	54a2  T580-50A2 Unified Wire Ethernet Controller
+	54a3  T580-50A3 Unified Wire Ethernet Controller
+	54a4  T540-50A4 Unified Wire Ethernet Controller
+	54a5  T522-50A5 Unified Wire Ethernet Controller
+	54a6  T522-50A6 Unified Wire Ethernet Controller
+	54a7  T580-50A7 Unified Wire Ethernet Controller
+	54a8  T580-50A8 Unified Wire Ethernet Controller
+	54a9  T580-50A9 Unified Wire Ethernet Controller
+	54aa  T580-50AA Unified Wire Ethernet Controller
+	54ab  T520-50AB Unified Wire Ethernet Controller
+	54ac  T540-50AC Unified Wire Ethernet Controller
+	54ad  T520-50AD Unified Wire Ethernet Controller
+	54ae  T540-50AE Unified Wire Ethernet Controller
+	54af  T580-50AF Unified Wire Ethernet Controller
+	54b0  T520-50B0 Unified Wire Ethernet Controller
+	5501  T520-CR Unified Wire Storage Controller
+	5502  T522-CR Unified Wire Storage Controller
+	5503  T540-CR Unified Wire Storage Controller
+	5504  T520-BCH Unified Wire Storage Controller
+	5505  T540-BCH Unified Wire Storage Controller
+	5506  T540-CH Unified Wire Storage Controller
+	5507  T520-SO Unified Wire Storage Controller
+	5508  T520-CX Unified Wire Storage Controller
+	5509  T520-BT Unified Wire Storage Controller
+	550a  T504-BT Unified Wire Storage Controller
+	550b  B520-SR Unified Wire Storage Controller
+	550c  B504-BT Unified Wire Storage Controller
+	550d  T580-CR Unified Wire Storage Controller
+	550e  T540-LP-CR Unified Wire Storage Controller
+	550f  T540 [Amsterdam] Unified Wire Storage Controller
+	5510  T580-LP-CR Unified Wire Storage Controller
+	5511  T520-LL-CR Unified Wire Storage Controller
+	5512  T560-CR Unified Wire Storage Controller
+	5513  T580-CHR Unified Wire Storage Controller
+	5514  T580-SO-CR Unified Wire Storage Controller
+	5515  T502-BT Unified Wire Storage Controller
+	5516  T580-OCP-SO Unified Wire Storage Controller
+	5517  T520-OCP-SO Unified Wire Storage Controller
+	5518  T540-BT Unified Wire Storage Controller
+	5519  T540-LP-BT Unified Wire Storage Controller
+	551a  T540-SO-BT Unified Wire Storage Controller
+	551b  T540-SO-CR Unified Wire Storage Controller
+	5580  T540-5080 Unified Wire Storage Controller
+	5581  T540-5081 Unified Wire Storage Controller
+	5582  T504-5082 Unified Wire Storage Controller
+	5583  T540-5083 Unified Wire Storage Controller
+	5584  T540-5084 Unified Wire Storage Controller
+	5585  T580-5085 Unified Wire Storage Controller
+	5586  T580-5086 Unified Wire Storage Controller
+	5587  T580-5087 Unified Wire Storage Controller
+	5588  T570-5088 Unified Wire Storage Controller
+	5589  T520-5089 Unified Wire Storage Controller
+	5590  T540-5090 Unified Wire Storage Controller
+	5591  T522-5091 Unified Wire Storage Controller
+	5592  T520-5092 Unified Wire Storage Controller
+	5593  T580-5093 Unified Wire Storage Controller
+	5594  T540-5094 Unified Wire Storage Controller
+	5595  T540-5095 Unified Wire Storage Controller
+	5596  T580-5096 Unified Wire Storage Controller
+	5597  T520-5097 Unified Wire Storage Controller
+	5598  T580-5098 Unified Wire Storage Controller
+	5599  T580-5099 Unified Wire Storage Controller
+	559a  T520-509A Unified Wire Storage Controller
+	559b  T540-509B Unified Wire Storage Controller
+	559c  T520-509C Unified Wire Storage Controller
+	559d  T540-509D Unified Wire Storage Controller
+	559e  T520-509E Unified Wire Storage Controller
+	559f  T540-509F Unified Wire Storage Controller
+	55a0  T540-50A0 Unified Wire Storage Controller
+	55a1  T540-50A1 Unified Wire Storage Controller
+	55a2  T580-50A2 Unified Wire Storage Controller
+	55a3  T580-50A3 Unified Wire Storage Controller
+	55a4  T540-50A4 Unified Wire Storage Controller
+	55a5  T522-50A5 Unified Wire Storage Controller
+	55a6  T522-50A6 Unified Wire Storage Controller
+	55a7  T580-50A7 Unified Wire Storage Controller
+	55a8  T580-50A8 Unified Wire Storage Controller
+	55a9  T580-50A9 Unified Wire Storage Controller
+	55aa  T580-50AA Unified Wire Storage Controller
+	55ab  T520-50AB Unified Wire Storage Controller
+	55ac  T540-50AC Unified Wire Storage Controller
+	55ad  T520-50AD Unified Wire Storage Controller
+	55ae  T540-50AE Unified Wire Storage Controller
+	55af  T580-50AF Unified Wire Storage Controller
+	55b0  T520-50B0 Unified Wire Storage Controller
+	5601  T520-CR Unified Wire Storage Controller
+	5602  T522-CR Unified Wire Storage Controller
+	5603  T540-CR Unified Wire Storage Controller
+	5604  T520-BCH Unified Wire Storage Controller
+	5605  T540-BCH Unified Wire Storage Controller
+	5606  T540-CH Unified Wire Storage Controller
+	5607  T520-SO Unified Wire Storage Controller
+	5608  T520-CX Unified Wire Storage Controller
+	5609  T520-BT Unified Wire Storage Controller
+	560a  T504-BT Unified Wire Storage Controller
+	560b  B520-SR Unified Wire Storage Controller
+	560c  B504-BT Unified Wire Storage Controller
+	560d  T580-CR Unified Wire Storage Controller
+	560e  T540-LP-CR Unified Wire Storage Controller
+	560f  T540 [Amsterdam] Unified Wire Storage Controller
+	5610  T580-LP-CR Unified Wire Storage Controller
+	5611  T520-LL-CR Unified Wire Storage Controller
+	5612  T560-CR Unified Wire Storage Controller
+	5613  T580-CHR Unified Wire Storage Controller
+	5614  T580-SO-CR Unified Wire Storage Controller
+	5615  T502-BT Unified Wire Storage Controller
+	5616  T580-OCP-SO Unified Wire Storage Controller
+	5617  T520-OCP-SO Unified Wire Storage Controller
+	5618  T540-BT Unified Wire Storage Controller
+	5619  T540-LP-BT Unified Wire Storage Controller
+	561a  T540-SO-BT Unified Wire Storage Controller
+	561b  T540-SO-CR Unified Wire Storage Controller
+	5680  T540-5080 Unified Wire Storage Controller
+	5681  T540-5081 Unified Wire Storage Controller
+	5682  T504-5082 Unified Wire Storage Controller
+	5683  T540-5083 Unified Wire Storage Controller
+	5684  T540-5084 Unified Wire Storage Controller
+	5685  T580-5085 Unified Wire Storage Controller
+	5686  T580-5086 Unified Wire Storage Controller
+	5687  T580-5087 Unified Wire Storage Controller
+	5688  T570-5088 Unified Wire Storage Controller
+	5689  T520-5089 Unified Wire Storage Controller
+	5690  T540-5090 Unified Wire Storage Controller
+	5691  T522-5091 Unified Wire Storage Controller
+	5692  T520-5092 Unified Wire Storage Controller
+	5693  T580-5093 Unified Wire Storage Controller
+	5694  T540-5094 Unified Wire Storage Controller
+	5695  T540-5095 Unified Wire Storage Controller
+	5696  T580-5096 Unified Wire Storage Controller
+	5697  T520-5097 Unified Wire Storage Controller
+	5698  T580-5098 Unified Wire Storage Controller
+	5699  T580-5099 Unified Wire Storage Controller
+	569a  T520-509A Unified Wire Storage Controller
+	569b  T540-509B Unified Wire Storage Controller
+	569c  T520-509C Unified Wire Storage Controller
+	569d  T540-509D Unified Wire Storage Controller
+	569e  T520-509E Unified Wire Storage Controller
+	569f  T540-509F Unified Wire Storage Controller
+	56a0  T540-50A0 Unified Wire Storage Controller
+	56a1  T540-50A1 Unified Wire Storage Controller
+	56a2  T580-50A2 Unified Wire Storage Controller
+	56a3  T580-50A3 Unified Wire Storage Controller
+	56a4  T540-50A4 Unified Wire Storage Controller
+	56a5  T522-50A5 Unified Wire Storage Controller
+	56a6  T522-50A6 Unified Wire Storage Controller
+	56a7  T580-50A7 Unified Wire Storage Controller
+	56a8  T580-50A8 Unified Wire Storage Controller
+	56a9  T580-50A9 Unified Wire Storage Controller
+	56aa  T580-50AA Unified Wire Storage Controller
+	56ab  T520-50AB Unified Wire Storage Controller
+	56ac  T540-50AC Unified Wire Storage Controller
+	56ad  T520-50AD Unified Wire Storage Controller
+	56ae  T540-50AE Unified Wire Storage Controller
+	56af  T580-50AF Unified Wire Storage Controller
+	56b0  T520-50B0 Unified Wire Storage Controller
+	5701  T520-CR Unified Wire Ethernet Controller
+	5702  T522-CR Unified Wire Ethernet Controller
+	5703  T540-CR Unified Wire Ethernet Controller
+	5704  T520-BCH Unified Wire Ethernet Controller
+	5705  T540-BCH Unified Wire Ethernet Controller
+	5706  T540-CH Unified Wire Ethernet Controller
+	5707  T520-SO Unified Wire Ethernet Controller
+	5708  T520-CX Unified Wire Ethernet Controller
+	5709  T520-BT Unified Wire Ethernet Controller
+	570a  T504-BT Unified Wire Ethernet Controller
+	570b  B520-SR Unified Wire Ethernet Controller
+	570c  B504-BT Unified Wire Ethernet Controller
+	570d  T580-CR Unified Wire Ethernet Controller
+	570e  T540-LP-CR Unified Wire Ethernet Controller
+	570f  T540 [Amsterdam] Unified Wire Ethernet Controller
+	5710  T580-LP-CR Unified Wire Ethernet Controller
+	5711  T520-LL-CR Unified Wire Ethernet Controller
+	5712  T560-CR Unified Wire Ethernet Controller
+	5713  T580-CR Unified Wire Ethernet Controller
+	5714  T580-SO-CR Unified Wire Ethernet Controller
+	5715  T502-BT Unified Wire Ethernet Controller
+	5780  T540-5080 Unified Wire Ethernet Controller
+	5781  T540-5081 Unified Wire Ethernet Controller
+	5782  T504-5082 Unified Wire Ethernet Controller
+	5783  T540-5083 Unified Wire Ethernet Controller
+	5784  T580-5084 Unified Wire Ethernet Controller
+	5785  T580-5085 Unified Wire Ethernet Controller
+	5786  T580-5086 Unified Wire Ethernet Controller
+	5787  T580-5087 Unified Wire Ethernet Controller
+	5788  T570-5088 Unified Wire Ethernet Controller
+	5789  T520-5089 Unified Wire Ethernet Controller
+	5790  T540-5090 Unified Wire Ethernet Controller
+	5791  T522-5091 Unified Wire Ethernet Controller
+	5792  T520-5092 Unified Wire Ethernet Controller
+	5793  T580-5093 Unified Wire Ethernet Controller
+	5794  T540-5094 Unified Wire Ethernet Controller
+	5795  T540-5095 Unified Wire Ethernet Controller
+	5796  T580-5096 Unified Wire Ethernet Controller
+	5797  T520-5097 Unified Wire Ethernet Controller
+	5801  T520-CR Unified Wire Ethernet Controller [VF]
+	5802  T522-CR Unified Wire Ethernet Controller [VF]
+	5803  T540-CR Unified Wire Ethernet Controller [VF]
+	5804  T520-BCH Unified Wire Ethernet Controller [VF]
+	5805  T540-BCH Unified Wire Ethernet Controller [VF]
+	5806  T540-CH Unified Wire Ethernet Controller [VF]
+	5807  T520-SO Unified Wire Ethernet Controller [VF]
+	5808  T520-CX Unified Wire Ethernet Controller [VF]
+	5809  T520-BT Unified Wire Ethernet Controller [VF]
+	580a  T504-BT Unified Wire Ethernet Controller [VF]
+	580b  B520-SR Unified Wire Ethernet Controller [VF]
+	580c  B504-BT Unified Wire Ethernet Controller [VF]
+	580d  T580-CR Unified Wire Ethernet Controller [VF]
+	580e  T540-LP-CR Unified Wire Ethernet Controller [VF]
+	580f  T540 [Amsterdam] Unified Wire Ethernet Controller [VF]
+	5810  T580-LP-CR Unified Wire Ethernet Controller [VF]
+	5811  T520-LL-CR Unified Wire Ethernet Controller [VF]
+	5812  T560-CR Unified Wire Ethernet Controller [VF]
+	5813  T580-CHR Unified Wire Ethernet Controller [VF]
+	5814  T580-SO-CR Unified Wire Ethernet Controller [VF]
+	5815  T502-BT Unified Wire Ethernet Controller [VF]
+	5816  T580-OCP-SO Unified Wire Ethernet Controller [VF]
+	5817  T520-OCP-SO Unified Wire Ethernet Controller [VF]
+	5818  T540-BT Unified Wire Ethernet Controller [VF]
+	5819  T540-LP-BT Unified Wire Ethernet Controller [VF]
+	581a  T540-SO-BT Unified Wire Ethernet Controller [VF]
+	581b  T540-SO-CR Unified Wire Ethernet Controller [VF]
+	5880  T540-5080 Unified Wire Ethernet Controller [VF]
+	5881  T540-5081 Unified Wire Ethernet Controller [VF]
+	5882  T504-5082 Unified Wire Ethernet Controller [VF]
+	5883  T540-5083 Unified Wire Ethernet Controller [VF]
+	5884  T540-5084 Unified Wire Ethernet Controller [VF]
+	5885  T580-5085 Unified Wire Ethernet Controller [VF]
+	5886  T580-5086 Unified Wire Ethernet Controller [VF]
+	5887  T580-5087 Unified Wire Ethernet Controller [VF]
+	5888  T570-5088 Unified Wire Ethernet Controller [VF]
+	5889  T520-5089 Unified Wire Ethernet Controller [VF]
+	5890  T540-5090 Unified Wire Ethernet Controller [VF]
+	5891  T522-5091 Unified Wire Ethernet Controller [VF]
+	5892  T520-5092 Unified Wire Ethernet Controller [VF]
+	5893  T580-5093 Unified Wire Ethernet Controller [VF]
+	5894  T540-5094 Unified Wire Ethernet Controller [VF]
+	5895  T540-5095 Unified Wire Ethernet Controller [VF]
+	5896  T580-5096 Unified Wire Ethernet Controller [VF]
+	5897  T520-5097 Unified Wire Ethernet Controller [VF]
+	5898  T580-5098 Unified Wire Ethernet Controller [VF]
+	5899  T580-5099 Unified Wire Ethernet Controller [VF]
+	589a  T520-509A Unified Wire Ethernet Controller [VF]
+	589b  T540-509B Unified Wire Ethernet Controller [VF]
+	589c  T520-509C Unified Wire Ethernet Controller [VF]
+	589d  T540-509D Unified Wire Ethernet Controller [VF]
+	589e  T520-509E Unified Wire Ethernet Controller [VF]
+	589f  T540-509F Unified Wire Ethernet Controller [VF]
+	58a0  T540-50A0 Unified Wire Ethernet Controller [VF]
+	58a1  T540-50A1 Unified Wire Ethernet Controller [VF]
+	58a2  T580-50A2 Unified Wire Ethernet Controller [VF]
+	58a3  T580-50A3 Unified Wire Ethernet Controller [VF]
+	58a4  T540-50A4 Unified Wire Ethernet Controller [VF]
+	58a5  T522-50A5 Unified Wire Ethernet Controller [VF]
+	58a6  T522-50A6 Unified Wire Ethernet Controller [VF]
+	58a7  T580-50A7 Unified Wire Ethernet Controller [VF]
+	58a8  T580-50A8 Unified Wire Ethernet Controller [VF]
+	58a9  T580-50A9 Unified Wire Ethernet Controller [VF]
+	58aa  T580-50AA Unified Wire Ethernet Controller [VF]
+	58ab  T520-50AB Unified Wire Ethernet Controller [VF]
+	58ac  T540-50AC Unified Wire Ethernet Controller [VF]
+	58ad  T520-50AD Unified Wire Ethernet Controller [VF]
+	58ae  T540-50AE Unified Wire Ethernet Controller [VF]
+	58af  T580-50AF Unified Wire Ethernet Controller [VF]
+	58b0  T520-50B0 Unified Wire Ethernet Controller [VF]
+	6001  T6225-CR Unified Wire Ethernet Controller
+	6002  T6225-SO-CR Unified Wire Ethernet Controller
+	6003  T6425-CR Unified Wire Ethernet Controller
+	6004  T6425-SO-CR Unified Wire Ethernet Controller
+	6005  T6225-SO-OCP3 Unified Wire Ethernet Controller
+	6006  T6225-OCP3 Unified Wire Ethernet Controller
+	6007  T62100-LP-CR Unified Wire Ethernet Controller
+	6008  T62100-SO-CR Unified Wire Ethernet Controller
+	6009  T6210-BT Unified Wire Ethernet Controller
+	600d  T62100-CR Unified Wire Ethernet Controller
+	6011  T6225-LL-CR Unified Wire Ethernet Controller
+	6014  T62100-SO-OCP3 Unified Wire Ethernet Controller
+	6015  T6201-BT Unified Wire Ethernet Controller
+	6080  T6225-6080 Unified Wire Ethernet Controller
+	6081  T62100-6081 Unified Wire Ethernet Controller
+	6082  T6225-6082 Unified Wire Ethernet Controller
+	6083  T62100-6083 Unified Wire Ethernet Controller
+	6084  T64100-6084 Unified Wire Ethernet Controller
+	6085  T6240-6085 Unified Wire Ethernet Controller
+	6086  T6225-6086 Unified Wire Ethernet Controller
+	6087  T6225-6087 Unified Wire Ethernet Controller
+	6088  T62100-6088 Unified Wire Ethernet Controller
+	6089  T62100-6089 Unified Wire Ethernet Controller
+	608a  T62100-608a Unified Wire Ethernet Controller
+	6092  T62100-KR Unified Wire Ethernet Controller
+		01de fff8  Cosmo Baseboard
+		01de fff9  Gimlet Baseboard
+	6401  T6225-CR Unified Wire Ethernet Controller
+	6402  T6225-SO-CR Unified Wire Ethernet Controller
+	6403  T6425-CR Unified Wire Ethernet Controller
+	6404  T6425-SO-CR Unified Wire Ethernet Controller
+	6405  T6225-SO-OCP3 Unified Wire Ethernet Controller
+	6406  T6225-OCP3 Unified Wire Ethernet Controller
+	6407  T62100-LP-CR Unified Wire Ethernet Controller
+	6408  T62100-SO-CR Unified Wire Ethernet Controller
+	6409  T6210-BT Unified Wire Ethernet Controller
+	640d  T62100-CR Unified Wire Ethernet Controller
+	6411  T6225-LL-CR Unified Wire Ethernet Controller
+	6414  T62100-SO-OCP3 Unified Wire Ethernet Controller
+	6415  T6201-BT Unified Wire Ethernet Controller
+	6480  T6225-6080 Unified Wire Ethernet Controller
+	6481  T62100-6081 Unified Wire Ethernet Controller
+	6482  T6225-6082 Unified Wire Ethernet Controller
+	6483  T62100-6083 Unified Wire Ethernet Controller
+	6484  T64100-6084 Unified Wire Ethernet Controller
+	6485  T6240-6085 Unified Wire Ethernet Controller
+	6486  T6225-6086 Unified Wire Ethernet Controller
+	6487  T6225-6087 Unified Wire Ethernet Controller
+	6488  T62100-6088 Unified Wire Ethernet Controller
+	6489  T62100-6089 Unified Wire Ethernet Controller
+	648a  T62100-608a Unified Wire Ethernet Controller
+	6492  T62100-KR Unified Wire Ethernet Controller
+		01de fff8  Cosmo Baseboard
+		01de fff9  Gimlet Baseboard
+	6501  T6225-CR Unified Wire Storage Controller
+	6502  T6225-SO-CR Unified Wire Storage Controller
+	6503  T6425-CR Unified Wire Storage Controller
+	6504  T6425-SO-CR Unified Wire Storage Controller
+	6505  T6225-SO-OCP3 Unified Wire Storage Controller
+	6506  T6225-OCP3 Unified Wire Storage Controller
+	6507  T62100-LP-CR Unified Wire Storage Controller
+	6508  T62100-SO-CR Unified Wire Storage Controller
+	6509  T6210-BT Unified Wire Storage Controller
+	650d  T62100-CR Unified Wire Storage Controller
+	6511  T6225-LL-CR Unified Wire Storage Controller
+	6514  T62100-SO-OCP3 Unified Wire Storage Controller
+	6515  T6201-BT Unified Wire Storage Controller
+	6580  T6225-6080 Unified Wire Storage Controller
+	6581  T62100-6081 Unified Wire Storage Controller
+	6582  T6225-6082 Unified Wire Storage Controller
+	6583  T62100-6083 Unified Wire Storage Controller
+	6584  T64100-6084 Unified Wire Storage Controller
+	6585  T6240-6085 Unified Wire Storage Controller
+	6586  T6225-6086 Unified Wire Storage Controller
+	6587  T6225-6087 Unified Wire Storage Controller
+	6588  T62100-6088 Unified Wire Storage Controller
+	6589  T62100-6089 Unified Wire Storage Controller
+	658a  T62100-608a Unified Wire Storage Controller
+	6592  T62100-KR Unified Wire Storage Controller
+	6601  T6225-CR Unified Wire Storage Controller
+	6602  T6225-SO-CR Unified Wire Storage Controller
+	6603  T6425-CR Unified Wire Storage Controller
+	6604  T6425-SO-CR Unified Wire Storage Controller
+	6605  T6225-SO-OCP3 Unified Wire Storage Controller
+	6606  T6225-OCP3 Unified Wire Storage Controller
+	6607  T62100-LP-CR Unified Wire Storage Controller
+	6608  T62100-SO-CR Unified Wire Storage Controller
+	6609  T6210-BT Unified Wire Storage Controller
+	660d  T62100-CR Unified Wire Storage Controller
+	6611  T6225-LL-CR Unified Wire Storage Controller
+	6614  T62100-SO-OCP3 Unified Wire Storage Controller
+	6615  T6201-BT Unified Wire Storage Controller
+	6680  T6225-6080 Unified Wire Storage Controller
+	6681  T62100-6081 Unified Wire Storage Controller
+	6682  T6225-6082 Unified Wire Storage Controller
+	6683  T62100-6083 Unified Wire Storage Controller
+	6684  T64100-6084 Unified Wire Storage Controller
+	6685  T6240-6085 Unified Wire Storage Controller
+	6686  T6225-6086 Unified Wire Storage Controller
+	6687  T6225-6087 Unified Wire Storage Controller
+	6688  T62100-6088 Unified Wire Storage Controller
+	6689  T62100-6089 Unified Wire Storage Controller
+	668a  T62100-608a Unified Wire Storage Controller
+	6692  T62100-KR Unified Wire Storage Controller
+	6801  T6225-CR Unified Wire Ethernet Controller [VF]
+	6802  T6225-SO-CR Unified Wire Ethernet Controller [VF]
+	6803  T6425-CR Unified Wire Ethernet Controller [VF]
+	6804  T6425-SO-CR Unified Wire Ethernet Controller [VF]
+	6805  T6225-SO-OCP3 Unified Wire Ethernet Controller [VF]
+	6806  T6225-OCP3 Unified Wire Ethernet Controller [VF]
+	6807  T62100-LP-CR Unified Wire Ethernet Controller [VF]
+	6808  T62100-SO-CR Unified Wire Ethernet Controller [VF]
+	6809  T6210-BT Unified Wire Ethernet Controller [VF]
+	680d  T62100-CR Unified Wire Ethernet Controller [VF]
+	6811  T6225-LL-CR Unified Wire Ethernet Controller [VF]
+	6814  T62100-SO-OCP3 Unified Wire Ethernet Controller [VF]
+	6815  T6201-BT Unified Wire Ethernet Controller [VF]
+	6880  T6225-6080 Unified Wire Ethernet Controller [VF]
+	6881  T62100-6081 Unified Wire Ethernet Controller [VF]
+	6882  T6225-6082 Unified Wire Ethernet Controller [VF]
+	6883  T62100-6083 Unified Wire Ethernet Controller [VF]
+	6884  T64100-6084 Unified Wire Ethernet Controller [VF]
+	6885  T6240-6085 Unified Wire Ethernet Controller [VF]
+	6886  T6225-6086 Unified Wire Ethernet Controller [VF]
+	6887  T6225-6087 Unified Wire Ethernet Controller [VF]
+	6888  T62100-6088 Unified Wire Ethernet Controller [VF]
+	6889  T62100-6089 Unified Wire Ethernet Controller [VF]
+	688a  T62100-608a Unified Wire Ethernet Controller [VF]
+	7001  T7250 Unified Wire Ethernet Controller
+	7002  S7250 Unified Wire Ethernet Controller
+	7003  T7450 Unified Wire Ethernet Controller
+	7004  S7450 Unified Wire Ethernet Controller
+	7005  T72200 Unified Wire Ethernet Controller
+	7006  S72200 Unified Wire Ethernet Controller
+	7007  T72200-FH Unified Wire Ethernet Controller
+	7008  S71400 Unified Wire Ethernet Controller
+	7009  S7210-BT Unified Wire Ethernet Controller
+	700d  S72200-OCP3 Unified Wire Ethernet Controller
+	700e  S7450-OCP3 Unified Wire Ethernet Controller
+	700f  S7410-BT-OCP3 Unified Wire Ethernet Controller
+	7010  S7210-BT-A Unified Wire Ethernet Controller
+	7401  T7250 Unified Wire Ethernet Controller
+	7402  S7250 Unified Wire Ethernet Controller
+	7403  T7450 Unified Wire Ethernet Controller
+	7404  S7450 Unified Wire Ethernet Controller
+	7405  T72200 Unified Wire Ethernet Controller
+	7406  S72200 Unified Wire Ethernet Controller
+	7407  T72200-FH Unified Wire Ethernet Controller
+	7408  S71400 Unified Wire Ethernet Controller
+	7409  S7210-BT Unified Wire Ethernet Controller
+	740d  S72200-OCP3 Unified Wire Ethernet Controller
+	740e  S7450-OCP3 Unified Wire Ethernet Controller
+	740f  S7410-BT-OCP3 Unified Wire Ethernet Controller
+	7410  S7210-BT-A Unified Wire Ethernet Controller
+	7501  T7250 Unified Wire Storage Controller
+	7502  S7250 Unified Wire Storage Controller
+	7503  T7450 Unified Wire Storage Controller
+	7504  S7450 Unified Wire Storage Controller
+	7505  T72200 Unified Wire Storage Controller
+	7506  S72200 Unified Wire Storage Controller
+	7507  T72200-FH Unified Wire Storage Controller
+	7508  S71400 Unified Wire Storage Controller
+	7509  S7210-BT Unified Wire Storage Controller
+	750d  S72200-OCP3 Unified Wire Storage Controller
+	750e  S7450-OCP3 Unified Wire Storage Controller
+	750f  S7410-BT-OCP3 Unified Wire Storage Controller
+	7510  S7210-BT-A Unified Wire Storage Controller
+	7601  T7250 Unified Wire Storage Controller
+	7602  S7250 Unified Wire Storage Controller
+	7603  T7450 Unified Wire Storage Controller
+	7604  S7450 Unified Wire Storage Controller
+	7605  T72200 Unified Wire Storage Controller
+	7606  S72200 Unified Wire Storage Controller
+	7607  T72200-FH Unified Wire Storage Controller
+	7608  S71400 Unified Wire Storage Controller
+	7609  S7210-BT Unified Wire Storage Controller
+	760d  S72200-OCP3 Unified Wire Storage Controller
+	760e  S7450-OCP3 Unified Wire Storage Controller
+	760f  S7410-BT-OCP3 Unified Wire Storage Controller
+	7610  S7210-BT-A Unified Wire Storage Controller
+	7801  T7250 Unified Wire Ethernet Controller [VF]
+	7802  S7250 Unified Wire Ethernet Controller [VF]
+	7803  T7450 Unified Wire Ethernet Controller [VF]
+	7804  S7450 Unified Wire Ethernet Controller [VF]
+	7805  T72200 Unified Wire Ethernet Controller [VF]
+	7806  S72200 Unified Wire Ethernet Controller [VF]
+	7807  T72200-FH Unified Wire Ethernet Controller [VF]
+	7808  S71400 Unified Wire Ethernet Controller [VF]
+	7809  S7210-BT Unified Wire Ethernet Controller [VF]
+	780d  S72200-OCP3 Unified Wire Ethernet Controller [VF]
+	780e  S7450-OCP3 Unified Wire Ethernet Controller [VF]
+	780f  S7410-BT-OCP3 Unified Wire Ethernet Controller [VF]
+	7810  S7210-BT-A Unified Wire Ethernet Controller [VF]
+	a000  PE10K Unified Wire Ethernet Controller
+1426  Storage Technology Corp.
+1427  Better On-Line Solutions
+1428  Edec Co Ltd
+1429  Unex Technology Corp.
+142a  Kingmax Technology Inc
+142b  Radiolan
+142c  Minton Optic Industry Co Ltd
+142d  Pix stream Inc
+142e  Vitec Multimedia
+	4020  VM2-2 [Video Maker 2] MPEG1/2 Encoder
+	4337  VM2-2-C7 [Video Maker 2 rev. C7] MPEG1/2 Encoder
+142f  Radicom Research Inc
+1430  ITT Aerospace/Communications Division
+1431  Gilat Satellite Networks
+1432  Edimax Computer Co.
+	9130  RTL81xx Fast Ethernet
+1433  Eltec Elektronik GmbH
+	0002  XRD_FG (PCGR-200) [95510214H]
+	0006  XRD_FGx Opto (PCGR-300) [95510215H]
+
+1435  RTD Embedded Technologies, Inc.
+	4520  PCI4520
+	6020  SPM6020
+	6030  SPM6030
+	6420  SPM186420
+	6430  SPM176430
+	6431  SPM176431
+	7520  DM7520
+	7540  SDM7540
+	7820  DM7820
+1436  CIS Technology Inc
+1437  Nissin Inc Co
+1438  Atmel-dream
+1439  Outsource Engineering & Mfg. Inc
+143a  Stargate Solutions Inc
+143b  Canon Research Center, America
+143c  Amlogic Inc
+143d  Tamarack Microelectronics Inc
+143e  Jones Futurex Inc
+143f  Lightwell Co Ltd - Zax Division
+1440  ALGOL Corp.
+1441  AGIE Ltd
+1442  Phoenix Contact GmbH & Co.
+1443  Unibrain S.A.
+1444  TRW
+1445  Logical DO Ltd
+1446  Graphin Co Ltd
+1447  AIM GmBH
+1448  Alesis Studio Electronics
+1449  TUT Systems Inc
+144a  Adlink Technology
+	6208  PCI-6208V
+	7250  PCI-7250
+	7296  PCI-7296
+	7432  PCI-7432
+	7433  PCI-7433
+	7434  PCI-7434
+	7841  PCI-7841
+	8133  PCI-8133
+	8164  PCI-8164
+	8554  PCI-8554
+	9111  PCI-9111
+	9113  PCI-9113
+	9114  PCI-9114
+
+	a001  ADi-BSEC
+
+144b  Verint Systems Inc.
+144c  Catalina Research Inc
+144d  Samsung Electronics Co Ltd
+	1600  S4LN053X01 AHCI SSD Controller(Apple slot)
+	a544  Exynos 8890 PCIe Root Complex
+	a575  Exynos 7420 PCIe Root Complex
+	a5e3  Exynos 5433 PCIe Root Complex
+	a800  XP941 PCIe SSD
+	a801  S4LN058A01[SSUBX] AHCI SSD Controller (Apple slot)
+	a802  NVMe SSD Controller SM951/PM951
+		144d a801  PM963 2.5" NVMe PCIe SSD
+	a804  NVMe SSD Controller SM961/PM961/SM963
+		144d a801  SM963 2.5" NVMe PCIe SSD
+	a806  PM971 BGA PCIe x2 NVMe SSD
+	a808  NVMe SSD Controller SM981/PM981/PM983
+
+		144d a801  SSD 970 EVO/PRO
+		1d49 403b  Thinksystem U.2 PM983 NVMe SSD
+	a809  NVMe SSD Controller 980 (DRAM-less)
+	a80a  NVMe SSD Controller PM9A1/PM9A3/980PRO
+		1028 215a  DC NVMe PM9A3 RI U.2 960GB
+		1028 215b  DC NVMe PM9A3 RI U.2 1.92TB
+		1028 215c  DC NVMe PM9A3 RI U.2 3.84TB
+		1028 215d  Dell DC NVMe PM9A3 RI U.2 7.68TB
+		1028 2166  DC NVMe PM9A3 RI 110M.2 960GB
+		1028 2167  DC NVMe PM9A3 RI 110M.2 1.92TB
+		1028 2168  DC NVMe PM9A3 RI 80M.2 480GB
+		1028 2169  DC NVMe PM9A3 RI 80M.2 960GB
+		1028 2276  DC NVMe PM9A3 RI 110M.2 960GB
+		1028 2277  DC NVMe PM9A3 RI 110M.2 1.92TB
+		1028 512d  DC NVMe PM9A3 RI U.2 7.68TB
+		144d a801  SSD 980 PRO
+		144d a813  General DC NVMe PM9A3
+
+	a80b  NVMe SSD Controller PM9B1 (DRAM-less)
+	a80c  NVMe SSD Controller S4LV008[Pascal]
+		144d a801  SSD 990 PRO
+	a80d  NVMe SSD Controller PM9C1a (DRAM-less)
+	a80e  NVMe SSD Controller PM9D3a
+	a80f  BM9C1 QLC NVME SSD (DRAM-less)
+	a810  NVMe SSD 9100 PRO [PM9E1]
+	a811  BM9H1 NVME SSD (DRAM-less)
+	a820  NVMe SSD Controller 171X
+		1028 1f95  Express Flash NVMe XS1715 SSD 400GB
+		1028 1f96  Express Flash NVMe XS1715 SSD 800GB
+		1028 1f97  Express Flash NVMe XS1715 SSD 1600GB
+		1028 1fa4  Express Flash NVMe SM1715 3.2TB SFF
+		1028 1fa6  Express Flash NVMe SM1715 3.2TB AIC
+		1028 1fba  Express Flash NVMe SM1715 800GB SFF
+		1028 1fbb  Express Flash NVMe SM1715 1.6TB SFF
+		1028 1fbc  Express Flash NVMe SM1715 1.6TB AIC
+	a821  NVMe SSD Controller 172X
+		1028 1fb7  Express Flash NVMe PM1725 3.2TB SFF
+		1028 1fb8  Express Flash NVMe PM1725 3.2TB AIC
+		1028 1fb9  Express Flash NVMe PM1725 6.4TB AIC
+		1028 1fc1  Express Flash NVMe PM1725 800GB SFF
+		1028 1fc2  Express Flash NVMe PM1725 1.6TB SFF
+		1028 1fc4  Express Flash NVMe PM1725 1.6TB AIC
+	a822  NVMe SSD Controller 172Xa/172Xb
+		1014 0621  PCIe3 1.6TB NVMe Flash Adapter II x8
+		1014 0622  PCIe3 3.2TB NVMe Flash Adapter II x8
+		1014 0629  PCIe3 6.4TB NVMe Flash Adapter II x8
+		1014 064a  PCIe3 1.6TB NVMe Flash Adapter III x8
+		1014 064b  PCIe3 3.2TB NVMe Flash Adapter III x8
+		1014 064c  PCIe3 6.4TB NVMe Flash Adapter III x8
+		1028 1fd9  Express Flash PM1725a 800GB SFF
+		1028 1fda  Express Flash PM1725a 1.6TB SFF
+		1028 1fdb  Express Flash PM1725a 3.2TB SFF
+		1028 1fdc  Express Flash PM1725a 6.4TB SFF
+		1028 1fdd  Express Flash PM1725a 1.6TB AIC
+		1028 1fde  Express Flash PM1725a 3.2TB AIC
+		1028 1fdf  Express Flash PM1725a 6.4TB AIC
+		1028 1ff3  Express Flash PM1725b 1.6TB SFF
+		1028 1ff4  Express Flash PM1725b 3.2TB SFF
+		1028 1ff5  Express Flash PM1725b 6.4TB SFF
+		1028 1ff6  Express Flash PM1725b 12.8TB SFF
+		1028 1ff7  Express Flash PM1725b 1.6TB AIC
+		1028 1ff8  Express Flash PM1725b 3.2TB AIC
+		1028 1ff9  Express Flash PM1725b 6.4TB AIC
+		1028 1ffa  Express Flash PM1725b 12.8TB AIC
+	a824  NVMe SSD Controller PM173X
+		1028 2040  EMC PowerEdge Express Flash Ent NVMe AGN MU U.2 Gen4 1.6TB
+		1028 2041  EMC PowerEdge Express Flash Ent NVMe AGN MU U.2 Gen4 3.2TB
+		1028 2042  EMC PowerEdge Express Flash Ent NVMe AGN MU U.2 Gen4 6.4TB
+		1028 2043  EMC PowerEdge Express Flash Ent NVMe AGN MU U.2 Gen4 12.8TB
+		1028 2044  EMC PowerEdge Express Flash Ent NVMe AGN MU AIC Gen4 1.6TB
+		1028 2045  EMC PowerEdge Express Flash Ent NVMe AGN MU AIC Gen4 3.2TB
+		1028 2046  EMC PowerEdge Express Flash Ent NVMe AGN MU AIC Gen4 6.4TB
+		1028 2070  EMC PowerEdge Express Flash Ent NVMe AGN RI U.2 Gen4 1.92TB
+		1028 2071  EMC PowerEdge Express Flash Ent NVMe AGN RI U.2 Gen4 3.84TB
+		1028 2072  EMC PowerEdge Express Flash Ent NVMe AGN RI U.2 Gen4 7.68TB
+		1028 2073  EMC PowerEdge Express Flash Ent NVMe AGN RI U.2 Gen4 15.36TB
+		1028 2074  EMC PowerEdge Express Flash Ent NVMe AGN RI AIC Gen4 1.92TB
+		1028 2075  EMC PowerEdge Express Flash Ent NVMe AGN RI AIC Gen4 3.84TB
+		1028 2076  EMC PowerEdge Express Flash Ent NVMe AGN RI AIC Gen4 7.68TB
+		1028 2090  EMC PowerEdge Express Flash Ent NVMe AGN SED MU U.2 Gen4 1.6TB
+		1028 2091  EMC PowerEdge Express Flash Ent NVMe AGN SED MU U.2 Gen4 3.2TB
+		1028 2092  EMC PowerEdge Express Flash Ent NVMe AGN SED MU U.2 Gen4 6.4TB
+		1028 2093  EMC PowerEdge Express Flash Ent NVMe AGN SED MU U.2 Gen4 12.8TB
+		1028 2094  EMC PowerEdge Express Flash Ent NVMe AGN SED MU AIC Gen4 1.6TB
+		1028 2095  EMC PowerEdge Express Flash Ent NVMe AGN SED MU AIC Gen4 3.2TB
+		1028 2096  EMC PowerEdge Express Flash Ent NVMe AGN SED MU AIC Gen4 6.4TB
+		1028 2097  EMC PowerEdge Express Flash Ent NVMe AGN SED RI U.2 Gen4 1.92TB
+		1028 2098  EMC PowerEdge Express Flash Ent NVMe AGN SED RI U.2 Gen4 3.84TB
+		1028 2099  EMC PowerEdge Express Flash Ent NVMe AGN SED RI U.2 Gen4 7.68TB
+		1028 2118  Ent NVMe v2 AGN FIPS MU U.2 1.6TB
+		1028 2119  Ent NVMe v2 AGN MU U.2 1.6TB
+		1028 2120  Ent NVMe v2 AGN FIPS MU U.2 3.2T
+		1028 2121  Ent NVMe v2 AGN MU U.2 3.2TB
+		1028 2122  Ent NVMe v2 AGN FIPS MU U.2 6.4TB
+		1028 2123  Ent NVMe v2 AGN MU U.2 6.4TB
+		1028 2124  Ent NVMe v2 AGN FIPS MU U.2 6.4TB
+		1028 2125  Ent NVMe v2 AGN MU U.2 12.8TB
+		1028 2126  Ent NVMe v2 AGN FIPS RI U.2 1.92TB
+		1028 2127  Ent NVMe v2 AGN RI U.2 1.92TB
+		1028 2128  Ent NVMe v2 AGN FIPS RI U.2 3.84TB
+		1028 2129  Ent NVMe v2 AGN RI U.2 3.84TB
+		1028 2130  Ent NVMe v2 AGN FIPS RI U.2 7.68TB
+		1028 2131  Ent NVMe v2 AGN RI U.2 7.68TB
+		1028 2132  Ent NVMe v2 AGN FIPS RI U.2 15.36TB
+		1028 2133  Ent NVMe v2 AGN RI U.2 15.36TB
+	a825  NVMe SSD Controller PM173Xa
+		1028 2178  Ent NVMe FIPS PM1733a RI 1.92TB
+		1028 2179  Ent NVMe PM1733a RI 1.92TB
+		1028 217a  Ent NVMe FIPS PM1733a RI 3.84TB
+		1028 217b  Ent NVMe PM1733a RI 3.84TB
+		1028 217c  Ent NVMe FIPS PM1733a RI 7.68TB
+		1028 217d  Ent NVMe PM1733a RI 7.68TB
+		1028 217e  Ent NVMe FIPS PM1733a RI 15.36TB
+		1028 217f  Ent NVMe PM1733a RI 15.36TB
+		1028 2180  Ent NVMe FIPS PM1735a MU 1.6TB
+		1028 2181  Ent NVMe PM1735a MU 1.6TB
+		1028 2182  Ent NVMe FIPS PM1735a MU 3.2TB
+		1028 2183  Ent NVMe PM1735a MU 3.2TB
+		1028 2184  Ent NVMe FIPS PM1735a MU 6.4TB
+		1028 2185  Ent NVMe PM1735a MU 6.4TB
+		1028 2186  Ent NVMe FIPS PM1735a MU 12.8TB
+		1028 2187  Ent NVMe PM1735a MU 12.8TB
+		1028 226a  Ent NVMe FIPS PM1733a RI 30.72TB
+	a826  NVMe SSD Controller PM174X
+		1028 2214  NVMe PM1743 RI E3.S 1.92TB
+		1028 2216  NVMe PM1743 RI E3.S 3.84TB
+		1028 2218  NVMe PM1743 RI E3.S 7.68TB
+		1028 221a  NVMe PM1743 RI E3.S 15.36TB
+		1028 221c  NVMe PM1745 MU E3.S 1.6TB
+		1028 221e  NVMe PM1745 MU E3.S 3.2TB
+		1028 2220  NVMe PM1745 MU E3.S 6.4TB
+		1028 2222  NVMe PM1745 MU E3.S 12.8TB
+		1028 224e  NVMe FIPS PM1743 RI U.2 1.92TB
+		1028 224f  NVMe PM1743 RI U.2 1.92TB
+		1028 2250  NVMe FIPS PM1743 RI U.2 3.84TB
+		1028 2251  NVMe PM1743 RI U.2 3.84TB
+		1028 2252  NVMe FIPS PM1743 RI U.2 7.68TB
+		1028 2253  NVMe PM1743 RI U.2 7.68TB
+		1028 2254  NVMe FIPS PM1743 RI U.2 15.36TB
+		1028 2255  NVMe PM1743 RI U.2 15.36TB
+		1028 2258  NVMe FIPS PM1745 MU U.2 1.6TB
+		1028 2259  NVMe PM1745 MU U.2 1.6TB
+		1028 225a  NVMe FIPS PM1745 MU U.2 3.2TB
+		1028 225b  NVMe PM1745 MU U.2 3.2TB
+		1028 225c  NVMe FIPS PM1745 MU U.2 6.4TB
+		1028 225d  NVMe PM1745 MU U.2 6.4TB
+		1028 225e  NVMe FIPS PM1745 MU U.2 12.8TB
+		1028 225f  NVMe PM1745 MU U.2 12.8TB
+	a900  NVMe SSD Controller PM9DXa
+		1028 230f  DC NVMe PM9D3a RI 80M.2 480GB ISE
+		1028 2310  DC NVMe PM9D3a RI 80M.2 960GB ISE
+		1028 2311  DC NVMe PM9D3a RI 80M.2 1.92TB ISE
+		1028 2341  DC NVMe PM9D3a RI U.2 960GB
+		1028 2342  DC NVMe PM9D3a RI U.2 1.92TB
+		1028 2343  DC NVMe PM9D3a RI U.2 3.84TB
+		1028 2344  DC NVMe PM9D3a RI U.2 7.68TB
+		1028 2345  DC NVMe PM9D3a RI U.2 15.36TB
+		1028 2346  DC NVMe FIPS PM9D3a RI U.2 960GB
+		1028 2347  DC NVMe FIPS PM9D3a RI U.2 1.92TB
+		1028 2348  DC NVMe FIPS PM9D3a RI U.2 3.84TB
+		1028 2349  DC NVMe FIPS PM9D3a RI U.2 7.68TB
+		1028 234a  DC NVMe FIPS PM9D3a RI U.2 15.36TB
+		1028 234d  DC NVMe PM9D3a RI E3.S 1.92TB
+		1028 234e  DC NVMe PM9D3a RI E3.S 3.84TB
+		1028 234f  DC NVMe PM9D3a RI E3.S 7.68TB
+		1028 2350  DC NVMe PM9D3a RI E3.S 15.36TB
+		1028 2351  DC NVMe FIPS PM9D3a RI E3.S 1.92TB
+		1028 2352  DC NVMe FIPS PM9D3a RI E3.S 3.84TB
+		1028 2353  DC NVMe FIPS PM9D3a RI E3.S 7.68TB
+		1028 2354  DC NVMe FIPS PM9D3a RI E3.S 15.36TB
+		1028 2355  DC NVMe PM9D5a MU U.2 800GB
+		1028 2356  DC NVMe PM9D5a MU U.2 1.6TB
+		1028 2357  DC NVMe PM9D5a MU U.2 3.2TB
+		1028 2358  DC NVMe PM9D5a MU U.2 6.4TB
+		1028 2359  DC NVMe PM9D5a MU E3.S 1.6TB
+		1028 235a  DC NVMe PM9D5a MU E3.S 3.2TB
+		1028 235b  DC NVMe PM9D5a MU E3.S 6.4TB
+	aa00  NVMe SSD Controller BM1743
+		1028 2312  NVMe FIPS BM1743 QLC U.2 15.36TB
+		1028 2313  NVMe FIPS BM1743 QLC U.2 30.72TB
+		1028 2314  NVMe FIPS BM1743 QLC U.2 61.44TB
+		1028 2315  NVMe BM1743 QLC U.2 15.36TB
+		1028 2316  NVMe BM1743 QLC U.2 30.72TB
+		1028 2317  NVMe BM1743 QLC U.2 61.44TB
+		1028 2364  NVMe BM1743 QLC U.2 122.88TB
+		1028 2366  MZ3MO15THCLCAD3
+		1028 2367  MZ3MO30THCLFAD3
+	ac00  NVMe SSD Controller PM175x
+
+		1028 2383  MZ3L91T9HFJAAD9
+
+		1028 2384  MZ3L91T9HFJAAD3
+
+		1028 2385  MZ3L93T8HFJAAD9
+
+		1028 2386  MZ3L93T8HFJAAD3
+
+		1028 2387  MZ3L97T6HFLTAD9
+
+		1028 2388  MZ3L97T6HFLTAD3
+
+		1028 2389  MZ3L915THBLCAD9
+
+		1028 238a  MZ3L915THBLCAD3
+
+		1028 238b  MZ3L930THBLFAD9
+
+		1028 238c  MZ3L930THBLFAD3
+
+		1028 238d  MZ3L91T6HFJAAD9
+
+		1028 238e  MZ3L91T6HFJAAD3
+
+		1028 238f  MZ3L93T2HFJAAD9
+
+		1028 2390  MZ3L93T2HFJAAD3
+
+		1028 2391  MZ3L96T4HFLTAD9
+
+		1028 2392  MZ3L96T4HFLTAD3
+
+		1028 2394  MZWL91T9HFJAAD3
+
+		1028 2396  MZWL93T8HFLTAD3
+
+		1028 2398  MZWL97T6HFLAAD3
+
+		1028 239a  MZWL915THBLFAD3
+
+		1028 239b  MZWL930THBLFAD9
+
+		1028 239c  MZWL930THBLFAD3
+
+		1028 239e  MZWL91T6HFJAAD3
+
+		1028 239f  MZWL93T2HFLTAD3
+
+		1028 23a0  MZWL96T4HFLAAD3
+	ac02  NVMe SSD Controller PM1763/PM1765
+
+		1028 249e  MZ3LD3T8HELVAD7
+
+		1028 249f  MZ3LD7T6HELDAD7
+
+		1028 24a0  MZ3LD15THEL1AD7
+
+		1028 24a1  MZ3LD30THELFAD7
+
+		1028 24a2  MZ3LD3T2HELVAD7
+
+		1028 24a3  MZ3LD6T4HELDAD7
+	ecec  Exynos 8895 PCIe Root Complex
+144e  OLITEC
+144f  Askey Computer Corp.
+1450  Octave Communications Ind.
+1451  SP3D Chip Design GmBH
+1453  MYCOM Inc
+1454  Altiga Networks
+1455  Logic Plus Plus Inc
+1456  Advanced Hardware Architectures
+1457  Nuera Communications Inc
+1458  Gigabyte Technology Co., Ltd
+	1002  Aourus Radeon RX6900XT Xtreme Waterforce WB 16G
+	22e8  Ellesmere [Radeon RX 480]
+	2425  Radeon RX 9070 GAMING OC 16G
+	3483  USB 3.0 Controller (VIA VL80x-based xHCI Controller)
+1459  DOOIN Electronics
+145a  Escalate Networks Inc
+145b  PRAIM SRL
+145c  Cryptek
+145d  Gallant Computer Inc
+145e  Aashima Technology B.V.
+145f  Baldor Electric Company
+	0001  NextMove PCI
+1460  DYNARC INC
+1461  Avermedia Technologies Inc
+	a3ce  M179
+	a3cf  M179
+	a836  M115 DVB-T, PAL/SECAM/NTSC Tuner
+	e836  M115S Hybrid Analog/DVB PAL/SECAM/NTSC Tuner
+	f436  AVerTV Hybrid+FM
+1462  Micro-Star International Co., Ltd. [MSI]
+	3483  MSI USB 3.0 (VIA VL80x-based xHCI USB Controller)
+1463  Fast Corporation
+1464  Interactive Circuits & Systems Ltd
+1465  GN NETTEST Telecom DIV.
+1466  Designpro Inc.
+1467  DIGICOM SPA
+1468  AMBIT Microsystem Corp.
+1469  Cleveland Motion Controls
+
+146a  Aeroflex
+
+	3010  3010 RF Synthesizer
+	3a11  3011A PXI RF Synthesizer
+146b  Parascan Technologies Ltd
+146c  Ruby Tech Corp.
+	1430  FE-1430TX Fast Ethernet PCI Adapter
+146d  Tachyon, INC.
+146e  Williams Electronics Games, Inc.
+146f  Multi Dimensional Consulting Inc
+1470  Bay Networks
+1471  Integrated Telecom Express Inc
+1472  DAIKIN Industries, Ltd
+1473  ZAPEX Technologies Inc
+1474  Doug Carson & Associates
+1475  PICAZO Communications
+1476  MORTARA Instrument Inc
+1477  Net Insight
+1478  DIATREND Corporation
+1479  TORAY Industries Inc
+147a  FORMOSA Industrial Computing
+147b  ABIT Computer Corp.
+	1084  IP35 [Dark Raider]
+147c  AWARE, Inc.
+147d  Interworks Computer Products
+147e  Matsushita Graphic Communication Systems, Inc.
+147f  NIHON UNISYS, Ltd.
+1480  SCII Telecom
+1481  BIOPAC Systems Inc
+1482  ISYTEC - Integrierte Systemtechnik GmBH
+	0001  PCI-16 Host Interface for ITC-16
+1483  LABWAY Corporation
+1484  Logic Corporation
+1485  ERMA - Electronic GmBH
+1486  L3 Communications Telemetry & Instrumentation
+1487  MARQUETTE Medical Systems
+1489  KYE Systems Corporation
+148a  OPTO
+148b  INNOMEDIALOGIC Inc.
+148c  Tul Corporation / PowerColor
+148d  DIGICOM Systems, Inc.
+	1003  HCF 56k Data/Fax Modem
+148e  OSI Plus Corporation
+148f  Plant Equipment, Inc.
+1490  Stone Microsystems PTY Ltd.
+1491  ZEAL Corporation
+1492  Time Logic Corporation
+1493  MAKER Communications
+1494  WINTOP Technology, Inc.
+1495  TOKAI Communications Industry Co. Ltd
+1496  JOYTECH Computer Co., Ltd.
+1497  SMA Regelsysteme GmBH
+	1497  SMA Technologie AG
+1498  TEWS Technologies GmbH
+	0330  TPMC816 2 Channel CAN bus controller.
+	035d  TPMC861 4-Channel Isolated Serial Interface RS422/RS485
+	0385  TPMC901 Extended CAN bus with 2/4/6 CAN controller
+	21cc  TCP460 CompactPCI 16 Channel Serial Interface RS232/RS422
+	21cd  TCP461 CompactPCI 8 Channel Serial Interface RS232/RS422
+	3064  TPCI100 (2 Slot IndustryPack PCI Carrier)
+	30c8  TPCI200 4 Slot IndustryPack PCI Carrier
+	70c8  TPCE200 4 Slot IndustryPack PCIe Carrier
+	9177  TXMC375 8 channel RS232/RS422/RS485 programmable serial interface
+	9178  TXMC376 4 Channel RS232/RS422/RS485 Programmable Serial Interface
+	91cf  TXMC463 4 Channel Serial Interface RS232/RS422
+	91d1  TXMC465 8 Channel RS232/RS422/RS485 Programmable Serial Interface
+	924e  TXMC590 16 Channel Thermo-/Strain Measurement
+	c190  TQMC400 4 Channel RS232/RS422/RS485 Programmable Serial Interface
+	c192  TQMC402 4 Channel isolated RS232/RS422/RS485 Programmable Serial Interface
+	c1f4  TQMC500 20 Isolated Analog Inputs, Simultaneous Sampling
+	c259  TQMC601 32 Isolated Digital Inputs
+	c25a  TQMC602 16 Digital In, 16 Digital Out (0.3 A), Isolated
+	c25c  TQMC604 32 Isolated Digital Outputs
+	c25d  TQMC605 Reconfigurable FPGA with direct Connect to 40 I/Os
+	c322  TQMC802 4 Channel Isolated CAN FD
+1499  EMTEC CO., Ltd
+149a  ANDOR Technology Ltd
+149b  SEIKO Instruments Inc
+149c  OVISLINK Corp.
+149d  NEWTEK Inc
+	0001  Video Toaster for PC
+149e  Mapletree Networks Inc.
+149f  LECTRON Co Ltd
+14a0  SOFTING GmBH
+14a1  Systembase Co Ltd
+	4d02  SB16C1052PCI [Multi-2/PCIe RS232]
+14a2  Millennium Engineering Inc
+14a3  Maverick Networks
+14a4  Lite-On Technology Corporation
+	2100  CA1-8D128 NVMe SSD
+	21f1  Plextor NVMe SSD
+	2200  CX2-8B256, CX2-8B512 NVMe SSD
+	22a0  EP2-KB960 NVMe SSD
+	22f1  M8Pe Series NVMe SSD
+	2300  CA3-8D256, CA3-8D512 NVMe SSD
+	23f1  M9PeG, M9PeGN, M9PeY NVMe SSD
+	2f00  CAZ-82512 NVMe SSD
+	3500  CA5-8D512 NVMe SSD
+	35f1  PLEXTOR PX-256M9PGN+ NVMe SSD
+
+	4318  Broadcom BCM4318 [AirForce One 54g] 802.11g WLAN Controller
+	5100  CB1-SD256, CB1-SD512 NVMe SSD
+	9100  CL1-3D256, CL1-8D512 NVMe SSD (DRAM-less)
+14a5  XIONICS Document Technologies Inc
+14a6  INOVA Computers GmBH & Co KG
+14a7  MYTHOS Systems Inc
+14a8  FEATRON Technologies Corporation
+14a9  HIVERTEC Inc
+14aa  Advanced MOS Technology Inc
+
+14ab  Siemens Industry Software Inc.
+14ac  Novaweb Technologies Inc
+14ad  Time Space Radio AB
+14ae  CTI, Inc
+14af  Guillemot Corporation
+	7102  3D Prophet II MX
+14b0  BST Communication Technology Ltd
+14b1  Nextcom K.K.
+14b2  ENNOVATE Networks Inc
+14b3  XPEED Inc
+	0000  DSL NIC
+14b4  PHILIPS Business Electronics B.V.
+14b5  Creamware GmBH
+	0200  Scope
+	0300  Pulsar
+	0400  PulsarSRB
+	0600  Pulsar2
+	0800  DSP-Board
+	0900  DSP-Board
+	0a00  DSP-Board
+	0b00  DSP-Board
+14b6  Quantum Data Corp.
+14b7  PROXIM Inc
+	0001  Symphony 4110
+14b8  Techsoft Technology Co Ltd
+14b9  Cisco Aironet Wireless Communications
+	0001  PC4800
+	0340  PC4800
+	0350  350 series 802.11b Wireless LAN Adapter
+	4500  PC4500
+	4800  Cisco Aironet 340 802.11b Wireless LAN Adapter/Aironet PC4800
+	a504  Cisco Aironet Wireless 802.11b
+	a505  Cisco Aironet CB20a 802.11a Wireless LAN Adapter
+	a506  Cisco Aironet Mini PCI b/g
+14ba  INTERNIX Inc.
+
+	0600  ARC-PCI/22
+14bb  SEMTECH Corporation
+14bc  Globespan Semiconductor Inc.
+	d002  Pulsar [PCI ADSL Card]
+	d00f  Pulsar [PCI ADSL Card]
+14bd  CARDIO Control N.V.
+14be  L3 Communications
+14bf  SPIDER Communications Inc.
+14c0  COMPAL Electronics Inc
+	1201  X550 10Gb 2P RJ45 OCP Mezz
+
+14c1  MYRICOM Inc.
+	0008  Myri-10G Dual-Protocol NIC
+		14c1 0008  10G-PCIE-8A
+		14c1 0009  10G-PCIE-8A (MSI-X firmware)
+		14c1 000a  10G-PCIE-8B
+	8043  Myrinet 2000 Scalable Cluster Interconnect
+		103c 1240  Myrinet M2L-PCI64/2-3.0 LANai 7.4 (HP OEM)
+14c2  DTK Computer
+14c3  MEDIATEK Corp.
+	0608  MT7921K (RZ608) Wi-Fi 6E 80MHz
+	0616  MT7922 802.11ax PCI Express Wireless Network Adapter
+	0717  MT7925 (RZ717) Wi-Fi 7 160MHz
+	4d75  T700 5G Modem [5G Solution 5000]
+	7603  MT7603E 802.11bgn PCI Express Wireless Network Adapter
+	7612  MT7612E 802.11acbgn PCI Express Wireless Network Adapter
+	7615  MT7615E 802.11ac PCI Express Wireless Network Adapter
+	7630  MT7630e 802.11bgn Wireless Network Adapter
+	7650  MT7650 802.11ac
+
+	7662  MT7662E 802.11ac PCI Express Wireless Network Adapter
+	7663  MT7663 802.11ac PCI Express Wireless Network Adapter
+	7902  MT7902 802.11ax PCIe Wireless Network Adapter [Filogic 310]
+	7906  MT7916A/MT7916D normal link PCIe Wi-Fi 6(802.11ax) 160MHz 2x2 Wireless Network Adapter [Filogic 630]
+	7915  MT7915A/MT7915D normal link PCIe Wi-Fi 6(802.11ax) 80MHz 4x4/2x2 Wireless Network Adapter [Filogic 615]
+
+	7916  MT7915A/MT7915D hif link PCIe Wi-Fi 6(802.11ax) 80MHz 4x4/2x2 Wireless Network Adapter [Filogic 615]
+
+	7922  MT7922 802.11ax PCI Express Wireless Network Adapter
+		1a3b 5300  ASUS PCE-AXE59BT
+	7925  MT7925 802.11be 160MHz 2x2 PCIe Wireless Network Adapter [Filogic 360]
+	7927  MT7927 802.11be 320MHz 2x2 PCIe Wireless Network Adapter [Filogic 380]
+	7961  MT7921 802.11ax PCIe Wireless Network Adapter [Filogic 330]
+	7988  MT7988 PCI Express Host Bridge [Filogic 880]
+	7990  MT7996 primary link PCIe Wi-Fi 7(802.11be) 320MHz Wireless Network Adapter [Filogic 680]
+	7991  MT7996 secondary link PCIe Wi-Fi 7(802.11be) 320MHz Wireless Network Adapter [Filogic 680]
+	7992  MT7992 primary link PCIe Wi-Fi 7(802.11be) 160MHz Wireless Network Adapter [Filogic 660]
+	799a  MT7992 secondary link PCIe Wi-Fi 7(802.11be) 160MHz Wireless Network Adapter [Filogic 660]
+	8188  MT8188 [Kompanio 838] Root Complex
+	8650  MT7650 Bluetooth
+14c4  IWASAKI Information Systems Co Ltd
+14c5  Automation Products AB
+14c6  Data Race Inc
+14c7  Modular Technology Holdings Ltd
+14c8  Turbocomm Tech. Inc.
+14c9  ODIN Telesystems Inc
+14ca  PE Logic Corp.
+14cb  Billionton Systems Inc
+14cc  NAKAYO Telecommunications Inc
+14cd  Universal Global Scientific Industrial Co.,Ltd
+	0001  USI-1514-1GbaseT [OCP1]
+	0002  USI-4227-SFP [OCP2]
+	0003  USI-X557-10GbaseT [OCP3]
+14ce  Whistle Communications
+14cf  TEK Microsystems Inc.
+14d0  Ericsson Axe R & D
+14d1  Computer Hi-Tech Co Ltd
+14d2  Titan Electronics Inc
+	8001  VScom 010L 1 port parallel adaptor
+	8002  VScom 020L 2 port parallel adaptor
+	8010  VScom 100L 1 port serial adaptor
+	8011  VScom 110L 1 port serial and 1 port parallel adaptor
+	8020  VScom 200L 1 or 2 port serial adaptor
+	8021  VScom 210L 2 port serial and 1 port parallel adaptor
+	8028  VScom 200I/200I-SI 2-port serial adapter
+	8040  VScom 400L 4 port serial adaptor
+	8043  VScom 430L 4-port serial and 3-port parallel adapter
+	8048  VScom 400I 4-port serial adapter
+	8080  VScom 800L 8 port serial adaptor
+	8088  VScom 800I 8-port serial adapter
+	a000  VScom 010H 1 port parallel adaptor
+	a001  VScom 100H 1 port serial adaptor
+	a003  VScom 400H 4 port serial adaptor
+	a004  VScom 400HF1 4 port serial adaptor
+	a005  VScom 200H 2 port serial adaptor
+	a007  VScom PCI800EH (PCIe) 8-port serial adapter Port 1-4
+	a008  VScom PCI800EH (PCIe) 8-port serial adapter Port 5-8
+	a009  VScom PCI400EH (PCIe) 4-port serial adapter
+	e001  VScom 010HV2 1 port parallel adaptor
+	e010  VScom 100HV2 1 port serial adaptor
+	e020  VScom 200HV2 2 port serial adaptor
+14d3  CIRTECH (UK) Ltd
+	0002  DTL-T14000 Rev. 1 [PS2 TOOL CD/DVD Emulator]
+	0003  DTL-T14000 Rev. 2 [PS2 TOOL CD/DVD Emulator]
+	0004  DTL-T14000 Rev. 3 [PS2 TOOL CD/DVD Emulator]
+14d4  Panacom Technology Corp
+14d5  Nitsuko Corporation
+14d6  Accusys Inc
+	6101  ACS-61xxx, PCIe to SAS/SATA RAID HBA
+	6201  ACS-62xxx, External PCIe to SAS/SATA RAID controller
+14d7  Hirakawa Hewtech Corp
+14d8  HOPF Elektronik GmBH
+
+14d9  Alliance Semiconductor Corporation
+	0010  AP1011/SP1011 HyperTransport-PCI Bridge [Sturgeon]
+	9000  AS90L10204/10208 HyperTransport to PCI-X Bridge
+14da  National Aerospace Laboratories
+14db  AFAVLAB Technology Inc
+	2120  TK9902
+	2182  AFAVLAB Technology Inc. 8-port serial card
+14dc  Amplicon Liveline Ltd
+	0000  PCI230
+	0001  PCI242
+	0002  PCI244
+	0003  PCI247
+	0004  PCI248
+	0005  PCI249
+	0006  PCI260
+	0007  PCI224
+	0008  PCI234
+	0009  PCI236
+	000a  PCI272
+	000b  PCI215
+14dd  Boulder Design Labs Inc
+14de  Applied Integration Corporation
+14df  ASIC Communications Corp
+14e1  INVERTEX
+14e2  INFOLIBRIA
+14e3  AMTELCO
+14e4  Broadcom Inc. and subsidiaries
+	0576  BCM43224 802.11a/b/g/n
+	0800  Sentry5 Chipcommon I/O Controller
+	0804  Sentry5 PCI Bridge
+	0805  Sentry5 MIPS32 CPU
+	0806  Sentry5 Ethernet Controller
+	080b  Sentry5 Crypto Accelerator
+	080f  Sentry5 DDR/SDR RAM Controller
+	0811  Sentry5 External Interface Core
+	0816  BCM3302 Sentry5 MIPS32 CPU
+	1570  720p FaceTime HD Camera
+	1600  NetXtreme BCM5752 Gigabit Ethernet PCI Express
+		1028 01c1  Precision 490
+		1028 01c2  Latitude D620
+		103c 3015  PCIe LAN on Motherboard
+		107b 5048  E4500 Onboard
+		1259 2705  AT-2711FX
+	1601  NetXtreme BCM5752M Gigabit Ethernet PCI Express
+	1604  BCM5745X NetXtreme-E Ethernet Partition
+	1605  BCM5745X NetXtreme-E RDMA Partition
+	1606  BCM5745X NetXtreme-E RDMA Virtual Function
+	1609  BCM5745X NetXtreme-E Ethernet Virtual Function
+	1612  BCM70012 Video Decoder [Crystal HD]
+	1614  BCM57454 NetXtreme-E 10Gb/25Gb/40Gb/50Gb/100Gb Ethernet
+		14e4 d140  NetXtreme-E Quad-port 10GBASE-T Ethernet PCIe Adapter (BCM957454-P410SDBT)
+		14e4 d340  NetXtreme-E Quad-port 10GBASE-T Ethernet OCP 3.0 Adapter (BCM957454-N410SDBT)
+	1615  BCM70015 Video Decoder [Crystal HD]
+	1639  NetXtreme II BCM5709 Gigabit Ethernet
+		1028 0235  PowerEdge R710 BCM5709 Gigabit Ethernet
+		1028 0236  PowerEdge R610 BCM5709 Gigabit Ethernet
+		1028 0237  PowerEdge T610 BCM5709 Gigabit Ethernet
+		103c 7055  NC382i Integrated Multi-port PCI Express Gigabit Server Adapter
+		103c 7059  NC382T PCIe Dual Port Multifunction Gigabit Server Adapter
+		10a9 8027  Quad port Gigabit Ethernet Controller
+	163a  NetXtreme II BCM5709S Gigabit Ethernet
+		1028 027b  PowerEdge M805 Broadcom NetXtreme II BCM5709S
+		1028 029c  PowerEdge M710 BCM5709S Gigabit Ethernet
+		103c 171d  NC382m Dual Port 1GbE Multifunction BL-c Adapter
+		103c 7056  NC382i Integrated Quad Port PCI Express Gigabit Server Adapter
+		1259 2984  AT-2973SX
+	163b  NetXtreme II BCM5716 Gigabit Ethernet
+		1028 028c  PowerEdge R410 BCM5716 Gigabit Ethernet
+		1028 028d  PowerEdge T410 BCM5716 Gigabit Ethernet
+		1028 02f1  PowerEdge R510 BCM5716 Gigabit Ethernet
+	163c  NetXtreme II BCM5716S Gigabit Ethernet
+	163d  NetXtreme II BCM57811 10-Gigabit Ethernet
+		1043 858a  PEB-10G/57811-1S
+	163e  NetXtreme II BCM57811 10 Gigabit Ethernet Multi Function
+	163f  NetXtreme II BCM57811 10-Gigabit Ethernet Virtual Function
+	1641  NetXtreme BCM57787 Gigabit Ethernet PCIe
+	1642  NetXtreme BCM57764 Gigabit Ethernet PCIe
+	1643  NetXtreme BCM5725 Gigabit Ethernet PCIe
+	1644  NetXtreme BCM5700 Gigabit Ethernet
+		1014 0277  Broadcom Vigil B5700 1000Base-T
+		1028 00d1  Broadcom BCM5700
+		1028 0106  Broadcom BCM5700
+		1028 0109  Broadcom BCM5700 1000Base-T
+		1028 010a  Broadcom BCM5700 1000BaseTX
+		10b7 1000  3C996-T 1000Base-T
+		10b7 1001  3C996B-T 1000Base-T
+		10b7 1002  3C996C-T 1000Base-T
+		10b7 1003  3C997-T 1000Base-T Dual Port
+		10b7 1004  3C996-SX 1000Base-SX
+		10b7 1005  3C997-SX 1000Base-SX Dual Port
+		10b7 1008  3C942 Gigabit LOM (31X31)
+		14e4 0002  NetXtreme 1000Base-SX
+		14e4 0003  NetXtreme 1000Base-SX
+		14e4 0004  NetXtreme 1000Base-T
+		14e4 1028  NetXtreme 1000BaseTX
+		14e4 1644  BCM5700 1000Base-T
+	1645  NetXtreme BCM5701 Gigabit Ethernet
+		0e11 007c  NC7770 Gigabit Server Adapter (PCI-X, 10/100/1000-T)
+		0e11 007d  NC6770 Gigabit Server Adapter (PCI-X, 1000-SX)
+		0e11 0085  NC7780 Gigabit Server Adapter (embedded, WOL)
+		0e11 0099  NC7780 Gigabit Server Adapter (embedded, WOL)
+		0e11 009a  NC7770 Gigabit Server Adapter (PCI-X, 10/100/1000-T)
+		0e11 00c1  NC6770 Gigabit Server Adapter (PCI-X, 1000-SX)
+		1028 0121  Broadcom BCM5701 1000Base-T
+		103c 128a  BCM5701 1000Base-T (HP, OEM 3COM)
+		103c 128b  1000Base-SX (PCI) [A7073A]
+		103c 12a4  Core Lan 1000Base-T
+		103c 12c1  IOX Core Lan 1000Base-T [A7109AX]
+		103c 1300  Core LAN/SCSI Combo [A6794A]
+		10a9 8010  IO9/IO10 Gigabit Ethernet (Copper)
+		10a9 8011  Gigabit Ethernet (Copper)
+		10a9 8012  Gigabit Ethernet (Fiber)
+		10b7 1004  3C996-SX 1000Base-SX
+		10b7 1006  3C996B-T 1000Base-T
+		10b7 1007  3C1000-T 1000Base-T
+		10b7 1008  3C940-BR01 1000Base-T
+		14e4 0001  BCM5701 1000Base-T
+		14e4 0005  BCM5701 1000Base-T
+		14e4 0006  BCM5701 1000Base-T
+		14e4 0007  BCM5701 1000Base-SX
+		14e4 0008  BCM5701 1000Base-T
+		14e4 1645  NetXtreme BCM5701 Gigabit Ethernet
+		14e4 8008  BCM5701 1000Base-T
+	1646  NetXtreme BCM5702 Gigabit Ethernet
+		0e11 00bb  NC7760 1000BaseTX
+		1028 0126  Broadcom BCM5702 1000BaseTX
+		14e4 8009  BCM5702 1000BaseTX
+	1647  NetXtreme BCM5703 Gigabit Ethernet
+		0e11 0099  NC7780 1000BaseTX
+		0e11 009a  NC7770 1000BaseTX
+		10a9 8010  IO9 Gigabit Ethernet (Copper)
+		14e4 0009  BCM5703 1000BaseTX
+		14e4 000a  BCM5703 1000BaseSX
+		14e4 000b  BCM5703 1000BaseTX
+		14e4 8009  BCM5703 1000BaseTX
+		14e4 800a  BCM5703 1000BaseTX
+	1648  NetXtreme BCM5704 Gigabit Ethernet
+		0e11 00cf  NC7772 Gigabit Server Adapter (PCI-X, 10,100,1000-T)
+		0e11 00d0  NC7782 Gigabit Server Adapter (PCI-X, 10,100,1000-T)
+		0e11 00d1  NC7783 Gigabit Server Adapter (PCI-X, 10,100,1000-T)
+		1028 014a  PowerEdge 1750
+		1028 0170  PowerEdge 6850 Broadcom NetXtreme BCM5704
+		103c 310f  NC7782 Gigabit Server Adapter (PCI-X, 10,100,1000-T)
+		10a9 8013  Dual Port Gigabit Ethernet (PCI-X,Copper)
+		10a9 8018  Dual Port Gigabit Ethernet (A330)
+		10a9 801a  Dual Port Gigabit Ethernet (IA-blade)
+		10a9 801b  Quad Port Gigabit Ethernet (PCI-E,Copper)
+		10b7 2000  3C998-T Dual Port 10/100/1000 PCI-X
+		10b7 3000  3C999-T Quad Port 10/100/1000 PCI-X
+		1166 1648  NetXtreme CIOB-E 1000Base-T
+		1734 100b  PRIMERGY RX/TX series onboard LAN
+	1649  NetXtreme BCM5704S_2 Gigabit Ethernet
+	164a  NetXtreme II BCM5706 Gigabit Ethernet
+		103c 1709  NC371i Integrated PCI-X Multifunction Gigabit Server Adapter
+		103c 3070  NC380T PCI Express Dual Port Multifunction Gigabit Server Adapter
+		103c 3101  NC370T MultifuNCtion Gigabit Server Adapter
+		103c 3106  NC370i Multifunction Gigabit Server Adapter
+	164c  NetXtreme II BCM5708 Gigabit Ethernet
+		1028 01f0  PowerEdge R900 Broadcom NetXtreme II BCM5708
+		1028 0205  PowerEdge 2970 Broadcom NetXtreme II BCM5708
+		1028 020b  PowerEdge T605 Broadcom NetXtreme II BCM5708
+		1028 0221  PowerEdge R805 Broadcom NetXtreme II BCM5708
+		1028 0223  PowerEdge R905 Broadcom NetXtreme II BCM5708
+		1028 1f12  PowerEdge R805/R905 Broadcom NetXtreme II BCM5708
+		103c 7037  NC373T PCI Express Multifunction Gigabit Server Adapter
+		103c 7038  NC373i Integrated Multifunction Gigabit Server Adapter
+		103c 7045  NC374m PCI Express Dual Port Multifunction Gigabit Server Adapter
+	164d  NetXtreme BCM5702FE Gigabit Ethernet
+	164e  NetXtreme II BCM57710 10-Gigabit PCIe [Everest]
+		103c 171c  NC532m Dual Port 10GbE Multifunction BL-C Adapter
+		103c 7058  NC532i Dual Port 10GbE Multifunction BL-C Adapter
+	164f  NetXtreme II BCM57711 10-Gigabit PCIe
+	1650  NetXtreme II BCM57711E 10-Gigabit PCIe
+		103c 171c  NC532m Dual Port 10GbE Multifunction BL-C Adapter
+		103c 7058  NC532i Dual Port 10GbE Multifunction BL-C Adapter
+	1653  NetXtreme BCM5705 Gigabit Ethernet
+		0e11 00e3  NC7761 Gigabit Server Adapter
+		1734 1073  Primergy Econel 200 D2020 mainboard
+	1654  NetXtreme BCM5705_2 Gigabit Ethernet
+		0e11 00e3  NC7761 Gigabit Server Adapter
+		103c 3100  NC1020 ProLiant Gigabit Server Adapter 32 PCI
+		103c 3226  NC150T 4-port Gigabit Combo Switch & Adapter
+	1655  NetXtreme BCM5717 Gigabit Ethernet PCIe
+	1656  NetXtreme BCM5718 Gigabit Ethernet PCIe
+	1657  NetXtreme BCM5719 Gigabit Ethernet PCIe
+		1014 0420  FC 5260/5899 4-port 1 GbE Adapter for Power
+		103c 169d  Ethernet 1Gb 4-port 331FLR Adapter
+		103c 22be  Ethernet 1Gb 4-port 331i Adapter
+		103c 3383  Ethernet 1Gb 4-port 331T Adapter
+		14e4 1904  4-port 1Gb Ethernet Adapter
+		14e4 1909  Broadcom NetXtreme 5719 Quad Port Gigabit NIC
+		14e4 d166  BCM95719-P41 4x1GBT Ethernet NIC
+		14e4 d366  BCM95719-N41 4x1GBT Ethernet NIC
+		193d 1025  NIC-ETH330T-LP-4P
+
+		193d 1086  NIC-ETH330T-3S-4P
+	1659  NetXtreme BCM5721 Gigabit Ethernet PCI Express
+		1014 02c6  eServer xSeries server mainboard
+		1028 01e6  PowerEdge 860
+		1028 023c  PowerEdge R200 Broadcom NetXtreme BCM5721
+		103c 170b  NC320m PCI Express Dual Port Gigabit Server Adapter
+		103c 7031  NC320T PCIe Gigabit Server Adapter
+		103c 7032  NC320i PCIe Gigabit Server Adapter
+		1734 1061  PRIMERGY RX/TX S2 series onboard LAN
+	165a  NetXtreme BCM5722 Gigabit Ethernet PCI Express
+
+		1014 0378  System x3350 (Machine type 4192)
+		1028 020f  PowerEdge R300 Broadcom NetXtreme 5722
+		1028 0210  PowerEdge T300 Broadcom NetXtreme 5722
+		1028 0225  PowerEdge T105 Broadcom NetXtreme 5722
+		103c 7051  NC105i PCIe Gigabit Server Adapter
+		103c 7052  NC105T PCIe Gigabit Server Adapter
+	165b  NetXtreme BCM5723 Gigabit Ethernet PCIe
+		103c 705d  NC107i Integrated PCI Express Gigabit Server Adapter
+	165c  NetXtreme BCM5724 Gigabit Ethernet PCIe
+	165d  NetXtreme BCM5705M Gigabit Ethernet
+		1028 865d  Latitude D400
+		14e4 165d  Dell Latitude D600
+	165e  NetXtreme BCM5705M_2 Gigabit Ethernet
+		103c 088c  NC8000 laptop
+		103c 0890  NC6000 laptop
+		103c 099c  NX6110/NC6120
+		10cf 1279  LifeBook E8010D
+	165f  NetXtreme BCM5720 Gigabit Ethernet PCIe
+		1028 04f7  PowerEdge R320 server
+		1028 08fd  PowerEdge R6515/R7515 LOM
+		1028 08ff  PowerEdge Rx5xx LOM Board
+		1028 0900  PowerEdge C6525 LOM
+
+		1028 0917  PowerEdge C6520 LOM
+		103c 1786  NC332T Adapter
+		103c 193d  NC332i Adapter
+		103c 2133  NC332i Adapter
+		103c 22e8  NC332i Adapter
+		103c 22eb  NC332i Adapter
+		15d9 165f  H12SSL-i
+	1662  NetXtreme II BCM57712 10 Gigabit Ethernet
+	1663  NetXtreme II BCM57712 10 Gigabit Ethernet Multi Function
+	1665  NetXtreme BCM5717 Gigabit Ethernet PCIe
+	1668  NetXtreme BCM5714 Gigabit Ethernet
+		103c 7039  NC324i PCIe Dual Port Gigabit Server Adapter
+	1669  NetXtreme 5714S Gigabit Ethernet
+	166a  NetXtreme BCM5780 Gigabit Ethernet
+		103c 7035  NC325i Integrated Dual port PCIe Express Gigabit Server Adapter
+	166b  NetXtreme BCM5780S Gigabit Ethernet
+	166e  570x 10/100 Integrated Controller
+	166f  NetXtreme II BCM57712 10 Gigabit Ethernet Virtual Function
+	1672  NetXtreme BCM5754M Gigabit Ethernet PCI Express
+	1673  NetXtreme BCM5755M Gigabit Ethernet PCI Express
+	1674  NetXtreme BCM5756ME Gigabit Ethernet PCI Express
+	1677  NetXtreme BCM5751 Gigabit Ethernet PCI Express
+		1028 0176  Dimension XPS Gen 4
+		1028 0177  Dimension 8400
+		1028 0179  Optiplex GX280
+		1028 0182  Latitude D610
+		1028 0187  Precision M70
+		1028 01a3  Latitude X1
+		1028 01a8  Precision 380
+		1028 01ad  OptiPlex GX620
+		103c 3006  DC7100 SFF(DX878AV)
+		1462 028c  915P/G Neo2
+		1734 105d  Scenic W620
+	1678  NetXtreme BCM5715 Gigabit Ethernet
+		103c 703e  NC326i PCIe Dual Port Gigabit Server Adapter
+	1679  NetXtreme BCM5715S Gigabit Ethernet
+		103c 1707  NC326m PCIe Dual Port Adapter
+		103c 170c  NC325m PCIe Quad Port Adapter
+		103c 703c  NC326i PCIe Dual Port Gigabit Server Adapter
+	167a  NetXtreme BCM5754 Gigabit Ethernet PCI Express
+		1028 01da  OptiPlex 745
+		1028 01de  Precision 390
+		1028 01df  PowerEdge SC440
+		1028 0214  Precision T3400
+		1028 021e  Precision T5400
+	167b  NetXtreme BCM5755 Gigabit Ethernet PCI Express
+		103c 280a  DC5750 Microtower
+	167d  NetXtreme BCM5751M Gigabit Ethernet PCI Express
+		1014 0577  ThinkPad X41 / Z60t
+		103c 0934  nx8220
+		103c 0940  Compaq nw8240 Mobile Workstation
+		103c 0944  Compaq nc6220 Notebook PC
+		17aa 2081  ThinkPad R60e
+	167e  NetXtreme BCM5751F Fast Ethernet PCI Express
+	167f  NetLink BCM5787F Fast Ethernet PCI Express
+	1680  NetXtreme BCM5761e Gigabit Ethernet PCIe
+	1681  NetXtreme BCM5761 Gigabit Ethernet PCIe
+
+		1028 0433  OptiPlex 580
+	1682  NetXtreme BCM57762 Gigabit Ethernet PCIe
+		106b 00f6  Thunderbolt to Gigabit Ethernet Adapter
+	1683  NetXtreme BCM57767 Gigabit Ethernet PCIe
+	1684  NetXtreme BCM5764M Gigabit Ethernet PCIe
+	1685  NetXtreme II BCM57500S Gigabit Ethernet
+	1686  NetXtreme BCM57766 Gigabit Ethernet PCIe
+	1687  NetXtreme BCM5762 Gigabit Ethernet PCIe
+	1688  NetXtreme BCM5761 10/100/1000BASE-T Ethernet
+		1259 2708  AT-2712 FX
+
+	168a  NetXtreme II BCM57800 1/10 Gigabit Ethernet
+
+		1014 0493  PCIe2 LP 4-Port (10Gb+1GbE) SR+RJ45 Adapter (FC EN0T; CCIN 2CC3)
+
+		1014 0494  PCIe2 LP 4-Port (10Gb+1GbE) SR+RJ45 Adapter (FC EN0T; CCIN 2CC3)
+		1028 1f5c  BCM57800 10-Gigabit Ethernet
+		1028 1f5d  BCM57800 10-Gigabit Ethernet
+		1028 1f67  BCM57800 1-Gigabit Ethernet
+		1028 1f68  BCM57800 1-Gigabit Ethernet
+	168d  NetXtreme II BCM57840 10/20 Gigabit Ethernet
+	168e  NetXtreme II BCM57810 10 Gigabit Ethernet
+		1014 0492  PCIe2 2-port 10 GbE BaseT RJ45 Adapter (FC EN0W; CCIN 2CC4)
+		103c 1798  Flex-10 10Gb 2-port 530FLB Adapter [Meru]
+		103c 17a5  Flex-10 10Gb 2-port 530M Adapter
+		103c 18d3  Ethernet 10Gb 2-port 530T Adapter
+		103c 1930  FlexFabric 10Gb 2-port 534FLR-SFP+ Adapter
+		103c 1931  StoreFabric CN1100R Dual Port Converged Network Adapter
+		103c 1932  FlexFabric 10Gb 2-port 534FLB Adapter
+		103c 1933  FlexFabric 10Gb 2-port 534M Adapter
+		103c 193a  FlexFabric 10Gb 2-port 533FLR-T Adapter
+		103c 3382  Ethernet 10Gb 2-port 530FLR-SFP+ Adapter
+		103c 339d  Ethernet 10Gb 2-port 530SFP+ Adapter
+		193d 1003  530F-B
+		193d 1006  530F-L
+		193d 100f  NIC-ETH522i-Mb-2x10G
+		4c52 9812  LREC9812AF Dual-port 10Gb Ethernet Server Adapter
+	1690  NetXtreme BCM57760 Gigabit Ethernet PCIe
+	1691  NetLink BCM57788 Gigabit Ethernet PCIe
+		1028 04aa  XPS 8300
+	1692  NetLink BCM57780 Gigabit Ethernet PCIe
+		1025 033d  Aspire 7740G
+	1693  NetLink BCM5787M Gigabit Ethernet PCI Express
+		1025 0121  Aspire 5920G
+		103c 30c0  6710b
+		17aa 20d5  ThinkPad R61
+	1694  NetLink BCM57790 Gigabit Ethernet PCIe
+	1696  NetXtreme BCM5782 Gigabit Ethernet
+		103c 12bc  d530 CMT (DG746A)
+		14e4 000d  NetXtreme BCM5782 1000Base-T
+	1698  NetLink BCM5784M Gigabit Ethernet PCIe
+	1699  NetLink BCM5785 Gigabit Ethernet
+	169a  NetLink BCM5786 Gigabit Ethernet PCI Express
+	169b  NetLink BCM5787 Gigabit Ethernet PCI Express
+	169c  NetXtreme BCM5788 Gigabit Ethernet
+		103c 308b  MX6125
+		103c 30a1  NC2400
+		144d c018  X20
+		1462 590c  KT6 Delta-FIS2R (MS-6590)
+	169d  NetLink BCM5789 Gigabit Ethernet PCI Express
+	16a0  NetLink BCM5785 Fast Ethernet
+	16a1  BCM57840 NetXtreme II 10 Gigabit Ethernet
+		1043 866e  PEB-10G/57840-2T 10GBase-T Network Adapter
+		193d 100b  NIC-ETH521i-Mb-4x10G
+		4c52 9814  LREC9814AF Quad-port 10Gb Ethernet Server Adapter
+	16a2  BCM57840 NetXtreme II 10/20-Gigabit Ethernet
+		103c 1916  FlexFabric 20Gb 2-port 630FLB Adapter
+		103c 1917  FlexFabric 20Gb 2-port 630M Adapter
+		103c 2231  3820C 10/20Gb Converged Network Adapter
+		103c 22fa  FlexFabric 10Gb 2-port 536FLB Adapter
+	16a3  NetXtreme BCM57786 Gigabit Ethernet PCIe
+	16a4  BCM57840 NetXtreme II Ethernet Multi Function
+		103c 1916  NPAR 20Gb 2-port 630FLB Adapter
+		103c 1917  NPAR 20Gb 2-port 630M Adapter
+		103c 2231  3820C 10/20Gb Converged Network Adapter (NPAR 1.5)
+		103c 22fa  FlexFabric 10Gb 2-port 536FLB Adapter (NPAR 1.5)
+
+	16a5  NetXtreme II BCM57800 1/10 Gigabit Ethernet Multi Function
+		1028 1f5c  NetXtreme II BCM57800 10-Gigabit Ethernet Multi Function
+		1028 1f5d  NetXtreme II BCM57800 10-Gigabit Ethernet Multi Function
+		1028 1f67  NetXtreme II BCM57800 1-Gigabit Ethernet Multi Function
+		1028 1f68  NetXtreme II BCM57800 1-Gigabit Ethernet Multi Function
+	16a6  NetXtreme BCM5702X Gigabit Ethernet
+		0e11 00bb  NC7760 Gigabit Server Adapter (PCI-X, 10/100/1000-T)
+		1028 0126  BCM5702 1000Base-T
+		14e4 000c  BCM5702 1000Base-T
+		14e4 8009  BCM5702 1000Base-T
+	16a7  NetXtreme BCM5703X Gigabit Ethernet
+		0e11 00ca  NC7771 Gigabit Server Adapter (PCI-X, 10,100,1000-T)
+		0e11 00cb  NC7781 Gigabit Server Adapter (PCI-X, 10,100,1000-T)
+		1014 026f  eServer xSeries server mainboard
+		14e4 0009  NetXtreme BCM5703 1000Base-T
+		14e4 000a  NetXtreme BCM5703 1000Base-SX
+		14e4 000b  NetXtreme BCM5703 1000Base-T
+		14e4 800a  NetXtreme BCM5703 1000Base-T
+	16a8  NetXtreme BCM5704S Gigabit Ethernet
+		103c 132b  PCI-X 1000Mbps Dual-port Built-in
+		10a9 8014  Dual Port Gigabit Ethernet (PCI-X,Fiber)
+		10a9 801c  Quad Port Gigabit Ethernet (PCI-E,Fiber)
+		10b7 2001  3C998-SX Dual Port 1000-SX PCI-X
+
+	16a9  NetXtreme II BCM57800 1/10 Gigabit Ethernet Virtual Function
+		1028 1f5c  NetXtreme II BCM57800 10-Gigabit Ethernet Virtual Function
+		1028 1f5d  NetXtreme II BCM57800 10-Gigabit Ethernet Virtual Function
+		1028 1f67  NetXtreme II BCM57800 1-Gigabit Ethernet Virtual Function
+		1028 1f68  NetXtreme II BCM57800 1-Gigabit Ethernet Virtual Function
+	16aa  NetXtreme II BCM5706S Gigabit Ethernet
+		103c 3102  NC370F MultifuNCtion Gigabit Server Adapter
+		103c 310c  NC370i Multifunction Gigabit Server Adapter
+	16ab  NetXtreme II BCM57840 10/20 Gigabit Ethernet Multi Function
+	16ac  NetXtreme II BCM5708S Gigabit Ethernet
+		1014 0304  NetXtreme II BCM5708S Gigabit Ethernet
+		1028 01bb  PowerEdge 1955 Broadcom NetXtreme II BCM5708S
+		1028 020c  PowerEdge M605 Broadcom NetXtreme II BCM5708S
+		103c 1706  NC373m Multifunction Gigabit Server Adapter
+		103c 7038  NC373i PCI Express Multifunction Gigabit Server Adapter
+		103c 703b  NC373i Integrated Multifunction Gigabit Server Adapter
+		103c 703d  NC373F PCI Express Multifunction Gigabit Server Adapter
+	16ad  NetXtreme II BCM57840 10/20 Gigabit Ethernet Virtual Function
+		103c 1916  FlexFabric 20Gb 2-port 630FLB Adapter
+		103c 1917  FlexFabric 20Gb 2-port 630M Adapter
+		103c 2231  3820C 10/20Gb Converged Network Adapter (SR-IOV VF)
+		103c 22fa  FlexFabric 10Gb 2-port 536FLB Adapter (SR-IOV VF)
+	16ae  NetXtreme II BCM57810 10 Gigabit Ethernet Multi Function
+		103c 1798  NPAR 10Gb 2-port 530FLB Adapter
+		103c 17a5  NPAR 10Gb 2-port 530M Adapter
+		103c 18d3  NPAR 10Gb 2-port 530T Adapter
+		103c 1930  NPAR 10Gb 2-port 534FLR-SFP+ Adapter
+		103c 1931  NPAR CN1100R Dual Port Converged Network Adapter
+		103c 1932  NPAR 10Gb 2-port 534FLB Adapter
+		103c 1933  NPAR 10Gb 2-port 534M Adapter
+		103c 193a  NPAR 10Gb 2-port 533FLR-T Adapter
+		103c 3382  NPAR 10Gb 2-port 530FLR-SFP+ Adapter
+		103c 339d  NPAR 10Gb 2-port 530SFP+ Adapter
+	16af  NetXtreme II BCM57810 10 Gigabit Ethernet Virtual Function
+		103c 1798  Flex-10 10Gb 2-port 530FLB Adapter
+		103c 17a5  Flex-10 10Gb 2-port 530M Adapter
+		103c 18d3  Ethernet 10Gb 2-port 530T Adapter
+		103c 1930  FlexFabric 10Gb 2-port 534FLR-SFP+ Adapter
+		103c 1931  StoreFabric CN1100R Dual Port Converged Network Adapter
+		103c 1932  FlexFabric 10Gb 2-port 534FLB Adapter
+		103c 1933  FlexFabric 10Gb 2-port 534M Adapter
+		103c 193a  FlexFabric 10Gb 2-port 533FLR-T Adapter
+		103c 3382  Ethernet 10Gb 2-port 530FLR-SFP+ Adapter
+		103c 339d  Ethernet 10Gb 2-port 530SFP+ Adapter
+	16b0  NetXtreme BCM57761 Gigabit Ethernet PCIe
+	16b1  NetLink BCM57781 Gigabit Ethernet PCIe
+		1849 96b1  Z77 Extreme4 motherboard
+	16b2  NetLink BCM57791 Gigabit Ethernet PCIe
+	16b3  NetXtreme BCM57786 Gigabit Ethernet PCIe
+	16b4  NetXtreme BCM57765 Gigabit Ethernet PCIe
+	16b5  NetLink BCM57785 Gigabit Ethernet PCIe
+	16b6  NetLink BCM57795 Gigabit Ethernet PCIe
+	16b7  NetXtreme BCM57782 Gigabit Ethernet PCIe
+	16bc  BCM57765/57785 SDXC/MMC Card Reader
+	16be  BCM57765/57785 MS Card Reader
+	16bf  BCM57765/57785 xD-Picture Card Reader
+	16c1  NetXtreme-E RDMA Virtual Function
+	16c6  NetXtreme BCM5702A3 Gigabit Ethernet
+		10b7 1100  3C1000B-T 10/100/1000 PCI
+		14e4 000c  BCM5702 1000Base-T
+		14e4 8009  BCM5702 1000Base-T
+	16c7  NetXtreme BCM5703 Gigabit Ethernet
+		0e11 00ca  NC7771 Gigabit Server Adapter (PCI-X, 10,100,1000-T)
+		0e11 00cb  NC7781 Gigabit Server Adapter (PCI-X, 10,100,1000-T)
+		103c 12c3  Combo FC/GigE-SX [A9782A]
+		103c 12ca  Combo FC/GigE-T [A9784A]
+		103c 1321  Core I/O LAN/SCSI Combo [AB314A]
+		14e4 0009  NetXtreme BCM5703 1000Base-T
+		14e4 000a  NetXtreme BCM5703 1000Base-SX
+	16c8  BCM57301 NetXtreme-C 10Gb Ethernet Controller
+	16c9  BCM57302 NetXtreme-C 10Gb/25Gb Ethernet Controller
+	16ca  BCM57304 NetXtreme-C 10Gb/25Gb/40Gb/50Gb Ethernet Controller
+	16cb  NetXtreme-C Ethernet Virtual Function
+	16cc  BCM57417 NetXtreme-E Ethernet Partition
+	16ce  BCM57311 NetXtreme-C 10Gb RDMA Ethernet Controller
+	16cf  BCM57312 NetXtreme-C 10Gb/25Gb RDMA Ethernet Controller
+	16d0  BCM57402 NetXtreme-E 10Gb Ethernet Controller
+	16d1  BCM57404 NetXtreme-E 10Gb/25Gb Ethernet Controller
+	16d2  BCM57406 NetXtreme-E 10GBASE-T Ethernet Controller
+	16d3  NetXtreme-E Ethernet Virtual Function
+	16d4  BCM57402 NetXtreme-E Ethernet Partition
+	16d5  BCM57407 NetXtreme-E 10GBase-T Ethernet Controller
+	16d6  BCM57412 NetXtreme-E 10Gb RDMA Ethernet Controller
+		1059 01b0  RD10057 10GbE interface
+		117c 00cd  FastFrame N4S2 Dual-port 10Gb Ethernet Adapter
+		14e4 1202  BCM957412M4122C OCP 1x25G Type1 wRoCE
+		14e4 4120  NetXtreme E-Series Advanced Dual-port 10Gb SFP+ Ethernet Network Daughter Card
+		14e4 4126  NetXtreme-E Dual-port 10G SFP+ Ethernet OCP 3.0 Adapter (BCM957412N4120C)
+		152d 8b20  BCM57412 NetXtreme-E 10Gb RDMA Ethernet Controller
+		152d 8b22  BCM57412 NetXtreme-E 25Gb RDMA Ethernet Controller
+
+		193d 1024  NIC-ETH531F-LP-2P
+
+		193d 1087  NIC-ETH531F-3S-2P
+	16d7  BCM57414 NetXtreme-E 10Gb/25Gb RDMA Ethernet Controller
+		117c 00cc  FastFrame N422 Dual-port 25Gb Ethernet Adapter
+		117c 40d7  ThunderLink NS 5252 Dual-port 25Gb Ethernet Adapter
+		14e4 1402  BCM957414A4142CC 10Gb/25Gb Ethernet PCIe
+		14e4 1404  BCM957414M4142C OCP 2x25G Type1 wRoCE
+		14e4 4140  NetXtreme E-Series Advanced Dual-port 25Gb SFP28 Network Daughter Card
+
+		14e4 4143  NetXtreme-E Single-port 40Gb/50Gb Ethernet OCP 2.0 Adapter (BCM957414M4143C)
+		14e4 4146  NetXtreme-E Dual-port 25G SFP28 Ethernet OCP 3.0 Adapter (BCM957414N4140C)
+		1590 020e  Ethernet 25Gb 2-port 631SFP28 Adapter
+		1590 0211  Ethernet 25Gb 2-port 631FLR-SFP28 Adapter
+
+		193d 1033  NIC-ETH630F-LP-2P
+		1bd4 008e  ENFB2251-SP2
+		1bd4 008f  ENPB2251-SP2
+
+		1eec 0101  VSE-225-31S Dual-port 10Gb/25Gb Ethernet PCIe
+	16d8  BCM57416 NetXtreme-E Dual-Media 10G RDMA Ethernet Controller
+		1028 1feb  NetXtreme-E 10Gb SFP+ Adapter
+		117c 00ce  FastFrame N4T2 Dual-port 10GBASE-T Ethernet Adapter
+		14e4 4163  NetXtreme-E Dual-port 10GBASE-T Ethernet OCP 2.0 Adapter (BCM957416M4163C)
+		14e4 4166  NetXtreme-E Dual-port 10GBASE-T Ethernet OCP 3.0 Adapter (BCM957416N4160C)
+		14e4 d140  BCM957416-P410 4x10GBT Ethernet NIC
+		14e4 d340  BCM957416-N410 4x10GBT Ethernet NIC
+		1590 020c  Ethernet 10Gb 2-port 535T Adapter
+		1590 0212  Ethernet 10Gb 2-port 535FLR-T Adapter
+	16d9  BCM57417 NetXtreme-E 10GBASE-T RDMA Ethernet Controller
+		108e 4866  Dual Port 10GBase-T Ethernet Controller
+	16dc  NetXtreme-E Ethernet Virtual Function
+	16dd  NetLink BCM5781 Gigabit Ethernet PCI Express
+	16de  BCM57412 NetXtreme-E Ethernet Partition
+	16df  BCM57314 NetXtreme-C 10Gb/25Gb/40Gb/50Gb RDMA Ethernet Controller
+	16e1  NetXtreme-C Ethernet Virtual Function
+	16e2  BCM57417 NetXtreme-E 10Gb/25Gb RDMA Ethernet Controller
+		108e 4866  Dual Port 10Gb/25Gb SFP28 Ethernet Controller
+	16e3  BCM57416 NetXtreme-E 10Gb RDMA Ethernet Controller
+	16e5  NetXtreme-C RDMA Virtual Function
+	16e7  BCM57404 NetXtreme-E Ethernet Partition
+	16e8  BCM57406 NetXtreme-E Ethernet Partition
+	16e9  BCM57407 NetXtreme-E 25Gb Ethernet Controller
+	16eb  BCM57412 NetXtreme-E RDMA Partition
+	16ec  BCM57414 NetXtreme-E Ethernet Partition
+	16ed  BCM57414 NetXtreme-E RDMA Partition
+	16ee  BCM57416 NetXtreme-E Ethernet Partition
+	16ef  BCM57416 NetXtreme-E RDMA Partition
+	16f1  BCM57452 NetXtreme-E 10Gb/25Gb/40Gb/50Gb Ethernet
+	16f3  NetXtreme BCM5727 Gigabit Ethernet PCIe
+	16f7  NetXtreme BCM5753 Gigabit Ethernet PCI Express
+	16fd  NetXtreme BCM5753M Gigabit Ethernet PCI Express
+		103c 309f  Compaq nx9420 Notebook
+		103c 30a3  Compaq nw8440
+	16fe  NetXtreme BCM5753F Fast Ethernet PCI Express
+	170c  BCM4401-B0 100Base-TX
+		1028 0188  Inspiron 6000 laptop
+		1028 018d  Inspiron 700m/710m
+		1028 0196  Inspiron 5160
+		1028 01af  Inspiron 6400
+		1028 01cd  Inspiron 9400 Laptop
+		1028 01d7  XPS M1210
+		1028 01d8  Inspiron E1405
+		103c 099c  NX6110/NC6120
+		103c 30a2  NX7300 laptop
+		14e4 170c  HP Compaq 6720t Mobile Thin Client
+	170d  NetXtreme BCM5901 100Base-TX
+		1014 0545  ThinkPad R40e
+	170e  NetXtreme BCM5901 100Base-TX
+	1712  NetLink BCM5906 Fast Ethernet PCI Express
+	1713  NetLink BCM5906M Fast Ethernet PCI Express
+		1028 01f3  Inspiron 1420
+		1028 0209  XPS M1330
+		103c 30c0  Compaq 6710b
+		17aa 3a23  IdeaPad S10e
+	1750  BCM57508 NetXtreme-E 10Gb/25Gb/40Gb/50Gb/100Gb/200Gb Ethernet
+		117c 00cf  FastFrame N412 Dual-port 100Gb Ethernet Adapter
+		117c 40d6  ThunderLink NS 5102 Dual-port 100Gb Ethernet Adapter
+		14e4 2100  NetXtreme-E Dual-port 100G QSFP56 Ethernet PCIe4.0 x16 Adapter (BCM957508-P2100G)
+		14e4 5208  NetXtreme-E Dual-port 100G QSFP56 Ethernet OCP 3.0 Adapter (BCM957508-N2100G)
+		14e4 520a  NetXtreme-E Dual-port 100G DSFP Ethernet OCP 3.0 Adapter (BCM957508-N2100GD)
+		14e4 d124  NetXtreme-E P2100D BCM57508 2x100G QSFP PCIE
+		14e4 d324  NetXtreme-E N2100D BCM57508 2x100G QSFP OCP3.0 Ethernet
+		14e4 df24  NetXtreme-E NGM2100D BCM57508 2x100G KR Mezz Ethernet
+	1751  BCM57504 NetXtreme-E 10Gb/25Gb/40Gb/50Gb/100Gb Ethernet
+		1028 09d4  PowerEdge XR11/XR12 LOM
+		1028 0b1b  PowerEdge XR5610 LOM
+		117c 00da  FastFrame N424 Quad-port 25Gb Ethernet Adapter
+		117c 40df  ThunderLink NS 5254 Quad-port 25Gb Ethernet Adapter
+		14e4 4250  NetXtreme-E Quad-port 25G SFP28 Ethernet PCIe4.0 x16 Adapter (BCM957504-P425G)
+		14e4 5045  NetXtreme-E BCM57504 4x25G OCP3.0
+		14e4 5100  NetXtreme-E Single-port 100G QSFP56 Ethernet OCP 3.0 Adapter (BCM957504-N1100G)
+		14e4 5105  NetXtreme-E Single-port 100G DSFP Ethernet OCP 3.0 Adapter (BCM957504-N1100GD)
+		14e4 5250  NetXtreme-E BCM57504 4x25G KR Mezz
+		14e4 5425  NetXtreme-E Quad-port 25G SFP28 Ethernet OCP 3.0 Adapter (BCM957504-N425G)
+		14e4 d142  NetXtreme-E P425D BCM57504 4x25G SFP28 PCIE
+		1590 0420  HPE Ethernet 25/50Gb 2-port 6310C Adapter
+	1752  BCM57502 NetXtreme-E 10Gb/25Gb/40Gb/50Gb Ethernet
+	1760  BCM57608 25Gb/50Gb/100Gb/200Gb/400Gb Ethernet
+		117c 00cf  FastFrame N522 Dual-port 200Gb Ethernet Adapter
+		14e4 9110  BCM57608 1x400G PCIe Ethernet NIC
+		14e4 9120  BCM57608 2x200G PCIe Ethernet NIC
+		14e4 9121  BCM57608 2x100G PCIe Ethernet NIC
+		14e4 9125  BCM57608 2x200G PCIe Ethernet NIC
+		14e4 9126  BCM57608 2x100G PCIe Ethernet NIC
+		14e4 9140  BCM57608 1x400G QSFP-DD PCIe Ethernet NIC
+		14e4 9310  BCM57608 1x400G QSFP-DD OCP Ethernet NIC
+		14e4 9311  BCM57608 1x400G OCP Ethernet NIC
+		14e4 9312  BCM57608 1x200G OCP Ethernet NIC
+		14e4 9320  BCM57608 2x200G OCP Ethernet NIC
+		14e4 9325  BCM57608 2x200G OCP Ethernet NIC
+		14e4 9326  BCM57608 2x100G OCP Ethernet NIC
+		14e4 9340  BCM57608 4x100G OCP Ethernet NIC
+		14e4 9345  BCM57608 4x25G OCP Ethernet NIC
+		14e4 d125  BCM57608 2x200G PCIe Ethernet NIC
+		193d 105b  NIC-ETH2030F-LP-2P 2x200G PCIe Ethernet NIC
+		193d 105c  NIC-ETH4030F-LP-1P 1x400G PCIe Ethernet NIC
+	1780  BCM57708 50Gb/100Gb/200Gb/400Gb/800Gb Ethernet
+		14e4 1043  BCM957708 1x800G OCP Ethernet NIC
+		14e4 1143  BCM957708 1x800G OCP Ethernet NIC
+		14e4 1443  BCM957708 1x800G OCP Ethernet NIC
+		14e4 1543  BCM957708 1x800G OCP Ethernet NIC
+		14e4 1843  BCM957708 1x800G OCP Ethernet NIC
+		14e4 1943  BCM957708 1x800G OCP Ethernet NIC
+		14e4 8023  BCM957708 2x400G PCIe Ethernet NIC
+		14e4 8043  BCM957708 1x800G PCIe Ethernet NIC
+		14e4 8123  BCM957708 2x400G PCIe Ethernet NIC
+		14e4 8143  BCM957708 1x800G PCIe Ethernet NIC
+		14e4 9023  BCM957708 2x400G PCIe Ethernet NIC
+		14e4 9043  BCM957708 1x800G PCIe Ethernet NIC
+		14e4 9123  BCM957708 2x400G PCIe Ethernet NIC
+		14e4 9143  BCM957708 1x800G PCIe Ethernet NIC
+	1800  BCM57502 NetXtreme-E Ethernet Partition
+	1801  BCM57504 NetXtreme-E Ethernet Partition
+		1590 0420  Ethernet NPAR 6310C Adapter
+	1802  BCM57508 NetXtreme-E Ethernet Partition
+		14e4 df24  BCM57508 NetXtreme-E NGM2100D 2x100G KR Mezz Ethernet Partition
+	1803  BCM57502 NetXtreme-E RDMA Partition
+	1804  BCM57504 NetXtreme-E RDMA Partition
+		1590 0420  Ethernet NPAR RoCE 6310C Adapter
+	1805  BCM57508 NetXtreme-E RDMA Partition
+		14e4 df24  NetXtreme-E NGM2100D BCM57508 2x100G KR Mezz RDMA Partition
+	1806  BCM5750X NetXtreme-E Ethernet Virtual Function
+		14e4 df24  BCM57508 NetXtreme-E NGM2100D 2x100G KR Mezz Ethernet Virtual Function
+		1590 0420  Ethernet SRIOV 6310C Adapter
+	1807  BCM5750X NetXtreme-E RDMA Virtual Function
+		14e4 df24  BCM57508 NetXtreme-E NGM2100D 2x100G KR Mezz RDMA Virtual Function
+		1590 0420  Ethernet SRIOV RoCE 6310C Adapter
+	1808  BCM5750X NetXtreme-E Ethernet Virtual Function
+		14e4 df24  BCM57508 NetXtreme-E NGM2100D 2x100G KR Mezz Ethernet Virtual Function
+	1809  BCM5750X NetXtreme-E RDMA Virtual Function
+		14e4 df24  BCM57508 NetXtreme-E NGM2100D 2x100G KR Mezz RDMA Virtual Function
+	1819  BCM5760X Ethernet Virtual Function
+	2711  BCM2711 PCIe Bridge
+	2712  BCM2712 PCIe Bridge
+	3352  BCM3352
+	3360  BCM3360
+	4210  BCM4210 iLine10 HomePNA 2.0
+	4211  BCM4211 iLine10 HomePNA 2.0 + V.90 56k modem
+	4212  BCM4212 v.90 56k modem
+	4220  802-11b/g Wireless PCI controller, packaged as a Linksys WPC54G ver 1.2 PCMCIA card
+	4222  NetXtreme BCM5753M Gigabit Ethernet PCI Express
+	4301  BCM4301 802.11b Wireless LAN Controller
+		1028 0407  TrueMobile 1180 Onboard WLAN
+		1043 0120  WL-103b Wireless LAN PC Card
+		16a5 1602  B-300 802.11b Wireless CardBus Adapter
+		1737 4301  WMP11 v2.7 802.11b Wireless-B PCI Adapter
+	4305  BCM4307 V.90 56k Modem
+	4306  BCM4306 802.11bg Wireless LAN controller
+	4307  BCM4306 802.11bg Wireless LAN Controller
+	4310  BCM4310 Chipcommon I/OController
+	4311  BCM4311 802.11b/g WLAN
+		1028 0007  Wireless 1390 WLAN Mini-Card
+		1028 0008  Wireless 1390 WLAN ExpressCard
+		103c 1363  BCM4311 802.11b/g Wireless LAN Controller
+		103c 1364  BCM4311 802.11b/g Wireless LAN Controller
+		103c 1365  BCM4311 802.11b/g Wireless LAN Controller
+		103c 1374  BCM4311 802.11b/g Wireless LAN Controller
+		103c 1375  BCM4311 802.11b/g Wireless LAN Controller
+		103c 1376  BCM4311 802.11b/g Wireless LAN Controller
+		103c 1377  BCM4311 802.11b/g Wireless LAN Controller
+		103c 137f  BCM4322 802.11a/b/g/n Wireless LAN Controller
+		103c 1380  BCM4322 802.11a/b/g/n Wireless LAN Controller
+		14e4 4311  BCM94311MCG
+	4312  BCM4311 802.11a/b/g
+		1028 0007  Wireless 1490 Dual Band WLAN Mini-Card
+		1028 0008  Wireless 1490 Dual Band WLAN ExpressCard
+		103c 135a  Broadcom 802.11a/b/g WLAN
+		103c 135f  Broadcom 802.11a/b/g WLAN
+		103c 1360  Broadcom 802.11a/b/g WLAN
+		103c 1361  Broadcom 802.11a/b/g WLAN
+		103c 1362  Broadcom 802.11a/b/g WLAN
+		103c 1370  Broadcom 802.11a/b/g WLAN
+		103c 1371  Broadcom 802.11a/b/g WLAN
+		103c 1372  Broadcom 802.11a/b/g WLAN
+		103c 1373  Broadcom 802.11a/b/g WLAN
+		103c 30b5  Presario V3242AU
+		106b 0089  AirPort Extreme
+		1371 103c  Broadcom 802.11 Multiband-netwerkadapter(6715s)
+	4313  BCM4311 802.11a
+	4315  BCM4312 802.11b/g LP-PHY
+		1028 000b  Wireless 1395 WLAN Mini-Card
+		1028 000c  Wireless 1397 WLAN Mini-Card
+		103c 137c  BCM4312 802.11b/g Wireless LAN Controller
+		103c 137d  BCM4312 802.11b/g Wireless LAN Controller
+		103c 1507  U98Z049.00 Wireless Mini PCIe Card
+		105b e003  T77H030.00 Wireless Mini PCIe Card
+		105b e01b  T77H106.00 Wireless Half-size Mini PCIe Card
+	4318  BCM4318 [AirForce One 54g] 802.11g Wireless LAN Controller
+		1028 0005  Wireless 1370 WLAN Mini-PCI Card
+		1028 0006  Wireless 1370 WLAN PC Card
+		103c 1355  Broadcom 802.11b/g WLAN
+		103c 1356  Broadcom 802.11b/g WLAN
+		103c 1357  Broadcom 802.11b/g WLAN
+		1043 100f  WL-138G v2 / WL-138gE / WL-100gE
+		1043 120f  A6U notebook embedded card
+		1154 0355  Buffalo WLI2-PCI-G54S High Speed Mode Wireless Adapter
+		1468 0311  Aspire 3022WLMi, 5024WLMi, 5020
+		1468 0312  TravelMate 2410
+		14e4 0449  Gateway 7510GX
+		16ec 0119  U.S.Robotics Wireless MAXg PC Card
+		1737 0042  WMP54GS v1.1 802.11g Wireless-G PCI Adapter with SpeedBooster
+		1737 0048  WPC54G v3 802.11g Wireless-G Notebook Adapter
+		1737 0049  WPC54GS v2 802.11g Wireless-G Notebook Adapter with SpeedBooster
+		1799 7000  F5D7000 v4000 Wireless G Desktop Card
+		1799 7001  F5D7001 v2000 Wireless G Plus Desktop Card
+		1799 7010  F5D7010 v4000 Wireless G Notebook Card
+		1799 7011  F5D7011 v2000 High-Speed Mode Wireless G Notebook Card
+	4319  BCM4318 [AirForce 54g] 802.11a/b/g PCI Express Transceiver
+		1028 0005  Wireless 1470 Dual Band WLAN Mini-PCI Card
+		1028 0006  Wireless 1470 Dual Band WLAN PC Card
+		103c 1358  Broadcom 802.11a/b/g WLAN
+		103c 1359  Broadcom 802.11a/b/g WLAN
+		103c 135a  Broadcom 802.11a/b/g WLAN
+	4320  BCM4306 802.11b/g Wireless LAN Controller
+		1028 0001  TrueMobile 1300 WLAN Mini-PCI Card
+		1028 0002  TrueMobile 1300 WLAN PC Card
+		1028 0003  Wireless 1350 WLAN Mini-PCI Card
+		1028 0004  Wireless 1350 WLAN PC Card
+		103c 12f4  Broadcom 802.11b/g WLAN
+		103c 12f8  Broadcom 802.11b/g WLAN
+		103c 12fa  Broadcom 802.11b/g WLAN
+		103c 12fb  Broadcom 802.11b/g WLAN
+		1043 100f  WL-100G
+		1057 7025  WN825G
+		106b 004e  AirPort Extreme
+		1154 0330  Buffalo WLI2-PCI-G54S High Speed Mode Wireless Desktop Adapter
+		144f 7050  eMachines M6805 802.11g Built-in Wireless
+		144f 7051  Sonnet Aria Extreme PCI
+		16a5 1604  WE602-B
+		1737 0013  WMP54G v1 802.11g PCI Adapter
+		1737 0014  WMP54G v2 802.11g PCI Adapter
+		1737 0015  WMP54GS v1.0 802.11g Wireless-G PCI Adapter with SpeedBooster
+		1737 4320  WPC54G v1 / WPC54GS v1 802.11g Wireless-G Notebook Adapter
+		1799 7000  F5D7000 v1000 Wireless G Desktop Card
+		1799 7001  F5D7001 v1000 Wireless G Plus Desktop Card
+		1799 7010  F5D7010 v1000 Wireless G Notebook Card
+		1799 7011  F5D7011 v1000 High-Speed Mode Wireless G Notebook Card
+		185f 1220  TravelMate 290E WLAN Mini-PCI Card
+	4321  BCM4321 802.11a Wireless Network Controller
+	4322  BCM4322 802.11bgn Wireless Network Controller
+	4324  BCM4309 802.11abg Wireless Network Controller
+		1028 0001  Truemobile 1400
+		1028 0002  TrueMobile 1400 Dual Band WLAN PC Card
+		1028 0003  Truemobile 1450 MiniPCI
+		1028 0004  Wireless 1450 Dual Band WLAN PC Card
+		103c 12f9  Broadcom 802.11a/b/g WLAN
+		103c 12fc  Broadcom 802.11a/b/g WLAN
+	4325  BCM4306 802.11bg Wireless Network Controller
+		1414 0003  Wireless Notebook Adapter MN-720
+		1414 0004  Wireless PCI Adapter MN-730
+	4326  BCM4307 Chipcommon I/O Controller?
+	4328  BCM4321 802.11a/b/g/n
+		1028 0009  Wireless 1500 Draft 802.11n WLAN Mini-Card
+		1028 000a  Wireless 1500 Draft 802.11n WLAN Mini-card
+		103c 1366  BCM4321 802.11a/b/g/n Wireless LAN Controller
+		103c 1367  BCM4321 802.11a/b/g/n Wireless LAN Controller
+		103c 1368  BCM4321 802.11a/b/g/n Wireless LAN Controller
+		103c 1369  BCM4321 802.11a/b/g/n Wireless LAN Controller
+		106b 0087  AirPort Extreme
+		106b 0088  AirPort Extreme
+		106b 008b  AirPort Extreme
+		106b 008c  AirPort Extreme
+		106b 0090  AirPort Extreme
+		14e4 4328  BCM4328 802.11a/b/g/n
+		1737 0066  WPC600N v1 802.11a/b/g/n Wireless-N CardBus Adapter
+		1737 0068  WEC600N v1 802.11a/b/g/n Wireless-N ExpressCard
+	4329  BCM4321 802.11b/g/n
+		1385 7b00  WN511B RangeMax NEXT Wireless Notebook Adapter
+		1385 7d00  WN311B RangeMax Next 270 Mbps Wireless PCI Adapter
+		1737 0058  WPC300N v1 Wireless-N Notebook Adapter
+	432a  BCM4321 802.11an Wireless Network Controller
+	432b  BCM4322 802.11a/b/g/n Wireless LAN Controller
+		1028 000d  Wireless 1510 Wireless-N WLAN Mini-Card
+		106b 008d  AirPort Extreme
+		106b 008e  AirPort Extreme
+	432c  BCM4322 802.11b/g/n
+		1799 d311  Dynex DX-NNBX 802.11n WLAN Cardbus Card
+	432d  BCM4322 802.11an Wireless Network Controller
+	4331  BCM4331 802.11a/b/g/n
+		106b 00d6  AirPort Extreme
+		106b 00e4  AirPort Extreme
+		106b 00ef  AirPort Extreme
+		106b 00f4  AirPort Extreme
+		106b 00f5  AirPort Extreme
+		106b 010e  AirPort Extreme
+		106b 010f  AirPort Extreme
+	4333  Serial (EDGE/GPRS modem part of Option GT Combo Edge)
+	4344  EDGE/GPRS data and 802.11b/g combo cardbus [GC89]
+	4350  BCM43222 Wireless Network Adapter
+	4351  BCM43222 802.11abgn Wireless Network Adapter
+	4353  BCM43224 802.11a/b/g/n
+		1028 000e  Wireless 1520 Half-size Mini PCIe Card
+		103c 1509  WMIB-275N Half-size Mini PCIe Card
+		106b 0093  AirPort Extreme
+		106b 00d1  AirPort Extreme
+		106b 00e9  AirPort Extreme
+		14e4 04d8  Pegatron UPWL6024
+	4357  BCM43225 802.11b/g/n
+		105b e021  T77H103.00 Wireless Half-size Mini PCIe Card
+	4358  BCM43227 802.11b/g/n
+	4359  BCM43228 802.11a/b/g/n
+		1028 0011  Wireless 1530 Half-size Mini PCIe Card
+		103c 182c  BCM943228HM4L 802.11a/b/g/n 2x2 Wi-Fi Adapter
+	4360  BCM4360 802.11ac Wireless Network Adapter
+	4365  BCM43142 802.11b/g/n
+		1028 0016  Wireless 1704 802.11n + BT 4.0
+	43a0  BCM4360 802.11ac Dual Band Wireless Network Adapter
+	43a1  BCM4360 802.11ac 2,4G Wireless Network Adapter
+	43a2  BCM4360 802.11ac 5G Wireless Network Adapter
+	43a3  BCM4350 802.11ac Wireless Network Adapter
+		1028 0021  Wireless 1820
+
+		17aa 075a  00JT494
+	43a9  BCM43217 802.11b/g/n
+	43aa  BCM43131 802.11b/g/n
+	43ae  BCM43162 802.11ac Wireless Network Adapter
+	43b1  BCM4352 802.11ac Dual Band Wireless Network Adapter
+		1043 85ba  PCE-AC56 Dual-Band Wireless PCI-E Adapter
+	43ba  BCM43602 802.11ac Wireless LAN SoC
+	43bb  BCM43602 802.11ac Wireless LAN SoC
+	43bc  BCM43602 802.11ac Wireless LAN SoC
+	43c3  BCM4366/BCM43465 802.11ac Wave2 4x4 Wireless Network Adapter
+		1043 86fb  PCE-AC88
+	43d3  BCM43567 802.11ac Wireless Network Adapter
+	43d9  BCM43570 802.11ac Wireless Network Adapter
+	43dc  BCM4355 802.11ac Wireless LAN SoC
+	43df  BCM4354 802.11ac Wireless LAN SoC
+	43e9  BCM4358 802.11ac Wireless LAN SoC
+	43ec  BCM4356 802.11ac Wireless Network Adapter
+	4401  BCM4401 100Base-T
+		1025 0035  TravelMate 660
+		1025 0064  Extensa 3000 series laptop
+		1028 8127  Dimension 2400
+		103c 08b0  tc1100 tablet
+		1043 80a8  A7V8X motherboard
+	4402  BCM4402 Integrated 10/100BaseT
+	4403  BCM4402 V.90 56k Modem
+	4410  BCM4413 iLine32 HomePNA 2.0
+	4411  BCM4413 V.90 56k modem
+	4412  BCM4412 10/100BaseT
+	4415  BCM4359 802.11ac Dual-Band Wireless Network Controller
+	441f  BCM4361 802.11ac Dual-Band Wireless Network Controller
+	4420  BCM4361 802.11ac 2.4 GHz Wireless Network Controller
+	4421  BCM4361 802.11ac 5 GHz Wireless Network Controller
+	4425  BCM4378 802.11ax Dual Band Wireless Network Adapter
+	4430  BCM44xx CardBus iLine32 HomePNA 2.0
+	4432  BCM4432 CardBus 10/100BaseT
+	4433  BCM4387 802.11ax Dual Band Wireless LAN Controller
+	4434  BCM4388 802.11ax Dual Band Wireless LAN Controller
+	4464  BCM4364 802.11ac Wireless Network Adapter
+
+	4488  BCM4377b Wireless Network Adapter
+	449d  BCM43752 802.11ax Dual Band Wireless LAN Controller
+	4610  BCM4610 Sentry5 PCI to SB Bridge
+	4611  BCM4610 Sentry5 iLine32 HomePNA 1.0
+	4612  BCM4610 Sentry5 V.90 56k Modem
+	4613  BCM4610 Sentry5 Ethernet Controller
+	4614  BCM4610 Sentry5 External Interface
+	4615  BCM4610 Sentry5 USB Controller
+	4704  BCM4704 PCI to SB Bridge
+	4705  BCM4704 Sentry5 802.11b Wireless LAN Controller
+	4706  BCM4704 Sentry5 Ethernet Controller
+	4707  BCM4704 Sentry5 USB Controller
+	4708  BCM4704 Crypto Accelerator
+	4710  BCM4710 Sentry5 PCI to SB Bridge
+	4711  BCM47xx Sentry5 iLine32 HomePNA 2.0
+	4712  BCM47xx V.92 56k modem
+	4713  Sentry5 Ethernet Controller
+	4714  BCM47xx Sentry5 External Interface
+	4715  BCM47xx Sentry5 USB / Ethernet Controller
+	4716  BCM47xx Sentry5 USB Host Controller
+	4717  BCM47xx Sentry5 USB Device Controller
+	4718  Sentry5 Crypto Accelerator
+	4719  BCM47xx/53xx RoboSwitch Core
+	471a  BCM47xx EHCI Host Controller
+	4720  BCM4712 MIPS CPU
+	4727  BCM4313 802.11bgn Wireless Network Adapter
+		1028 0010  Inspiron M5010 / XPS 8300
+	472a  BCM47xx xHCI Host Controller
+	5365  BCM5365P Sentry5 Host Bridge
+	5600  BCM5600 StrataSwitch 24+2 Ethernet Switch Controller
+	5605  BCM5605 StrataSwitch 24+2 Ethernet Switch Controller
+	5615  BCM5615 StrataSwitch 24+2 Ethernet Switch Controller
+	5625  BCM5625 StrataSwitch 24+2 Ethernet Switch Controller
+	5645  BCM5645 StrataSwitch 24+2 Ethernet Switch Controller
+	5670  BCM5670 8-Port 10GE Ethernet Switch Fabric
+	5680  BCM5680 G-Switch 8 Port Gigabit Ethernet Switch Controller
+	5690  BCM5690 12-port Multi-Layer Gigabit Ethernet Switch
+	5691  BCM5691 GE/10GE 8+2 Gigabit Ethernet Switch Controller
+	5692  BCM5692 12-port Multi-Layer Gigabit Ethernet Switch
+	5695  BCM5695 12-port + HiGig Multi-Layer Gigabit Ethernet Switch
+	5698  BCM5698 12-port Multi-Layer Gigabit Ethernet Switch
+	5820  BCM5820 Crypto Accelerator
+	5821  BCM5821 Crypto Accelerator
+	5822  BCM5822 Crypto Accelerator
+	5823  BCM5823 Crypto Accelerator
+	5824  BCM5824 Crypto Accelerator
+	5840  BCM5840 Crypto Accelerator
+	5841  BCM5841 Crypto Accelerator
+	5850  BCM5850 Crypto Accelerator
+	5e87  Valkyrie offload engine
+	5e88  Viper Offload Engine
+
+	5f69  BRCM4378 Bluetooth Controller
+
+	5f71  BRCM4387 Bluetooth Controller
+
+	5f72  BCM4388 Bluetooth Controller
+
+	5fa0  BRCM4377 Bluetooth Controller
+	6865  BCM68650 [Aspen] XGSPON OLT
+	8411  BCM47xx PCIe Bridge
+	8602  BCM7400/BCM7405 Serial ATA Controller
+	9026  CN99xx [ThunderX2] Integrated USB 3.0 xHCI Host Controller
+	9027  CN99xx [ThunderX2] Integrated AHCI/SATA 3 Host Controller
+	a8d8  BCM43224/5 Wireless Network Adapter
+	aa52  BCM43602 802.11ac Wireless LAN SoC
+	b070  BCM56070 Switch ASIC [Firelight]
+	b080  BCM56080 Firelight2 Switch ASIC
+	b172  BCM56172 Hurricane3-MG
+	b302  BCM56302 StrataXGS 24x1GE 2x10GE Switch Controller
+	b334  BCM56334 StrataXGS 24x1GE 4x10GE Switch Controller
+	b370  BCM56370 Switch ASIC
+	b371  BCM56371 Switch ASIC
+	b372  BCM56372 Switch ASIC
+	b375  BCM56375 Switch ASIC
+	b376  BCM56376 Switch ASIC
+	b377  BCM56377 Switch ASIC
+	b379  Broadcom BCM56379 Switch ASIC
+	b470  BCM56470 SWITCH ASIC
+	b471  BCM56471 SWITCH ASIC
+	b472  BCM56472 SWITCH ASIC
+	b800  BCM56800 StrataXGS 10GE Switch Controller
+	b842  BCM56842 Trident 10GE Switch Controller
+	b850  BCM56850 Switch ASIC [Trident2]
+	b854  BCM56854 Trident2 switch ASIC
+	b880  BCM56880 Switch ASIC
+	b960  BCM56960 Switch ASIC [Tomahawk]
+	b980  BCM56980 Series Switch ASIC [Tomahawk3]
+	b990  BCM56990 Switch ASIC [Tomahawk4]
+
+	b991  Tomahawk4
+	b992  BCM56992 [Tomahawk4]
+	b993  BCM56993 Switch ASIC [Tomahawk4]
+	b995  BCM56995 Switch ASIC [Tomahawk4]
+	b996  BCM56996 106G Switch ASIC [Tomahawk4G]
+	b998  BCM56998 106G Switch ASIC [Tomahawk4GT]
+	b999  BCM56999 106G Switch ASIC [Tomahawk4D]
+	c909  BCM78909 Switch ASIC
+	d802  BCM58802 Stingray 50Gb Ethernet SoC
+		14e4 8021  Stingray Dual-Port 25Gb Ethernet PCIe SmartNIC w16GB DRAM (Part No BCM958802A8046C)
+		14e4 8023  PS410T-H04 NetXtreme-S 4x10G 10GBaseT PCIe SmartNIC
+		14e4 8024  Stingray Dual-Port 25Gb Ethernet PCIe SmartNIC w4GB DRAM (Part No BCM958802A8044C)
+		14e4 8028  Stingray Dual-Port 25Gb Ethernet PCIe SmartNIC w8GB DRAM (Part No BCM958802A8048C)
+		1bb0 0021  HPE SimpliVity Accelerator
+	d804  BCM58804 Stingray 100Gb Ethernet SoC
+	f800  BCM78800 Switch ASIC [Trident5-X12]
+	f900  BCM78900 Switch ASIC [Tomahawk5]
+	f902  BCM78902 Switch ASIC [Tomahawk5T]
+	f903  BCM78903 Switch ASIC [Tomahawk5]
+	f905  BCM78905 Switch ASIC [Tomahawk5+]
+	f910  BCM78910 Switch ASIC [Tomahawk6]
+	f914  BCM78914 Switch ASIC [Tomahawk6]
+	f917  BCM78917 Switch ASIC [Tomahawk6]
+14e5  Pixelfusion Ltd
+14e6  SHINING Technology Inc
+14e7  3CX
+14e8  RAYCER Inc
+14e9  GARNETS System CO Ltd
+14ea  Planex Communications, Inc
+	ab06  FNW-3603-TX CardBus Fast Ethernet
+	ab07  RTL81xx RealTek Ethernet
+	ab08  FNW-3602-TX CardBus Fast Ethernet
+14eb  SEIKO EPSON Corp
+
+14ec  Agilent Technologies
+	0000  Aciris Digitizer (malformed ID)
+14ed  DATAKINETICS Ltd
+14ee  MASPRO KENKOH Corp
+14ef  CARRY Computer ENG. CO Ltd
+14f0  CANON RESEACH CENTRE FRANCE
+14f1  Conexant Systems, Inc.
+	1002  HCF 56k Modem
+	1003  HCF 56k Modem
+	1004  HCF 56k Modem
+	1005  HCF 56k Modem
+	1006  HCF 56k Modem
+	1022  HCF 56k Modem
+	1023  HCF 56k Modem
+	1024  HCF 56k Modem
+	1025  HCF 56k Modem
+	1026  HCF 56k Modem
+	1032  HCF 56k Modem
+	1033  HCF 56k Data/Fax Modem
+		1033 8077  NEC
+		122d 4027  Dell Zeus - MDP3880-W(B) Data Fax Modem
+		122d 4030  Dell Mercury - MDP3880-U(B) Data Fax Modem
+		122d 4034  Dell Thor - MDP3880-W(U) Data Fax Modem
+		13e0 020d  Dell Copper
+		13e0 020e  Dell Silver
+		13e0 0261  IBM
+		13e0 0290  Compaq Goldwing
+		13e0 02a0  IBM
+		13e0 02b0  IBM
+		13e0 02c0  Compaq Scooter
+		13e0 02d0  IBM
+		144f 1500  IBM P85-DF (1)
+		144f 1501  IBM P85-DF (2)
+		144f 150a  IBM P85-DF (3)
+		144f 150b  IBM P85-DF Low Profile (1)
+		144f 1510  IBM P85-DF Low Profile (2)
+	1034  HCF 56k Data/Fax/Voice Modem
+	1035  HCF 56k Data/Fax/Voice/Spkp (w/Handset) Modem
+		10cf 1098  Fujitsu P85-DFSV
+	1036  HCF 56k Data/Fax/Voice/Spkp Modem
+		104d 8067  HCF 56k Modem
+		122d 4029  MDP3880SP-W
+		122d 4031  MDP3880SP-U
+		13e0 0209  Dell Titanium
+		13e0 020a  Dell Graphite
+		13e0 0260  Gateway Red Owl
+		13e0 0270  Gateway White Horse
+	1052  HCF 56k Data/Fax Modem (Worldwide)
+	1053  HCF 56k Data/Fax Modem (Worldwide)
+	1054  HCF 56k Data/Fax/Voice Modem (Worldwide)
+	1055  HCF 56k Data/Fax/Voice/Spkp (w/Handset) Modem (Worldwide)
+	1056  HCF 56k Data/Fax/Voice/Spkp Modem (Worldwide)
+		122d 4035  MDP3900V-W
+	1057  HCF 56k Data/Fax/Voice/Spkp Modem (Worldwide)
+	1059  HCF 56k Data/Fax/Voice Modem (Worldwide)
+	1063  HCF 56k Data/Fax Modem
+	1064  HCF 56k Data/Fax/Voice Modem
+	1065  HCF 56k Data/Fax/Voice/Spkp (w/Handset) Modem
+	1066  HCF 56k Data/Fax/Voice/Spkp Modem
+		122d 4033  Dell Athena - MDP3900V-U
+	1085  HCF V90 56k Data/Fax/Voice/Spkp PCI Modem
+	10b6  CX06834-11 HCF V.92 56k Data/Fax/Voice/Spkp Modem
+	1433  HCF 56k Data/Fax Modem
+	1434  HCF 56k Data/Fax/Voice Modem
+	1435  HCF 56k Data/Fax/Voice/Spkp (w/Handset) Modem
+	1436  HCF 56k Data/Fax Modem
+	1453  HCF 56k Data/Fax Modem
+		13e0 0240  IBM
+		13e0 0250  IBM
+		144f 1502  IBM P95-DF (1)
+		144f 1503  IBM P95-DF (2)
+	1454  HCF 56k Data/Fax/Voice Modem
+	1455  HCF 56k Data/Fax/Voice/Spkp (w/Handset) Modem
+	1456  HCF 56k Data/Fax/Voice/Spkp Modem
+		122d 4035  Dell Europa - MDP3900V-W
+		122d 4302  Dell MP3930V-W(C) MiniPCI
+	1610  ADSL AccessRunner PCI Arbitration Device
+	1611  AccessRunner PCI ADSL Interface Device
+	1620  AccessRunner V2 PCI ADSL Arbitration Device
+	1621  AccessRunner V2 PCI ADSL Interface Device
+	1622  AccessRunner V2 PCI ADSL Yukon WAN Adapter
+	1803  HCF 56k Modem
+		0e11 0023  623-LAN Grizzly
+		0e11 0043  623-LAN Yogi
+	1811  MiniPCI Network Adapter
+	1815  HCF 56k Modem
+		0e11 0022  Grizzly
+		0e11 0042  Yogi
+
+	1830  CX861xx Integrated Host Bridge
+	1f86  DBH CX11880 Codec
+	1f87  SMIC CX11880 Codec
+	2003  HSF 56k Data/Fax Modem
+	2004  HSF 56k Data/Fax/Voice Modem
+	2005  HSF 56k Data/Fax/Voice/Spkp (w/Handset) Modem
+	2006  HSF 56k Data/Fax/Voice/Spkp Modem
+	2013  HSF 56k Data/Fax Modem
+		0e11 b195  Bear
+		0e11 b196  Seminole 1
+		0e11 b1be  Seminole 2
+		1025 8013  Acer
+		1033 809d  NEC
+		1033 80bc  NEC
+		155d 6793  HP
+		155d 8850  E Machines
+	2014  HSF 56k Data/Fax/Voice Modem
+	2015  HSF 56k Data/Fax/Voice/Spkp (w/Handset) Modem
+	2016  HSF 56k Data/Fax/Voice/Spkp Modem
+	2043  HSF 56k Data/Fax Modem (WorldW SmartDAA)
+	2044  HSF 56k Data/Fax/Voice Modem (WorldW SmartDAA)
+	2045  HSF 56k Data/Fax/Voice/Spkp (w/Handset) Modem (WorldW SmartDAA)
+		14f1 2045  Generic SoftK56
+	2046  HSF 56k Data/Fax/Voice/Spkp Modem (WorldW SmartDAA)
+	2063  HSF 56k Data/Fax Modem (SmartDAA)
+	2064  HSF 56k Data/Fax/Voice Modem (SmartDAA)
+	2065  HSF 56k Data/Fax/Voice/Spkp (w/Handset) Modem (SmartDAA)
+	2066  HSF 56k Data/Fax/Voice/Spkp Modem (SmartDAA)
+	2093  HSF 56k Modem
+		155d 2f07  Legend
+	2143  HSF 56k Data/Fax/Cell Modem (Mob WorldW SmartDAA)
+	2144  HSF 56k Data/Fax/Voice/Cell Modem (Mob WorldW SmartDAA)
+	2145  HSF 56k Data/Fax/Voice/Spkp (w/HS)/Cell Modem (Mob WorldW SmartDAA)
+	2146  HSF 56k Data/Fax/Voice/Spkp/Cell Modem (Mob WorldW SmartDAA)
+	2163  HSF 56k Data/Fax/Cell Modem (Mob SmartDAA)
+	2164  HSF 56k Data/Fax/Voice/Cell Modem (Mob SmartDAA)
+	2165  HSF 56k Data/Fax/Voice/Spkp (w/HS)/Cell Modem (Mob SmartDAA)
+	2166  HSF 56k Data/Fax/Voice/Spkp/Cell Modem (Mob SmartDAA)
+	2343  HSF 56k Data/Fax CardBus Modem (Mob WorldW SmartDAA)
+	2344  HSF 56k Data/Fax/Voice CardBus Modem (Mob WorldW SmartDAA)
+	2345  HSF 56k Data/Fax/Voice/Spkp (w/HS) CardBus Modem (Mob WorldW SmartDAA)
+	2346  HSF 56k Data/Fax/Voice/Spkp CardBus Modem (Mob WorldW SmartDAA)
+	2363  HSF 56k Data/Fax CardBus Modem (Mob SmartDAA)
+	2364  HSF 56k Data/Fax/Voice CardBus Modem (Mob SmartDAA)
+	2365  HSF 56k Data/Fax/Voice/Spkp (w/HS) CardBus Modem (Mob SmartDAA)
+	2366  HSF 56k Data/Fax/Voice/Spkp CardBus Modem (Mob SmartDAA)
+	2443  HSF 56k Data/Fax Modem (Mob WorldW SmartDAA)
+		104d 8075  Modem
+		104d 8083  Modem
+		104d 8097  Modem
+	2444  HSF 56k Data/Fax/Voice Modem (Mob WorldW SmartDAA)
+	2445  HSF 56k Data/Fax/Voice/Spkp (w/HS) Modem (Mob WorldW SmartDAA)
+	2446  HSF 56k Data/Fax/Voice/Spkp Modem (Mob WorldW SmartDAA)
+	2463  HSF 56k Data/Fax Modem (Mob SmartDAA)
+	2464  HSF 56k Data/Fax/Voice Modem (Mob SmartDAA)
+	2465  HSF 56k Data/Fax/Voice/Spkp (w/HS) Modem (Mob SmartDAA)
+	2466  HSF 56k Data/Fax/Voice/Spkp Modem (Mob SmartDAA)
+	2702  HSFi modem RD01-D270
+		1028 8d88  SmartHSFi V92 56K PCI Modem
+	2f00  HSF 56k HSFi Modem
+		13e0 8d84  IBM HSFi V.90
+		13e0 8d85  Compaq Stinger
+		14f1 2004  Dynalink 56PMi
+	2f02  HSF 56k HSFi Data/Fax
+	2f11  HSF 56k HSFi Modem
+	2f20  HSF 56k Data/Fax Modem
+		14f1 200c  Soft Data Fax Modem with SmartCP
+		14f1 200f  Dimension 3000
+	2f30  SoftV92 SpeakerPhone SoftRing Modem with SmartSP
+		14f1 2014  Devolo MikroLink 56K Modem PCI
+	2f50  Conexant SoftK56 Data/Fax Modem
+	510f  Conexant CX 20751/20752
+	5b7a  CX23418 Single-Chip MPEG-2 Encoder with Integrated Analog Video/Broadcast Audio Decoder
+		0070 7444  WinTV HVR-1600
+		107d 6f34  WinFast DVR3100 H
+		5854 3343  GoTView PCI DVD3 Hybrid
+	8200  CX25850
+	8234  RS8234 ATM SAR Controller [ServiceSAR Plus]
+	8800  CX23880/1/2/3 PCI Video and Audio Decoder
+		0070 2801  Hauppauge WinTV 28xxx (Roslyn) models
+		0070 3400  WinTV 34604
+		0070 3401  Hauppauge WinTV 34xxx models
+		0070 6902  WinTV HVR-4000-HD
+		0070 7801  WinTV HVR-1800 MCE
+		0070 9001  Nova-T DVB-T
+		0070 9002  Nova-T DVB-T Model 909
+		0070 9200  Nova-SE2 DVB-S
+		0070 9202  Nova-S-Plus DVB-S
+		0070 9402  WinTV-HVR1100 DVB-T/Hybrid
+		0070 9600  WinTV 88x Video
+		0070 9802  WinTV-HVR1100 DVB-T/Hybrid (Low Profile)
+		1002 00f8  ATI TV Wonder Pro
+		1002 00f9  ATI TV Wonder
+		1002 a101  HDTV Wonder
+		1043 4823  PVR-416
+		107d 6611  Winfast TV 2000XP Expert
+		107d 6613  Leadtek Winfast 2000XP Expert
+		107d 6620  Leadtek Winfast DV2000
+		107d 663c  Leadtek PVR 2000
+		107d 665f  WinFast DTV1000-T
+		10fc d003  IODATA GV-VCP3/PCI
+		10fc d035  IODATA GV/BCTV7E
+		1421 0334  Instant TV DVB-T PCI
+		1461 000a  AVerTV 303 (M126)
+		1461 000b  AverTV Studio 303 (M126)
+		1461 8011  UltraTV Media Center PCI 550
+		1462 8606  MSI TV-@nywhere Master
+		14c7 0107  GDI Black Gold
+		14f1 0187  Conexant DVB-T reference design
+		14f1 0342  Digital-Logic MICROSPACE Entertainment Center (MEC)
+		153b 1166  Cinergy 1400 DVB-T
+		1540 2580  Provideo PV259
+		1554 4811  PixelView
+		1554 4813  Club 3D  ZAP1000 MCE Edition
+		17de 08a1  KWorld/VStream XPert DVB-T with cx22702
+		17de 08a6  KWorld/VStream XPert DVB-T
+		17de 08b2  KWorld DVB-S 100
+		17de a8a6  digitalnow DNTV Live! DVB-T
+		1805 0111  PICOLO Jet-X Video
+		1805 0112  PICOLO Jet-X Video
+		1805 0113  PICOLO Jet-X Video
+		1805 0114  PICOLO Jet-X Video
+		1822 0025  digitalnow DNTV Live! DVB-T Pro
+		185b e000  VideoMate X500
+		18ac d500  FusionHDTV 5 Gold
+		18ac d810  FusionHDTV 3 Gold-Q
+		18ac d820  FusionHDTV 3 Gold-T
+		18ac db00  FusionHDTV DVB-T1
+		18ac db11  FusionHDTV DVB-T Plus
+		18ac db50  FusionHDTV DVB-T Dual Digital
+		5654 2388  GoTView PCI Hybrid TV Tuner Card
+		7063 3000  pcHDTV HD3000 HDTV
+		7063 5500  pcHDTV HD-5500
+	8801  CX23880/1/2/3 PCI Video and Audio Decoder [Audio Port]
+		0070 2801  Hauppauge WinTV 28xxx (Roslyn) models
+		185b e000  VideoMate X500
+		5654 2388  GoTView PCI Hybrid Audio AVStream Device
+		7063 5500  pcHDTV HD-5500
+	8802  CX23880/1/2/3 PCI Video and Audio Decoder [MPEG Port]
+		0070 2801  Hauppauge WinTV 28xxx (Roslyn) models
+		0070 6902  WinTV HVR-4000-HD
+		0070 9002  Nova-T DVB-T Model 909
+		0070 9402  WinTV-HVR1100 DVB-T/Hybrid
+		0070 9600  WinTV 88x MPEG Encoder
+		1043 4823  PVR-416
+		107d 663c  Leadtek PVR 2000
+		107d 665f  WinFast DTV1000-T
+		14f1 0187  Conexant DVB-T reference design
+		17de 08a1  XPert DVB-T PCI BDA DVBT 23880 Transport Stream Capture
+		17de 08a6  KWorld/VStream XPert DVB-T
+		1805 0111  PICOLO Jet-X Jpeg
+		1805 0112  PICOLO Jet-X Jpeg
+		1805 0113  PICOLO Jet-X Jpeg
+		1805 0114  PICOLO Jet-X Jpeg
+		18ac d500  DViCO FusionHDTV5 Gold
+		18ac d810  DViCO FusionHDTV3 Gold-Q
+		18ac d820  DViCO FusionHDTV3 Gold-T
+		18ac db00  DVICO FusionHDTV DVB-T1
+		18ac db10  DVICO FusionHDTV DVB-T Plus
+		5654 2388  GoTView PCI Hybrid TS Capture Device
+		7063 3000  pcHDTV HD3000 HDTV
+		7063 5500  pcHDTV HD-5500
+	8804  CX23880/1/2/3 PCI Video and Audio Decoder [IR Port]
+		0070 6902  WinTV HVR-4000-HD
+		0070 9002  Nova-T DVB-T Model 909
+		0070 9402  WinTV-HVR1100 DVB-T/Hybrid
+		1805 0111  PICOLO Jet-X Control
+		1805 0112  PICOLO Jet-X Control
+		1805 0113  PICOLO Jet-X Control
+		1805 0114  PICOLO Jet-X Control
+		7063 5500  pcHDTV HD-5500
+	8811  CX23880/1/2/3 PCI Video and Audio Decoder [Audio Port]
+		0070 3400  WinTV 34604
+		0070 3401  Hauppauge WinTV 34xxx models
+		0070 6902  WinTV HVR-4000-HD
+		0070 9402  WinTV-HVR1100 DVB-T/Hybrid
+		0070 9600  WinTV 88x Audio
+		1462 8606  MSI TV-@nywhere Master
+		18ac d500  DViCO FusionHDTV5 Gold
+		18ac d810  DViCO FusionHDTV3 Gold-Q
+		18ac d820  DViCO FusionHDTV3 Gold-T
+		18ac db00  DVICO FusionHDTV DVB-T1
+		5654 2388  GoTView PCI Hybrid Audio Capture Device
+	8852  CX23885 PCI Video and Audio Decoder
+		0070 8010  WinTV HVR-1400 ExpressCard
+		0070 f038  WinTV HVR-5525
+		107d 6f22  WinFast PxTV1200
+		12ab d585  PE988J Hybrid ATSC/QAM PCI-E AVS Video Capture (SoftEncoder)
+		13c2 3013  TT-budget CT2-4500 CI
+		1461 c039  AVerTV Hybrid Express (A577)
+		153b 117e  Cinergy T PCIe Dual
+		18ac db78  FusionHDTV DVB-T Dual Express
+		4254 0950  S950
+		4254 0952  S952
+		4254 0982  T982
+		4254 9580  T9580
+		4254 980c  T980C
+	8880  CX23887/8 PCIe Broadcast Audio and Video Decoder with 3D Comb
+		0070 2259  WinTV HVR-1250
+		0070 6a18  WinTV-quadHD
+		0070 c108  WinTV-HVR-4400-HD model 1278
+		1461 3100  CE310B SD PCIe Video Capture Card
+		5654 2389  GoTView X5 DVD Hybrid PCI-E
+		5654 2390  GoTView X5 3D HYBRID PCI-E
+14f2  MOBILITY Electronics
+	0120  EV1000 bridge
+	0121  EV1000 Parallel port
+	0122  EV1000 Serial port
+	0123  EV1000 Keyboard controller
+	0124  EV1000 Mouse controller
+14f3  BroadLogic
+	2030  2030 DVB-S Satellite Receiver
+	2035  2035 DVB-S Satellite Receiver
+	2050  2050 DVB-T Terrestrial (Cable) Receiver
+	2060  2060 ATSC Terrestrial (Cable) Receiver
+14f4  TOKYO Electronic Industry CO Ltd
+14f5  SOPAC Ltd
+14f6  COYOTE Technologies LLC
+14f7  WOLF Technology Inc
+14f8  AUDIOCODES Inc
+	2077  TP-240 dual span E1 VoIP PCI card
+14f9  AG COMMUNICATIONS
+14fa  WANDEL & GOLTERMANN
+14fb  TRANSAS MARINE (UK) Ltd
+14fc  Quadrics Ltd
+	0000  QsNet Elan3 Network Adapter
+	0001  QsNetII Elan4 Network Adapter
+	0002  QsNetIII Elan5 Network Adapter
+14fd  JAPAN Computer Industry Inc
+14fe  ARCHTEK TELECOM Corp
+14ff  TWINHEAD INTERNATIONAL Corp
+1500  DELTA Electronics, Inc
+	1360  RTL81xx RealTek Ethernet
+1501  BANKSOFT CANADA Ltd
+1502  MITSUBISHI ELECTRIC LOGISTICS SUPPORT Co Ltd
+1503  KAWASAKI LSI USA Inc
+1504  KAISER Electronics
+1505  ITA INGENIEURBURO FUR TESTAUFGABEN GmbH
+1506  CHAMELEON Systems Inc
+
+1507  Motorola ?? / HTEC
+	0001  MPC105 [Eagle]
+	0002  MPC106 [Grackle]
+	0003  MPC8240 [Kahlua]
+	0100  MC145575 [HFC-PCI]
+	0431  KTI829c 100VG
+	4801  Raven
+	4802  Falcon
+	4803  Hawk
+	4806  CPX8216
+1508  HONDA CONNECTORS/MHOTRONICS Inc
+1509  FIRST INTERNATIONAL Computer Inc
+150a  FORVUS RESEARCH Inc
+150b  YAMASHITA Systems Corp
+150c  KYOPAL CO Ltd
+150d  WARPSPPED Inc
+150e  C-PORT Corp
+150f  INTEC GmbH
+1510  BEHAVIOR TECH Computer Corp
+1511  CENTILLIUM Technology Corp
+1512  ROSUN Technologies Inc
+1513  Raychem
+1514  TFL LAN Inc
+1515  Advent design
+1516  MYSON Technology Inc
+	0800  MTD-8xx 100/10M Ethernet PCI Adapter
+	0803  SURECOM EP-320X-S 100/10M Ethernet PCI Adapter
+		1320 10bd  SURECOM EP-320X-S 100/10M Ethernet PCI Adapter
+	0891  MTD-8xx 100/10M Ethernet PCI Adapter
+1517  ECHOTEK Corp
+
+1518  Kontron
+1519  TELEFON AKTIEBOLAGET LM Ericsson
+151a  Globetek
+	1002  PCI-1002
+	1004  PCI-1004
+	1008  PCI-1008
+151b  COMBOX Ltd
+151c  DIGITAL AUDIO LABS Inc
+	0003  Prodif T 2496
+	4000  Prodif 88
+151d  Fujitsu Computer Products Of America
+151e  MATRIX Corp
+151f  TOPIC SEMICONDUCTOR Corp
+	0000  TP560 Data/Fax/Voice 56k modem
+1520  CHAPLET System Inc
+1521  BELL Corp
+1522  MainPine Ltd
+	0100  PCI <-> IOBus Bridge
+		1522 0200  RockForceDUO 2 Port V.92/V.44 Data/Fax/Voice Modem
+		1522 0300  RockForceQUATRO 4 Port V.92/V.44 Data/Fax/Voice Modem
+		1522 0400  RockForceDUO+ 2 Port V.92/V.44 Data/Fax/Voice Modem
+		1522 0500  RockForceQUATRO+ 4 Port V.92/V.44 Data/Fax/Voice Modem
+		1522 0600  RockForce+ 2 Port V.90 Data/Fax/Voice Modem
+		1522 0700  RockForce+ 4 Port V.90 Data/Fax/Voice Modem
+		1522 0800  RockForceOCTO+ 8 Port V.92/V.44 Data/Fax/Voice Modem
+		1522 0c00  RockForceDUO+ 2 Port V.92/V.44 Data, V.34 Super-G3 Fax, Voice Modem
+		1522 0d00  RockForceQUATRO+ 4 Port V.92/V.44 Data, V.34 Super-G3 Fax, Voice Modem
+		1522 1d00  RockForceOCTO+ 8 Port V.92/V.44 Data, V.34 Super-G3 Fax, Voice Modem
+		1522 2000  RockForceD1 1 Port V.90 Data Modem
+		1522 2100  RockForceF1 1 Port V.34 Super-G3 Fax Modem
+		1522 2200  RockForceD2 2 Port V.90 Data Modem
+		1522 2300  RockForceF2 2 Port V.34 Super-G3 Fax Modem
+		1522 2400  RockForceD4 4 Port V.90 Data Modem
+		1522 2500  RockForceF4 4 Port V.34 Super-G3 Fax Modem
+		1522 2600  RockForceD8 8 Port V.90 Data Modem
+		1522 2700  RockForceF8 8 Port V.34 Super-G3 Fax Modem
+		1522 3000  IQ Express D1 - 1 Port V.92 Data Modem
+		1522 3100  IQ Express F1 - 1 Port V.34 Super-G3 Fax Modem
+		1522 3200  IQ Express D2 - 2 Port V.92 Data Modem
+		1522 3300  IQ Express F2 - 2 Port V.34 Super-G3 Fax Modem
+		1522 3400  IQ Express D4 - 4 Port V.92 Data Modem
+		1522 3500  IQ Express F4 - 4 Port V.34 Super-G3 Fax Modem
+		1522 3c00  IQ Express D8 - 8 Port V.92 Data Modem
+		1522 3d00  IQ Express F8 - 8 Port V.34 Super-G3 Fax Modem
+	4000  PCI Express UART
+		1522 4001  IQ Express 1-port V.34 Super-G3 Fax
+		1522 4002  IQ Express 2-port V.34 Super-G3 Fax
+		1522 4004  IQ Express 4-port V.34 Super-G3 Fax
+		1522 4008  IQ Express 8-port V.34 Super-G3 Fax
+		1522 4100  IQ Express SideBand
+1523  MUSIC Semiconductors
+1524  ENE Technology Inc
+	0510  CB710 Memory Card Reader Controller
+		103c 006a  NX9500
+	0520  FLASH memory: ENE Technology Inc:
+	0530  ENE PCI Memory Stick Card Reader Controller
+	0550  ENE PCI Secure Digital Card Reader Controller
+	0551  SD/MMC Card Reader Controller
+	0610  PCI Smart Card Reader Controller
+	0720  Memory Stick Card Reader Controller
+	0730  ENE PCI Memory Stick Card Reader Controller
+	0750  ENE PCI SmartMedia / xD Card Reader Controller
+	0751  ENE PCI Secure Digital / MMC Card Reader Controller
+	1211  CB1211 Cardbus Controller
+	1225  CB1225 Cardbus Controller
+	1410  CB1410 Cardbus Controller
+		1025 003c  CL50 motherboard
+		1025 005a  TravelMate 290
+		103c 30d5  530 Laptop
+	1411  CB-710/2/4 Cardbus Controller
+		103c 006a  NX9500
+	1412  CB-712/4 Cardbus Controller
+	1420  CB1420 Cardbus Controller
+	1421  CB-720/2/4 Cardbus Controller
+	1422  CB-722/4 Cardbus Controller
+1525  IMPACT Technologies
+1526  ISS, Inc
+1527  SOLECTRON
+1528  ACKSYS
+
+1529  ON Semiconductor
+152a  QUICKTURN DESIGN Systems
+152b  FLYTECH Technology CO Ltd
+152c  MACRAIGOR Systems LLC
+152d  QUANTA Computer Inc
+152e  MELEC Inc
+152f  PHILIPS - CRYPTO
+1530  ACQIS Technology Inc
+1531  CHRYON Corp
+1532  ECHELON Corp
+	0020  LonWorks PCLTA-20 PCI LonTalk Adapter
+1533  BALTIMORE
+1534  ROAD Corp
+1535  EVERGREEN Technologies Inc
+1536  ACTIS Computer
+1537  DATALEX COMMUNCATIONS
+1538  ARALION Inc
+	0303  ARS106S Ultra ATA 133/100/66 Host Controller
+1539  ATELIER INFORMATIQUES et ELECTRONIQUE ETUDES S.A.
+153a  ONO SOKKI
+153b  TERRATEC Electronic GmbH
+153c  ANTAL Electronic
+153d  FILANET Corp
+153e  TECHWELL Inc
+153f  MIPS Technologies, Inc.
+	0001  SOC-it 101 System Controller
+1540  PROVIDEO MULTIMEDIA Co Ltd
+1541  MACHONE Communications
+
+1542  Concurrent Real-Time
+	9260  RCIM-II Real-Time Clock & Interrupt Module
+	9271  RCIM-III Real-Time Clock & Interrupt Module (PCIe)
+	9272  Pulse Width Modulator Card
+	9273  RCIM-IV Real-Time Clock & Interrupt Module (PCIe)
+	9277  5 Volt Delta Sigma Converter Card
+	9278  10 Volt Delta Sigma Converter Card
+	9287  Analog Output Card
+	9290  FPGA Card
+	9300  Universal Exhaust Gas Oxygen Sensor Simulator
+	9310  Digital Programmable Resistor
+	9320  Arria 10 FPGA Card
+	9330  Cyclone V FPGA Card
+	9350  Analog Input Card
+1543  SILICON Laboratories
+	3052  Intel 537 [Winmodem]
+	4c22  Si3036 MC'97 DAA
+1544  DCM DATA Systems
+1545  VISIONTEK
+1546  IOI Technology Corp
+1547  MITUTOYO Corp
+1548  JET PROPULSION Laboratory
+1549  INTERCONNECT Systems Solutions
+154a  MAX Technologies Inc
+154b  COMPUTEX Co Ltd
+154c  VISUAL Technology Inc
+154d  PAN INTERNATIONAL Industrial Corp
+154e  SERVOTEST Ltd
+154f  STRATABEAM Technology
+1550  OPEN NETWORK Co Ltd
+1551  SMART Electronic DEVELOPMENT GmBH
+1552  RACAL AIRTECH Ltd
+1553  CHICONY Electronics Co Ltd
+1554  PROLINK Microsystems Corp
+1555  GESYTEC GmBH
+1556  PLDA
+	1100  PCI Express Core Reference Design
+	110f  PCI Express Core Reference Design Virtual Function
+	1110  XpressRich Reference Design
+	1111  XpressRich-AXI Ref Design
+	1112  QuickPCIe
+	1113  XpressSwitch
+	1114  Inspector
+	1115  XpressLINK Ref Design
+	1116  XpressLINK-SOC Ref Design
+	be00  PCI Express Bridge
+1557  MEDIASTAR Co Ltd
+1558  CLEVO/KAPOK Computer
+	9602  RS780/RS880 PCI to PCI bridge (int gfx)
+1559  SI LOGIC Ltd
+155a  INNOMEDIA Inc
+155b  PROTAC INTERNATIONAL Corp
+155c  Cemax-Icon Inc
+155d  Mac System Co Ltd
+155e  LP Elektronik GmbH
+155f  Perle Systems Ltd
+1560  Terayon Communications Systems
+1561  Viewgraphics Inc
+1562  Symbol Technologies
+1563  A-Trend Technology Co Ltd
+1564  Yamakatsu Electronics Industry Co Ltd
+1565  Biostar Microtech Int'l Corp
+1566  Ardent Technologies Inc
+1567  Jungsoft
+1568  DDK Electronics Inc
+1569  Palit Microsystems Inc.
+156a  Avtec Systems
+156b  2wire Inc
+156c  Vidac Electronics GmbH
+156d  Alpha-Top Corp
+156e  Alfa Inc
+156f  M-Systems Flash Disk Pioneers Ltd
+1570  Teledyne Lecroy
+1571  Contemporary Controls
+	a001  CCSI PCI20-485 ARCnet
+	a002  CCSI PCI20-485D ARCnet
+	a003  CCSI PCI20-485X ARCnet
+	a004  CCSI PCI20-CXB ARCnet
+	a005  CCSI PCI20-CXS ARCnet
+	a006  CCSI PCI20-FOG-SMA ARCnet
+	a007  CCSI PCI20-FOG-ST ARCnet
+	a008  CCSI PCI20-TB5 ARCnet
+	a009  CCSI PCI20-5-485 5Mbit ARCnet
+	a00a  CCSI PCI20-5-485D 5Mbit ARCnet
+	a00b  CCSI PCI20-5-485X 5Mbit ARCnet
+	a00c  CCSI PCI20-5-FOG-ST 5Mbit ARCnet
+	a00d  CCSI PCI20-5-FOG-SMA 5Mbit ARCnet
+	a201  CCSI PCI22-485 10Mbit ARCnet
+	a202  CCSI PCI22-485D 10Mbit ARCnet
+	a203  CCSI PCI22-485X 10Mbit ARCnet
+	a204  CCSI PCI22-CHB 10Mbit ARCnet
+	a205  CCSI PCI22-FOG_ST 10Mbit ARCnet
+	a206  CCSI PCI22-THB 10Mbit ARCnet
+1572  Otis Elevator Company
+1573  Lattice - Vantis
+1574  Fairchild Semiconductor
+1575  Voltaire Advanced Data Security Ltd
+1576  Viewcast COM
+1578  HITT
+	4d34  VPMK4 [Video Processor Mk IV]
+	5615  VPMK3 [Video Processor Mk III]
+1579  Dual Technology Corp
+157a  Japan Elecronics Ind Inc
+157b  Star Multimedia Corp
+157c  Eurosoft (UK)
+	8001  Fix2000 PCI Y2K Compliance Card
+157d  Gemflex Networks
+157e  Transition Networks
+157f  PX Instruments Technology Ltd
+1580  Primex Aerospace Co
+1581  SEH Computertechnik GmbH
+1582  Cytec Corp
+1583  Inet Technologies Inc
+1584  Uniwill Computer Corp
+1585  Logitron
+1586  Lancast Inc
+1587  Konica Corp
+1588  Solidum Systems Corp
+1589  Atlantek Microsystems Pty Ltd
+	0008  Leutron Vision PicPortExpress CL
+	0009  Leutron Vision PicPortExpress CL Stereo
+158a  Digalog Systems Inc
+158b  Allied Data Technologies
+158c  Hitachi Semiconductor & Devices Sales Co Ltd
+158d  Point Multimedia Systems
+158e  Lara Technology Inc
+158f  Ditect Coop
+
+1590  Hewlett Packard Enterprise
+	0001  Eagle Cluster Manager
+	0002  Osprey Cluster Manager
+	0003  Harrier Cluster Manager
+	0371  Cassini 2 [Slingshot 400Gb]
+	0372  Cassini 2 [Slingshot 400Gb] SR-IOV VF
+	a01d  FC044X Fibre Channel HBA
+1591  ARN
+1592  Syba Tech Ltd
+	0781  Multi-IO Card
+	0782  Parallel Port Card 2xEPP
+	0783  Multi-IO Card
+	0785  Multi-IO Card
+	0786  Multi-IO Card
+	0787  Multi-IO Card
+	0788  Multi-IO Card
+	078a  Multi-IO Card
+1593  Bops Inc
+1594  Netgame Ltd
+1595  Diva Systems Corp
+1596  Folsom Research Inc
+1597  Memec Design Services
+1598  Granite Microsystems
+1599  Delta Electronics Inc
+159a  General Instrument
+159b  Faraday Technology Corp
+	4321  StorLink SL3516 (Gemini) Host Bridge
+159c  Stratus Computer Systems
+159d  Ningbo Harrison Electronics Co Ltd
+159e  A-Max Technology Co Ltd
+159f  Galea Network Security
+15a0  Compumaster SRL
+15a1  Geocast Network Systems
+15a2  Catalyst Enterprises Inc
+	0001  TA700 PCI Bus Analyzer/Exerciser
+15a3  Italtel
+15a4  X-Net OY
+15a5  Toyota Macs Inc
+15a6  Sunlight Ultrasound Technologies Ltd
+15a7  SSE Telecom Inc
+15a8  Shanghai Communications Technologies Center
+15aa  Moreton Bay
+15ab  Bluesteel Networks Inc
+15ac  North Atlantic Instruments
+	6893  3U OpenVPX Multi-function I/O Board [Model 68C3]
+15ad  VMware
+	0405  SVGA II Adapter
+	0406  SVGA II Adapter (Fusion)
+	0710  SVGA Adapter
+	0720  VMXNET Ethernet Controller
+	0740  Virtual Machine Communication Interface
+	0770  USB2 EHCI Controller
+	0774  USB1.1 UHCI Controller
+	0778  USB3 xHCI 0.96 Controller
+	0779  USB3 xHCI 1.0 Controller
+	0790  PCI bridge
+	07a0  PCI Express Root Port
+	07b0  VMXNET3 Ethernet Controller
+	07c0  PVSCSI SCSI Controller
+	07e0  SATA AHCI controller
+	07f0  NVMe SSD Controller
+	0801  Virtual Machine Interface
+		15ad 0800  Hypervisor ROM Interface
+	0820  Paravirtual RDMA controller
+	1977  HD Audio Controller
+15ae  Amersham Pharmacia Biotech
+15b0  Zoltrix International Ltd
+15b1  Source Technology Inc
+15b2  Mosaid Technologies Inc
+
+15b3  Mellanox Technologies
+	0191  MT25408 [ConnectX IB Flash Recovery]
+	01f6  MT27500 Family [ConnectX-3 Flash Recovery]
+	01f8  MT27520 Family [ConnectX-3 Pro Flash Recovery]
+	01ff  MT27600 Family [Connect-IB Flash Recovery]
+	0209  MT27700 Family [ConnectX-4 Flash Recovery]
+	020b  MT27710 Family [ConnectX-4 Lx Flash Recovery]
+	020d  MT28800 Family [ConnectX-5 Flash Recovery]
+	020f  MT28908A0 Family [ConnectX-6 Flash Recovery]
+	0210  MT28908A0 Family [ConnectX-6 Secure Flash Recovery]
+	0211  MT416842 Family [BlueField SoC Flash Recovery]
+	0212  MT2892 Family [ConnectX-6 Dx Flash Recovery]
+	0213  MT2892 Family [ConnectX-6 Dx Secure Flash Recovery]
+	0214  MT42822 Family [BlueField-2 SoC Flash Recovery]
+	0215  MT42822 Family [BlueField-2 Secure Flash Recovery]
+	0216  MT2894 Family [ConnectX-6 Lx Flash Recovery]
+	0217  MT2894 Family [ConnectX-6 Lx Secure Flash Recovery]
+	0218  MT2910 Family [ConnectX-7 Flash Recovery]
+	0219  MT2910 Family [ConnectX-7 Secure Flash Recovery]
+	021a  MT43162 Family [BlueField-3 Lx SoC Flash Recovery]
+	021b  MT43162 Family [BlueField-3 Lx Secure Flash Recovery]
+	021c  MT43244 Family [BlueField-3 SoC Flash Recovery]
+	021d  MT43244 Family [BlueField-3 Secure Flash Recovery]
+	021e  CX8 Family [ConnectX-8 Flash Recovery]
+	021f  CX8 Family [ConnectX-8 Secure Flash Recovery]
+	0220  BF4 Family Flash Recovery [BlueField-4 SoC Flash Recovery]
+	0221  BF4 Family Secure Flash Recovery [BlueField-4 Secure Flash Recovery]
+	0222  CX8 PCIe Switch Family [ConnectX-8 PCIe Switch Flash Recovery]
+	0223  CX8 PCIe Switch Family [ConnectX-8 PCIe Switch Secure Flash Recovery-RMA]
+	0224  CX9 Family [ConnectX-9 Flash Recovery]
+	0225  CX9 Family [ConnectX-9 Secure Flash Recovery-RMA]
+	0226  CX10 Family [ConnectX-10 Flash Recovery]
+	0227  CX10 Family [ConnectX-10 RMA]
+	0228  CX9 PCIe Switch Family [ConnectX-9 PCIe Switch Flash Recovery]
+	0229  CX9 PCIe Switch Family [ConnectX-9 PCIe Switch Secure Flash Recovery-RMA]
+	022a  CX11 Family [ConnectX-11 Flash Recovery]
+	022b  CX11 Family [ConnectX-11 RMA]
+	024e  MT53100 [Spectrum-2, Flash recovery mode]
+	024f  MT53100 [Spectrum-2, Secure Flash recovery mode]
+	0250  Spectrum-3, Flash recovery mode
+	0251  Spectrum-3, Secure Flash recovery mode
+	0252  Amos chiplet
+	0253  Amos GearBox Manager
+	0254  Spectrum-4, Flash recovery mode
+	0255  Spectrum-4 RMA
+	0256  Abir GearBox
+	0257  Quantum-2 in Flash Recovery Mode
+	0258  Quantum-2 RMA
+	0259  Abir Chiplet
+	025b  Quantum-3 in Flash Recovery Mode
+	025c  Quantum-3 RMA
+	025d  Quantum-3CPO in Flash Recovery Mode
+	025e  Quantum-3CPO RMA
+	0262  MT27710 [ConnectX-4 Lx Programmable] EN
+	0263  MT27710 [ConnectX-4 Lx Programmable Virtual Function] EN
+	0264  Innova-2 Flex Burn image
+	0270  Spectrum-5 in Flash Recovery Mode
+	0271  Spectrum-5 RMA
+	0274  Spectrum-6 in Flash Recovery Mode
+	0275  Spectrum-6 RMA
+	0277  Spectrum-6 Tile
+	0278  NVLink-6 Switch in Flash Recovery Mode
+	0279  NVLink-6 Switch RMA
+	027a  Eros Chiplet
+	027c  NVLink-7 Switch in Flash Recovery Mode
+	027d  NVLink-7 Switch RMA
+	027e  Spectrum-7 Tile
+
+	027f  Spectrum-8 tile
+	0281  NPS-600 Flash Recovery
+	0282  ArcusE Flash recovery
+	0283  ArcusE RMA
+	0284  Sagitta
+	0285  Sagitta RMA
+	0286  LibraE Flash Recovery
+	0287  LibraE RMA
+	0288  Arcus2 Flash Recovery
+	0289  Arcus2 RMA
+	0290  SagittaZ
+	0292  Arcus3 Flash Recovery
+	0293  Arcus3 RMA
+	0294  OPHY2.1 [SagittaZ]
+	0296  OPHY2.6 [Sagitta]
+	0298  OPHY3.0 [Sagitta]
+	029a  OPHY3.1 [Sagitta]
+	029c  OPHY3.5 [Sagitta]
+	02a0  NVLink-8 Switch in Flash Recovery Mode
+	02a1  NVLink-8 Switch RMA
+	02a2  Spectrum-7 in Flash Recovery Mode
+	02a3  Spectrum-7 RMA
+
+	02a6  OrionR Flash Recovery
+	02a7  OrionR RMA
+
+	02a8  Spectrum-8 in Flash Recovery Mode
+
+	02a9  Spectrum-8 RMA
+
+	02aa  OrionC Flash Recovery
+	02ab  OrionC RMA
+	1002  MT25400 Family [ConnectX-2 Virtual Function]
+	1003  MT27500 Family [ConnectX-3]
+		1014 04b5  PCIe3 40GbE RoCE Converged Host Bus Adapter for Power
+		103c 1777  InfiniBand FDR/EN 10/40Gb Dual Port 544FLR-QSFP Adapter (Rev Cx)
+		103c 17c9  Infiniband QDR/Ethernet 10Gb 2-port 544i Adapter
+		103c 18ce  InfiniBand QDR/EN 10Gb Dual Port 544M Adapter
+		103c 18cf  InfiniBand FDR/EN 10/40Gb Dual Port 544M Adapter
+		103c 18d6  InfiniBand FDR/EN 10/40Gb Dual Port 544QSFP Adapter
+		15b3 0025  ConnectX-3 IB QDR Dual Port Mezzanine Card
+		15b3 0026  ConnectX-3 IB FDR Dual Port Mezzanine Card
+		15b3 0028  ConnectX-3 VPI Dual QSFP+ Port QDR Infiniband 40Gb/s or 10Gb Ethernet
+		15b3 0055  ConnectX-3 10 GbE Single Port SFP+ Adapter
+		15b3 0059  ConnectX-3 VPI IB FDR/40 GbE Single Port QSFP+ Mezzanine Card
+		15b3 0064  ConnectX-3 EN 10/40 GbE Single Port QSFP+ Adapter (MCX313A-BCBT)
+		15b3 0065  ConnectX-3 VPI IB FDR/40 GbE Dual Port QSFP+ Adapter
+		15b3 0066  ConnectX-3 IB FDR10 Dual Port Mezzanine Card
+		15b3 0067  ConnectX-3 VPI IB FDR/40 GbE Single Port QSFP+ Adapter
+		15b3 0071  ConnectX-3 VPI IB FDR/40 GbE Dual Port QSFP+ Mezzanine Card
+		15b3 0078  ConnectX-3 10 GbE Dual Port KR Mezzanine Card
+		15b3 0079  ConnectX-3 40 GbE Dual Port QSFP+ Adapter
+		15b3 0080  ConnectX-3 10 GbE Dual Port SFP+ Adapter
+	1004  MT27500/MT27520 Family [ConnectX-3/ConnectX-3 Pro Virtual Function]
+	1005  MT27510 Family
+	1006  MT27511 Family
+	1007  MT27520 Family [ConnectX-3 Pro]
+		1014 04eb  2-Port 10GbE NIC and RoCE SR PCIe3
+		103c 22f3  InfiniBand FDR/Ethernet 10Gb/40Gb 2-port 544+QSFP Adapter
+		103c 22f4  InfiniBand FDR/Ethernet 10Gb/40Gb 2-port 544+FLR-QSFP Adapter
+		103c 801f  Ethernet 10G 2-port 546SFP+ Adapter
+		117c 0090  FastFrame NQ41
+		117c 0091  FastFrame NQ42
+		117c 0092  FastFrame NQ11
+		117c 0093  FastFrame NQ12
+		15b3 0006  Mellanox Technologies ConnectX-3 Pro Stand-up dual-port 40GbE MCX314A-BCCT
+		15b3 000c  ConnectX-3 Pro 10 GbE Dual Port SFP+ Adapter revision A1
+		15b3 0078  ConnectX-3 Pro 10 GbE Dual Port KR Mezzanine Card
+		15b3 0079  ConnectX-3 Pro 40 GbE Dual Port QSFP+ Adapter
+		15b3 0080  ConnectX-3 Pro 10 GbE Dual Port SFP+ Adapter
+		193d 1002  520F-B
+	1009  MT27530 Family
+	100a  MT27531 Family
+	100b  MT27540 Family
+	100c  MT27541 Family
+	100d  MT27550 Family
+	100e  MT27551 Family
+	100f  MT27560 Family
+	1010  MT27561 Family
+	1011  MT27600 [Connect-IB]
+	1012  MT27600 Family [Connect-IB Virtual Function]
+	1013  MT27700 Family [ConnectX-4]
+		1014 04f7  PCIe3 2-port 100 GbE (NIC and RoCE) QSFP28 Adapter for Power
+		117c 00af  FastFrame N351 Single-port 50Gb Ethernet Adapter
+		117c 00b0  FastFrame N352 Dual-port 50Gb Ethernet Adapter
+		15b3 0003  Mellanox Technologies ConnectX-4 Stand-up single-port 40GbE MCX413A-BCAT
+		15b3 0005  Mellanox Technologies ConnectX-4 Stand-up single-port 40GbE MCX415A-BCAT
+		15b3 0006  MCX416A-BCAT, ConnectX-4 EN, 40/56GbE 2P, PCIe3.0 x16
+		15b3 0007  ConnectX-4 EN network interface card, 40/56GbE dual-port QSFP28, PCIe3.0 x16, tall bracket
+		15b3 0008  ConnectX-4 Stand-up dual-port 100GbE MCX416A-CCAT
+		15b3 0033  ConnectX-4 VPI IB EDR/100 GbE Single Port QSFP28 Adapter
+		15b3 0034  ConnectX-4 VPI IB EDR/100 GbE Dual Port QSFP28 Adapter
+		15b3 0050  ConnectX-4 100 GbE Dual Port QSFP28 Adapter
+	1014  MT27700 Family [ConnectX-4 Virtual Function]
+	1015  MT27710 Family [ConnectX-4 Lx]
+		117c 00b4  FastFrame N322 Dual-port 25Gb Ethernet Adapter
+		117c 40b7  ThunderLink TLN3-3252 Dual-port 25Gb Ethernet Adapter
+		117c 40b8  ThunderLink TLN3-3102 Dual-port 10Gb Ethernet Adapter
+		1458 0280  CLN4C44
+		1458 0281  CLN4C44 with NCSI
+		15b3 0001  ConnectX-4 Lx EN network interface card, 25GbE single-port SFP28, PCIe3.0 x8, tall bracket, ROHS R6
+		15b3 0003  Stand-up ConnectX-4 Lx EN, 25GbE dual-port SFP28, PCIe3.0 x8, MCX4121A-ACAT
+		15b3 0004  ConnectX-4 Lx Stand-up dual-port 10GbE MCX4121A-XCAT
+		15b3 0005  Mellanox Technologies ConnectX-4 Lx Stand-up single-port 40GbE MCX4131A-BCAT
+		15b3 0020  MCX4411A-ACQN, ConnectX-4 Lx EN OCP, 1x25Gb
+		15b3 0021  MCX4421A-ACQN ConnectX-4 Lx EN OCP,2x25G
+		15b3 0025  ConnectX-4 Lx 25 GbE Dual Port SFP28 rNDC
+		193d 100a  620F-B
+
+		193d 1023  NIC-ETH540F-LP-2P
+		193d 1031  NIC-ETH640i-Mb-2x25G
+
+		193d 1083  NIC-ETH640F-3S-2P
+
+		193d 1084  NIC-ETH540F-3S-2P
+		1e81 0c10  25GbE dual-port SFP28, PCIe3.0 x8 [3SC10]
+		1f3f 0c10  25GbE dual-port SFP28, PCIe3.0 x8, 3SC10
+	1016  MT27710 Family [ConnectX-4 Lx Virtual Function]
+	1017  MT27800 Family [ConnectX-5]
+		117c 00b1  FastFrame N311 Single-port 10Gb Ethernet Adapter
+		117c 00b2  FastFrame N312 Dual-port 10Gb Ethernet Adapter
+		15b3 0006  ConnectX-5 EN network interface card, 100GbE single-port QSFP28, PCIe3.0 x16, tall bracket; MCX515A-CCAT
+		15b3 0007  Mellanox ConnectX-5 MCX516A-CCAT
+		15b3 0020  ConnectX-5 EN network interface card, 10/25GbE dual-port SFP28, PCIe3.0 x8, tall bracket ; MCX512A-ACAT
+		15b3 0068  ConnectX-5 EN network interface card for OCP2.0, Type 1, with host management, 25GbE dual-port SFP28, PCIe3.0 x8, no bracket Halogen free ; MCX542B-ACAN
+		193d 1051  NIC-IB1040i-Mb-2P
+	1018  MT27800 Family [ConnectX-5 Virtual Function]
+	1019  MT28800 Family [ConnectX-5 Ex]
+		1014 0617  PCIe4 x16 2-Port EDR IB-only ConnectX-5 CAPI Capable Adapter [IBM EC64]
+		1014 0635  PCIe4 2-port 100 GbE RoCE x16 adapter [IBM EC66]
+		15b3 0008  ConnectX-5 Ex EN network interface card, 100GbE dual-port QSFP28, PCIe4.0 x16, tall bracket; MCX516A-CDAT
+		15b3 0125  Tencent ConnectX-5 EN Ex network interface card for OCP 3.0, with host management, 50GbE Dual-port QSFP28, PCIe4.0 x16, Thumbscrew (pull-tab) bracket
+		15b3 0126  PCIe4 x16 2-port EDR 100GbE ConnectX-5 CAPI Capable adapter [IBM AJP1]
+	101a  MT28800 Family [ConnectX-5 Ex Virtual Function]
+	101b  MT28908 Family [ConnectX-6]
+	101c  MT28908 Family [ConnectX-6 Virtual Function]
+	101d  MT2892 Family [ConnectX-6 Dx]
+		193d 1055  NIC-ETH1040F-LP-2P QSFP56 2x100GbE PCIe Network Adapter
+	101e  ConnectX Family mlx5Gen Virtual Function
+	101f  MT2894 Family [ConnectX-6 Lx]
+		193d 1035  NIC-ETH641F-LP-2P SFP28 2x25GbE PCIe Network Adapter
+		1bd4 00ac  O252MCX6Lx
+		1bd4 00ae  S252MCX6Lx
+		1f3f 0c11  25GbE dual-port SFP28, PCIe4.0 x8, 3SC1125GbE dual-port SFP28, PCIe4.0 x8, 3SC11
+		1ff9 00ad  ENFM6251-SP2
+		1ff9 00af  ENPM6251-SP2
+	1020  MT28860
+	1021  MT2910 Family [ConnectX-7]
+	1023  CX8 Family [ConnectX-8]
+	1024  CX8 PCIe Switch Family [ConnectX-8 PCIe Switch]
+	1025  CX9 Family [ConnectX-9]
+	1027  CX10 Family [ConnectX-10]
+	1028  CX10 Family [ConnectX-10 Trusted Network Control Memory]
+	1029  CX11 Family [ConnectX-11]
+	102a  CX11 Family [ConnectX-11 Trusted Network Control Memory]
+	1974  MT28800 Family [ConnectX-5 PCIe Bridge]
+	1975  MT416842 Family [BlueField SoC PCIe Bridge]
+	1976  MT28908 Family [ConnectX-6 PCIe Bridge]
+	1977  MT2892 Family [ConnectX-6 Dx PCIe Bridge]
+	1978  MT42822 Family [BlueField-2 SoC PCIe Bridge]
+	1979  MT2910 Family [ConnectX-7 PCIe Bridge]
+	197a  MT43162 Family [BlueField-3 Lx SoC PCIe Bridge]
+	197b  MT43244 Family [BlueField-3 SoC PCIe Bridge]
+	197c  ConnectX/BlueField Family mlx5Gen PCIe Bridge [PCIe Bridge]
+	197d  CX8 Family [ConnectX-8 PCIe Bridge]
+	197e  CX9 Family [ConnectX-9 PCIe Bridge]
+	197f  CX10 Family [ConnectX-10 PCIe Bridge]
+	1980  CX11 Family [ConnectX-11 PCIe Bridge]
+	2020  MT2892 Family [ConnectX-6 Dx Emulated PCIe Bridge]
+	2021  MT42822 Family [BlueField-2 SoC Emulated PCIe Bridge]
+	2023  MT2910 Family [ConnectX-7 Emulated PCIe Bridge]
+	2024  MT43244 Family [BlueField-3 SoC Emulated PCIe Bridge]
+	2025  ConnectX/BlueField Family mlx5Gen Emulated PCIe Bridge [Emulated PCIe Bridge]
+	2100  CX8 Family [CX8 Data Direct Interface]
+
+	2101  CX10 Family [ConnectX-10 NVLink-C2C]
+	2102  CX11 Family [ConnectX-11 NVLink-C2C]
+
+	2300  ConnectX/BlueField Family Hardware Performance Monitors [HWPM]
+	4117  MT27712A0-FDCF-AE
+		1bd4 0039  SN10XMP2P25
+		1bd4 003a  25G SFP28 SP EO251FM9 Adapter
+		1bd4 004d  SN10XMP2P25,YZPC-01191-101
+	5274  MT21108 InfiniBridge
+	5a44  MT23108 InfiniHost
+	5a45  MT23108 [Infinihost HCA Flash Recovery]
+	5a46  MT23108 PCI Bridge
+	5e8c  MT24204 [InfiniHost III Lx HCA]
+	5e8d  MT25204 [InfiniHost III Lx HCA Flash Recovery]
+	6001  NVMe SNAP Controller
+	6274  MT25204 [InfiniHost III Lx HCA]
+	6278  MT25208 InfiniHost III Ex (Tavor compatibility mode)
+	6279  MT25208 [InfiniHost III Ex HCA Flash Recovery]
+	6282  MT25208 [InfiniHost III Ex]
+	6340  MT25408A0-FCC-SI ConnectX, Dual Port 10Gb/s InfiniBand / 10GigE Adapter IC with PCIe 2.0 x8 2.5GT/s Interface
+	634a  MT25408A0-FCC-DI ConnectX, Dual Port 20Gb/s InfiniBand / 10GigE Adapter IC with PCIe 2.0 x8 2.5GT/s Interface
+		1014 1014  4X InfiniBand DDR Expansion Card (CFFh) for IBM BladeCenter
+	6368  MT25448 [ConnectX EN 10GigE, PCIe 2.0 2.5GT/s]
+	6372  MT25458 ConnectX EN 10GBASE-T PCIe 2.5 GT/s
+	6732  MT25408A0-FCC-GI ConnectX, Dual Port 20Gb/s InfiniBand / 10GigE Adapter IC with PCIe 2.0 x8 5.0GT/s Interface
+	673c  MT25408A0-FCC-QI ConnectX, Dual Port 40Gb/s InfiniBand / 10GigE Adapter IC with PCIe 2.0 x8 5.0GT/s Interface
+		1014 0415  PCIe2 2-port 4X InfiniBand QDR Adapter for Power
+		1014 0487  GX++ 1-port 4X IB QDR Adapter for Power 795
+		103c 1782  4X QDR InfiniBand Mezzanine HCA for c-Class BladeSystem
+		15b3 0021  HP InfiniBand 4X QDR CX-2 PCI-e G2 Dual Port HCA
+	6746  MT26438 [ConnectX VPI PCIe 2.0 5GT/s - IB QDR / 10GigE Virtualization+]
+		103c 1781  NC543i 1-port 4x QDR IB/Flex-10 10Gb Adapter
+		103c 3349  NC543i 2-port 4xQDR IB/10Gb Adapter
+	6750  MT26448 [ConnectX EN 10GigE, PCIe 2.0 5GT/s]
+		1014 0416  PCIe2 2-Port 10GbE RoCE SFP+ Adapter
+		1014 0461  PCIe2 2-Port 10GbE RoCE SR Adapter
+		15b3 0018  HP 10 GbE PCI-e G2 Dual-Port NIC (rev C1)
+
+		15b3 6572  IBM Flex System EN4132 2-port 10Gb RoCE Adapter
+	675a  MT26458 ConnectX EN 10GBASE-T PCIe Gen2 5.0 GT/s
+	6764  MT26468 [ConnectX EN 10GigE, PCIe 2.0 5GT/s Virtualization+]
+		103c 3313  NC542m Dual Port Flex-10 10GbE BLc Adapter
+	676e  MT26478 [ConnectX EN 40GigE, PCIe 2.0 5GT/s]
+	6778  MT26488 [ConnectX VPI PCIe 2.0 5GT/s - IB DDR / 10GigE Virtualization+]
+	7101  NPS-400 configuration and management interface
+	7102  NPS-400 network interface PF
+	7103  NPS-400 network interface VF
+	7121  NPS-600 configuration and management interface
+	7122  NPS-600 network interface PF
+	7123  NPS-600 network interface VF
+	8200  Innova-2 Flex Shell Logic
+	a2d0  MT416842 BlueField SoC Crypto enabled
+	a2d1  MT416842 BlueField SoC Crypto disabled
+	a2d2  MT416842 BlueField integrated ConnectX-5 network controller
+	a2d3  MT416842 BlueField multicore SoC family VF
+	a2d4  MT42822 BlueField-2 SoC Crypto enabled
+	a2d5  MT42822 BlueField-2 SoC Crypto disabled
+	a2d6  MT42822 BlueField-2 integrated ConnectX-6 Dx network controller
+	a2d7  MT43162 BlueField-3 Lx SoC Crypto enabled
+	a2d8  MT43162 BlueField-3 Lx SoC Crypto disabled
+	a2d9  MT43162 BlueField-3 Lx integrated ConnectX-7 network controller
+	a2da  MT43244 BlueField-3 SoC Crypto enabled
+	a2db  MT43244 BlueField-3 SoC Crypto disabled
+	a2dc  MT43244 BlueField-3 integrated ConnectX-7 network controller
+	a2dd  BF4 Family Crypto enabled [BlueField-4 SoC Crypto enabled]
+	a2de  BF4 Family Crypto disabled [BlueField-4 SoC Crypto disabled]
+	a2df  BF4 Family integrated network controller [BlueField-4 integrated network controller]
+	a2e2  BF5 Family integrated network controller [BlueField-5 integrated network controller]
+	b200  ArcusE
+	b201  LibraE
+	b202  Arcus2
+	b203  Arcus3
+	b204  OrionR
+	b205  OrionC
+	c2d1  BlueField DPU Family Auxiliary Communication Channel [BlueField Family]
+	c2d2  MT416842 BlueField SoC management interfac
+	c2d3  MT42822 BlueField-2 SoC Management Interface
+	c2d4  MT43162 BlueField-3 Lx SoC Management Interface
+	c2d5  MT43244 BlueField-3 SoC Management Interface
+	c2d6  BF4 Family Management Interface [BlueField-4 SoC Management Interface]
+	c2d7  BF5 Family Management Interface [BlueField-5 SoC Management Interface]
+
+	c738  MT51136
+	c739  MT51136 GW
+
+	c788  Spectrum-8
+	c838  MT52236
+	c839  MT52236 router
+	caf1  ConnectX-4 CAPI Function
+
+	cb84  MT52100
+	cf08  Switch-IB2
+	cf09  Quantum Aggregation Node
+	cf6c  MT53100 [Spectrum-2]
+	cf70  Spectrum-3
+	cf80  Spectrum-4
+	cf82  Spectrum-5
+	cf84  Spectrum-6
+	cf86  Spectrum-7
+	d2f0  Quantum HDR (200Gbps) switch
+	d2f2  Quantum-2 NDR (400Gbps) switch
+	d2f4  Quantum-3
+	d2f6  Quantum-3CPO
+	d2f8  NVLink-6 Switch
+	d2fa  NVLink-7 Switch
+	d2fc  NVLink-8 Switch
+15b4  CCI/TRIAD
+15b5  Cimetrics Inc
+15b6  Texas Memory Systems Inc
+	0001  XP15 DSP Accelerator
+	0002  XP30 DSP Accelerator
+	0003  XP00 Data Acquisition Device
+	0004  XP35 DSP Accelerator
+	0007  XP100 DSP Accelerator [XP100-T0]
+	0008  XP100 DSP Accelerator [XP100-T1]
+	0009  XP100 DSP Accelerator [XP100-E0]
+	000a  XP100 DSP Accelerator [XP100-E1]
+	000e  XP100 DSP Accelerator [XP100-0]
+	000f  XP100 DSP Accelerator [XP100-1]
+	0010  XP100 DSP Accelerator [XP100-P0]
+	0011  XP100 DSP Accelerator [XP100-P1]
+	0012  XP100 DSP Accelerator [XP100-P2]
+	0013  XP100 DSP Accelerator [XP100-P3]
+	0014  RamSan Flash SSD
+	0015  ZBox
+15b7  Sandisk Corp
+	2001  Skyhawk Series NVME SSD
+	5001  WD Black NVMe SSD
+	5002  SanDisk Extreme Pro / WD Black 2018/SN750/PC SN720 NVMe SSD
+	5003  WD Blue SN500 / PC SN520 x2 M.2 2280 NVMe SSD
+	5004  PC SN520 x2 M.2 2230 NVMe SSD
+	5005  PC SN520 x2 M.2 2242 NVMe SSD
+	5006  SanDisk Extreme Pro / WD Black SN750 / PC SN730 / Red SN700 NVMe SSD
+	5007  IX SN530 NVMe SSD / microSD Express Card (DRAM-less)
+	5008  PC SN530 NVMe SSD (DRAM-less)
+	5009  SanDisk Ultra 3D / WD PC SN530, IX SN530, Blue SN550 NVMe SSD (DRAM-less)
+		15b7 5009  WD Blue SN550 NVMe SSD
+	500b  PC SN530 NVMe SSD
+		1414 500b  Xbox Series X
+	500d  WD Ultrastar DC SN340 NVMe SSD
+	5011  WD PC SN810 / Black SN850 NVMe SSD
+	5014  WD PC SN540 / Green SN350 NVMe SSD 1 TB (DRAM-less)
+	5015  PC SN740 NVMe SSD (DRAM-less)
+	5016  WD PC SN740 NVMe SSD 512GB (DRAM-less)
+	5017  WD SN560/SN740/SN770/SN5000 NVMe SSD
+	5019  WD Green SN350 240GB (DRAM-less) / SN560E NVMe SSD
+	501a  SanDisk Ultra 3D / WD Blue SN570 NVMe SSD (DRAM-less)
+	501d  WD Blue SN550 NVMe SSD 2TB (DRAM-less)
+	501e  PC SN735 / WD_BLACK SN750 SE NVMe SSD (DRAM-less)
+	501f  WD PC SN735 NVMe SSD 512GB (DRAM-less)
+	5025  WD Blue SN570 NVMe SSD 2TB
+	5026  WD PC SN735 NVMe SSD 1TB (DRAM-less)
+	5028  WD CH SN560 NVMe SSD
+	5030  WD Black SN850X NVMe SSD
+	5034  WD PC SN5000S M.2 2230 NVMe SSD (DRAM-less)
+	5035  WD PC SN5000S M.2 2242 NVMe SSD (DRAM-less)
+	5036  WD PC SN5000S M.2 2280 NVMe SSD (DRAM-less)
+	5041  WD Blue SN580 NVMe SSD (DRAM-less)
+	5042  WD Black SN770M NVMe SSD (DRAM-less)
+	5043  WD PC SN7100S M.2 2230 NVMe SSD (DRAM-less)
+	5044  WD PC SN7100S M.2 2242 NVMe SSD (DRAM-less)
+	5045  WD_BLACK SN7100/WD PC SN7100S M.2 2280 NVMe SSD (DRAM-less)
+	5046  SanDisk Extreme NVMe SSD (DRAM-less)
+	5049  SN8000S NVMe SSD
+	504a  WD Blue SN5000 NVMe SSD (DRAM-less)
+	5050  WD PC SN8050S / WD_BLACK SN8100 NVMe SSD
+	5061  PC SN5100S M.2 2230 NVMe SSD (DRAM-less)
+	5062  PC SN5100S M.2 2242 NVMe SSD (DRAM-less)
+	5063  PC SN5100S / WD Blue SN5100 M.2 2280 NVMe SSD (DRAM-less)
+	5070  SanDisk Optimus 5110, PC SN4100S, PC SN6100S / WD Green SN3000 NVMe SSD (DRAM-less)
+15b8  ADDI-DATA GmbH
+	1001  APCI1516 SP controller (16 digi outputs)
+	1003  APCI1032 SP controller (32 digi inputs w/ opto coupler)
+	1004  APCI2032 SP controller (32 digi outputs)
+	1005  APCI2200 SP controller (8/16 digi outputs (relay))
+	1006  APCI1564 SP controller (32 digi ins, 32 digi outs)
+	100a  APCI1696 SP controller (96 TTL I/Os)
+	3001  APCI3501 SP controller (analog output board)
+	300f  APCI3600 Noise and vibration measurement board
+	7001  APCI7420 2-port Serial Controller
+	7002  APCI7300 Serial Controller
+15b9  Maestro Digital Communications
+15ba  Impacct Technology Corp
+15bb  Portwell Inc
+15bc  Agilent Technologies
+	0100  HPFC-5600 Tachyon DX2+ FC
+	0103  QX4 PCI Express quad 4-gigabit Fibre Channel controller
+	0105  Celerity FC-44XS/FC-42XS/FC-41XS/FC-44ES/FC-42ES/FC-41ES
+		117c 0022  Celerity FC-42XS Fibre Channel Adapter
+		117c 0025  Celerity FC-44ES Fibre Channel Adapter
+		117c 0026  Celerity FC-42ES Fibre Channel Adapter
+	0500  Infiniium Memory Controller Interface
+	0501  Infiniium Acquisition System Interface
+	0507  Infiniium Acquisition System (80000 series)
+	0508  Infiniium Acquisition Support
+	0b01  82350B PCI GPIB
+	1100  E8001-66442 PCI Express CIC
+	1218  82351A PCI Express GPIB
+	12d6  82350C PCI GPIB
+	12d7  82351B PCI Express GPIB
+	2922  64 Bit, 133MHz PCI-X Exerciser & Protocol Checker
+	2928  64 Bit, 66MHz PCI Exerciser & Analyzer
+	2929  64 Bit, 133MHz PCI-X Analyzer & Exerciser
+15bd  DFI Inc
+15be  Sola Electronics
+15bf  High Tech Computer Corp (HTC)
+15c0  BVM Ltd
+15c1  Quantel
+15c2  Newer Technology Inc
+15c3  Taiwan Mycomp Co Ltd
+15c4  EVSX Inc
+15c5  Procomp Informatics Ltd
+	8010  1394b - 1394 Firewire 3-Port Host Adapter Card
+15c6  Technical University of Budapest
+15c7  Tateyama System Laboratory Co Ltd
+	0349  Tateyama C-PCI PLC/NC card Rev.01A
+15c8  Penta Media Co Ltd
+15c9  Serome Technology Inc
+15ca  Bitboys OY
+15cb  AG Electronics Ltd
+15cc  Hotrail Inc
+15cd  Dreamtech Co Ltd
+15ce  Genrad Inc
+15cf  Hilscher Gesellschaft für Systemautomation mbH
+	0000  CIFX PCI/PCIe
+	0090  CIFX PCIe
+	0900  CIFX PCIe
+15d1  Infineon Technologies AG
+15d2  FIC (First International Computer Inc)
+15d3  NDS Technologies Israel Ltd
+15d4  Iwill Corp
+15d5  Tatung Co
+15d6  Entridia Corp
+15d7  Rockwell-Collins Inc
+15d8  Cybernetics Technology Co Ltd
+15d9  Super Micro Computer Inc
+15da  Cyberfirm Inc
+15db  Applied Computing Systems Inc
+15dc  Litronic Inc
+	0001  Argus 300 PCI Cryptography Module
+15dd  Sigmatel Inc
+15de  Malleable Technologies Inc
+15df  Infinilink Corp
+15e0  Cacheflow Inc
+15e1  Voice Technologies Group Inc
+15e2  Quicknet Technologies Inc
+	0500  PhoneJack-PCI
+15e3  Networth Technologies Inc
+15e4  VSN Systemen BV
+15e5  Valley technologies Inc
+15e6  Agere Inc
+15e7  Get Engineering Corp
+15e8  National Datacomm Corp
+	0130  Wireless PCI Card
+	0131  NCP130A2 Wireless NIC
+15e9  Pacific Digital Corp
+	1841  ADMA-100 DiscStaQ ATA Controller
+15ea  Tokyo Denshi Sekei K.K.
+15eb  DResearch Digital Media Systems GmbH
+15ec  Beckhoff GmbH
+	3101  FC3101 Profibus DP 1 Channel PCI
+	5102  FC5102
+15ed  Macrolink Inc
+15ee  In Win Development Inc
+15ef  Intelligent Paradigm Inc
+15f0  B-Tree Systems Inc
+15f1  Times N Systems Inc
+15f2  Diagnostic Instruments Inc
+15f3  Digitmedia Corp
+15f4  Valuesoft
+15f5  Power Micro Research
+15f6  Extreme Packet Device Inc
+15f7  Banctec
+15f8  Koga Electronics Co
+15f9  Zenith Electronics Corp
+15fa  J.P. Axzam Corp
+15fb  Zilog Inc
+15fc  Techsan Electronics Co Ltd
+15fd  N-CUBED.NET
+15fe  Kinpo Electronics Inc
+15ff  Fastpoint Technologies Inc
+1600  Northrop Grumman - Canada Ltd
+1601  Tenta Technology
+1602  Prosys-tec Inc
+1603  Nokia Wireless Communications
+1604  Central System Research Co Ltd
+1605  Pairgain Technologies
+1606  Europop AG
+1607  Lava Semiconductor Manufacturing Inc
+1608  Automated Wagering International
+1609  Scimetric Instruments Inc
+1612  Telesynergy Research Inc.
+1618  Stone Ridge Technology
+	0001  RDX 11
+	0002  HFT-01
+	0400  FarSync T2P (2 port X.21/V.35/V.24)
+	0440  FarSync T4P (4 port X.21/V.35/V.24)
+	0610  FarSync T1U (1 port X.21/V.35/V.24)
+	0620  FarSync T2U (2 port X.21/V.35/V.24)
+	0640  FarSync T4U (4 port X.21/V.35/V.24)
+	1610  FarSync TE1 (T1,E1)
+	2610  FarSync DSL-S1 (SHDSL)
+	3640  FarSync T4E (4-port X.21/V.35/V.24)
+	4620  FarSync T2Ue PCI Express (2-port X.21/V.35/V.24)
+	4640  FarSync T4Ue PCI Express (4-port X.21/V.35/V.24)
+1619  FarSite Communications Ltd
+	0400  FarSync T2P (2 port X.21/V.35/V.24)
+	0440  FarSync T4P (4 port X.21/V.35/V.24)
+	0610  FarSync T1U (1 port X.21/V.35/V.24)
+	0620  FarSync T2U (2 port X.21/V.35/V.24)
+	0640  FarSync T4U (4 port X.21/V.35/V.24)
+	1610  FarSync TE1 (T1,E1)
+	1612  FarSync TE1 PCI Express (T1,E1)
+	2610  FarSync DSL-S1 (SHDSL)
+	3640  FarSync T4E (4-port X.21/V.35/V.24)
+	4620  FarSync T2Ue PCI Express (2-port X.21/V.35/V.24)
+	4640  FarSync T4Ue PCI Express (4-port X.21/V.35/V.24)
+	5621  FarSync T2Ee PCI Express (2 port X.21/V.35/V.24)
+	5641  FarSync T4Ee PCI Express (4 port X.21/V.35/V.24)
+	6620  FarSync T2U-PMC PCI Express (2 port X.21/V.35/V.24)
+161f  Rioworks
+1621  Lynx Studio Technology, Inc.
+	0020  LynxTWO-A
+	0021  LynxTWO-B
+	0022  LynxTWO-C
+	0023  Lynx L22
+	0024  Lynx AES16
+	0025  Lynx AES16-SRC
+	0028  Lynx AES16e
+1626  TDK Semiconductor Corp.
+	8410  RTL81xx Fast Ethernet
+1629  Kongsberg Spacetec AS
+	1003  Format synchronizer v3.0
+	1006  Format synchronizer, model 10500
+	1007  Format synchronizer, model 21000
+	2002  Fast Universal Data Output
+	3100  IO31000 Frame Synchronizer and I/O
+	3200  IO32000 Frame Synchronizer and I/O
+	4002  High Rate Demodulator
+	5001  High Rate FEC
+	6001  High Rate Demodulator and FEC
+1631  Packard Bell B.V.
+1638  Standard Microsystems Corp [SMC]
+	1100  SMC2602W EZConnect / Addtron AWA-100 / Eumitcom PCI WL11000
+163c  Smart Link Ltd.
+	3052  SmartLink SmartPCI562 56K Modem
+	5449  SmartPCI561 Modem
+1641  MKNet Corp.
+1642  Bitland(ShenZhen) Information Technology Co., Ltd.
+
+1657  Cavium QLogic
+	0013  425/825/42B/82B 4Gbps/8Gbps PCIe dual port FC HBA
+		103c 1742  82B 8Gbps dual port FC HBA
+		103c 1744  42B 4Gbps dual port FC HBA
+		1657 0014  425/825 4Gbps/8Gbps PCIe dual port FC HBA
+	0014  1010/1020/1007/1741 10Gbps CNA
+		1657 0014  1010/1020/1007/1741 10Gbps CNA - FCOE
+		1657 0015  1010/1020/1007/1741 10Gbps CNA - LL
+	0017  415/815/41B/81B 4Gbps/8Gbps PCIe single port FC HBA
+		103c 1741  41B 4Gbps single port FC HBA
+		103c 1743  81B 8Gbps single port FC HBA
+		1657 0014  415/815 4Gbps/8Gbps single port PCIe FC HBA
+	0021  804 8Gbps FC HBA for HP Bladesystem c-class
+	0022  BR-1860 Fabric Adapter
+		1657 0022  10Gbps CNA - FCOE
+		1657 0023  10Gbps CNA - LL
+		1657 0024  16Gbps FC HBA
+
+	0023  1867/1869 16Gbps FC HBA
+
+	0646  400 4Gbps PCIe FC HBA
+165a  Epix Inc
+	c100  PIXCI(R) CL1 Camera Link Video Capture Board [custom QL5232]
+	d200  PIXCI(R) D2X Digital Video Capture Board [custom QL5232]
+	d300  PIXCI(R) D3X Digital Video Capture Board [custom QL5232]
+	eb01  PIXCI(R) EB1 PCI Camera Link Video Capture Board
+
+165c  Gidel Ltd.
+	5361  PROCStarII60-1
+	5362  PROCStarII60-2
+	5364  PROCStarII60-4
+	5435  ProcSparkII
+	5661  ProcE60
+	56e1  ProcE180
+	5911  ProcStarIII110-1
+	5912  ProcStarIII110-2
+	5913  ProcStarIII110-3
+	5914  ProcStarIII110-4
+	5921  ProcStarIII150-1
+	5922  ProcStarIII150-2
+	5923  ProcStarIII150-3
+	5924  ProcStarIII150-4
+	5931  ProcStarIII260-1
+	5932  ProcStarIII260-2
+	5933  ProcStarIII260-3
+	5934  ProcStarIII260-4
+	5941  ProcStarIII340-1
+	5942  ProcStarIII340-2
+	5943  ProcStarIII340-3
+	5944  ProcStarIII340-4
+	5a01  ProceIII80
+	5a11  ProceIII110
+	5a21  ProceIII150
+	5a31  ProceIII260
+	5a41  ProceIII340
+	5b51  ProceIV360
+	5b61  ProceIV530
+	5b71  ProceIV820
+	5c01  ProcStarIV80-1
+	5c02  ProcStarIV80-2
+	5c03  ProcStarIV80-3
+	5c04  ProcStarIV80-4
+	5c11  ProcStarIV110-1
+	5c12  ProcStarIV110-2
+	5c13  ProcStarIV110-3
+	5c14  ProcStarIV110-4
+	5c51  ProcStarIV360-1
+	5c52  ProcStarIV360-2
+	5c53  ProcStarIV360-3
+	5c54  ProcStarIV360-4
+	5c61  ProcStarIV530-1
+	5c62  ProcStarIV530-2
+	5c63  ProcStarIV530-3
+	5c64  ProcStarIV530-4
+	5c71  ProcStarIV820-1
+	5c72  ProcStarIV820-2
+	5c73  ProcStarIV820-3
+	5c74  ProcStarIV820-4
+	5d01  Proc10480
+	5d11  Proc104110
+	5f01  ProceV_A3
+	5f11  ProceV_A7
+	5f21  ProceV_AB
+	5f31  ProceV_D5
+	5f41  ProceV_D8
+	6732  Proc6M
+	6832  Proc12M
+	7101  Proc10a_27
+	7111  Proc10a_48
+	7121  Proc10a_66
+	7141  Proc10a_115
+	7181  Proc10a_27S
+	7191  Proc10a_48S
+	71a1  Proc10a_66S
+	71b1  Proc10A
+	72b1  HawkEye
+	73b1  Proc10s
+165d  Hsing Tech. Enterprise Co., Ltd.
+165f  Linux Media Labs, LLC
+	1020  LMLM4 MPEG-4 encoder
+1661  Worldspace Corp.
+1665  EDAX Inc
+
+	1973  DPP-II FR2 Board
+
+	2000  SG-IIP Board
+1668  Actiontec Electronics Inc
+	0100  Mini-PCI bridge
+
+166d  Broadcom Corporation
+	0001  SiByte BCM1125/1125H/1250 System-on-a-Chip PCI
+	0002  SiByte BCM1125H/1250 System-on-a-Chip HyperTransport
+	0012  SiByte BCM1280/BCM1480 System-on-a-Chip PCI-X
+	0014  Sibyte BCM1280/BCM1480 System-on-a-Chip HyperTransport
+1677  B&R Industrial Automation GmbH
+	104e  5LS172.6 B&R Dual CAN Interface Card
+	12d7  5LS172.61 B&R Dual CAN Interface Card
+	20ad  5ACPCI.MFIO-K01 Profibus DP / K-Feldbus / COM
+1678  NetEffect
+	0100  NE020 10Gb Accelerated Ethernet Adapter (iWARP RNIC)
+1679  Tokyo Electron Device Ltd.
+	3000  SD Standard host controller [Ellen]
+167b  ZyDAS Technology Corp.
+	2102  ZyDAS ZD1202
+		187e 3406  ZyAIR B-122 CardBus 11Mbs Wireless LAN Card
+		187e 3407  ZyAIR B-320 802.11b Wireless PCI Adapter
+	2116  ZD1212B Wireless Adapter
+167d  Samsung Electro-Mechanics Co., Ltd.
+	a000  MagicLAN SWL-2210P 802.11b [Intersil ISL3874]
+167e  ONNTO Corp.
+1681  Hercules
+1682  XFX Pine Group Inc.
+1688  CastleNet Technology Inc.
+	1170  WLAN 802.11b card
+168a  Utimaco IS GmbH
+	2086  CryptoServer Se-Series Hardware Security Module
+	c040  CryptoServer CSe-Series Hardware Security Module
+	c051  CryptoServer Se-Series Gen2 Hardware Security Module
+	c070  u.trust Anchor Hardware Security Module cs7.2 Series
+	c071  u.trust Anchor Hardware Security Module cs7.3 Series
+	c072  u.trust Anchor Hardware Security Module cs7.3 Series Virtual Function
+
+168c  Qualcomm Atheros
+	0007  AR5210 Wireless Network Adapter [AR5000 802.11a]
+		1186 3a00  DWL-A650 5GHz Wireless CardBus Adapter
+		1186 3a02  DWL-A520 5GHz Wireless PCI Adapter
+		1668 0429  802CA Wireless PC Card
+		1737 0007  WPC54A Wireless PC Card
+		1b47 0100  Harmony 8450CN Wireless CardBus Module
+		1b47 0110  Skyline 4030 / Harmony 8450 802.11a Wireless CardBus Adapter
+		1b47 0400  PC50E-8-FC/A Wireless Access Point Radio Card
+		8086 2500  PRO/Wireless 5000 LAN CardBus Adapter
+		8086 2501  PRO/Wireless 5000 LAN PCI Adapter Module
+	0011  AR5211 Wireless Network Adapter [AR5001A 802.11a]
+	0012  AR5211 Wireless Network Adapter [AR5001X 802.11ab]
+		1186 3a03  AirPro DWL-A650 Wireless Cardbus Adapter (rev.B)
+		1186 3a04  AirPro DWL-AB650 Multimode Wireless Cardbus Adapter
+		1186 3a05  AirPro DWL-AB520 Multimode Wireless PCI Adapter
+		126c 8031  2201 Mobile Adapter
+		1385 4400  WAB501 802.11ab Wireless CardBus Card
+		1b47 aa00  8460 802.11ab Wireless CardBus Adapter
+	0013  AR5212/5213/2414 Wireless Network Adapter
+		0308 3402  AG-100 802.11ag Wireless Cardbus Adapter
+		0308 3405  G-102 v2 802.11g Wireless Cardbus Adapter
+		0308 3408  G-170S 802.11g Wireless CardBus Adapter
+		0e11 00e5  NC6000/NC8000 laptop
+		10b7 6002  3CRWE154A72 802.11abg Cardbus Adapter
+		1113 d301  Philips CPWNA100 Wireless CardBus adapter
+		1113 ee23  SMCWPCIT-G 108Mbps Wireless PCI adapter
+		1154 033b  Buffalo WLI-CB-AMG54
+		1154 034e  Buffalo WLI-CB-AG108HP 802.11abg Cardbus Adapter
+		1186 3202  DWL-G650 (Rev B3,B5) Wireless cardbus adapter
+		1186 3203  AirPlus DWL-G520 Wireless PCI Adapter (rev. A)
+		1186 3a07  AirXpert DWL-AG650 Wireless Cardbus Adapter
+		1186 3a08  AirXpert DWL-AG520 Wireless PCI Adapter
+		1186 3a12  D-Link AirPlus DWL-G650 Wireless Cardbus Adapter(rev.C)
+		1186 3a13  AirPlus DWL-G520 Wireless PCI Adapter (rev. B)
+		1186 3a14  AirPremier AG DWL-AG530 Wireless PCI Adapter (rev.A)
+		1186 3a17  D-Link AirPremier DWL-G680 Wireless Cardbus Adapter
+		1186 3a18  D-Link AirPremier DWL-G550 Wireless PCI Adapter
+		1186 3a1a  WNA-2330 802.11bg Wireless CardBus Adapter
+		1186 3a63  D-Link AirPremier DWL-AG660 Wireless Cardbus Adapter
+		1186 3a93  Conceptronic C54I Wireless 801.11g PCI card
+		1186 3a94  Conceptronic C54C 802.11g Wireless Cardbus Adapter
+		1186 3ab0  Allnet ALL0281 Wireless PCI Card
+		1385 4600  WAG511 802.11a/b/g Dual Band Wireless PC Card
+		1385 4610  WAG511 802.11a/b/g Dual Band Wireless PC Card
+		1385 4900  WG311v1 802.11g Wireless PCI Adapter
+		1385 4a00  WAG311 802.11a/g Wireless PCI Adapter
+		1385 4b00  WG511T 108 Mbps Wireless PC Card (rev.A/B)
+		1385 4d00  WG311T 108 Mbps Wireless PCI Adapter (rev.A2)
+		1385 4f00  WG511U Double 108 Mbps Wireless PC Card
+		1385 5a00  WG311T (rev.A3 v1h3/v1h4) 108 Mbps Wireless PCI Adapter [AR2412]
+		1385 5b00  WG511T 108 Mbps Wireless PC Card (rev.C)
+		1385 5d00  WPN511 RangeMax Wireless PC Card
+		1458 e911  GN-WIAG02
+		1468 0403  U10H014 802.11g Cardbus Adapter
+		1468 0408  ThinkPad 11b/g Wireless LAN Mini PCI Adapter
+		14b7 0a10  8480-WD 802.11abg Cardbus Adapter
+		14b7 0a60  8482-WD ORiNOCO 11a/b/g Wireless PCI Adapter
+		14b7 aa30  8800-FC 802.11bg Cardbus Adapter
+		14b7 aa40  8470-WD 802.11bg Cardbus Adapter
+		14b9 cb21  CB21 802.11a/b/g Cardbus Adapter
+		1668 1026  IBM HighRate 11 a/b/g Wireless CardBus Adapter
+		168c 0013  AirPlus XtremeG DWL-G650 Wireless PCMCIA Adapter
+		168c 1025  DWL-G650B2 Wireless CardBus Adapter
+		168c 1027  Engenius NL-3054CB ARIES b/g CardBus Adapter
+		168c 1042  Ubiquiti Networks SuperRange a/b/g Cardbus Adapter
+		168c 1051  EZ Connect g 802.11g 108Mbps Wireless PCI Adapter
+		168c 2026  Netgate 5354MP ARIES a(108Mb turbo)/b/g MiniPCI Adapter
+		168c 2027  D-Link AirPlus DWL-G520 Wireless PCI Adapter (rev. A)
+		168c 2041  Engenius 5354MP Plus ARIES2 b/g MiniPCI Adapter
+		168c 2042  Engenius 5354MP Plus ARIES2 a/b/g MiniPCI Adapter
+		168c 2051  TRENDnet TEW-443PI Wireless PCI Adapter
+		16a5 160a  BWP712 802.11bg Wireless CardBus Adapter
+		16ab 7302  Trust Speedshare Turbo Pro Wireless PCI Adapter
+		1737 0017  WPC55AG
+		1737 0026  WMP55AG v1.1
+		1737 0035  WPC55AG v1.2 802.11abg Cardbus Adapter
+		1737 0036  WMP55AG v1.2 802.11abg PCI Adapter
+		1799 3000  F6D3000 Dual-Band Wireless A+G Desktop Card
+		1799 3010  F6D3010 Dual-Band Wireless A+G Notebook Card
+		17cf 0042  Z-COMAX Highpower XG-622H (400mw) 802.11b/g mini-PCI Adapter
+		185f 1012  CM9 Wireless a/b/g MiniPCI Adapter
+		185f 2012  Wistron NeWeb WLAN a+b+g model CB9
+		a727 6801  3CRXJK10075 OfficeConnect Wireless 108Mbps 11g XJACK PC Card
+	001a  AR2413/AR2414 Wireless Network Adapter [AR5005G(S) 802.11bg]
+		1052 168c  Sweex Wireless Lan PC Card 54Mbps
+		1113 ee20  SMC Wireless CardBus Adapter 802.11g (SMCWCB-G EU)
+		1113 ee24  SMC Wireless PCI Card WPCI-G
+		1186 3a15  AirPlus G DWL-G630 Wireless Cardbus Adapter (rev.D1)
+		1186 3a16  AirPlus G DWL-G510 Wireless PCI Adapter(rev.B)
+		1186 3a1c  WNA-1330 Notebook Adapter
+		1186 3a1d  WDA-1320 Desktop Adapter
+		1186 3a23  AirPlus G DWL-G520+A Wireless PCI Adapter
+		1186 3a24  AirPlus G DWL-G650+A Wireless Cardbus Adapter
+		1186 3b08  AirPlus G DWL-G630 Wireless Cardbus Adapter (rev.C1)
+		168c 001a  Belkin FD7000
+		168c 1052  TP-Link TL-WN510G Wireless CardBus Adapter
+		168c 2052  Compex Wireless 802.11 b/g  MiniPCI Adapter, Rev A1 [WLM54G]
+		16ec 0122  Wireless PCI Adapter Model 5418
+		1737 0053  WPC54G v7 802.11g Wireless-G Notebook Adapter
+		1799 700c  F5D7000 v5000 Wireless G Desktop Card
+		1799 701d  F5D7010 v5000 Wireless G Notebook Card
+		17f9 0008  DX-WGNBC 802.11bg Wireless CardBus Adapter
+		17f9 0018  DX-WGDTC 802.11bg Wireless PCI Adapter
+	001b  AR5413/AR5414 Wireless Network Adapter [AR5006X(S) 802.11abg]
+
+		0777 1107  UB5 802.11a Wireless Mini PCI Adapter
+		0777 3002  XR2 802.11g Wireless Mini PCI Adapter
+		0777 3005  XR5 802.11a Wireless Mini PCI Adapter
+		0777 3009  XR9 900MHz Wireless Mini PCI Adapter
+		1154 034e  WLI-CB-AG108HP 802.11abg Wireless CardBus Adapter
+		1186 3a19  D-Link AirPremier AG DWL-AG660 Wireless Cardbus Adapter
+		1186 3a22  AirPremier AG DWL-AG530 Wireless PCI Adapter (rev.B)
+		11ad 5001  WN5301A 802.11bg Wireless PCI Adapter
+		1458 e901  GN-WI01HT Wireless a/b/g MiniPCI Adapter
+		168c 001b  Wireless LAN PCI LiteOn
+		168c 1062  IPN-W100CB 802.11abg Wireless CardBus Adapter
+		168c 2062  EnGenius EMP-8602 (400mw) or Compex WLM54AG (SuperAG)
+		168c 2063  EnGenius EMP-8602 (400mw) or Compex WLM54AG
+		17f9 000b  WL-711A 802.11abg Wireless CardBus Adapter
+		17f9 000c  WPIA-112AG 802.11abg Wireless PCI Adapter
+		17f9 000d  PC-686X 802.11abg Wireless Mini PCI Adapter
+		185f 1600  DCMA-82 High Power WLAN 802.11a/b/g mini-PCI Module (Super A/G, eXtended Range, 400mW)
+		1948 3aba  RBTBJ-AW 802.11abg Wireless Cardbus Adapter
+		a727 6804  Wireless 11a/b/g PC Card with XJACK(r) Antenna
+	001c  AR242x / AR542x Wireless Network Adapter (PCI-Express)
+		0777 3006  SRX 802.11abg Wireless ExpressCard Adapter
+		103c 137a  AR5BXB63 (Foxconn) 802.11bg Mini PCIe NIC
+		106b 0086  AirPort Extreme
+		144f 7106  WLL3140 (Toshiba PA3501U-1MPC) 802.11bg Wireless Mini PCIe Card
+		144f 7128  WLL3141 (Toshiba PA3613U-1MPC) 802.11bg Wireless Mini PCIe Card
+		1468 0428  AR5BXB63 802.11bg NIC
+		1468 042a  AR5007EG 802.11bg NIC
+		147b 1033  AirPace Wi-Fi
+		168c 001c  AR242x 802.11abg NIC (PCI Express)
+		168c 3061  AR5006EGS 802.11bg NIC (2.4GHz, PCI Express)
+		168c 3062  AR5006EXS 802.11abg NIC (2.4/5.0GHz, PCI Express)
+		168c 3063  AR5006EX 802.11abg NIC (2.4/5.0GHz, PCI Express)
+		168c 3065  AR5006EG 802.11bg NIC (2.4GHz, PCI Express)
+		168c 3067  AR242x 802.11abg Wireless PCI Express Adapter (rev 01)
+		1a3b 1026  AW-GE780 802.11bg Wireless Mini PCIe Card
+	001d  AR2417 Wireless Network Adapter [AR5007G 802.11bg]
+		1799 720b  F5D7000 v8000 Wireless G Desktop Card
+		1799 721b  F5D7010 v8000 Wireless G Notebook Card
+
+	0020  AR5513 802.11abg Wireless NIC
+		0308 3407  M-102 802.11g Wireless Cardbus Adapter
+		1186 3a67  DWL-G650M Super G MIMO Wireless Notebook Adapter
+		1186 3a68  DWL-G520M Wireless 108G MIMO Desktop Adapter
+		187e 340e  M-302 802.11g Wireless PCI Adapter
+		1976 1600  TEW-603PI 108Mbps 802.11g Wireless PCI Adapter
+		1976 2003  TEW-601PC 802.11g Wireless CardBus Adapter
+	0023  AR5416 Wireless Network Adapter [AR5008 802.11(a)bgn]
+		0308 340b  NWD-170N 802.11bgn Wireless CardBus Adapter
+		1154 0365  Buffalo WLP-CB-AG300 802.11abgn Cardbus Adapter
+		1154 0367  WLI-CB-AG301N 802.11abgn Wireless CardBus Adapter
+		1186 3a6a  DWA-642 802.11n RangeBooster N CardBus Adapter
+		1186 3a6b  DWA-547 802.11n RangeBooster N 650 DeskTop Adapter
+		1186 3a6d  DWA-552 802.11n Xtreme N Desktop Adapter (rev A1)
+		1186 3a76  DWA-645 802.11n RangeBooster N 650 Notebook Adapter (rev A1)
+		1737 0059  WPC300N v2 Wireless-N Notebook Adapter
+		1737 0069  WPC100 v1 802.11n RangePlus Wireless Notebook Adapter
+		1737 0072  WMP110 v1 802.11n RangePlus Wireless PCI Adapter
+		1799 8011  F5D8011 v1 802.11n N1 Wireless Notebook Card
+		187e 3411  NWD-370N 802.11n Wireless PCI Adapter
+		1976 2008  TEW-621PC 802.11bgn Wireless CardBus Adapter
+	0024  AR5418 Wireless Network Adapter [AR5008E 802.11(a)bgn] (PCI-Express)
+		106b 0087  AirPort Extreme
+		1154 0366  WLP-EXC-AG300 802.11abgn ExpressCard
+		1186 3a6f  DWA-643 Xtreme N Notebook ExpressCard
+		1186 3a70  DWA-556 Xtreme N PCI Express Desktop Adapter
+		1799 8071  F5D8071 v1 N1 Wireless ExpressCard
+	0027  AR9160 Wireless Network Adapter [AR9001 802.11(a)bgn]
+		0777 4082  SR71-A 802.11abgn Wireless Mini PCI Adapter
+	0029  AR922X Wireless Network Adapter
+		0777 4005  SR71-15 802.11an Mini PCI Adapter
+		1186 3a7a  DWA-552 802.11n Xtreme N Desktop Adapter (rev A2)
+		1186 3a7d  DWA-552 802.11n Xtreme N Desktop Adapter (rev A3)
+		168c 0029  AR922X Wireless Network Adapter
+		168c 2096  Compex WLM200NX / Wistron DNMA-92
+	002a  AR928X Wireless Network Adapter (PCI-Express)
+		0777 4f05  SR71-X 802.11abgn Wireless ExpressCard Adapter [AR9280]
+		103c 3041  AR5BHB92-H 802.11abgn Wireless Half-size Mini PCIe Card [AR9280]
+		103c 3042  AzureWave AW-NE773 802.11abgn Wireless Half-size Mini PCIe Card [AR9280]
+		105b e006  T77H053.00 802.11bgn Wireless Mini PCIe Card [AR9281]
+		105b e01f  T77H047.31 802.11bgn Wireless Half-size Mini PCIe Card [AR9283]
+		106b 008f  AirPort Extreme
+		11ad 6600  WN6600A 802.11bgn Wireless Mini PCIe Card [AR9281]
+		144f 7141  WLL6080 802.11bgn Wireless Mini PCIe Card [AR9281]
+		168c 0203  DW1525 802.11abgn WLAN PCIe Card [AR9280]
+		1a32 0303  EM303 802.11bgn Wireless Mini PCIe Card [AR9281]
+		1a32 0306  EM306 802.11bgn Wireless Half-size Mini PCIe Card [AR9283]
+		1a3b 1067  AW-NE771 802.11bgn Wireless Mini PCIe Card [AR9281]
+		1a3b 1071  AW-NE772 802.11abgn Wireless Mini PCIe Card [AR9280]
+		1a3b 1081  AW-NE773 802.11abgn Wireless Half-size Mini PCIe Card [AR9280]
+	002b  AR9285 Wireless Network Adapter (PCI-Express)
+		1028 0204  Wireless 1502 802.11bgn Half-size Mini PCIe Card
+		1028 0205  Wireless 1702 802.11bgn Half-size Mini PCIe Card [AR9002WB-1NGCD]
+		103c 303f  U98Z062.10 802.11bgn Wireless Half-size Mini PCIe Card
+		103c 3040  U98Z062.12 802.11bgn Wireless Half-size Mini PCIe Card
+		105b e017  T77H126.00 802.11bgn Wireless Half-size Mini PCIe Card
+		105b e023  T77H121.04 802.11bgn Wireless Half-size Mini PCIe Card
+		105b e025  T77H121.05 802.11bgn Wireless Half-size Mini PCIe Card
+		1113 e811  WN7811A (Toshiba PA3722U-1MPC) 802.11bgn Wireless Half-size Mini PCIe Card
+		185f 30af  DNXA-95 802.11bgn Wireless Half-size Mini PCIe Card
+		1931 0023  Option GTM67x PCIe WiFi Adapter
+		1a3b 1089  AW-NE785 / AW-NE785H 802.11bgn Wireless Full or Half-size Mini PCIe Card
+		1a3b 2c37  AW-NB037H 802.11bgn Wireless Half-size Mini PCIe Card [AR9002WB-1NGCD]
+		1b9a 0401  XW204E 802.11bgn Wireless Half-size Mini PCIe Card
+		1b9a 0c03  WB214E 802.11bgn Wireless Half-size Mini PCIe Card [AR9002WB-1NGCD]
+	002c  AR2427 802.11bg Wireless Network Adapter (PCI-Express)
+	002d  AR9227 Wireless Network Adapter
+	002e  AR9287 Wireless Network Adapter (PCI-Express)
+		105b e034  T77H167.00
+	0030  AR93xx Wireless Network Adapter
+		103c 1627  AR9380/HB112 802.11abgn 3x3 Wi-Fi Adapter
+		106b 009a  AirPort Extreme
+		1186 3a7e  DWA-566 Wireless N 300 Dual Band PCIe Desktop Adapter
+		1a56 2000  Killer Wireless-N 1102 Half-size Mini PCIe Card [AR9382]
+		1a56 2001  Killer Wireless-N 1103 Half-size Mini PCIe Card [AR9380]
+	0032  AR9485 Wireless Network Adapter
+		1028 0208  Wireless 1506 WLAN Half Mini-Card
+		103c 1838  AR9485/HB125 802.11bgn 1x1 Wi-Fi Adapter
+		105b e044  Unex DHXA-225
+		144d 410e  AR9485WB-EG 802.11b/g/n mini-PCIe card on a series 3 laptop
+		1a3b 1186  AW-NE186H
+	0033  AR958x 802.11abgn Wireless Network Adapter
+		168c a120  AR9582 802.11a/n WLAN Mini-PCIe Adapter
+	0034  AR9462 Wireless Network Adapter
+		1028 020b  Wireless 1601 802.11abgn Adapter
+		1028 0300  Wireless 1802 802.11abgn Adapter
+		1a56 2003  Killer Wireless-N 1202 Half-size Mini PCIe Card
+	0036  QCA9565 / AR9565 Wireless Network Adapter
+		1028 020e  Vostro 3470
+	0037  AR9485 Wireless Network Adapter
+
+		1a3b 2100  AW-NB100H 802.11n Wireless Mini PCIe Card
+	003c  QCA986x/988x 802.11ac Wireless Network Adapter
+	003e  QCA6174 802.11ac Wireless Network Adapter
+		1a56 143a  Killer 1435 Wireless-AC
+		1a56 1525  Killer N1525 Wireless-AC
+		1a56 1535  Killer Wireless-n/a/ac 1535 Wireless Network Adapter
+	0040  QCA9980/9990 802.11ac Wireless Network Adapter
+	0041  QCA6164 802.11ac Wireless Network Adapter
+	0042  QCA9377 802.11ac Wireless Network Adapter
+		1028 1810  Dell Wireless DW1810
+		11ad 08a6  Qualcomm Atheros QCA9377 802.11ac Wireless Network Adapter
+
+		17aa 0901  Qualcomm Atheros QCA9377 Wireless Network Adapter
+	0046  QCA9984 802.11ac Wave 2 Wireless Network Adapter
+	0050  QCA9887 802.11ac Wireless Network Adapter
+	0207  AR5210 Wireless Network Adapter [AR5000 802.11a]
+	1014  AR5212 802.11abg NIC
+		1014 058a  ThinkPad 11a/b/g Wireless LAN Mini Express Adapter (AR5BXB6)
+	9013  AR5002X Wireless Network Adapter
+	ff19  AR5006X Wireless Network Adapter
+	ff1b  AR2425 Wireless Network Adapter [AR5007EG 802.11bg]
+	ff1c  AR5008 Wireless Network Adapter
+	ff1d  AR922x Wireless Network Adapter
+
+		168c ee1c  AR9220-AC1A [AVM Fritz!Box FON WLAN 7270 v3]
+1695  EPoX Computer Co., Ltd.
+169c  Netcell Corporation
+	0044  Revolution Storage Processing Card
+
+169d  Club-3D VB (Wrong ID)
+16a5  Tekram Technology Co.,Ltd.
+16ab  Global Sun Technology Inc
+	1100  GL24110P
+	1101  PLX9052 PCMCIA-to-PCI Wireless LAN
+	1102  PCMCIA-to-PCI Wireless Network Bridge
+	8501  WL-8305 Wireless LAN PCI Adapter
+16ae  SafeNet Inc
+	0001  SafeXcel 1140
+	000a  SafeXcel 1841
+	1141  SafeXcel 1141
+
+		0001 0001  SafeXcel 1141 v. 1.1
+	1841  SafeXcel 1842
+16af  SparkLAN Communications, Inc.
+16b4  Aspex Semiconductor Ltd
+16b8  Sonnet Technologies, Inc.
+16be  Creatix Polymedia GmbH
+16c3  Synopsys, Inc.
+	abcd  DWC_usb3 / PCIe bridge
+	abce  DWC_usb3
+	abcf  DWC_usb31
+	edda  EPMockUp
+16c6  Micrel-Kendin
+	8695  Centaur KS8695 ARM processor
+	8842  KSZ8842-PMQL 2-Port Ethernet Switch
+16c8  Octasic Inc.
+16c9  EONIC B.V. The Netherlands
+16ca  CENATEK Inc
+	0001  Rocket Drive DL
+
+16cd  Advantech Co. Ltd
+	0101  DirectPCI SRAM for DPX-11x series
+	0102  DirectPCI SRAM for DPX-S/C/E-series
+	0103  DirectPCI ROM for DPX-11x series
+	0104  DirectPCI ROM for DPX-S/C/E-series
+	0105  DirectPCI I/O for DPX-114/DPX-115
+	0106  DirectPCI I/O for DPX-116
+	0107  DirectPCI I/O for DPX-116U
+	0108  DirectPCI I/O for DPX-117
+	0109  DirectPCI I/O for DPX-112
+	010a  DirectPCI I/O for DPX-C/E-series
+	010b  DirectPCI I/O for DPX-S series
+16ce  Roland Corp.
+16d5  Acromag, Inc.
+	0504  PMC-DX504 Reconfigurable FPGA with LVDS I/O
+	0520  PMC520 Serial Communication, 232 Octal
+	0521  PMC521 Serial Communication, 422/485 Octal
+	1020  PMC-AX1020 Reconfigurable FPGA with A/D & D/A
+	1065  PMC-AX1065 Reconfigurable FPGA with A/D & D/A
+	2004  PMC-DX2004 Reconfigurable FPGA with LVDS I/O
+	2020  PMC-AX2020 Reconfigurable FPGA with A/D & D/A
+	2065  PMC-AX2065 Reconfigurable FPGA with A/D & D/A
+	3020  PMC-AX3020 Reconfigurable FPGA with A/D & D/A
+	3065  PMC-AX3065 Reconfigurable FPGA with A/D & D/A
+	4243  PMC424, APC424, AcPC424 Digital I/O and Counter Timer Module
+	4248  PMC464, APC464, AcPC464 Digital I/O and Counter Timer Module
+	424b  PMC-DX2002 Reconfigurable FPGA with Differential I/O
+	4253  PMC-DX503 Reconfigurable FPGA with TTL and Differential I/O
+	4312  PMC-CX1002 Reconfigurable Conduction-Cooled FPGA Virtex-II with Differential I/O
+	4313  PMC-CX1003 Reconfigurable Conduction-Cooled FPGA Virtex-II with CMOS and Differential I/O
+	4322  PMC-CX2002 Reconfigurable Conduction-Cooled FPGA Virtex-II with Differential I/O
+	4323  PMC-CX2003 Reconfigurable Conduction-Cooled FPGA Virtex-II with CMOS and Differential I/O
+	4350  PMC-DX501 Reconfigurable Digital I/O Module
+	4353  PMC-DX2003 Reconfigurable FPGA with TTL and Differential I/O
+	4357  PMC-DX502 Reconfigurable Differential I/O Module
+	4457  PMC730, APC730, AcPC730 Multifunction Module
+	4471  XMC730 Multi-function I/O module with front I/O
+	4473  XMC730CC Multi-function I/O module with rear I/O Conduction-cooled
+	464d  PMC408 32-Channel Digital Input/Output Module
+	4850  PMC220-16 12-Bit Analog Output Module
+	4a42  PMC483, APC483, AcPC483 Counter Timer Module
+	4a50  PMC484, APC484, AcPC484 Counter Timer Module
+	4a56  PMC230 16-Bit Analog Output Module
+	4b47  PMC330, APC330, AcPC330 Analog Input Module, 16-bit A/D
+	4c40  PMC-LX40 Reconfigurable Virtex-4 FPGA with plug-in I/O
+	4c60  PMC-LX60 Reconfigurable Virtex-4 FPGA with plug-in I/O
+	4d4d  PMC341, APC341, AcPC341 Analog Input Module, Simultaneous Sample & Hold
+	4d4e  PMC482, APC482, AcPC482 Counter Timer Board
+	524d  PMC-DX2001 Reconfigurable FPGA with TTL I/O
+	5335  PMC-SX35 Reconfigurable Virtex-4 FPGA with plug-in I/O
+	5456  PMC470 48-Channel Digital Input/Output Module
+	5601  PMC-VLX85 Reconfigurable Virtex-5 FPGA with plug-in I/O
+	5602  PMC-VLX110 Reconfigurable Virtex-5 FPGA with plug-in I/O
+	5603  PMC-VSX95 Reconfigurable Virtex-5 FPGA with plug-in I/O
+	5604  PMC-VLX155 Reconfigurable Virtex-5 FPGA with plug-in I/O
+	5605  PMC-VFX70 Reconfigurable Virtex-5 FPGA with plug-in I/O
+	5606  PMC-VLX155-1M Reconfigurable Virtex-5 FPGA with plug-in I/O
+	5701  PMC-SLX150: Reconfigurable Spartan-6 FPGA with plug-in I/O
+	5702  PMC-SLX150-1M: Reconfigurable Spartan-6 FPGA with plug-in I/O
+	5801  XMC-VLX85 Reconfigurable Virtex-5 FPGA with plug-in I/O
+	5802  XMC-VLX110 Reconfigurable Virtex-5 FPGA with plug-in I/O
+	5803  XMC-VSX95 Reconfigurable Virtex-5 FPGA with plug-in I/O
+	5804  XMC-VLX155 Reconfigurable Virtex-5 FPGA with plug-in I/O
+	5807  XMC-SLX150: Reconfigurable Spartan-6 FPGA with plug-in I/O
+	5808  XMC-SLX150-1M: Reconfigurable Spartan-6 FPGA with plug-in I/O
+	5901  APCe8650 PCI Express IndustryPack Carrier Card
+	6301  XMC Module with user-configurable Virtex-6 FPGA, 240k logic cells, SFP front I/O
+	6302  XMC Module with user-configurable Virtex-6 FPGA, 365k logic cells, SFP front I/O
+	6303  XMC Module with user-configurable Virtex-6 FPGA, 240k logic cells, no front I/O
+	6304  XMC Module with user-configurable Virtex-6 FPGA, 365k logic cells, no front I/O
+	7000  XMC-7K325F: User-configurable Kintex-7 FPGA, 325k logic cells plus SFP front I/O
+	7001  XMC-7K410F: User-configurable Kintex-7 FPGA, 410k logic cells plus SFP front I/O
+	7002  XMC-7K325AX: User-Configurable Kintex-7 FPGA, 325k logic cells with AXM Plug-In I/O
+	7003  XMC-7K410AX: User-Configurable Kintex-7 FPGA, 410k logic cells with AXM Plug-In I/O
+	7004  XMC-7K325CC: User-Configurable Kintex-7 FPGA, 325k logic cells, conduction-cooled
+	7005  XMC-7K410CC: User-Configurable Kintex-7 FPGA, 410k logic cells, conduction-cooled
+	7006  XMC-7A200: User-Configurable Artix-7 FPGA, 200k logic cells with Plug-In I/O
+	7007  XMC-7A200CC: User-Configurable Conduction-Cooled Artix-7 FPGA, with 200k logic cells
+	7011  AP440-1: 32-Channel Isolated Digital Input Module
+	7012  AP440-2: 32-Channel Isolated Digital Input Module
+	7013  AP440-3: 32-Channel Isolated Digital Input Module
+	7014  AP445: 32-Channel Isolated Digital Output Module
+	7015  AP471 48-Channel TTL Level Digital Input/Output Module
+	7016  AP470 48-Channel TTL Level Digital Input/Output Module
+	7017  AP323 16-bit, 20 or 40 Channel Analog Input Module
+	7018  AP408: 32-Channel Digital I/O Module
+	7019  AP341 14-bit, 16-Channel Simultaneous Conversion Analog Input Module
+	701a  AP220-16 12-Bit, 16-Channel Analog Output Module
+	701b  AP231-16 16-Bit, 16-Channel Analog Output Module
+	701c  AP225 12-Bit, 16-Channel Analog Output Module with Waveform Memory
+	701d  AP235 16-Bit, 16-Channel Analog Output Module with Waveform Memory
+	7021  APA7-201 Reconfigurable Artix-7 FPGA module 48 TTL channels
+	7022  APA7-202 Reconfigurable Artix-7 FPGA module 24 RS485 channels
+	7023  APA7-203 Reconfigurable Artix-7 FPGA module 24 TTL & 12 RS485 channels
+	7024  APA7-204 Reconfigurable Artix-7 FPGA module 24 LVDS channels
+	7027  AP418 16-Channel High Voltage Digital Input/Output Module
+	7029  AP342 14-bit, 12-Channel Isolated Simultaneous Conversion Analog Input Module
+	702a  AP226 12-Bit, 8-Channel Isolated Analog Output Module
+	702b  AP236 16-Bit, 8-Channel Isolated Analog Output Module
+	702c  AP560A Module 4 Independent isolated CAN bus channels
+	7031  AP441-1: 32-Channel Isolated Digital Input Module
+	7032  AP441-2: 32-Channel Isolated Digital Input Module
+	7033  AP441-3: 32-Channel Isolated Digital Input Module
+	7042  AP482 Counter Timer Module with TTL Level Input/Output
+	7043  AP483 Counter Timer Module with TTL Level and RS422 Input/Output
+	7044  AP484 Counter Timer Module with RS422 Input/Output
+	7051  APA7-501 Reconfigurable Artix-7 52,160 Cell FPGA module 48 TTL channels
+	7052  APA7-502 Reconfigurable Artix-7 52,160 Cell FPGA module 24 RS485 channels
+	7053  APA7-503 Reconfigurable Artix-7 52,160 Cell FPGA module 24 TTL & 12 RS485 channels
+	7054  APA7-504 Reconfigurable Artix-7 52,160 Cell FPGA module 24 LVDS channels
+	7072  AP731 Multi-function I/O Module with 12-bit DAC
+	7073  AP730 Multi-function I/O Module 16 Digital I/O 8 Differential Analog In 4 Analog Out
+	7731  APZU-301 Zynq Ultrascale+ Module 28 TTL channels
+	7733  APZU-303 Zynq Ultrascale+ Module 20 TTL & 3 RS485/422 channels
+	7734  APZU-304 Zynq Ultrascale+ Module 14 LVDS channels
+16da  Advantech Co., Ltd.
+	0011  INES GPIB-PCI
+16df  PIKA Technologies Inc.
+
+16e2  Marvin Test Solutions
+	1034  GX1034 Certification and Verification Module PXI Board
+	1100  GX1100 Arbitrary Waveform and Function Generator PXI Board
+	1120  GX1120 Arbitrary Waveform and Function Generator PXI Board
+	1164  GX1164 Multi-Channel Programmable Resistor PXI Board
+	1632  GX1632e 32-Channel Arbitrary Analog Output PXIe Board
+	1648  GX1648 64-Channel Analog Output PXI Board
+	1649  GX1649 64-Channel Arbitrary Analog Output PXI Board
+	1838  GX1838 Precision DC Source PXI Board
+	2065  GX2065 Digital Multimeter PXI Board
+	2200  GTX2200 High Resolution Universal Time Interval Counter PXI Board
+	2201  GC2200 High Resolution Universal Time Interval Counter PCI Board
+	3104  GX3104 4-Channel 20V, 250mA Per Channel SMU PXI Board
+	3108  GX3108 4-Channel Source Measure Unit PXI Board
+	3116  GX3116e 16-Channel DUT Power Supply PXIe Board
+	3348  GX3348 Multi-Channel DC Source and Switch Matrix Board
+	3500  GX3500 Digital I/O FLEX FPGA Board
+	3700  GX3700e Digital I/O FLEX FPGA PXIe Board
+	3701  GX3700 Digital I/O FLEX FPGA PXI Board
+	3800  GX3800e Digital I/O FLEX FPGA PXIe Board
+	4943  GX4943 HellFire/Longbow Serial Communication Board
+	5050  GC5050 Dynamic Digital I/O with Algorithmic Sequencer PCI Board
+	5055  GX5055 Dynamic Digital I/O with Pin Electronics PXI Board
+	5083  GX5083 Dynamic Digital I/O with Algorithmic Sequencer PXI Board
+	5105  GX5105 High-Speed Digital I/O Timing (Master) Module PXI Board
+	5106  GX5106 High-Speed Digital I/O Cycle Timing (Master) Module PXI Board
+	5151  GX5150/1 High Speed Digital I/O (50/100MHz) PXI Board
+	5152  GX5152/3 DSR High Speed Digital Stimulus/Response PXI Board
+	5250  GX5250 Digital I/O Streaming PXI Board
+	5280  GX5280 High-Speed Digital I/O PXI Board
+	5290  GX5290 High-Speed Dynamic Digital I/O PXI Board
+	5294  GX5294 High-Speed Digital I/O PXI Board
+	5295  GX5295 Digital I/O with Pin Electronics and PMU PXI Board
+	5296  GX5296 Digital I/O with Pin Electronics and PMU PXI Board
+	5550  GX5050 Dynamic Digital I/O with Algorithmic Sequencer PXI Board
+	5641  GX5641/2 Bi-directional Differential-TTL I/O PXI Board
+	5731  GX5731 Digital I/O with 128 TTL Channels and 3x32 Customizable Channels PXI Board
+	5732  GX5732 224-Channel Static Digital I/O PXI Board
+	5733  GX5733 Digital I/O with 96 TTL Channels and 32 Customizable Channels PXI Board
+	5960  GX5961/4 Digital I/O Timing/Sync with Pin Electronics and PMU PXI Board
+	6021  GX6021 20-Channel RF Multiplexer PXI Board

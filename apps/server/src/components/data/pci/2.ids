@@ -1,0 +1,5337 @@
+	0006  83c175 EPIC/100 Fast Ethernet Adapter
+		1055 e100  LANEPIC Cardbus Fast Ethernet Adapter
+		1055 e102  LANEPIC Cardbus Fast Ethernet Adapter
+		1055 e300  LANEPIC Cardbus Fast Ethernet Adapter
+		1055 e302  LANEPIC Cardbus Fast Ethernet Adapter
+		10b8 a012  LANEPIC Cardbus Fast Ethernet Adapter
+		13a2 8002  LANEPIC Cardbus Fast Ethernet Adapter
+		13a2 8006  LANEPIC Cardbus Fast Ethernet Adapter
+	1000  FDC 37c665
+	1001  FDC 37C922
+	a011  83C170QF
+	b106  SMC34C90
+
+10b9  ULi Electronics Inc.
+	0101  CMI8338/C3DX PCI Audio Device
+	0111  C-Media CMI8738/C3DX Audio Device (OEM)
+		10b9 0111  C-Media CMI8738/C3DX Audio Device (OEM)
+	0780  Multi-IO Card
+	0782  Multi-IO Card
+	1435  M1435
+	1445  M1445
+	1449  M1449
+	1451  M1451
+	1461  M1461
+	1489  M1489 Cache-Memory PCI Controller (CMP) [FinALi 486] CPU to PCI bridge
+	1511  M1511 [Aladdin]
+	1512  M1512 [Aladdin]
+	1513  M1513 [Aladdin]
+	1521  M1521 [Aladdin III]
+		10b9 1521  ALI M1521 Aladdin III CPU Bridge
+	1523  M1523
+		10b9 1523  ALI M1523 ISA Bridge
+	1531  M1531 [Aladdin IV]
+	1533  M1533/M1535/M1543 PCI to ISA Bridge [Aladdin IV/V/V+]
+		1014 053b  ThinkPad R40e
+		10b9 1533  ALi M1533 Aladdin IV/V ISA Bridge
+	1541  M1541
+		10b9 1541  ALI M1541 Aladdin V/V+ AGP System Controller
+	1543  M1543
+	1563  M1563 HyperTransport South Bridge
+		10b9 1563  ASRock 939Dual-SATA2 Motherboard
+		1849 1563  ASRock 939Dual-SATA2 Motherboard
+	1573  PCI to LPC Controller
+	1575  M1575 South Bridge
+	1621  M1621
+	1631  ALI M1631 PCI North Bridge Aladdin Pro III
+	1632  M1632M Northbridge+Trident
+	1641  ALI M1641 PCI North Bridge Aladdin Pro IV
+	1644  M1644/M1644T Northbridge+Trident
+	1646  M1646 Northbridge+Trident
+	1647  M1647 Northbridge [MAGiK 1 / MobileMAGiK 1]
+	1651  M1651/M1651T Northbridge [Aladdin-Pro 5/5M,Aladdin-Pro 5T/5TM]
+	1671  M1671 Super P4 Northbridge [AGP4X,PCI and SDR/DDR]
+	1672  M1672 Northbridge [CyberALADDiN-P4]
+	1681  M1681 P4 Northbridge [AGP8X,HyperTransport and SDR/DDR]
+	1687  M1687 K8 Northbridge [AGP8X and HyperTransport]
+	1689  M1689 K8 Northbridge [Super K8 Single Chip]
+	1695  M1695 Host Bridge
+	1697  M1697 HTT Host Bridge
+	3141  M3141
+	3143  M3143
+	3145  M3145
+	3147  M3147
+	3149  M3149
+	3151  M3151
+	3307  M3307
+	3309  M3309
+	3323  M3325 Video/Audio Decoder
+	5212  M4803
+	5215  MS4803
+	5217  M5217H
+	5219  M5219
+	5225  M5225
+	5228  M5228 ALi ATA/RAID Controller
+	5229  M5229 IDE
+		1014 050f  ThinkPad R30
+		1014 053d  ThinkPad R40e
+		103c 0024  Pavilion ze4400 builtin IDE
+		103c 0025  XE4500 Notebook
+		1043 8053  A7A266 Motherboard IDE
+		1849 5229  ASRock 939Dual-SATA2 Motherboard IDE (PATA)
+	5235  M5225
+	5237  USB 1.1 Controller
+		1014 0540  ThinkPad R40e
+		103c 0024  Pavilion ze4400 builtin USB
+		103c 0025  XE4500 Notebook
+		104d 810f  VAIO PCG-U1 USB/OHCI Revision 1.0
+		10b9 5237  M5273 USB OHCI PCI adapter
+		1849 5237  ASRock 939Dual-SATA2 Motherboard
+	5239  USB 2.0 Controller
+		10b9 5239  M5273 USB PCI adapter
+		1849 5239  ASRock 939Dual-SATA2 Motherboard
+	5243  M1541 PCI to AGP Controller
+	5246  AGP8X Controller
+	5247  PCI to AGP Controller
+	5249  M5249 HTT to PCI Bridge
+	524b  PCI Express Root Port
+	524c  PCI Express Root Port
+	524d  PCI Express Root Port
+	524e  PCI Express Root Port
+	5251  M5251 P1394 OHCI 1.0 Controller
+	5253  M5253 P1394 OHCI 1.1 Controller
+	5261  M5261 Ethernet Controller
+	5263  ULi 1689,1573 integrated ethernet.
+	5281  ALi M5281 Serial ATA / RAID Host Controller
+	5287  ULi 5287 SATA
+	5288  ULi M5288 SATA
+		1043 8056  A8R-MVP Mainboard
+	5289  ULi 5289 SATA
+	5450  Lucent Technologies Soft Modem AMR
+	5451  M5451 PCI AC-Link Controller Audio Device
+		1014 0506  ThinkPad R30
+		1014 053e  ThinkPad R40e
+		103c 0024  Pavilion ze4400 builtin Audio
+		103c 0025  XE4500 Notebook
+	5453  M5453 PCI AC-Link Controller Modem Device
+	5455  M5455 PCI AC-Link Controller Audio Device
+		10b9 5455  ASRock 939Dual-SATA2 Motherboard
+		1849 0850  ASRock 939Dual-SATA2 Motherboard
+	5457  M5457 AC'97 Modem Controller
+		1014 0535  ThinkPad R40e
+		103c 0024  Pavilion ze4400 builtin Modem Device
+		103c 0025  XE4500 Notebook
+	5459  SmartLink SmartPCI561 56K Modem
+	545a  SmartLink SmartPCI563 56K Modem
+	5461  HD Audio Controller
+	5471  M5471 Memory Stick Controller
+	5473  M5473 SD-MMC Controller
+	7101  M7101 Power Management Controller [PMU]
+		1014 0510  ThinkPad R30
+		1014 053c  ThinkPad R40e
+		103c 0024  Pavilion ze4400
+		103c 0025  XE4500 Notebook
+		1849 7101  ASRock 939Dual-SATA2 Motherboard
+10ba  Mitsubishi Electric Corp.
+	0301  AccelGraphics AccelECLIPSE
+	0304  AccelGALAXY A2100 [OEM Evans & Sutherland]
+	0308  Tornado 3000 [OEM Evans & Sutherland]
+		10dd 0024  Tornado 3000
+	1002  VG500 [VolumePro Volume Rendering Accelerator]
+10bb  Dapha Electronics Corporation
+10bc  Advanced Logic Research
+10bd  Surecom Technology
+	0e34  NE-34
+10be  Tseng Labs International Co.
+10bf  Most Inc
+10c0  Boca Research Inc.
+	9135  iX3D Ultimate Rez
+10c1  ICM Co., Ltd.
+10c2  Auspex Systems Inc.
+10c3  Samsung Semiconductors, Inc.
+10c4  Award Software International Inc.
+10c5  Xerox Corporation
+10c6  Rambus Inc.
+10c7  Media Vision
+10c8  Neomagic Corporation
+	0001  NM2070 [MagicGraph 128]
+	0002  NM2090 [MagicGraph 128V]
+	0003  NM2093 [MagicGraph 128ZV]
+	0004  NM2160 [MagicGraph 128XD]
+		1014 00ba  MagicGraph 128XD
+		1025 1007  MagicGraph 128XD
+		1028 0074  MagicGraph 128XD
+		1028 0075  MagicGraph 128XD
+		1028 007d  MagicGraph 128XD
+		1028 007e  MagicGraph 128XD
+		1033 802f  MagicGraph 128XD
+		104d 801b  MagicGraph 128XD
+		104d 802f  MagicGraph 128XD
+		104d 830b  MagicGraph 128XD
+		10ba 0e00  MagicGraph 128XD
+		10c8 0004  MagicGraph 128XD
+		10cf 1029  MagicGraph 128XD
+		10f7 8308  MagicGraph 128XD
+		10f7 8309  MagicGraph 128XD
+		10f7 830b  MagicGraph 128XD
+		10f7 830d  MagicGraph 128XD
+		10f7 8312  MagicGraph 128XD
+	0005  NM2200 [MagicGraph 256AV]
+		1014 00dd  ThinkPad 570
+		1028 0088  Latitude CPi A
+	0006  NM2360 [MagicMedia 256ZX]
+		1014 0152  ThinkPad 600X
+	0016  NM2380 [MagicMedia 256XL+]
+		10c8 0016  MagicMedia 256XL+
+	0025  NM2230 [MagicGraph 256AV+]
+	0083  NM2093 [MagicGraph 128ZV+]
+	8005  NM2200 [MagicMedia 256AV Audio]
+		0e11 b0d1  MagicMedia 256AV Audio Device on Discovery
+		0e11 b126  MagicMedia 256AV Audio Device on Durango
+		1014 00dd  ThinkPad 390/i1720/i1721
+		1025 1003  MagicMedia 256AV Audio Device on TravelMate 720
+		1028 0088  Latitude CPi A
+		1028 008f  MagicMedia 256AV Audio Device on Colorado Inspiron
+		103c 0007  MagicMedia 256AV Audio Device on Voyager II
+		103c 0008  MagicMedia 256AV Audio Device on Voyager III
+		103c 000d  MagicMedia 256AV Audio Device on Omnibook 900
+		10c8 8005  MagicMedia 256AV Audio Device on FireAnt
+		110a 8005  MagicMedia 256AV Audio Device
+		14c0 0004  MagicMedia 256AV Audio Device
+	8006  NM2360 [MagicMedia 256ZX Audio]
+	8016  NM2380 [MagicMedia 256XL+ Audio]
+10c9  Dataexpert Corporation
+10ca  Fujitsu Microelectr., Inc.
+10cb  Omron Corporation
+
+10cc  Mai Logic Incorporated
+	0660  Articia S Host Bridge
+	0661  Articia S PCI Bridge
+10cd  Advanced System Products, Inc
+	1100  ASC1100
+	1200  ASC1200 [(abp940) Fast SCSI-II]
+	1300  ASC1300 / ASC3030 [ABP940-U / ABP960-U / ABP3925]
+		10cd 1310  ASC1300/3030 SCSI adapter
+		1195 1320  Ultra-SCSI CardBus PC Card REX CB31
+	2300  ABP940-UW
+	2500  ABP940-U2W
+	2700  ABP3950-U3W
+10ce  Radius
+
+10cf  Fujitsu Limited.
+	01ef  PCEA4 PCI-Express Dual Port ESCON Adapter
+	1414  On-board USB 1.1 companion controller
+	1415  On-board USB 2.0 EHCI controller
+	1422  E8410 nVidia graphics adapter
+	142d  HD audio (Realtek ALC262)
+	1430  82566MM Intel 1Gb copper LAN interface
+	1623  PCEA4 PCI-Express Dual Port ESCON Adapter
+	2001  mb86605
+	200c  MB86613L IEEE1394 OHCI 1.0 Controller
+	2010  MB86613S IEEE1394 OHCI 1.1 Controller
+	2019  MB86295S [CORAL P]
+	201e  MB86296S [CORAL PA]
+	202b  MB86297A [Carmine Graphics Controller]
+10d1  FuturePlus Systems Corp.
+10d2  Molex Incorporated
+10d3  Jabil Circuit Inc
+10d4  Hualon Microelectronics
+10d5  Autologic Inc.
+10d6  Cetia
+10d7  BCM Advanced Research
+10d8  Advanced Peripherals Labs
+10d9  Macronix, Inc. [MXIC]
+	0431  MX98715
+	0512  MX98713
+	0531  MX987x5
+		1186 1200  DFE-540TX ProFAST 10/100 Adapter
+	8625  MX86250
+	8626  Macronix MX86251 + 3Dfx Voodoo Rush
+	8888  MX86200
+10da  Compaq IPG-Austin
+	0508  TC4048 Token Ring 4/16
+	3390  Tl3c3x9
+10db  Rohm LSI Systems, Inc.
+10dc  CERN/ECP/EDU
+	0001  STAR/RD24 SCI-PCI (PMC)
+	0002  TAR/RD24 SCI-PCI (PMC)
+	0021  HIPPI destination
+	0022  HIPPI source
+	10dc  ATT2C15-3 FPGA
+10dd  Evans & Sutherland
+	0100  Lightning 1200
+		10dd 0023  Lightning 1200 15+16M
+10de  NVIDIA Corporation
+	0008  NV1 [STG2000X-B Series]
+	0009  NV1 [NV1 Series]
+	0018  NV3 [Riva 128]
+	0019  NV3 [Riva 128ZX]
+	0020  NV4 [Riva TNT]
+		1043 0200  V3400 TNT
+		1048 0c18  Erazor II SGRAM
+		1048 0c19  Erazor II
+		1048 0c1b  Erazor II
+		1048 0c1c  Erazor II
+		1092 0550  Viper V550
+		1092 0552  Viper V550
+		1092 4804  Viper V550
+		1092 4808  Viper V550
+		1092 4810  Viper V550
+		1092 4812  Viper V550
+		1092 4815  Viper V550
+		1092 4820  Viper V550 with TV out
+		1092 4822  Viper V550
+		1092 4904  Viper V550
+		1092 4914  Viper V550
+		1092 8225  Viper V550
+		10b4 273d  Velocity 4400
+		10b4 273e  Velocity 4400
+		10b4 2740  Velocity 4400
+		10de 0020  Riva TNT
+		1102 1015  Graphics Blaster CT6710
+		1102 1016  Graphics Blaster RIVA TNT
+	0028  NV5 [Riva TNT2 / TNT2 Pro]
+		1043 0200  AGP-V3800 SGRAM
+		1043 0201  AGP-V3800 SDRAM
+		1043 0205  PCI-V3800
+		1043 4000  AGP-V3800PRO
+		1048 0c21  Synergy II
+		1048 0c28  Erazor III
+		1048 0c29  Erazor III
+		1048 0c2a  Erazor III
+		1048 0c2b  Erazor III
+		1048 0c31  Erazor III Pro
+		1048 0c32  Erazor III Pro
+		1048 0c33  Erazor III Pro
+		1048 0c34  Erazor III Pro
+		107d 2134  WinFast 3D S320 II + TV-Out
+		1092 4804  Viper V770
+		1092 4a00  Viper V770
+		1092 4a02  Viper V770 Ultra
+		1092 5a00  RIVA TNT2/TNT2 Pro
+		1092 5a40  Viper V770D AGP
+		1092 6a02  Viper V770 Ultra
+		1092 7a02  Viper V770 Ultra
+		10de 0005  RIVA TNT2 Pro
+		10de 000f  Compaq NVIDIA TNT2 Pro
+		1102 1020  3D Blaster RIVA TNT2
+		1102 1026  3D Blaster RIVA TNT2 Digital
+		1462 8806  MS-8806 AGPhantom Graphics Card
+		14af 5810  Maxi Gamer Xentor
+	0029  NV5 [Riva TNT2 Ultra]
+		1043 0200  AGP-V3800 Deluxe
+		1043 0201  AGP-V3800 Ultra SDRAM
+		1043 0205  PCI-V3800 Ultra
+		1048 0c2e  Erazor III Ultra
+		1048 0c2f  Erazor III Ultra
+		1048 0c30  Erazor III Ultra
+		1102 1021  3D Blaster RIVA TNT2 Ultra
+		1102 1029  3D Blaster RIVA TNT2 Ultra
+		1102 102f  3D Blaster RIVA TNT2 Ultra
+		14af 5820  Maxi Gamer Xentor 32
+		4843 4f34  Dynamite
+	002c  NV6 [Vanta LT / Vanta / Vanta-16]
+		1043 0200  AGP-V3800 Combat SDRAM
+		1043 0201  AGP-V3800 Combat
+		1048 0c20  TNT2 Vanta
+		1048 0c21  TNT2 Vanta
+		1048 0c25  TNT2 Vanta 16MB
+		1092 6820  Viper V730
+		1102 1031  CT6938 VANTA 8MB
+		1102 1034  CT6894 VANTA 16MB
+		14af 5008  Maxi Gamer Phoenix 2
+	002d  NV6 [Riva TNT2 Model 64 / Model 64 Pro]
+		1043 0200  AGP-V3800M
+		1043 0201  AGP-V3800M
+		1048 0c3a  Erazor III LT
+		1048 0c3b  Erazor III LT
+		107d 2137  WinFast 3D S325
+		10de 0006  RIVA TNT2 Model 64/Model 64 Pro
+		10de 001e  M64 AGP4x
+		1102 1023  CT6892 RIVA TNT2 Value
+		1102 1024  CT6932 RIVA TNT2 Value 32Mb
+		1102 102c  CT6931 RIVA TNT2 Value [Jumper]
+		1102 1030  CT6931 RIVA TNT2 Value
+
+		110a 006f  GM1000-16
+
+		110a 0081  GM1000-16
+		1462 8808  MSI-8808
+		14af 5620  Gamer Cougar Video Edition
+		1554 1041  Pixelview RIVA TNT2 M64
+		1569 002d  Palit Microsystems Daytona TNT2 M64
+	0034  MCP04 SMBus
+	0035  MCP04 IDE
+	0036  MCP04 Serial ATA Controller
+	0037  MCP04 Ethernet Controller
+	0038  MCP04 Ethernet Controller
+	003a  MCP04 AC'97 Audio Controller
+	003b  MCP04 USB Controller
+	003c  MCP04 USB Controller
+	003d  MCP04 PCI Bridge
+	003e  MCP04 Serial ATA Controller
+	0040  NV40 [GeForce 6800 Ultra]
+	0041  NV40 [GeForce 6800]
+		1043 817b  V9999 Gamer Edition
+		107d 2992  WinFast A400
+		1458 310f  Geforce 6800 GV-N6812
+	0042  NV40 [GeForce 6800 LE]
+		107d 299b  WinFast A400 LE
+	0043  NV40 [GeForce 6800 XE]
+	0044  NV40 [GeForce 6800 XT]
+	0045  NV40 [GeForce 6800 GT]
+		1043 817d  V9999GT
+		1458 3140  GV-N68T256D
+	0047  NV40 [GeForce 6800 GS]
+		1682 2109  GeForce 6800 GS
+	0048  NV40 [GeForce 6800 XT]
+	004e  NV40GL [Quadro FX 4000]
+	0050  CK804 ISA Bridge
+		1043 815a  K8N4/A8N Series Mainboard
+		10f1 2865  Tomcat K8E (S2865)
+		1458 0c11  GA-K8N Ultra-9 Mainboard
+		1462 7100  MSI K8N Diamond
+		1462 7125  K8N Neo4-F mainboard
+		147b 1c1a  KN8-Ultra Mainboard
+		1565 3402  NF4 AM2L Mainboard
+	0051  CK804 ISA Bridge
+		1028 0225  PowerEdge T105 ISA Bridge
+	0052  CK804 SMBus
+		1028 0225  PowerEdge T105 SMBus
+		1043 815a  K8N4/A8N Series Mainboard
+		10f1 2865  Tomcat K8E (S2865)
+		1458 0c11  GA-K8N Ultra-9 Mainboard
+		1462 7100  MSI K8N Diamond
+		1462 7125  K8N Neo4-F mainboard
+		147b 1c1a  KN8-Ultra Mainboard
+		1565 3402  NF4 AM2L Mainboard
+	0053  CK804 IDE
+		1043 815a  K8N4/A8N Series Mainboard
+		10f1 2865  Tomcat K8E (S2865)
+		1458 5002  GA-K8N Ultra-9 Mainboard
+		1462 7100  MSI K8N Diamond
+		1462 7125  K8N Neo4-F mainboard
+		147b 1c1a  KN8-Ultra Mainboard
+		1565 3402  NF4 AM2L Mainboard
+	0054  CK804 Serial ATA Controller
+		1028 0225  PowerEdge T105 Serial ATA
+		1043 815a  A8N Series Mainboard
+		10f1 2865  Tomcat K8E (S2865)
+		1458 b003  GA-K8N Ultra-9 Mainboard
+		1462 7100  MSI K8N Diamond
+		1462 7125  K8N Neo4-F mainboard
+		147b 1c1a  KN8-Ultra Mainboard
+		1565 5401  NF4 AM2L Mainboard
+	0055  CK804 Serial ATA Controller
+		1028 0225  PowerEdge T105 Serial ATA
+		1043 815a  K8N4/A8N Series Mainboard
+		10f1 2865  Tomcat K8E (S2865)
+		1458 b003  GA-K8N Ultra-9 Mainboard
+		1462 7125  K8N Neo4-F mainboard
+		147b 1c1a  KN8-Ultra Mainboard
+		1565 5401  NF4 AM2L Mainboard
+	0056  CK804 Ethernet Controller
+	0057  CK804 Ethernet Controller
+		1043 8141  K8N4/A8N Series Mainboard
+		10de cb84  NF4 Lanparty
+		10f1 2865  Tomcat K8E (S2865)
+		1458 e000  GA-K8N Ultra-9 Mainboard
+		1462 7100  MSI K8N Diamond
+		1462 7125  K8N Neo4-F mainboard
+		147b 1c1a  KN8-Ultra Mainboard
+		1565 2501  NF4 AM2L Mainboard
+	0058  CK804 AC'97 Modem
+	0059  CK804 AC'97 Audio Controller
+		1043 812a  K8N4/A8N Series Mainboard
+		10f1 2865  Tomcat K8E (S2865)
+		1462 7585  K8N Neo4-F mainboard
+		147b 1c1a  KN8-Ultra Mainboard
+		1565 8211  NF4 AM2L Mainboard
+	005a  CK804 USB Controller
+		1028 0225  PowerEdge T105 onboard USB
+		1043 815a  K8N4/A8N Series Mainboard
+		10f1 2865  Tomcat K8E (S2865)
+		1458 5004  GA-K8N Ultra-9 Mainboard
+		1462 7100  MSI K8N Diamond
+		1462 7125  K8N Neo4-F mainboard
+		147b 1c1a  KN8-Ultra Mainboard
+		1565 3402  NF4 AM2L Mainboard
+	005b  CK804 USB Controller
+		1028 0225  PowerEdge T105 onboard USB
+		1043 815a  K8N4/A8N Series Mainboard
+		10f1 2865  Tomcat K8E (S2865)
+		1458 5004  GA-K8N Ultra-9 Mainboard
+		1462 7100  MSI K8N Diamond
+		1462 7125  K8N Neo4-F mainboard
+		147b 1c1a  KN8-Ultra Mainboard
+		1565 3402  NF4 AM2L Mainboard
+	005c  CK804 PCI Bridge
+	005d  CK804 PCIE Bridge
+	005e  CK804 Memory Controller
+		1028 0225  PowerEdge T105 Memory Controller
+		1043 815a  A8N Series Mainboard
+		10de 005e  ECS Elitegroup NFORCE3-A939 motherboard.
+		10f1 2865  Tomcat K8E (S2865)
+		10f1 2891  Thunder K8SRE Mainboard
+		1458 5000  GA-K8N Ultra-9 Mainboard
+		1462 7100  K8N Diamond Mainboard
+		1462 7125  K8N Neo4-F Mainboard
+		147b 1c1a  KN8-Ultra Mainboard
+		1565 3402  NF4 AM2L Mainboard
+	005f  CK804 Memory Controller
+	0060  nForce2 ISA Bridge
+		1043 80ad  A7N8X Mainboard
+		147b 1c02  NF7-S/NF7 (nVidia-nForce2) 2.X
+		a0a0 03ba  UK79G-1394 motherboard
+	0064  nForce2 SMBus (MCP)
+		147b 1c02  NF7-S/NF7 (nVidia-nForce2) 2.X
+		a0a0 03bb  UK79G-1394 motherboard
+	0065  nForce2 IDE
+		10de 0c11  nForce 2 EIDE Controller
+		a0a0 03b2  UK79G-1394 motherboard
+	0066  nForce2 Ethernet Controller
+		1043 80a7  A7N8X Mainboard onboard nForce2 Ethernet
+		10de 0c11  nForce MCP-T Networking Adapter
+		a0a0 03b3  UK79G-1394 motherboard
+	0067  nForce2 USB Controller
+		1043 0c11  A7N8X Mainboard
+		a0a0 03b4  UK79G-1394 motherboard
+	0068  nForce2 USB Controller
+		1043 0c11  A7N8X Mainboard
+		a0a0 03b4  UK79G-1394 motherboard
+	006a  nForce2 AC97 Audio Controller (MCP)
+		1043 8095  nForce2 AC97 Audio Controller (MCP)
+		a0a0 0304  UK79G-1394 motherboard
+	006b  nForce Audio Processing Unit
+		10de 006b  nForce2 MCP Audio Processing Unit
+		a0a0 0304  UK79G-1394 motherboard
+	006c  nForce2 External PCI Bridge
+	006d  nForce2 PCI Bridge
+	006e  nForce2 FireWire (IEEE 1394) Controller
+		a0a0 0306  UK79G-1394 motherboard
+	0080  MCP2A ISA bridge
+		147b 1c09  NV7 Motherboard
+	0084  MCP2A SMBus
+		147b 1c09  NV7 Motherboard
+	0085  MCP2A IDE
+		147b 1c09  NV7 Motherboard
+	0086  MCP2A Ethernet Controller
+	0087  MCP2A USB Controller
+		147b 1c09  NV7 Motherboard
+	0088  MCP2A USB Controller
+		147b 1c09  NV7 Motherboard
+	008a  MCP2S AC'97 Audio Controller
+		147b 1c09  NV7 Motherboard
+	008b  MCP2A PCI Bridge
+	008c  MCP2A Ethernet Controller
+	008e  nForce2 Serial ATA Controller
+	0090  G70 [GeForce 7800 GTX]
+	0091  G70 [GeForce 7800 GTX]
+	0092  G70 [GeForce 7800 GT]
+	0093  G70 [GeForce 7800 GS]
+	0094  High Definition Audio
+	0095  G70 [GeForce 7800 SLI]
+	0097  G70 [GeForce GTS 250]
+	0098  G70M [GeForce Go 7800]
+	0099  G70M [GeForce Go 7800 GTX]
+	009d  G70GL [Quadro FX 4500]
+	00a0  NV0A [Aladdin TNT2 IGP]
+		14af 5810  Maxi Gamer Xentor
+	00c0  NV41 [GeForce 6800 GS]
+	00c1  NV41 [GeForce 6800]
+	00c2  NV41 [GeForce 6800 LE]
+	00c3  NV41 [GeForce 6800 XT]
+	00c5  NV41
+	00c6  NV41
+	00c7  NV41
+	00c8  NV41M [GeForce Go 6800]
+	00c9  NV41M [GeForce Go 6800 Ultra]
+	00cc  NV42GLM [Quadro FX Go1400]
+	00cd  NV42GL [Quadro FX 3450/4000 SDI]
+		10de 029b  Quadro FX 3450
+	00ce  NV41GL [Quadro FX 1400]
+	00cf  NV41
+	00d0  nForce3 LPC Bridge
+	00d1  nForce3 Host Bridge
+	00d2  nForce3 AGP Bridge
+	00d3  CK804 Memory Controller
+	00d4  nForce3 SMBus
+	00d5  nForce3 IDE
+	00d6  nForce3 Ethernet
+	00d7  nForce3 USB 1.1
+	00d8  nForce3 USB 2.0
+	00d9  nForce3 Audio
+	00da  nForce3 Audio
+	00dd  nForce3 PCI Bridge
+	00df  CK8S Ethernet Controller
+		1043 80a7  K8N-E
+		105b 0c43  Winfast NF3250K8AA
+		147b 1c0b  NF8 Mainboard
+	00e0  nForce3 250Gb LPC Bridge
+		1043 813f  K8N-E
+		10de 0c11  Winfast NF3250K8AA
+		1462 7030  K8N Neo-FSR v2.0
+		147b 1c0b  NF8 Mainboard
+		1849 00e0  Motherboard (one of many)
+	00e1  nForce3 250Gb Host Bridge
+		1043 813f  K8N-E
+		1462 7030  K8N Neo-FSR v2.0
+		147b 1c0b  NF8 Mainboard
+		1849 00e1  Motherboard (one of many)
+	00e2  nForce3 250Gb AGP Host to PCI Bridge
+	00e3  nForce3 Serial ATA Controller
+		1043 813f  K8N-E
+		105b 0c43  Winfast NF3250K8AA
+		147b 1c0b  NF8 Mainboard
+		1849 00e3  Motherboard (one of many)
+	00e4  nForce 250Gb PCI System Management
+		1043 813f  K8N-E
+		105b 0c43  Winfast NF3250K8AA
+		1462 7030  K8N Neo-FSR v2.0
+		147b 1c0b  NF8 Mainboard
+		1849 00e4  Motherboard (one of many)
+	00e5  CK8S Parallel ATA Controller (v2.5)
+		1043 813f  K8N-E
+		105b 0c43  Winfast NF3250K8AA
+		1462 7030  K8N Neo-FSR v2.0
+		147b 1c0b  NF8 Mainboard
+		1849 00e5  Motherboard (one of many)
+		f849 00e5  Motherboard (one of many)
+	00e6  CK8S Ethernet Controller
+	00e7  CK8S USB Controller
+		1043 813f  K8N-E
+		105b 0c43  Winfast NF3250K8AA
+		1462 7030  K8N Neo-FSR v2.0
+		147b 1c0b  NF8 Mainboard
+		1849 00e7  Motherboard (one of many)
+	00e8  nForce3 EHCI USB 2.0 Controller
+		1043 813f  K8N-E
+		105b 0c43  Winfast NF3250K8AA
+		1462 7030  K8N Neo-FSR v2.0
+		147b 1c0b  NF8 Mainboard
+		1849 00e8  Motherboard (one of many)
+	00ea  nForce3 250Gb AC'97 Audio Controller
+		1043 819d  K8N-E
+		105b 0c43  Winfast NF3250K8AA
+		1462 b010  K8N Neo-FSR v2.0
+		147b 1c0b  NF8 Mainboard
+	00ed  nForce3 250Gb PCI-to-PCI Bridge
+	00ee  nForce3 Serial ATA Controller 2
+	00f1  NV43 [GeForce 6600 GT]
+		1043 81a6  N6600GT TD 128M AGP
+		1043 81c6  N6600GT TD 128M AGP
+		1458 3150  GV-N66T128VP
+		1554 1191  PixelView PV-N43UA (128KD)
+		1682 2119  GeForce 6600 GT AGP
+	00f2  NV43 [GeForce 6600]
+		1554 1194  PixelView PV-N43AT (256KD)
+		1682 211c  GeForce 6600 256MB DDR DUAL DVI TV
+	00f3  NV43 [GeForce 6200]
+	00f4  NV43 [GeForce 6600 LE]
+	00f5  G70/G71 [GeForce 7800 GS AGP]
+	00f6  NV43 [GeForce 6800 GS/XT]
+		1682 217e  XFX GeForce 6800 XTreme 256MB DDR3 AGP
+	00f8  NV45GL [Quadro FX 3400/4400]
+	00f9  NV40 [GeForce 6800 GT/GTO/Ultra]
+		10de 00f9  NV40 [GeForce 6800 GT]
+		1682 2120  GEFORCE 6800 GT PCI-E
+	00fa  NV39 [GeForce PCX 5750]
+	00fb  NV35 [GeForce PCX 5900]
+	00fc  NV37GL [Quadro FX 330/GeForce PCX 5300]
+	00fd  NV37GL [Quadro PCI-E Series]
+	00fe  NV38GL [Quadro FX 1300]
+	00ff  NV19 [GeForce PCX 4300]
+	0100  NV10 [GeForce 256 SDR]
+		1043 0200  AGP-V6600 SGRAM
+		1043 0201  AGP-V6600 SDRAM
+		1043 4008  AGP-V6600 SGRAM
+		1043 4009  AGP-V6600 SDRAM
+		1048 0c41  Erazor X
+		1048 0c43  ERAZOR X PCI
+		1048 0c48  Synergy Force
+		1102 102d  CT6941 GeForce 256
+		14af 5022  3D Prophet SE
+	0101  NV10 [GeForce 256 DDR]
+		1043 0202  AGP-V6800 DDR
+		1043 400a  AGP-V6800 DDR SGRAM
+		1043 400b  AGP-V6800 DDR SDRAM
+		1048 0c42  Erazor X
+		107d 2822  WinFast GeForce 256
+		1102 102e  CT6970/CT6971
+		14af 5021  3D Prophet DDR-DVI
+	0103  NV10GL [Quadro]
+		1048 0c40  GLoria II-64
+		1048 0c44  GLoria II
+		1048 0c45  GLoria II
+		1048 0c4a  GLoria II-64 Pro
+		1048 0c4b  GLoria II-64 Pro DVII
+		10a9 9002  VPro VR3
+	0110  NV11 [GeForce2 MX/MX 400]
+		1043 4015  AGP-V7100 Pro
+		1043 4021  V7100 Deluxe Combo
+		1043 4031  V7100 Pro with TV output
+		1048 0c60  Gladiac MX
+		1048 0c61  Gladiac 511PCI
+		1048 0c63  Gladiac 511TV-OUT 32MB
+		1048 0c64  Gladiac 511TV-OUT 64MB
+		1048 0c65  Gladiac 511TWIN
+		1048 0c66  Gladiac 311
+		10b0 0001  GeForce2 MX Jumbo TV
+		10de 0091  Dell OEM GeForce 2 MX 400
+		10de 00a1  Apple OEM GeForce2 MX
+		1462 8523  MS-8852
+		1462 8817  MSI GeForce2 MX400 Pro32S [MS-8817]
+		14af 7102  3D Prophet II MX
+		14af 7103  3D Prophet II MX Dual-Display
+		1545 0023  Xtasy Rev. B2
+		1554 1081  MVGA-NVG11AM(400)
+	0111  NV11 [GeForce2 MX200]
+	0112  NV11M [GeForce2 Go]
+	0113  NV11GL [Quadro2 MXR/EX/Go]
+		1028 00e5  Quadro2 Go
+	0140  NV43 [GeForce 6600 GT]
+		1458 3125  GV-NX66T128D
+		1458 3126  GV-NX66T256DE
+		1462 8939  MS-8983
+	0141  NV43 [GeForce 6600]
+		1043 81b0  EN6600 Silencer
+		107d 593a  LR2A22 128MB TV OUT
+		107d 597b  WINFAST PX6600
+		1458 3124  GV-NX66128DP Turbo Force Edition
+	0142  NV43 [GeForce 6600 LE]
+	0143  NV43 [GeForce 6600 VE]
+	0144  NV43M [GeForce Go 6600]
+	0145  NV43 [GeForce 6610 XL]
+	0146  NV43M [GeForce Go6200 TE / 6600 TE]
+	0147  NV43 [GeForce 6700 XL]
+	0148  NV43M [GeForce Go 6600]
+	0149  NV43M [GeForce Go 6600 GT]
+	014a  NV43 [Quadro NVS 440]
+	014b  NV43
+	014d  NV43GL [Quadro FX 550]
+	014e  NV43GL [Quadro FX 540]
+	014f  NV43 [GeForce 6200]
+	0150  NV15 [GeForce2 GTS/Pro]
+		1043 4016  V7700 AGP Video Card
+		1043 402a  AGP-V7700
+		1048 0c50  Gladiac
+		1048 0c52  Gladiac-64
+		107d 2840  WinFast GeForce2 GTS with TV output
+		107d 2842  WinFast GeForce 2 Pro
+		10de 002e  GeForce2 GTS
+		1462 815a  MS-8815
+		1462 8831  Creative GeForce2 Pro
+	0151  NV15 [GeForce2 Ti]
+		1043 405f  V7700Ti
+		1462 5506  Creative 3D Blaster GeForce2 Titanium
+		1462 8364  MS-8836
+	0152  NV15 [GeForce2 Ultra]
+		1048 0c56  GLADIAC Ultra
+	0153  NV15GL [Quadro2 Pro]
+	0160  NV44 [GeForce 6500]
+	0161  NV44 [GeForce 6200 TurboCache]
+	0162  NV44 [GeForce 6200 SE TurboCache]
+	0163  NV44 [GeForce 6200 LE]
+	0164  NV44M [GeForce Go 6200]
+	0165  NV44 [Quadro NVS 285]
+	0166  NV44M [GeForce Go 6400]
+	0167  NV44M [GeForce Go 6200]
+	0168  NV44M [GeForce Go 6400]
+	0169  NV44 [GeForce 6250]
+	016a  NV44 [GeForce 7100 GS]
+	016d  NV44
+	016e  NV44
+	016f  NV44
+	0170  NV17 [GeForce4 MX 460]
+		1462 8630  MS-8863
+	0171  NV17 [GeForce4 MX 440]
+		10b0 0002  Gainward Pro/600 TV
+		10de 0008  Apple OEM GeForce4 MX 440
+		1462 8661  G4MX440-VTP
+		1462 8730  MX440SES-T (MS-8873)
+		1462 8743  MS-8874
+		1462 8852  GeForce4 MX440 PCI
+		147b 8f00  Abit Siluro GeForce4MX440
+	0172  NV17 [GeForce4 MX 420]
+		1462 8730  MS-8873
+		1462 8784  MS-8878
+	0173  NV17 [GeForce4 MX 440-SE]
+	0174  NV17M [GeForce4 440 Go]
+	0175  NV17M [GeForce4 420 Go]
+	0176  NV17M [GeForce4 420 Go 32M]
+		103c 08b0  tc1100 tablet
+		144d c005  X10 Laptop
+		4c53 1090  Cx9 / Vx9 mainboard
+	0177  NV17M [GeForce4 460 Go]
+	0178  NV17GL [Quadro4 550 XGL]
+	0179  NV17M [GeForce4 440 Go 64M]
+		10de 0179  GeForce4 MX (Mac)
+	017a  NV17GL [Quadro NVS]
+	017b  NV17GL [Quadro4 550 XGL]
+	017c  NV17GL [Quadro4 500 GoGL]
+	017f  NV17
+	0181  NV18 [GeForce4 MX 440 AGP 8x]
+		1043 8063  GeForce4 MX 440 AGP 8X
+		1043 806f  V9180 Magic
+		1462 8880  MS-StarForce GeForce4 MX 440 with AGP8X
+		1462 8900  MS-8890 GeForce 4 MX440 AGP8X
+		1462 9350  MSI GeForce4 MX T8X with AGP8X
+		147b 8f0d  Siluro GF4 MX-8X
+		1554 1111  PixelView MVGA-NVG18A
+	0182  NV18 [GeForce4 MX 440SE AGP 8x]
+	0183  NV18 [GeForce4 MX 420 AGP 8x]
+	0184  NV18 [GeForce4 MX]
+	0185  NV18 [GeForce4 MX 4000]
+	0186  NV18M [GeForce4 448 Go]
+	0187  NV18M [GeForce4 488 Go]
+	0188  NV18GL [Quadro4 580 XGL]
+	0189  NV18 [GeForce4 MX with AGP8X (Mac)]
+	018a  NV18GL [Quadro NVS 280 SD]
+	018b  NV18GL [Quadro4 380 XGL]
+	018c  NV18GL [Quadro NVS 50 PCI]
+	018d  NV18M [GeForce4 448 Go]
+	0190  G80 [GeForce 8800 GTS / 8800 GTX]
+	0191  G80 [GeForce 8800 GTX]
+	0192  G80 [GeForce 8800 GTS]
+	0193  G80 [GeForce 8800 GTS]
+		107d 20bd  WinFast PX 8800 GTS TDH
+	0194  G80 [GeForce 8800 Ultra]
+	0197  G80GL [Tesla C870]
+	019d  G80GL [Quadro FX 5600]
+	019e  G80GL [Quadro FX 4600]
+	01a0  nForce 220/420 NV1A [GeForce2 MX]
+	01a4  nForce CPU bridge
+	01ab  nForce 420 Memory Controller (DDR)
+	01ac  nForce 220/420 Memory Controller
+	01ad  nForce 220/420 Memory Controller
+	01b0  nForce Audio Processing Unit
+	01b1  nForce AC'97 Audio Controller
+	01b2  nForce ISA Bridge
+	01b4  nForce PCI System Management
+	01b7  nForce AGP to PCI Bridge
+	01b8  nForce PCI-to-PCI bridge
+	01bc  nForce IDE
+	01c1  nForce AC'97 Modem Controller
+	01c2  nForce USB Controller
+	01c3  nForce Ethernet Controller
+	01d0  G72 [GeForce 7350 LE]
+	01d1  G72 [GeForce 7300 LE]
+		107d 5efa  WinFast PX7300LE-TD128
+		107d 5efb  WinFast PX7300LE-TD256
+		1462 0345  7300LE PCI Express Graphics Adapter
+	01d2  G72 [GeForce 7550 LE]
+	01d3  G72 [GeForce 7200 GS / 7300 SE]
+		1043 8203  EN7300SE
+		1043 8250  EN7200GS
+	01d5  G72
+	01d6  G72M [GeForce Go 7200]
+	01d7  G72M [Quadro NVS 110M/GeForce Go 7300]
+	01d8  G72M [GeForce Go 7400]
+		1028 01d7  XPS M1210
+	01d9  G72M [GeForce Go 7450]
+	01da  G72M [Quadro NVS 110M]
+	01db  G72M [Quadro NVS 120M]
+	01dc  G72GLM [Quadro FX 350M]
+	01dd  G72 [GeForce 7500 LE]
+	01de  G72GL [Quadro FX 350]
+		10de 01dc  Quadro  FX Go350M
+	01df  G72 [GeForce 7300 GS]
+	01e0  nForce2 IGP2
+		147b 1c09  NV7 Motherboard
+	01e8  nForce2 AGP
+	01ea  nForce2 Memory Controller 0
+		a0a0 03b9  UK79G-1394 motherboard
+	01eb  nForce2 Memory Controller 1
+		a0a0 03b9  UK79G-1394 motherboard
+	01ec  nForce2 Memory Controller 2
+		a0a0 03b9  UK79G-1394 motherboard
+	01ed  nForce2 Memory Controller 3
+		a0a0 03b9  UK79G-1394 motherboard
+	01ee  nForce2 Memory Controller 4
+		10de 01ee  MSI Delta-L nForce2 memory controller
+		a0a0 03b9  UK79G-1394 motherboard
+	01ef  nForce2 Memory Controller 5
+		a0a0 03b9  UK79G-1394 motherboard
+	01f0  NV1F C17 [GeForce4 MX IGP]
+		a0a0 03b5  UK79G-1394 motherboard
+	0200  NV20 [GeForce3]
+		1043 402f  AGP-V8200 DDR
+		1048 0c70  GLADIAC 920
+	0201  NV20 [GeForce3 Ti 200]
+		1462 8503  G3Ti200 Pro VT128
+	0202  NV20 [GeForce3 Ti 500]
+		1043 405b  V8200 T5
+		1545 002f  Xtasy 6964
+	0203  NV20GL [Quadro DCC]
+	0211  NV48 [GeForce 6800]
+	0212  NV48 [GeForce 6800 LE]
+	0215  NV48 [GeForce 6800 GT]
+	0218  NV48 [GeForce 6800 XT]
+	0221  NV44A [GeForce 6200]
+		1043 81e1  N6200/TD/256M/A
+		3842 a341  256A8N341DX
+	0222  NV44 [GeForce 6200 A-LE]
+	0224  NV44
+	0240  C51PV [GeForce 6150]
+		1043 81cd  A8N-VM CSM
+		1462 7207  K8NGM2 series
+	0241  C51 [GeForce 6150 LE]
+	0242  C51G [GeForce 6100]
+		105b 0cad  Winfast 6100K8MB
+	0243  C51 PCI Express Bridge
+	0244  C51 [GeForce Go 6150]
+		103c 30b5  Presario V3242AU
+		103c 30b7  Presario V6133CL
+		10de 0244  GeForce Go 6150
+	0245  C51 [Quadro NVS 210S/GeForce 6150LE]
+	0246  C51 PCI Express Bridge
+	0247  C51 [GeForce Go 6100]
+		1043 1382  MCP51 PCI-X GeForce Go 6100
+	0248  C51 PCI Express Bridge
+	0249  C51 PCI Express Bridge
+	024a  C51 PCI Express Bridge
+	024b  C51 PCI Express Bridge
+	024c  C51 PCI Express Bridge
+	024d  C51 PCI Express Bridge
+	024e  C51 PCI Express Bridge
+	024f  C51 PCI Express Bridge
+	0250  NV25 [GeForce4 Ti 4600]
+	0251  NV25 [GeForce4 Ti 4400]
+		1043 8023  v8440 GeForce 4 Ti4400
+		10de 0251  PNY GeForce4 Ti 4400
+		1462 8710  PNY GeForce4 Ti 4400
+	0252  NV25 [GeForce4 Ti]
+	0253  NV25 [GeForce4 Ti 4200]
+		107d 2896  WinFast A250 LE TD (Dual VGA/TV-out/DVI)
+		147b 8f09  Siluro (Dual VGA/TV-out/DVI)
+	0258  NV25GL [Quadro4 900 XGL]
+	0259  NV25GL [Quadro4 750 XGL]
+	025b  NV25GL [Quadro4 700 XGL]
+	0260  MCP51 LPC Bridge
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81bc  A8N-VM CSM Mainboard
+		1458 5001  GA-M55plus-S3G
+		1462 7207  K8NGM2 series
+	0261  MCP51 LPC Bridge
+		105b 0cad  Winfast 6100K8MB
+	0262  MCP51 LPC Bridge
+	0263  MCP51 LPC Bridge
+	0264  MCP51 SMBus
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81bc  A8N-VM CSM Mainboard
+		105b 0cad  Winfast 6100K8MB
+		1462 7207  K8NGM2 series
+	0265  MCP51 IDE
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81bc  A8N-VM CSM Mainboard
+		1462 7207  K8NGM2 series
+
+		f05b 0cad  Winfast 6100K8MB
+	0266  MCP51 Serial ATA Controller
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81bc  A8N-VM CSM Mainboard
+		1462 7207  K8NGM2 series
+	0267  MCP51 Serial ATA Controller
+		103c 2a34  Pavilion a1677c
+		1043 81bc  A8N-VM CSM Mainboard
+		1462 7207  K8NGM2 series
+	0268  MCP51 Ethernet Controller
+	0269  MCP51 Ethernet Controller
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 8141  A8N-VM CSM Mainboard
+		1462 7207  K8NGM2 series
+	026a  MCP51 MCI
+	026b  MCP51 AC97 Audio Controller
+		105b 0cad  Winfast 6100K8MB
+	026c  MCP51 High Definition Audio
+		103c 2a34  Pavilion a1677c
+		103c 30b5  Presario V3242AU
+		103c 30b7  Presario V6133CL
+		10de cb84  ASUSTeK Computer Inc. A8N-VM CSM Mainboard
+		1462 7207  K8NGM2 series
+	026d  MCP51 USB Controller
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81bc  A8N-VM CSM Mainboard
+		105b 0cad  Winfast 6100K8MB
+		1462 7207  K8NGM2 series
+	026e  MCP51 USB Controller
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81bc  A8N-VM CSM Mainboard
+		105b 0cad  Winfast 6100K8MB
+		1462 7207  K8NGM2 series
+	026f  MCP51 PCI Bridge
+		103c 30b7  Presario V6133CL
+	0270  MCP51 Host Bridge
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81bc  A8N-VM CSM Mainboard
+		105b 0cad  Winfast 6100K8MB
+		1458 5001  GA-M55plus-S3G
+		1462 7207  K8NGM2 series
+	0271  MCP51 PMU
+		103c 30b5  Presario V3242AU
+		103c 30b7  Presario V6133CL
+	0272  MCP51 Memory Controller 0
+		103c 2a34  Pavilion a1677c
+		105b 0cad  Winfast 6100K8MB
+	027e  C51 Memory Controller 2
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81cd  A8N-VM CSM Mainboard
+		1458 5000  GA-M55plus-S3G
+		1462 7207  K8NGM2 series
+	027f  C51 Memory Controller 3
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81cd  A8N-VM CSM Mainboard
+		1458 5000  GA-M55plus-S3G
+		1462 7207  K8NGM2 series
+	0280  NV28 [GeForce4 Ti 4800]
+	0281  NV28 [GeForce4 Ti 4200 AGP 8x]
+	0282  NV28 [GeForce4 Ti 4800 SE]
+	0286  NV28M [GeForce4 Ti 4200 Go AGP 8x]
+	0288  NV28GL [Quadro4 980 XGL]
+	0289  NV28GL [Quadro4 780 XGL]
+	028c  NV28GLM [Quadro4 Go700]
+	0290  G71 [GeForce 7900 GTX]
+	0291  G71 [GeForce 7900 GT/GTO]
+		10de 042b  NX7900GTO-T2D512E [7900 GTO]
+	0292  G71 [GeForce 7900 GS]
+	0293  G71 [GeForce 7900 GX2]
+	0294  G71 [GeForce 7950 GX2]
+	0295  G71 [GeForce 7950 GT]
+		1043 8225  GeForce 7950 GT
+		107d 2a68  WinFast PX7950GT TDH
+		1462 0663  NX7950GT-VT2D512EZ-HD
+	0297  G71M [GeForce Go 7950 GTX]
+	0298  G71M [GeForce Go 7900 GS]
+	0299  G71M [GeForce Go 7900 GTX]
+	029a  G71GLM [Quadro FX 2500M]
+	029b  G71GLM [Quadro FX 1500M]
+	029c  G71GL [Quadro FX 5500]
+	029d  G71GL [Quadro FX 3500]
+		1028 019b  G71GLM [Quadro FX 3500M]
+	029e  G71GL [Quadro FX 1500]
+	029f  G71GL [Quadro FX 4500 X2]
+
+	02a0  NV2A [XGPU]
+	02a5  MCPX CPU Bridge
+	02a6  MCPX Memory Controller
+	02e0  G73 [GeForce 7600 GT AGP]
+		02e0 2249  GF 7600GT 560M 256MB DDR3 DUAL DVI TV
+	02e1  G73 [GeForce 7600 GS AGP]
+		1682 222b  PV-T73K-UAL3 (256MB)
+		1682 2247  GF 7600GS 512MB DDR2
+	02e2  G73 [GeForce 7300 GT AGP]
+	02e3  G71 [GeForce 7900 GS AGP]
+	02e4  G71 [GeForce 7950 GT AGP]
+		1682 2271  PV-T71A-YDF7 (512MB)
+	02e5  G71 [GeForce 7600 GS AGP]
+	02f0  C51 Host Bridge
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81cd  A8N-VM CSM Mainboard
+		1462 7207  K8NGM2 series
+	02f1  C51 Host Bridge
+		1458 5000  GA-M55plus-S3G
+	02f2  C51 Host Bridge
+	02f3  C51 Host Bridge
+	02f4  C51 Host Bridge
+	02f5  C51 Host Bridge
+	02f6  C51 Host Bridge
+	02f7  C51 Host Bridge
+	02f8  C51 Memory Controller 5
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81cd  A8N-VM CSM Mainboard
+		1458 5000  GA-M55plus-S3G
+		1462 7207  K8NGM2 series
+	02f9  C51 Memory Controller 4
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81cd  A8N-VM CSM Mainboard
+		1458 5000  GA-M55plus-S3G
+		1462 7207  K8NGM2 series
+	02fa  C51 Memory Controller 0
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81cd  A8N-VM CSM Mainboard
+		1458 5000  GA-M55plus-S3G
+		1462 7207  K8NGM2 series
+	02fb  C51 PCI Express Bridge
+	02fc  C51 PCI Express Bridge
+		103c 30b7  Presario V6133CL
+	02fd  C51 PCI Express Bridge
+		103c 30b7  Presario V6133CL
+	02fe  C51 Memory Controller 1
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81cd  A8N-VM CSM Mainboard
+		1458 5000  GA-M55plus-S3G
+		1462 7207  K8NGM2 series
+	02ff  C51 Host Bridge
+		103c 2a34  Pavilion a1677c
+		103c 30b7  Presario V6133CL
+		1043 81cd  A8N-VM CSM Mainboard
+		1458 5000  GA-M55plus-S3G
+		1462 7207  K8NGM2 series
+	0300  NV30 [GeForce FX]
+	0301  NV30 [GeForce FX 5800 Ultra]
+	0302  NV30 [GeForce FX 5800]
+	0308  NV30GL [Quadro FX 2000]
+	0309  NV30GL [Quadro FX 1000]
+	0311  NV31 [GeForce FX 5600 Ultra]
+	0312  NV31 [GeForce FX 5600]
+	0314  NV31 [GeForce FX 5600XT]
+		1043 814a  V9560XT/TD
+	0316  NV31M
+	0318  NV31GL
+	031a  NV31M [GeForce FX Go5600]
+	031b  NV31M [GeForce FX Go5650]
+	031c  NV31GLM [Quadro FX Go700]
+	0320  NV34 [GeForce FX 5200]
+	0321  NV34 [GeForce FX 5200 Ultra]
+	0322  NV34 [GeForce FX 5200]
+		1043 02fb  V9250 Magic
+		1043 8180  V9520-X/TD/128M
+		107d 2967  WinFast A340T 128MB
+		1462 9073  MS-8907 (FX5200-TDR128)
+		1462 9110  MS-8911 (FX5200-TD128)
+		1462 9171  MS-8917 (FX5200-T128)
+		1462 9360  MS-8936 (FX5200-T128)
+		1682 1351  GeForce FX 5200
+	0323  NV34 [GeForce FX 5200LE]
+	0324  NV34M [GeForce FX Go5200 64M]
+		1028 0196  Inspiron 5160
+		103c 006a  Pavilion ZD7000 laptop
+		1071 8160  MIM2000
+	0325  NV34M [GeForce FX Go5250]
+	0326  NV34 [GeForce FX 5500]
+		1458 310d  GeForce FX 5500 128 MB
+		1682 2034  GeForce 5500 256 MB
+	0327  NV34 [GeForce FX 5100]
+	0328  NV34M [GeForce FX Go5200 32M/64M]
+	0329  NV34M [GeForce FX Go5200]
+		10de 0010  Powerbook G4
+	032a  NV34GL [Quadro NVS 280 PCI]
+	032b  NV34GL [Quadro FX 500/600 PCI]
+	032c  NV34M [GeForce FX Go5300 / Go5350]
+	032d  NV34M [GeForce FX Go5100]
+	032e  NV34
+	032f  NV34 [GeForce FX 5200]
+	0330  NV35 [GeForce FX 5900 Ultra]
+		1043 8137  V9950 Ultra / 256 MB
+	0331  NV35 [GeForce FX 5900]
+		1043 8145  V9950GE
+	0332  NV35 [GeForce FX 5900XT]
+	0333  NV38 [GeForce FX 5950 Ultra]
+	0334  NV35 [GeForce FX 5900ZT]
+		1462 9373  FX5900ZT-VTD128 (MS-8937)
+	0338  NV35GL [Quadro FX 3000]
+	033f  NV35GL [Quadro FX 700]
+	0341  NV36 [GeForce FX 5700 Ultra]
+		1462 9380  MS-8938 (FX5700U-TD128)
+	0342  NV36 [GeForce FX 5700]
+	0343  NV36 [GeForce FX 5700LE]
+	0344  NV36 [GeForce FX 5700VE]
+	0347  NV36M [GeForce FX Go5700]
+		103c 006a  NX9500
+	0348  NV36M [GeForce FX Go5700]
+	034c  NV36 [Quadro FX Go1000]
+	034d  NV36
+	034e  NV36GL [Quadro FX 1100]
+	0360  MCP55 LPC Bridge
+	0361  MCP55 LPC Bridge
+		1028 0221  PowerEdge R805 MCP55 LPC Bridge
+	0362  MCP55 LPC Bridge
+		147b 1c24  KN9 series mainboard
+	0363  MCP55 LPC Bridge
+	0364  MCP55 LPC Bridge
+		1028 0221  PowerEdge R805 MCP55 LPC Bridge
+	0365  MCP55 LPC Bridge
+	0366  MCP55 LPC Bridge
+	0367  MCP55 LPC Bridge
+	0368  MCP55 SMBus Controller
+		1028 020c  PowerEdge M605 MCP55 SMBus
+		1028 0221  PowerEdge R805 MCP55 SMBus
+		147b 1c24  KN9 series mainboard
+	0369  MCP55 Memory Controller
+		147b 1c24  KN9 series mainboard
+	036a  MCP55 Memory Controller
+	036b  MCP55 SMU
+	036c  MCP55 USB Controller
+		1028 020c  PowerEdge M605 MCP55 USB Controller
+		1028 0221  PowerEdge R805 MCP55 USB Controller
+		147b 1c24  KN9 series mainboard
+	036d  MCP55 USB Controller
+		1028 020c  PowerEdge M605 MCP55 USB Controller
+		1028 0221  PowerEdge R805 MCP55 USB Controller
+		147b 1c24  KN9 series mainboard
+	036e  MCP55 IDE
+		147b 1c24  KN9 series mainboard
+	0370  MCP55 PCI bridge
+	0371  MCP55 High Definition Audio
+		147b 1c24  KN9 series mainboard
+	0372  MCP55 Ethernet
+	0373  MCP55 Ethernet
+		147b 1c24  KN9 series mainboard
+	0374  MCP55 PCI Express bridge
+	0375  MCP55 PCI Express bridge
+	0376  MCP55 PCI Express bridge
+	0377  MCP55 PCI Express bridge
+	0378  MCP55 PCI Express bridge
+	037a  MCP55 Memory Controller
+	037e  MCP55 SATA Controller
+	037f  MCP55 SATA Controller
+		1028 0221  PowerEdge R805 MCP55 SATA Controller
+		147b 1c24  KN9 series mainboard
+	038b  G73 [GeForce 7650 GS]
+	0390  G73 [GeForce 7650 GS]
+	0391  G73 [GeForce 7600 GT]
+		1458 3427  GV-NX76T128D-RH
+		1462 0452  NX7600GT-VT2D256E
+	0392  G73 [GeForce 7600 GS]
+		1462 0622  NX7600GS-T2D256EH
+	0393  G73 [GeForce 7300 GT]
+		10de 0412  NX7300GT-TD256EH
+		1462 0412  NX7300GT-TD256EH
+	0394  G73 [GeForce 7600 LE]
+	0395  G73 [GeForce 7300 GT]
+	0396  G73
+	0397  G73M [GeForce Go 7700]
+	0398  G73M [GeForce Go 7600]
+		1025 006c  Aspire 9814WKMi
+	0399  G73M [GeForce Go 7600 GT]
+	039a  G73M [Quadro NVS 300M]
+	039b  G73M [GeForce Go 7900 SE]
+	039c  G73GLM [Quadro FX 550M]
+		10de 039c  Quadro FX 560M
+	039d  G73
+	039e  G73GL [Quadro FX 560]
+	039f  G73
+	03a0  C55 Host Bridge
+	03a1  C55 Host Bridge
+	03a2  C55 Host Bridge
+	03a3  C55 Host Bridge
+	03a4  C55 Host Bridge
+	03a5  C55 Host Bridge
+	03a6  C55 Host Bridge
+	03a7  C55 Host Bridge
+	03a8  C55 Memory Controller
+	03a9  C55 Memory Controller
+	03aa  C55 Memory Controller
+	03ab  C55 Memory Controller
+	03ac  C55 Memory Controller
+	03ad  C55 Memory Controller
+	03ae  C55 Memory Controller
+	03af  C55 Memory Controller
+	03b0  C55 Memory Controller
+	03b1  C55 Memory Controller
+	03b2  C55 Memory Controller
+	03b3  C55 Memory Controller
+	03b4  C55 Memory Controller
+	03b5  C55 Memory Controller
+	03b6  C55 Memory Controller
+	03b7  C55 PCI Express bridge
+	03b8  C55 PCI Express bridge
+	03b9  C55 PCI Express bridge
+	03ba  C55 Memory Controller
+	03bb  C55 PCI Express bridge
+	03bc  C55 Memory Controller
+	03d0  C61 [GeForce 6150SE nForce 430]
+		1028 020e  Inspiron 531
+	03d1  C61 [GeForce 6100 nForce 405]
+	03d2  C61 [GeForce 6100 nForce 400]
+	03d5  C61 [GeForce 6100 nForce 420]
+	03d6  C61 [GeForce 7025 / nForce 630a]
+	03e0  MCP61 LPC Bridge
+		1028 020e  Inspiron 531
+		1849 03e0  939NF6G-VSTA Board
+	03e1  MCP61 LPC Bridge
+		1043 83a4  M4N68T series motherboard
+	03e2  MCP61 Host Bridge
+		1043 83a4  M4N68T series motherboard
+	03e3  MCP61 LPC Bridge
+	03e4  MCP61 High Definition Audio
+	03e5  MCP61 Ethernet
+	03e6  MCP61 Ethernet
+	03e7  MCP61 SATA Controller
+	03e8  MCP61 PCI Express bridge
+		1028 020e  Inspiron 531
+		1849 03e8  939NF6G-VSTA Board
+	03e9  MCP61 PCI Express bridge
+		1028 020e  Inspiron 531
+		1849 03e9  939NF6G-VSTA Board
+	03ea  MCP61 Memory Controller
+		1028 020e  Inspiron 531
+		1849 03ea  939NF6G-VSTA Board
+	03eb  MCP61 SMBus
+		1028 020e  Inspiron 531
+		1043 83a4  M4N68T series motherboard
+		1849 03eb  939NF6G-VSTA Board
+	03ec  MCP61 IDE
+		1025 0392  ET1350
+		1028 020e  Inspiron 531
+		1043 83a4  M4N68T series motherboard
+		1849 03ec  939NF6G-VSTA Board
+	03ee  MCP61 Ethernet
+	03ef  MCP61 Ethernet
+		1025 8000  ET1350
+		1028 020e  Inspiron 531
+		1043 83a4  M4N68T series motherboard
+		1849 03ef  939NF6G-VSTA Board
+	03f0  MCP61 High Definition Audio
+		1028 020e  Inspiron 531
+		1043 8415  M4N68T series motherboard
+		1849 0888  939NF6G-VSTA Board
+	03f1  MCP61 USB 1.1 Controller
+		1028 020e  Inspiron 531
+		1043 83a4  M4N68T series motherboard
+		1849 03f1  939NF6G-VSTA Board
+	03f2  MCP61 USB 2.0 Controller
+		1028 020e  Inspiron 531
+		1043 83a4  M4N68T series motherboard
+		1849 03f2  939NF6G-VSTA Board
+	03f3  MCP61 PCI bridge
+		1028 020e  Inspiron 531
+		1849 03f3  939NF6G-VSTA Board
+	03f4  MCP61 SMU
+	03f5  MCP61 Memory Controller
+		1028 020e  Inspiron 531
+		1043 83a4  M4N68T series motherboard
+		1849 03eb  939NF6G-VSTA Board
+	03f6  MCP61 SATA Controller
+		1028 020e  Inspiron 531
+		1043 83a4  M4N68T series motherboard
+		1849 03f6  939NF6G-VSTA Board
+	03f7  MCP61 SATA Controller
+	0400  G84 [GeForce 8600 GTS]
+		1043 8241  EN8600GTS
+	0401  G84 [GeForce 8600 GT]
+	0402  G84 [GeForce 8600 GT]
+		1458 3455  GV-NX86T512H
+		1462 0910  NX8600GT-T2D256EZ
+	0403  G84 [GeForce 8600 GS]
+	0404  G84 [GeForce 8400 GS]
+		1462 1230  NX8400GS-TD256E
+	0405  G84M [GeForce 9500M GS]
+	0406  G84 [GeForce 8300 GS]
+	0407  G84M [GeForce 8600M GT]
+	0408  G84M [GeForce 9650M GS]
+	0409  G84M [GeForce 8700M GT]
+	040a  G84GL [Quadro FX 370]
+	040b  G84GLM [Quadro NVS 320M]
+	040c  G84GLM [Quadro FX 570M]
+		17aa 20d9  ThinkPad T61p
+	040d  G84GLM [Quadro FX 1600M]
+	040e  G84GL [Quadro FX 570]
+	040f  G84GL [Quadro FX 1700]
+	0410  G92 [GeForce GT 330]
+	0414  G92 [GeForce 9800 GT]
+	0418  G92 [GeForce GT 330 OEM]
+	0420  G86 [GeForce 8400 SE]
+	0421  G86 [GeForce 8500 GT]
+		1462 0960  NX8500GT-TD512EH/M2
+	0422  G86 [GeForce 8400 GS]
+	0423  G86 [GeForce 8300 GS]
+	0424  G86 [GeForce 8400 GS]
+	0425  G86M [GeForce 8600M GS]
+		1025 0121  Aspire 5920G
+		1043 1514  F3SV
+	0426  G86M [GeForce 8400M GT]
+	0427  G86M [GeForce 8400M GS]
+		103c 30cc  Pavilion dv6700
+		103c 30cf  Pavilion dv9668eg Laptop
+	0428  G86M [GeForce 8400M G]
+	0429  G86M [Quadro NVS 140M]
+		17aa 20d8  ThinkPad T61
+	042a  G86M [Quadro NVS 130M]
+	042b  G86M [Quadro NVS 135M]
+	042c  G86 [GeForce 9400 GT]
+	042d  G86GLM [Quadro FX 360M]
+	042e  G86M [GeForce 9300M G]
+	042f  G86 [Quadro NVS 290]
+	0440  MCP65 LPC Bridge
+	0441  MCP65 LPC Bridge
+	0442  MCP65 LPC Bridge
+		103c 30cf  Pavilion dv9668eg Laptop
+	0443  MCP65 LPC Bridge
+	0444  MCP65 Memory Controller
+		103c 30cf  Pavilion dv9668eg Laptop
+	0445  MCP65 Memory Controller
+	0446  MCP65 SMBus
+		103c 30cf  Pavilion dv9668eg Laptop
+	0447  MCP65 SMU
+		103c 30cf  Pavilion dv9500/9600/9700 series
+	0448  MCP65 IDE
+		103c 30cf  Pavilion dv9668eg Laptop
+	0449  MCP65 PCI bridge
+		10de cb84  HP Pavilion dv9668eg Laptop
+	044a  MCP65 High Definition Audio
+		103c 30cf  Pavilion dv9668eg Laptop
+	044b  MCP65 High Definition Audio
+	044c  MCP65 AHCI Controller
+	044d  MCP65 AHCI Controller
+	044e  MCP65 AHCI Controller
+	044f  MCP65 AHCI Controller
+	0450  MCP65 Ethernet
+		103c 30cf  Pavilion dv9668eg Laptop
+	0451  MCP65 Ethernet
+	0452  MCP65 Ethernet
+	0453  MCP65 Ethernet
+	0454  MCP65 USB 1.1 OHCI Controller
+		103c 30cf  Pavilion dv9668eg Laptop
+	0455  MCP65 USB 2.0 EHCI Controller
+		103c 30cf  Pavilion dv9668eg Laptop
+	0456  MCP65 USB Controller
+	0457  MCP65 USB Controller
+	0458  MCP65 PCI Express bridge
+		10de 0000  MCP65 PCI Express bridge
+	0459  MCP65 PCI Express bridge
+		10de 0000  MCP65 PCI Express bridge
+	045a  MCP65 PCI Express bridge
+		10de 0000  MCP65 PCI Express bridge
+	045b  MCP65 PCI Express bridge
+		10de 0000  MCP65 PCI Express bridge
+	045c  MCP65 SATA Controller
+	045d  MCP65 SATA Controller
+		103c 30cf  Pavilion dv9668eg Laptop
+	045e  MCP65 SATA Controller
+	045f  MCP65 SATA Controller
+	0531  C67 [GeForce 7150M / nForce 630M]
+	0533  C67 [GeForce 7000M / nForce 610M]
+	053a  C68 [GeForce 7050 PV / nForce 630a]
+	053b  C68 [GeForce 7050 PV / nForce 630a]
+		1043 8308  M2N68-AM Motherboard
+	053e  C68 [GeForce 7025 / nForce 630a]
+	0541  MCP67 Memory Controller
+	0542  MCP67 SMBus
+		1043 8308  M2N68-AM Motherboard
+	0543  MCP67 Co-processor
+	0547  MCP67 Memory Controller
+		1043 8308  M2N68-AM Motherboard
+		1849 0547  ALiveNF7G-HDready
+	0548  MCP67 ISA Bridge
+		1043 8308  M2N68-AM Motherboard
+	054c  MCP67 Ethernet
+		1043 8308  M2N68-AM Motherboard
+		1849 054c  ALiveNF7G-HDready, MCP67 Gigabit Ethernet
+	054d  MCP67 Ethernet
+	054e  MCP67 Ethernet
+	054f  MCP67 Ethernet
+	0550  MCP67 AHCI Controller
+		1043 8308  M2N68-AM Motherboard
+	0554  MCP67 AHCI Controller
+		1043 8308  M2N68-AM Motherboard
+	0555  MCP67 SATA Controller
+		1043 8308  M2N68-AM Motherboard
+	055c  MCP67 High Definition Audio
+		1043 8290  M2N68-AM Motherboard
+	055d  MCP67 High Definition Audio
+	055e  MCP67 OHCI USB 1.1 Controller
+		1043 8308  M2N68-AM Motherboard
+	055f  MCP67 EHCI USB 2.0 Controller
+		1043 8308  M2N68-AM Motherboard
+	0560  MCP67 IDE Controller
+		f043 8308  M2N68-AM Motherboard
+	0561  MCP67 PCI Bridge
+	0562  MCP67 PCI Express Bridge
+		1849 0562  ALiveNF7G-HDready
+	0563  MCP67 PCI Express Bridge
+	0568  MCP78S [GeForce 8200] Memory Controller
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 0568  K10N78FullHD-hSLI R3.0 Memory Controller
+	0569  MCP78S [GeForce 8200] PCI Express Bridge
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 0569  K10N78FullHD-hSLI R3.0 PCI Express Bridge
+	056a  MCP73 [nForce 630i] USB 2.0 Controller (EHCI)
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+	056c  MCP73 IDE Controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	056d  MCP73 PCI Express bridge
+		1019 297a  MCP73PVT-SM
+		10de cb73  MCP73 PCI Bridge
+	056e  MCP73 PCI Express bridge
+		1019 297a  MCP73PVT-SM
+		10de 0000  MCP73 PCIe x16 port
+	056f  MCP73 PCI Express bridge
+		1019 297a  MCP73PVT-SM
+		10de 0000  MCP73 PCIe x1 port
+	05b1  NF200 PCIe 2.0 switch
+	05b8  NF200 PCIe 2.0 switch for GTX 295
+	05be  NF200 PCIe 2.0 switch for Quadro Plex S4 / Tesla S870 / Tesla S1070 / Tesla S2050
+	05e0  GT200b [GeForce GTX 295]
+	05e1  GT200 [GeForce GTX 280]
+	05e2  GT200 [GeForce GTX 260]
+	05e3  GT200b [GeForce GTX 285]
+		1682 2490  GX-285N-ZDF
+	05e6  GT200b [GeForce GTX 275]
+	05e7  GT200GL [Tesla C1060 / M1060]
+		10de 0595  Tesla T10 Processor
+		10de 068f  Tesla T10 Processor
+		10de 0697  Tesla M1060
+		10de 0714  Tesla M1060
+		10de 0743  Tesla M1060
+	05ea  GT200 [GeForce GTX 260]
+	05eb  GT200 [GeForce GTX 295]
+	05ed  GT200GL [Quadro Plex 2200 D2]
+	05f1  GT200 [GeForce GTX 280]
+	05f2  GT200 [GeForce GTX 260]
+	05f8  GT200GL [Quadro Plex 2200 S4]
+	05f9  GT200GL [Quadro CX]
+	05fd  GT200GL [Quadro FX 5800]
+	05fe  GT200GL [Quadro FX 4800]
+	05ff  GT200GL [Quadro FX 3800]
+	0600  G92 [GeForce 8800 GTS 512]
+	0601  G92 [GeForce 9800 GT]
+	0602  G92 [GeForce 8800 GT]
+	0603  G92 [GeForce GT 230 OEM]
+	0604  G92 [GeForce 9800 GX2]
+	0605  G92 [GeForce 9800 GT]
+	0606  G92 [GeForce 8800 GS]
+	0607  G92 [GeForce GTS 240]
+	0608  G92M [GeForce 9800M GTX]
+	0609  G92M [GeForce 8800M GTS]
+		106b 00a7  GeForce 8800 GS
+	060a  G92M [GeForce GTX 280M]
+	060b  G92M [GeForce 9800M GT]
+	060c  G92M [GeForce 8800M GTX]
+	060d  G92 [GeForce 8800 GS]
+	060f  G92M [GeForce GTX 285M]
+	0610  G92 [GeForce 9600 GSO]
+		1682 2385  GeForce 9600 GSO 768mb
+	0611  G92 [GeForce 8800 GT]
+		107d 2ab0  Winfast PX8800 GT PCI-E
+		1462 1170  NX8800GT series model V117 2xDVI+TV
+		19da 1040  ZT-88TES2P-FSP
+	0612  G92 [GeForce 9800 GTX / 9800 GTX+]
+	0613  G92 [GeForce 9800 GTX+]
+	0614  G92 [GeForce 9800 GT]
+		107d 2ab3  WinFast PX9800 GT (S-Fanpipe)
+	0615  G92 [GeForce GTS 250]
+		3842 1150  GeForce GTS 250 P/N 512-P3-1150-TR
+
+		3842 1151  GeForce GTS 250 P/N 512-P3-1151-TR
+		3842 1155  GeForce GTS 250 P/N 01G-P3-1155-TR
+
+		3842 1156  GeForce GTS 250 P/N 01G-P3-1156-TR
+	0617  G92M [GeForce 9800M GTX]
+	0618  G92M [GeForce GTX 260M]
+	0619  G92GL [Quadro FX 4700 X2]
+	061a  G92GL [Quadro FX 3700]
+	061b  G92GL [Quadro VX 200]
+	061c  G92GLM [Quadro FX 3600M]
+	061d  G92GLM [Quadro FX 2800M]
+	061e  G92GLM [Quadro FX 3700M]
+	061f  G92GLM [Quadro FX 3800M]
+	0620  G94 [GeForce 9800 GT]
+	0621  G94 [GeForce GT 230]
+	0622  G94 [GeForce 9600 GT]
+		107d 2ac1  WinFast PX9600GT 1024MB
+		1458 3481  GV-NX96T512HP
+	0623  G94 [GeForce 9600 GS]
+	0624  G94 [GeForce 9600 GT Green Edition]
+	0625  G94 [GeForce 9600 GSO 512]
+	0626  G94 [GeForce GT 130]
+	0627  G94 [GeForce GT 140]
+	0628  G94M [GeForce 9800M GTS]
+	062a  G94M [GeForce 9700M GTS]
+	062b  G94M [GeForce 9800M GS]
+	062c  G94M [GeForce 9800M GTS]
+	062d  G94 [GeForce 9600 GT]
+	062e  G94 [GeForce 9600 GT]
+		106b 0605  GeForce GT 130
+	062f  G94 [GeForce 9800 S]
+	0630  G94 [GeForce 9600 GT]
+	0631  G94M [GeForce GTS 160M]
+	0632  G94M [GeForce GTS 150M]
+	0633  G94 [GeForce GT 220]
+	0635  G94 [GeForce 9600 GSO]
+	0637  G94 [GeForce 9600 GT]
+	0638  G94GL [Quadro FX 1800]
+	063a  G94GLM [Quadro FX 2700M]
+	063f  G94 [GeForce 9600 GE]
+	0640  G96C [GeForce 9500 GT]
+	0641  G96C [GeForce 9400 GT]
+		1682 4009  PV-T94G-ZAFG
+	0642  G96 [D9M-10]
+	0643  G96 [GeForce 9500 GT]
+	0644  G96 [GeForce 9500 GS]
+		174b 9600  Geforce 9500GS 512M DDR2 V/D/HDMI
+	0645  G96C [GeForce 9500 GS]
+	0646  G96C [GeForce GT 120]
+	0647  G96CM [GeForce 9600M GT]
+	0648  G96CM [GeForce 9600M GS]
+	0649  G96CM [GeForce 9600M GT]
+		1043 202d  GeForce GT 220M
+	064a  G96M [GeForce 9700M GT]
+	064b  G96M [GeForce 9500M G]
+	064c  G96CM [GeForce 9650M GT]
+	064e  G96C [GeForce 9600 GSO / 9800 GT]
+	0651  G96CM [GeForce G 110M]
+	0652  G96CM [GeForce GT 130M]
+		152d 0850  GeForce GT 240M LE
+	0653  G96CM [GeForce GT 120M]
+	0654  G96CM [GeForce GT 220M]
+		1043 14a2  GeForce GT 320M
+		1043 14d2  GeForce GT 320M
+	0655  G96 [GeForce GT 120 Mac Edition]
+	0656  G96 [GeForce GT 120 Mac Edition]
+	0658  G96GL [Quadro FX 380]
+	0659  G96CGL [Quadro FX 580]
+	065a  G96GLM [Quadro FX 1700M]
+	065b  G96C [GeForce 9400 GT]
+	065c  G96GLM [Quadro FX 770M]
+	065d  G96 [GeForce 9500 GA / 9600 GT / GTS 250]
+	065f  G96C [GeForce G210]
+	06c0  GF100 [GeForce GTX 480]
+	06c4  GF100 [GeForce GTX 465]
+	06ca  GF100M [GeForce GTX 480M]
+	06cb  GF100 [GeForce GTX 480]
+	06cd  GF100 [GeForce GTX 470]
+	06d0  GF100GL
+	06d1  GF100GL [Tesla C2050 / C2070]
+		10de 0771  Tesla C2050
+		10de 0772  Tesla C2070
+	06d2  GF100GL [Tesla M2070]
+		10de 0774  Tesla M2070
+		10de 0830  Tesla M2070
+		10de 0842  Tesla M2070
+		10de 088f  Tesla X2070
+		10de 0908  Tesla M2070
+	06d8  GF100GL [Quadro 6000]
+	06d9  GF100GL [Quadro 5000]
+	06da  GF100GLM [Quadro 5000M]
+	06dc  GF100GL [Quadro 6000]
+	06dd  GF100GL [Quadro 4000]
+	06de  GF100GL [Tesla T20 Processor]
+		10de 0773  Tesla S2050
+		10de 082f  Tesla M2050
+		10de 0840  Tesla X2070
+		10de 0842  Tesla M2050
+		10de 0846  Tesla M2050
+		10de 0866  Tesla M2050
+		10de 0907  Tesla M2050
+		10de 091e  Tesla M2050
+	06df  GF100GL [Tesla M2070-Q]
+		10de 084d  Tesla M2070-Q
+		10de 087f  Tesla M2070-Q
+	06e0  G98 [GeForce 9300 GE]
+		107d 5a96  Geforce 9300GE
+	06e1  G98 [GeForce 9300 GS]
+	06e2  G98 [GeForce 8400]
+	06e3  G98 [GeForce 8300 GS]
+	06e4  G98 [GeForce 8400 GS Rev. 2]
+		1458 3475  GV-NX84S256HE [GeForce 8400 GS]
+	06e5  G98M [GeForce 9300M GS]
+	06e6  G98 [GeForce G 100]
+	06e7  G98 [GeForce 9300 SE]
+	06e8  G98M [GeForce 9200M GS]
+		103c 360b  GeForce 9200M GE
+	06e9  G98M [GeForce 9300M GS]
+		1043 19b2  U6V laptop
+	06ea  G98M [Quadro NVS 150M]
+	06eb  G98M [Quadro NVS 160M]
+	06ec  G98M [GeForce G 105M]
+	06ed  G98 [GeForce 9600 GT / 9800 GT]
+	06ee  G98 [GeForce 9600 GT / 9800 GT / GT 240]
+	06ef  G98M [GeForce G 103M]
+	06f1  G98M [GeForce G 105M]
+	06f8  G98 [Quadro NVS 420]
+	06f9  G98GL [Quadro FX 370 LP]
+	06fa  G98 [Quadro NVS 450]
+	06fb  G98GLM [Quadro FX 370M]
+	06fd  G98 [Quadro NVS 295]
+	06ff  G98 [HICx16 + Graphics]
+		10de 0711  HICx8 + Graphics
+	0751  MCP78S [GeForce 8200] Memory Controller
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 0751  K10N78FullHD-hSLI R3.0 Memory Controller
+	0752  MCP78S [GeForce 8200] SMBus
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 0752  K10N78FullHD-hSLI R3.0 SMBus
+	0753  MCP78S [GeForce 8200] Co-Processor
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 0753  K10N78FullHD-hSLI R3.0 Co-Processor
+	0754  MCP78S [GeForce 8200] Memory Controller
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 0754  K10N78FullHD-hSLI R3.0 Memory Controller
+	0759  MCP78S [GeForce 8200] IDE
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 0759  K10N78FullHD-hSLI R3.0 IDE
+	075a  MCP78S [GeForce 8200] PCI Bridge
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1849 075a  K10N78FullHD-hSLI R3.0 PCI Bridge
+	075b  MCP78S [GeForce 8200] PCI Express Bridge
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 075b  K10N78FullHD-hSLI R3.0 PCI Express Bridge
+	075c  MCP78S [GeForce 8200] LPC Bridge
+		103c 2a9e  Pavilion p6310f
+		1462 7508  K9N2GM-FIH
+		1849 075c  K10N78FullHD-hSLI R3.0 LPC Bridge
+	075d  MCP78S [GeForce 8200] LPC Bridge
+		1043 82e8  M3N72-D
+	0760  MCP77 Ethernet
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 0760  K10N78FullHD-hSLI R3.0 Ethernet
+	0761  MCP77 Ethernet
+	0762  MCP77 Ethernet
+	0763  MCP77 Ethernet
+	0774  MCP72XE/MCP72P/MCP78U/MCP78S High Definition Audio
+		103c 2a9e  Pavilion p6310f
+
+		1043 82fe  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 3662  K10N78FullHD-hSLI R3.0 High Definition Audio
+	0778  MCP78S [GeForce 8200] PCI Express Bridge
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 0778  K10N78FullHD-hSLI R3.0 PCI Express Bridge
+	077a  MCP78S [GeForce 8200] PCI Bridge
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 077a  K10N78FullHD-hSLI R3.0 PCI Bridge
+	077b  MCP78S [GeForce 8200] OHCI USB 1.1 Controller
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 077b  K10N78FullHD-hSLI R3.0 OHCI USB 1.1 Controller
+	077c  MCP78S [GeForce 8200] EHCI USB 2.0 Controller
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 077c  K10N78FullHD-hSLI R3.0 EHCI USB 2.0 Controller
+	077d  MCP78S [GeForce 8200] OHCI USB 1.1 Controller
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 077d  K10N78FullHD-hSLI R3.0 OHCI USB 1.1 Controller
+	077e  MCP78S [GeForce 8200] EHCI USB 2.0 Controller
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1462 7508  K9N2GM-FIH
+		1849 077e  K10N78FullHD-hSLI R3.0 EHCI USB 2.0 Controller
+	07c0  MCP73 Host Bridge
+		1afa 7150  JW-IN7150-HD
+	07c1  MCP73 Host Bridge
+		1019 297a  MCP73PVT-SM
+	07c2  MCP73 Host Bridge
+	07c3  MCP73 Host Bridge
+		147b 1c3e  I-N73V motherboard
+	07c5  MCP73 Host Bridge
+	07c8  MCP73 Memory Controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07cb  nForce 610i/630i memory controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07cd  nForce 610i/630i memory controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07ce  nForce 610i/630i memory controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07cf  nForce 610i/630i memory controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07d0  nForce 610i/630i memory controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07d1  nForce 610i/630i memory controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07d2  nForce 610i/630i memory controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07d3  nForce 610i/630i memory controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07d6  nForce 610i/630i memory controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07d7  MCP73 LPC Bridge
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07d8  MCP73 SMBus
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07d9  MCP73 Memory Controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	07da  MCP73 Co-processor
+		1afa 7150  JW-IN7150-HD
+	07dc  MCP73 Ethernet
+		147b 1c3e  I-N73V motherboard
+	07dd  MCP73 Ethernet
+	07de  MCP73 Ethernet
+	07df  MCP73 Ethernet
+	07e0  C73 [GeForce 7150 / nForce 630i]
+		1afa 7150  JW-IN7150-HD
+	07e1  C73 [GeForce 7100 / nForce 630i]
+		1019 297a  MCP73PVT-SM
+	07e2  C73 [GeForce 7050 / nForce 630i]
+	07e3  C73 [GeForce 7050 / nForce 610i]
+		147b 1c3e  I-N73V motherboard
+	07e5  C73 [GeForce 7100 / nForce 620i]
+	07f0  MCP73 SATA Controller (IDE mode)
+		147b 1c3e  I-N73V motherboard
+	07f4  GeForce 7100/nForce 630i SATA
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+	07f8  MCP73 SATA RAID Controller
+		147b 1c3e  I-N73V motherboard
+	07fc  MCP73 High Definition Audio
+		1019 297a  MCP73PVT-SM
+		10de 07fc  MCP73 High Definition Audio
+		147b 1c3e  I-N73V motherboard
+	07fe  MCP73 OHCI USB 1.1 Controller
+		1019 297a  MCP73PVT-SM
+		147b 1c3e  I-N73V motherboard
+		1afa 7150  JW-IN7150-HD
+	0840  C77 [GeForce 8200M]
+	0844  C77 [GeForce 9100M G]
+	0845  C77 [GeForce 8200M G]
+	0846  C77 [GeForce 9200]
+	0847  C78 [GeForce 9100]
+		103c 2a9e  Pavilion p6310f
+	0848  C77 [GeForce 8300]
+	0849  C77 [GeForce 8200]
+		1462 7508  K9N2GM-FIH
+		1849 0849  K10N78FullHD-hSLI R3.0 GeForce 8200
+	084a  C77 [nForce 730a]
+	084b  C77 [GeForce 8200]
+	084c  C77 [nForce 780a/980a SLI]
+	084d  C77 [nForce 750a SLI]
+		1043 82e8  M3N72-D mGPU
+	084f  C77 [GeForce 8100 / nForce 720a]
+	0860  C79 [GeForce 9300]
+	0861  C79 [GeForce 9400]
+	0862  C79 [GeForce 9400M G]
+	0863  C79 [GeForce 9400M]
+		106b 00aa  MacBook5,1
+	0864  C79 [GeForce 9300]
+	0865  C79 [GeForce 9300 / ION]
+	0866  C79 [GeForce 9400M G]
+		106b 00b1  GeForce 9400M
+	0867  C79 [GeForce 9400]
+		106b 00ad  iMac 9,1
+	0868  C79 [nForce 760i SLI]
+	0869  MCP7A [GeForce 9400]
+	086a  C79 [GeForce 9400]
+	086c  C79 [GeForce 9300 / nForce 730i]
+	086d  C79 [GeForce 9200]
+	086e  C79 [GeForce 9100M G]
+	086f  MCP79 [GeForce 8200M G]
+		1043 16b2  F5GL Notebook
+	0870  C79 [GeForce 9400M]
+	0871  C79 [GeForce 9200]
+	0872  C79 [GeForce G102M]
+		1043 19b4  GeForce G102M
+		1043 1aa2  GeForce G102M
+		1043 1c02  GeForce G102M
+		1043 1c42  GeForce G205M
+	0873  C79 [GeForce G102M]
+		1043 19b4  GeForce G102M
+		1043 1c12  GeForce G102M
+		1043 1c52  GeForce G205M
+	0874  C79 [ION]
+	0876  C79 [GeForce 9400M / ION]
+	087a  C79 [GeForce 9400]
+	087d  C79 [ION]
+		19da a123  IONITX-F-E
+	087e  C79 [ION LE]
+	087f  C79 [ION LE]
+	08a0  MCP89 [GeForce 320M]
+	08a2  MCP89 [GeForce 320M]
+	08a3  MCP89 [GeForce 320M]
+	08a4  MCP89 [GeForce 320M]
+	08a5  MCP89 [GeForce 320M]
+	0a20  GT216 [GeForce GT 220]
+		1043 8311  ENGT220/DI/1GD3(LP)/V2
+	0a21  GT216M [GeForce GT 330M]
+	0a22  GT216 [GeForce 315]
+	0a23  GT216 [GeForce 210]
+	0a24  GT216 [GeForce 405]
+	0a26  GT216 [GeForce 405]
+	0a27  GT216 [GeForce 405]
+	0a28  GT216M [GeForce GT 230M]
+	0a29  GT216M [GeForce GT 330M]
+	0a2a  GT216M [GeForce GT 230M]
+	0a2b  GT216M [GeForce GT 330M]
+	0a2c  GT216M [NVS 5100M]
+	0a2d  GT216M [GeForce GT 320M]
+	0a30  GT216 [GeForce 505]
+	0a32  GT216 [GeForce GT 415]
+	0a34  GT216M [GeForce GT 240M]
+	0a35  GT216M [GeForce GT 325M]
+	0a38  GT216GL [Quadro 400]
+	0a3c  GT216GLM [Quadro FX 880M]
+	0a60  GT218 [GeForce G210]
+	0a62  GT218 [GeForce 205]
+	0a63  GT218 [GeForce 310]
+	0a64  GT218 [ION]
+	0a65  GT218 [GeForce 210]
+		1043 8334  EN210 SILENT
+		1458 36a9  GV-N210D3-1GI (rev. 6.0/6.1)
+		1462 8094  N210 [Geforce 210] PCIe graphics adapter
+		19da 7222  GeForce 210 1GB [Synergy Edition]
+	0a66  GT218 [GeForce 310]
+	0a67  GT218 [GeForce 315]
+	0a68  GT218M [GeForce G 105M]
+	0a69  GT218M [GeForce G 105M]
+	0a6a  GT218M [NVS 2100M]
+	0a6c  GT218M [NVS 3100M]
+		1028 040b  Latitude E6510
+		17aa 2142  ThinkPad T410
+	0a6e  GT218M [GeForce 305M]
+	0a6f  GT218M [ION]
+	0a70  GT218M [GeForce 310M]
+	0a71  GT218M [GeForce 305M]
+	0a72  GT218M [GeForce 310M]
+	0a73  GT218M [GeForce 305M]
+	0a74  GT218M [GeForce G210M]
+		1b0a 903a  GeForce G210
+	0a75  GT218M [GeForce 310M]
+	0a76  GT218M [ION 2]
+	0a78  GT218GL [Quadro FX 380 LP]
+	0a7a  GT218M [GeForce 315M]
+		104d 907e  GeForce 315M
+		1179 fc50  GeForce 315M
+		1179 fc61  GeForce 315M
+		1179 fc71  GeForce 315M
+		1179 fc90  GeForce 315M
+		1179 fcc0  GeForce 315M
+		1179 fcd0  GeForce 315M
+		1179 fce2  GeForce 315M
+		1179 fcf2  GeForce 315M
+		1179 fd16  GeForce 315M
+		1179 fd40  GeForce 315M
+		1179 fd50  GeForce 315M
+		1179 fd52  GeForce 315M
+		1179 fd61  GeForce 315M
+		1179 fd71  GeForce 315M
+		1179 fd92  GeForce 315M
+		1179 fd96  GeForce 315M
+		1179 fdd0  GeForce 315M
+		1179 fdd2  GeForce 315M
+		1179 fdfe  GeForce 315M
+		144d c0a2  GeForce 315M
+		144d c0b2  GeForce 315M
+		144d c581  GeForce 315M
+		144d c587  GeForce 315M
+		144d c588  GeForce 315M
+		144d c597  GeForce 315M
+		144d c606  GeForce 315M
+		1462 aa51  GeForce 405
+		1462 aa58  GeForce 405
+		1462 ac71  GeForce 405
+		1462 ac81  GeForce 315M
+		1462 ac82  GeForce 405
+		1462 ae33  GeForce 405
+		1642 3980  GeForce 405
+		17aa 3950  GeForce 405M
+		17aa 397d  GeForce 405M
+		1b0a 2091  GeForce 315M
+		1b0a 90b4  GeForce 405
+		1bfd 0003  GeForce 405
+		1bfd 8006  GeForce 405
+		1bfd 8007  GeForce 315M
+	0a7b  GT218 [GeForce 505]
+	0a7c  GT218GLM [Quadro FX 380M]
+	0a80  MCP79 Host Bridge
+	0a81  MCP79 Host Bridge
+	0a82  MCP79 Host Bridge
+	0a83  MCP79 Host Bridge
+	0a84  MCP79 Host Bridge
+	0a85  MCP79 Host Bridge
+	0a86  MCP79 Host Bridge
+	0a87  MCP79 Host Bridge
+	0a88  MCP79 Memory Controller
+	0a89  MCP79 Memory Controller
+	0a98  MCP79 Memory Controller
+		1043 1a87  F5GL Notebook
+		10de cb79  iMac 9,1
+	0aa0  MCP79 PCI Express Bridge
+		1043 1a87  F5GL Notebook
+		10de cb79  Apple iMac 9,1
+	0aa2  MCP79 SMBus
+		1043 1a87  F5GL Notebook
+		10de cb79  Apple iMac 9,1
+		19da a123  IONITX-F-E
+	0aa3  MCP79 Co-processor
+		1043 1a87  F5GL Notebook
+		10de cb79  Apple iMac 9,1
+		19da a123  IONITX-F-E
+	0aa4  MCP79 Memory Controller
+		1043 1a87  F5GL Notebook
+		19da a123  IONITX-F-E
+	0aa5  MCP79 OHCI USB 1.1 Controller
+		1043 1a87  F5GL Notebook
+		10de cb79  Apple iMac 9,1
+		19da a123  IONITX-F-E
+	0aa6  MCP79 EHCI USB 2.0 Controller
+		1043 1a87  F5GL Notebook
+		10de cb79  Apple iMac 9,1
+		19da a123  IONITX-F-E
+	0aa7  MCP79 OHCI USB 1.1 Controller
+		10de cb79  Apple iMac 9,1
+		19da a123  IONITX-F-E
+	0aa8  MCP79 OHCI USB 1.1 Controller
+	0aa9  MCP79 EHCI USB 2.0 Controller
+		10de cb79  Apple iMac 9,1
+		19da a123  IONITX-F-E
+	0aaa  MCP79 EHCI USB 2.0 Controller
+	0aab  MCP79 PCI Bridge
+		1043 1a87  F5GL Notebook
+		10de cb79  Apple iMac 9,1
+	0aac  MCP79 LPC Bridge
+	0aad  MCP79 LPC Bridge
+		19da a123  IONITX-F-E
+	0aae  MCP79 LPC Bridge
+		1043 1a87  F5GL Notebook
+		10de cb79  Apple iMac 9,1
+	0aaf  MCP79 LPC Bridge
+	0ab0  MCP79 Ethernet
+		1043 1215  F5GL Notebook
+		10de cb79  Apple iMac 9,1
+		19da a123  IONITX-F-E
+	0ab1  MCP79 Ethernet
+	0ab2  MCP79 Ethernet
+	0ab3  MCP79 Ethernet
+	0ab4  MCP79 SATA Controller
+		19da a123  IONITX-F-E
+	0ab5  MCP79 SATA Controller
+	0ab6  MCP79 SATA Controller
+	0ab7  MCP79 SATA Controller
+	0ab8  MCP79 AHCI Controller
+		1043 1a87  F5GL Notebook
+	0ab9  MCP79 AHCI Controller
+		10de cb79  Apple iMac 9,1
+	0aba  MCP79 AHCI Controller
+	0abb  MCP79 AHCI Controller
+	0abc  MCP79 RAID Controller
+	0abd  MCP79 RAID Controller
+	0abe  MCP79 RAID Controller
+	0abf  MCP79 RAID Controller
+	0ac0  MCP79 High Definition Audio
+		1043 1903  F5GL Notebook
+		10de cb79  Apple iMac 9,1
+	0ac1  MCP79 High Definition Audio
+	0ac2  MCP79 High Definition Audio
+	0ac3  MCP79 High Definition Audio
+	0ac4  MCP79 PCI Express Bridge
+		10de cb79  Apple iMac 9,1
+	0ac5  MCP79 PCI Express Bridge
+	0ac6  MCP79 PCI Express Bridge
+		1043 1a87  F5GL Notebook
+		10de cb79  Apple iMac 9,1
+	0ac7  MCP79 PCI Express Bridge
+		1043 1a87  F5GL Notebook
+		10de cb79  Apple iMac 9,1
+	0ac8  MCP79 PCI Express Bridge
+	0ad0  MCP78S [GeForce 8200] SATA Controller (non-AHCI mode)
+		1462 7508  K9N2GM-FIH
+		1849 0ad0  K10N78FullHD-hSLI R3.0 IDE
+	0ad4  MCP78S [GeForce 8200] AHCI Controller
+		103c 2a9e  Pavilion p6310f
+		1043 82e8  M3N72-D
+		1849 0ad4  K10N78FullHD-hSLI R3.0 AHCI Controller
+	0ad8  MCP78S [GeForce 8200] SATA Controller (RAID mode)
+	0be2  GT216 HDMI Audio Controller
+		1043 8311  ENGT220/DI/1GD3(LP)/V2
+	0be3  High Definition Audio Controller
+		1028 040b  Latitude E6510
+		10de 066d  G98 [GeForce 8400GS]
+		1462 8094  N210 [Geforce 210] PCIe graphics adapter
+	0be4  High Definition Audio Controller
+	0be5  GF100 High Definition Audio Controller
+	0be9  GF106 High Definition Audio Controller
+		1558 8687  CLEVO/KAPOK W860CU
+		3842 1452  GeForce GTS 450
+	0bea  GF108 High Definition Audio Controller
+		3842 1430  GeForce GT 430
+	0beb  GF104 High Definition Audio Controller
+		1462 2322  N460GTX Cyclone 1GD5/OC
+	0bee  GF116 High Definition Audio Controller
+	0bf0  Tegra2 PCIe x4 Bridge
+	0bf1  Tegra2 PCIe x2 Bridge
+	0ca0  GT215 [GeForce GT 330]
+	0ca2  GT215 [GeForce GT 320]
+	0ca3  GT215 [GeForce GT 240]
+	0ca4  GT215 [GeForce GT 340]
+	0ca5  GT215 [GeForce GT 220]
+	0ca7  GT215 [GeForce GT 330]
+	0ca8  GT215M [GeForce GTS 260M]
+	0ca9  GT215M [GeForce GTS 250M]
+	0cac  GT215 [GeForce GT 220/315]
+	0caf  GT215M [GeForce GT 335M]
+	0cb0  GT215M [GeForce GTS 350M]
+	0cb1  GT215M [GeForce GTS 360M]
+	0cbc  GT215GLM [Quadro FX 1800M]
+	0d60  MCP89 HOST Bridge
+	0d68  MCP89 Memory Controller
+	0d69  MCP89 Memory Controller
+	0d76  MCP89 PCI Express Bridge
+	0d79  MCP89 SMBus
+	0d7a  MCP89 Co-Processor
+	0d7b  MCP89 Memory Controller
+	0d7d  MCP89 Ethernet
+	0d80  MCP89 LPC Bridge
+	0d85  MCP89 SATA Controller
+	0d88  MCP89 SATA Controller (AHCI mode)
+	0d89  MCP89 SATA Controller (AHCI mode)
+	0d8d  MCP89 SATA Controller (RAID mode)
+	0d94  MCP89 High Definition Audio
+	0d9c  MCP89 OHCI USB 1.1 Controller
+	0d9d  MCP89 EHCI USB 2.0 Controller
+	0dc0  GF106 [GeForce GT 440]
+	0dc4  GF106 [GeForce GTS 450]
+	0dc5  GF106 [GeForce GTS 450 OEM]
+	0dc6  GF106 [GeForce GTS 450 OEM]
+	0dcd  GF106M [GeForce GT 555M]
+	0dce  GF106M [GeForce GT 555M]
+	0dd1  GF106M [GeForce GTX 460M]
+		1558 8687  CLEVO/KAPOK W860CU
+	0dd2  GF106M [GeForce GT 445M]
+	0dd3  GF106M [GeForce GT 435M]
+	0dd6  GF106M [GeForce GT 550M]
+	0dd8  GF106GL [Quadro 2000]
+		10de 0914  Quadro 2000D
+	0dda  GF106GLM [Quadro 2000M]
+	0de0  GF108 [GeForce GT 440]
+	0de1  GF108 [GeForce GT 430]
+		3842 1430  GeForce GT 430
+	0de2  GF108 [GeForce GT 420]
+	0de3  GF108M [GeForce GT 635M]
+	0de4  GF108 [GeForce GT 520]
+	0de5  GF108 [GeForce GT 530]
+	0de7  GF108 [GeForce GT 610]
+	0de8  GF108M [GeForce GT 620M]
+	0de9  GF108M [GeForce GT 620M/630M/635M/640M LE]
+		1025 0692  GeForce GT 620M
+		1025 0725  GeForce GT 620M
+		1025 0728  GeForce GT 620M
+		1025 072b  GeForce GT 620M
+		1025 072e  GeForce GT 620M
+		1025 0753  GeForce GT 620M
+		1025 0754  GeForce GT 620M
+		17aa 3977  GeForce GT 640M LE
+		1b0a 20c6  GeForce GT 630M
+		1b0a 2210  GeForce GT 635M
+	0dea  GF108M [GeForce 610M]
+		17aa 365a  GeForce 615
+		17aa 365b  GeForce 615
+		17aa 365e  GeForce 615
+		17aa 3660  GeForce 615
+		17aa 366c  GeForce 615
+	0deb  GF108M [GeForce GT 555M]
+	0dec  GF108M [GeForce GT 525M]
+	0ded  GF108M [GeForce GT 520M]
+	0dee  GF108M [GeForce GT 415M]
+	0def  GF108M [NVS 5400M]
+	0df0  GF108M [GeForce GT 425M]
+	0df1  GF108M [GeForce GT 420M]
+	0df2  GF108M [GeForce GT 435M]
+	0df3  GF108M [GeForce GT 420M]
+	0df4  GF108M [GeForce GT 540M]
+		152d 0952  GeForce GT 630M
+		152d 0953  GeForce GT 630M
+	0df5  GF108M [GeForce GT 525M]
+	0df6  GF108M [GeForce GT 550M]
+	0df7  GF108M [GeForce GT 520M]
+	0df8  GF108GL [Quadro 600]
+	0df9  GF108GLM [Quadro 500M]
+	0dfa  GF108GLM [Quadro 1000M]
+	0dfc  GF108GLM [NVS 5200M]
+	0e08  GF119 HDMI Audio Controller
+		1043 83a0  ENGT520 SILENT
+
+		10b0 104a  Gainward GeForce GT 610
+	0e09  GF110 High Definition Audio Controller
+	0e0a  GK104 HDMI Audio Controller
+	0e0b  GK106 HDMI Audio Controller
+	0e0c  GF114 HDMI Audio Controller
+	0e0f  GK208 HDMI/DP Audio Controller
+	0e12  TegraK1 PCIe x4 Bridge
+	0e13  TegraK1 PCIe x1 Bridge
+	0e1a  GK110 High Definition Audio Controller
+	0e1b  GK107 HDMI Audio Controller
+		103c 197b  ZBook 15
+		1043 8428  GTX650-DC-1GD5
+	0e1c  Tegra3+ PCIe x4 Bridge
+	0e1d  Tegra3+ PCIe x2 Bridge
+	0e22  GF104 [GeForce GTX 460]
+		1462 2322  N460GTX Cyclone 1GD5/OC
+	0e23  GF104 [GeForce GTX 460 SE]
+	0e24  GF104 [GeForce GTX 460 OEM]
+	0e30  GF104M [GeForce GTX 470M]
+	0e31  GF104M [GeForce GTX 485M]
+	0e3a  GF104GLM [Quadro 3000M]
+	0e3b  GF104GLM [Quadro 4000M]
+	0f00  GF108 [GeForce GT 630]
+	0f01  GF108 [GeForce GT 620]
+	0f02  GF108 [GeForce GT 730]
+	0f03  GF108 [GeForce GT 610]
+	0f06  GF108 [GeForce GT 730]
+	0fa0  GK11x [GK11x_FPGA]
+	0fa5  GK11x
+	0fa7  GK11x [Tegra on x86 (PEATRANS)]
+	0fae  Tegra X1 PCIe x4 Root Complex
+	0faf  Tegra X1 PCIe x1 Root Complex
+	0fb0  GM200 High Definition Audio
+	0fb8  GP108 High Definition Audio Controller
+	0fb9  GP107GL High Definition Audio Controller
+	0fba  GM206 High Definition Audio Controller
+	0fbb  GM204 High Definition Audio Controller
+	0fbc  GM107 High Definition Audio Controller [GeForce 940MX]
+	0fc0  GK107 [GeForce GT 640 OEM]
+	0fc1  GK107 [GeForce GT 640]
+	0fc2  GK107 [GeForce GT 630 OEM]
+	0fc4  GK107 [D14P1-15]
+	0fc5  GK107 [GeForce GT 1030]
+	0fc6  GK107 [GeForce GTX 650]
+		1043 8428  GTX650-DC-1GD5
+	0fc8  GK107 [GeForce GT 740]
+	0fc9  GK107 [GeForce GT 730]
+	0fcb  GK107 [EXK107]
+	0fcc  GK107 [GeForce GT 720]
+	0fcd  GK107M [GeForce GT 755M]
+	0fce  GK107M [GeForce GT 640M LE]
+	0fcf  GK107 [GEN3 ESI]
+	0fd0  GK107 [NB1G]
+	0fd1  GK107M [GeForce GT 650M]
+		1043 1597  GeForce GT 650M
+		1043 15a7  GeForce GT 650M
+		1043 2103  N56VZ
+		1043 2105  GeForce GT 650M
+		1043 2141  GeForce GT 650M
+	0fd2  GK107M [GeForce GT 640M]
+		1028 054f  GeForce GT 640M
+		1028 055f  GeForce GT 640M
+		1028 0595  GeForce GT 640M LE
+		1028 05b2  GeForce GT 640M LE
+	0fd3  GK107M [GeForce GT 640M LE]
+	0fd4  GK107M [GeForce GTX 660M]
+	0fd5  GK107M [GeForce GT 650M Mac Edition]
+	0fd6  GK107M [N13P-GS-W]
+	0fd7  GK107 [GK107-GTX]
+	0fd8  GK107M [GeForce GT 640M Mac Edition]
+	0fd9  GK107M [GeForce GT 645M]
+	0fda  GK107 [GK107-ES-A1]
+	0fdb  GK107 [GK107-ESP-A1]
+	0fdc  GK107 [GK107-INT22-A1]
+	0fdd  GK107 [GK107-INT11-A1]
+	0fde  GK107 [GK107-ES-KA-E1]
+	0fdf  GK107M [GeForce GT 740M]
+	0fe0  GK107M [GeForce GTX 660M Mac Edition]
+	0fe1  GK107M [GeForce GT 730M]
+	0fe2  GK107M [GeForce GT 745M]
+	0fe3  GK107M [GeForce GT 745M]
+		103c 2b16  GeForce GT 745A
+		17aa 3675  GeForce GT 745A
+	0fe4  GK107M [GeForce GT 750M]
+	0fe5  GK107 [GeForce K340 USM]
+	0fe6  GK107 [GRID K1 NVS USM]
+
+	0fe7  GK107GL [GRID K100 vGPU]
+		10de 101e  GRID K100
+	0fe8  GK107M [N14P-GS]
+	0fe9  GK107M [GeForce GT 750M Mac Edition]
+	0fea  GK107M [GeForce GT 755M Mac Edition]
+	0fec  GK107M [GeForce 710A]
+	0fed  GK107M [GeForce 820M]
+	0fee  GK107M [GeForce 810M]
+	0fef  GK107GL [GRID K340]
+	0ff0  GK107 [NB1Q]
+	0ff1  GK107 [NVS 1000]
+	0ff2  GK107GL [GRID K1]
+	0ff3  GK107GL [Quadro K420]
+	0ff5  GK107GL [GRID K1 Tesla USM]
+	0ff6  GK107GLM [Quadro K1100M]
+		103c 197b  ZBook 15
+
+	0ff7  GK107GL [GRID K140Q vGPU]
+		10de 1037  GRID K140Q
+	0ff8  GK107GLM [Quadro K500M]
+	0ff9  GK107GL [Quadro K2000D]
+	0ffa  GK107GL [Quadro K600]
+	0ffb  GK107GLM [Quadro K2000M]
+	0ffc  GK107GLM [Quadro K1000M]
+	0ffd  GK107 [NVS 510]
+	0ffe  GK107GL [Quadro K2000]
+	0fff  GK107GL [Quadro 410]
+	1001  GK110B [GeForce GTX TITAN Z]
+	1003  GK110 [GeForce GTX Titan LE]
+	1004  GK110 [GeForce GTX 780]
+		3842 0784  GK110B [GeForce GTX 780 SC w/ ACX Cooler]
+		3842 1784  GK110B [GeForce GTX 780 Dual FTW w/ ACX Cooler]
+		3842 1788  GK110B [GeForce GTX 780 Dual Classified w/ ACX Cooler]
+	1005  GK110 [GeForce GTX TITAN]
+		1043 8451  GTXTITAN-6GD5
+
+		10de 1035  GeForce GTX Titan
+
+		3842 2790  GeForce GTX Titan
+
+		3842 2791  GeForce GTX Titan SC
+
+		3842 2793  GeForce GTX Titan SC Signature
+
+		3842 2794  GeForce GTX Titan SC Hydro Copper
+
+		3842 2795  GeForce GTX Titan SC Hydro Copper Signature
+	1007  GK110 [GeForce GTX 780 Rev. 2]
+	1008  GK110 [GeForce GTX 780 Ti 6GB]
+	100a  GK110B [GeForce GTX 780 Ti]
+	100c  GK110B [GeForce GTX TITAN Black]
+	101e  GK110GL [Tesla K20X]
+	101f  GK110GL [Tesla K20]
+	1020  GK110GL [Tesla K20X]
+	1021  GK110GL [Tesla K20Xm]
+	1022  GK110GL [Tesla K20c]
+	1023  GK110BGL [Tesla K40m]
+		10de 097e  12GB Computational Accelerator
+	1024  GK180GL [Tesla K40c]
+	1026  GK110GL [Tesla K20s]
+	1027  GK110BGL [Tesla K40st]
+	1028  GK110GL [Tesla K20m]
+	1029  GK110BGL [Tesla K40s]
+	102a  GK110BGL [Tesla K40t]
+	102d  GK210GL [Tesla K80]
+	102e  GK110BGL [Tesla K40d]
+	102f  GK110BGL [Tesla Stella Solo]
+	103a  GK110GL [Quadro K6000]
+	103c  GK110GL [Quadro K5200]
+	103f  GK110BGL [Tesla Stella SXM]
+	1040  GF119 [GeForce GT 520]
+		1043 83a0  ENGT520 SILENT
+	1042  GF119 [GeForce 510]
+	1045  GF119
+	1048  GF119 [GeForce 605]
+	1049  GF119 [GeForce GT 620 OEM]
+	104a  GF119 [GeForce GT 610]
+
+		10b0 104a  Gainward GeForce GT 610
+	104b  GF119 [GeForce GT 625 OEM]
+	104c  GF119 [GeForce GT 705]
+	104d  GF119 [GeForce GT 710]
+	1050  GF119M [GeForce GT 520M]
+	1051  GF119M [GeForce GT 520MX]
+	1052  GF119M [GeForce GT 520M]
+	1054  GF119M [GeForce 410M]
+	1055  GF119M [GeForce 410M]
+	1056  GF119M [NVS 4200M]
+	1057  GF119M [Quadro NVS 4200M]
+	1058  GF119M [GeForce 610M]
+		103c 2aed  GeForce 610
+		103c 2af1  GeForce 610
+		1043 10ac  GeForce GT 610M
+		1043 10bc  GeForce GT 610M
+		1043 1652  GeForce GT 610M
+		17aa 367a  GeForce 610M
+		17aa 3682  GeForce 800A
+		17aa 3687  GeForce 800A
+		17aa 3692  GeForce 705A
+		17aa 3695  GeForce 800A
+		17aa a117  GeForce 610M
+	1059  GF119M [GeForce 610M]
+	105a  GF119M [GeForce 610M]
+		1043 2111  GeForce GT 610M
+		1043 2112  GeForce GT 610M
+	105b  GF119M [GeForce 705M]
+		103c 2afb  GeForce 705A
+		17aa 309d  GeForce 705A
+		17aa 30b1  GeForce 800A
+		17aa 30f3  GeForce 705A
+		17aa 36a1  GeForce 800A
+	107c  GF119 [NVS 315]
+	107d  GF119 [NVS 310]
+	1080  GF110 [GeForce GTX 580]
+	1081  GF110 [GeForce GTX 570]
+		10de 087e  Leadtek WinFast GTX 570
+	1082  GF110 [GeForce GTX 560 Ti OEM]
+	1084  GF110 [GeForce GTX 560 OEM]
+	1086  GF110 [GeForce GTX 570 Rev. 2]
+	1087  GF110 [GeForce GTX 560 Ti 448 Cores]
+	1088  GF110 [GeForce GTX 590]
+	1089  GF110 [GeForce GTX 580 Rev. 2]
+	108b  GF110 [GeForce GTX 580]
+	108e  GF110GL [Tesla C2090]
+	1091  GF110GL [Tesla M2090]
+		10de 088e  Tesla X2090
+		10de 0891  Tesla X2090
+		10de 0974  Tesla X2090
+		10de 098d  Tesla X2090
+	1094  GF110GL [Tesla M2075]
+		10de 0888  Tesla M2075
+	1096  GF110GL [Tesla C2050 / C2075]
+		10de 0910  Tesla C2075
+		10de 0911  Tesla C2050
+	109a  GF100GLM [Quadro 5010M]
+	109b  GF100GL [Quadro 7000]
+		10de 0918  Quadro 7000
+	10c0  GT218 [GeForce 9300 GS Rev. 2]
+	10c3  GT218 [GeForce 8400 GS Rev. 3]
+	10c5  GT218 [GeForce 405]
+	10d8  GT218 [NVS 300]
+	10e5  Parker PCIe x4 Root Complex
+	10e6  Parker PCIe x1 Root Complex
+	10ef  GP102 HDMI Audio Controller
+	10f0  GP104 High Definition Audio Controller
+	10f1  GP106 High Definition Audio Controller
+		1043 85b6  DUAL-GTX1060-O6G [GeForce GTX 1060 6GB Dual]
+	10f7  TU102 High Definition Audio Controller
+	10f8  TU104 HD Audio Controller
+	10f9  TU106 High Definition Audio Controller
+		1043 8673  TURBO-RTX2070-8G
+	10fa  TU117 High Definition Audio Controller
+	1140  GF117M [GeForce 610M/710M/810M/820M / GT 620M/625M/630M/720M]
+		1019 0799  GeForce 820M
+		1019 999f  GeForce GT 720M
+		1025 0600  GeForce GT 620M
+		1025 0606  GeForce GT 620M
+		1025 064a  GeForce GT 620M
+		1025 064c  GeForce GT 620M
+		1025 067a  GeForce GT 620M
+		1025 0680  GeForce GT 620M
+		1025 0686  GeForce 710M
+		1025 0689  GeForce 710M
+		1025 068b  GeForce 710M
+		1025 068d  GeForce 710M
+		1025 068e  GeForce 710M
+		1025 0691  GeForce 710M
+		1025 0692  GeForce GT 620M
+		1025 0694  GeForce GT 620M
+		1025 0702  GeForce GT 620M
+		1025 0719  GeForce GT 620M
+		1025 0725  GeForce GT 620M
+		1025 0728  GeForce GT 620M
+		1025 072b  GeForce GT 620M
+		1025 072e  GeForce GT 620M
+		1025 0732  GeForce GT 620M
+		1025 0763  GeForce GT 720M
+		1025 0773  GeForce 710M
+		1025 0774  GeForce 710M
+		1025 0776  GeForce GT 720M
+		1025 077a  GeForce 710M
+		1025 077b  GeForce 710M
+		1025 077c  GeForce 710M
+		1025 077d  GeForce 710M
+		1025 077e  GeForce 710M
+		1025 077f  GeForce 710M
+		1025 0781  GeForce GT 720M
+		1025 0798  GeForce GT 720M
+		1025 0799  GeForce GT 720M
+		1025 079b  GeForce GT 720M
+		1025 079c  GeForce GT 720M
+		1025 0807  GeForce GT 720M
+		1025 0821  GeForce GT 720M
+		1025 0823  GeForce GT 720M
+		1025 0830  GeForce GT 720M
+		1025 0833  GeForce GT 720M
+		1025 0837  GeForce GT 720M
+		1025 083e  GeForce 820M
+		1025 0841  GeForce 710M
+		1025 0854  GeForce 820M
+		1025 0855  GeForce 820M
+		1025 0856  GeForce 820M
+		1025 0857  GeForce 820M
+		1025 0858  GeForce 820M
+		1025 0863  GeForce 820M
+		1025 0868  GeForce 820M
+		1025 0869  GeForce 810M
+		1025 0873  GeForce 820M
+		1025 0878  GeForce 820M
+		1025 087b  GeForce 820M
+		1025 087c  GeForce 810M
+		1025 0881  GeForce 820M
+		1025 088a  GeForce 820M
+		1025 089b  GeForce 820M
+		1025 090f  GeForce 820M
+		1025 0921  GeForce 820M
+		1025 092e  GeForce 810M
+		1025 092f  GeForce 820M
+		1025 0932  GeForce 820M
+		1025 093a  GeForce 820M
+		1025 093c  GeForce 820M
+		1025 093f  GeForce 820M
+		1025 0941  GeForce 820M
+		1025 0945  GeForce 820M
+		1025 0954  GeForce 820M
+		1025 0965  GeForce 820M
+		1028 054d  GeForce GT 630M
+		1028 054e  GeForce GT 630M
+		1028 0554  GeForce GT 620M
+		1028 0557  GeForce GT 620M
+		1028 0562  GeForce GT 625M
+		1028 0565  GeForce GT 630M
+		1028 0568  GeForce GT 630M
+		1028 0590  GeForce GT 630M
+		1028 0592  GeForce GT 625M
+		1028 0594  GeForce GT 625M
+		1028 0595  GeForce GT 625M
+		1028 05a2  GeForce GT 625M
+		1028 05b1  GeForce GT 625M
+		1028 05b3  GeForce GT 625M
+		1028 05da  GeForce GT 630M
+		1028 05de  GeForce GT 720M
+		1028 05e0  GeForce GT 720M
+		1028 05e8  GeForce GT 630M
+		1028 05f4  GeForce GT 720M
+		1028 060f  GeForce GT 720M
+		1028 064e  GeForce 820M
+		1028 0652  GeForce 820M
+		1028 0653  GeForce 820M
+		1028 0655  GeForce 820M
+		1028 065e  GeForce 820M
+		1028 0662  GeForce 820M
+		1028 068d  GeForce 820M
+		1028 06ad  GeForce 820M
+		1028 06ae  GeForce 820M
+		1028 06af  GeForce 820M
+		1028 06b0  GeForce 820M
+		1028 06c0  GeForce 820M
+		1028 06c1  GeForce 820M
+		103c 18ef  GeForce GT 630M
+		103c 18f9  GeForce GT 630M
+		103c 18fb  GeForce GT 630M
+		103c 18fd  GeForce GT 630M
+		103c 18ff  GeForce GT 630M
+		103c 218a  GeForce 820M
+		103c 21bb  GeForce 820M
+		103c 21bc  GeForce 820M
+		103c 220e  GeForce 820M
+		103c 2210  GeForce 820M
+		103c 2212  GeForce 820M
+		103c 2214  GeForce 820M
+		103c 2218  GeForce 820M
+		103c 225b  GeForce 820M
+		103c 225d  GeForce 820M
+		103c 226d  GeForce 820M
+		103c 226f  GeForce 820M
+		103c 22d2  GeForce 820M
+		103c 22d9  GeForce 820M
+		103c 2335  GeForce 820M
+		103c 2337  GeForce 820M
+		103c 2aef  GeForce GT 720A
+		103c 2af9  GeForce 710A
+		1043 10dd  NVS 5200M
+		1043 10ed  NVS 5200M
+		1043 11fd  GeForce GT 720M
+		1043 124d  GeForce GT 720M
+		1043 126d  GeForce GT 720M
+		1043 131d  GeForce GT 720M
+		1043 13fd  GeForce GT 720M
+		1043 14c7  GeForce GT 720M
+		1043 1507  GeForce GT 620M
+		1043 15ad  GeForce 820M
+		1043 15ed  GeForce 820M
+		1043 160d  GeForce 820M
+		1043 163d  GeForce 820M
+		1043 166d  GeForce 820M
+		1043 16cd  GeForce 820M
+		1043 16dd  GeForce 820M
+		1043 170d  GeForce 820M
+		1043 176d  GeForce 820M
+		1043 178d  GeForce 820M
+		1043 179d  GeForce 820M
+		1043 17dd  GeForce 820M
+		1043 2132  GeForce GT 620M
+		1043 2136  NVS 5200M
+		1043 21ba  GeForce GT 720M
+		1043 21fa  GeForce GT 720M
+		1043 220a  GeForce GT 720M
+		1043 221a  GeForce GT 720M
+		1043 223a  GeForce GT 710M
+		1043 224a  GeForce GT 710M
+		1043 227a  GeForce 820M
+		1043 228a  GeForce 820M
+		1043 232a  GeForce 820M
+		1043 233a  GeForce 820M
+		1043 235a  GeForce 820M
+		1043 236a  GeForce 820M
+		1043 238a  GeForce 820M
+		1043 8595  GeForce GT 720M
+		1043 85ea  GeForce GT 720M
+		1043 85eb  GeForce 820M
+		1043 85ec  GeForce 820M
+		1043 85ee  GeForce GT 720M
+		1043 85f3  GeForce 820M
+		1043 860e  GeForce 820M
+		1043 861a  GeForce 820M
+		1043 861b  GeForce 820M
+		1043 8628  GeForce 820M
+		1043 8643  GeForce 820M
+		1043 864c  GeForce 820M
+		1043 8652  GeForce 820M
+		1043 8660  GeForce 820M
+		1043 8661  GeForce 820M
+		105b 0dac  GeForce GT 720M
+		105b 0dad  GeForce GT 720M
+		105b 0ef3  GeForce GT 720M
+		1072 152d  GeForce GT 720M
+		10cf 17f5  GeForce GT 720M
+		1179 fa01  GeForce 710M
+		1179 fa02  GeForce 710M
+		1179 fa03  GeForce 710M
+		1179 fa05  GeForce 710M
+		1179 fa11  GeForce 710M
+		1179 fa13  GeForce 710M
+		1179 fa18  GeForce 710M
+		1179 fa19  GeForce 710M
+		1179 fa21  GeForce 710M
+		1179 fa23  GeForce 710M
+		1179 fa2a  GeForce 710M
+		1179 fa32  GeForce 710M
+		1179 fa33  GeForce 710M
+		1179 fa36  GeForce 710M
+		1179 fa38  GeForce 710M
+		1179 fa42  GeForce 710M
+		1179 fa43  GeForce 710M
+		1179 fa45  GeForce 710M
+		1179 fa47  GeForce 710M
+		1179 fa49  GeForce 710M
+		1179 fa58  GeForce 710M
+		1179 fa59  GeForce 710M
+		1179 fa88  GeForce 710M
+		1179 fa89  GeForce 710M
+		144d b092  GeForce GT 620M
+		144d c0d5  GeForce GT 630M
+		144d c0d7  GeForce GT 620M
+		144d c0e2  NVS 5200M
+		144d c0e3  NVS 5200M
+		144d c0e4  NVS 5200M
+		144d c10d  GeForce 820M
+		144d c652  GeForce GT 620M on NP300E5C series laptop
+		144d c709  GeForce 710M
+		144d c711  GeForce 710M
+		144d c736  GeForce 710M
+		144d c737  GeForce 710M
+		144d c745  GeForce 820M
+		144d c750  GeForce 820M
+		1462 10b8  GeForce GT 710M
+		1462 10e9  GeForce GT 720M
+		1462 1116  GeForce 820M
+		1462 aa33  GeForce 720M
+		1462 aaa2  GeForce GT 720M
+		1462 aaa3  GeForce 820M
+		1462 acb2  GeForce GT 720M
+		1462 acc1  GeForce GT 720M
+		1462 ae61  GeForce 720M
+		1462 ae65  GeForce GT 720M
+		1462 ae6a  GeForce 820M
+		1462 ae71  GeForce GT 720M
+		14c0 0083  GeForce 820M
+		152d 0926  GeForce 620M
+		152d 0982  GeForce GT 630M
+		152d 0983  GeForce GT 630M
+		152d 1005  GeForce GT 820M
+		152d 1012  GeForce 710M
+		152d 1019  GeForce 820M
+		152d 1030  GeForce GT 630M
+		152d 1055  GeForce 710M
+		152d 1067  GeForce GT 720M
+		152d 1072  GeForce GT 720M
+		152d 1086  GeForce 820M
+		152d 1092  GeForce 820M
+		17aa 2200  NVS 5200M
+		17aa 2213  GeForce GT 720M
+		17aa 2220  GeForce GT 720M
+		17aa 309c  GeForce GT 720A
+		17aa 30b4  GeForce 820A
+		17aa 30b7  GeForce 720A
+		17aa 30e4  GeForce 820A
+		17aa 361b  GeForce 820A
+		17aa 361c  GeForce 820A
+		17aa 361d  GeForce 820A
+		17aa 3656  GeForce GT 620M
+		17aa 365a  GeForce 705M
+		17aa 365e  GeForce 800M
+		17aa 3661  GeForce 820A
+		17aa 366c  GeForce 800M
+		17aa 3685  GeForce 800M
+		17aa 3686  GeForce 800M
+		17aa 3687  GeForce 705A
+		17aa 3696  GeForce 820A
+		17aa 369b  GeForce 820A
+		17aa 369c  GeForce 820A
+		17aa 369d  GeForce 820A
+		17aa 369e  GeForce 820A
+		17aa 36a9  GeForce 820A
+		17aa 36af  GeForce 820A
+		17aa 36b0  GeForce 820A
+		17aa 36b6  GeForce 820A
+		17aa 3800  GeForce GT 720M
+		17aa 3801  GeForce GT 720M
+		17aa 3802  GeForce GT 720M
+		17aa 3803  GeForce GT 720M
+		17aa 3804  GeForce GT 720M
+		17aa 3806  GeForce GT 720M
+		17aa 3808  GeForce GT 720M
+		17aa 380d  GeForce 820M
+		17aa 380e  GeForce 820M
+		17aa 380f  GeForce 820M
+		17aa 3811  GeForce 820M
+		17aa 3812  GeForce 820M
+		17aa 3813  GeForce 820M
+		17aa 3816  GeForce 820M
+		17aa 3818  GeForce 820M
+		17aa 381a  GeForce 820M
+		17aa 381c  GeForce 820M
+		17aa 3901  GeForce 610M / GT 620M
+		17aa 3902  GeForce 710M
+		17aa 3903  GeForce 610M/710M
+		17aa 3904  GeForce GT 620M/625M
+		17aa 3905  GeForce GT 720M
+		17aa 3907  GeForce 820M
+		17aa 3910  GeForce 720M
+		17aa 3912  GeForce 720M
+		17aa 3913  GeForce 820M
+		17aa 3915  GeForce 820M
+		17aa 3977  GeForce GT 720M
+		17aa 3983  GeForce 610M
+		17aa 5001  GeForce 610M
+		17aa 5003  GeForce GT 720M
+		17aa 5005  GeForce 705M
+		17aa 500d  GeForce GT 620M
+		17aa 5014  GeForce 710M
+		17aa 5017  GeForce 710M
+		17aa 5019  GeForce 710M
+		17aa 501a  GeForce 710M
+		17aa 501f  GeForce GT 720M
+		17aa 5025  GeForce 710M
+		17aa 5027  GeForce 710M
+		17aa 502a  GeForce 710M
+		17aa 502b  GeForce GT 720M
+		17aa 502d  GeForce 710M
+		17aa 502e  GeForce GT 720M
+		17aa 502f  GeForce GT 720M
+		17aa 5030  GeForce 705M
+		17aa 5031  GeForce 705M
+		17aa 5032  GeForce 820M
+		17aa 5033  GeForce 820M
+		17aa 503e  GeForce 710M
+		17aa 503f  GeForce 820M
+		17aa 5040  GeForce 820M
+		1854 0177  GeForce 710M
+		1854 0180  GeForce 710M
+		1854 0190  GeForce GT 720M
+		1854 0192  GeForce GT 720M
+		1854 0224  GeForce 820M
+		1b0a 01c0  GeForce 820M
+		1b0a 20dd  GeForce GT 620M
+		1b0a 20df  GeForce GT 620M
+		1b0a 210e  GeForce 820M
+		1b0a 2202  GeForce GT 720M
+		1b0a 90d7  GeForce 820M
+		1b0a 90dd  GeForce 820M
+		1b50 5530  GeForce 820M
+		1b6c 5531  GeForce GT 720M
+		1bab 0106  GeForce 820M
+		1d05 1013  GeForce 810M
+	1180  GK104 [GeForce GTX 680]
+		1043 83f1  GTX680-DC2-2GD5
+		3842 3682  GeForce GTX 680 Mac Edition
+	1182  GK104 [GeForce GTX 760 Ti]
+	1183  GK104 [GeForce GTX 660 Ti]
+	1184  GK104 [GeForce GTX 770]
+	1185  GK104 [GeForce GTX 660 OEM]
+		10de 106f  GK104 [GeForce GTX 760 OEM]
+	1186  GK104 [GeForce GTX 660 Ti]
+	1187  GK104 [GeForce GTX 760]
+	1188  GK104 [GeForce GTX 690]
+	1189  GK104 [GeForce GTX 670]
+		10de 1074  GK104 [GeForce GTX 760 Ti OEM]
+	118a  GK104GL [GRID K520]
+	118b  GK104GL [GRID K2 GeForce USM]
+	118c  GK104 [GRID K2 NVS USM]
+
+	118d  GK104GL [GRID K200 vGPU]
+		10de 101d  GRID K200
+	118e  GK104 [GeForce GTX 760 OEM]
+	118f  GK104GL [Tesla K10]
+	1191  GK104 [GeForce GTX 760 Rev. 2]
+	1193  GK104 [GeForce GTX 760 Ti OEM]
+	1194  GK104GL [Tesla K8]
+	1195  GK104 [GeForce GTX 660 Rev. 2]
+	1198  GK104M [GeForce GTX 880M]
+	1199  GK104M [GeForce GTX 870M]
+	119a  GK104M [GeForce GTX 860M]
+	119d  GK104M [GeForce GTX 775M Mac Edition]
+	119e  GK104M [GeForce GTX 780M Mac Edition]
+	119f  GK104M [GeForce GTX 780M]
+	11a0  GK104M [GeForce GTX 680M]
+	11a1  GK104M [GeForce GTX 670MX]
+	11a2  GK104M [GeForce GTX 675MX Mac Edition]
+	11a3  GK104M [GeForce GTX 680MX]
+		106b 010d  iMac 13,2
+	11a4  GK104 [GK104-ESA]
+	11a5  GK104 [GK104-ESA]
+	11a7  GK104M [GeForce GTX 675MX]
+	11a8  GK104GLM [Quadro K5100M]
+	11a9  GK104M [GeForce GTX 870M]
+	11aa  GK104 [GK104-INT]
+	11ac  GK104 [GK104-CS]
+	11af  GK104GLM [GRID IceCube]
+	11b0  GK104GL [GRID K240Q / K260Q vGPU]
+		10de 101a  GRID K240Q
+		10de 101b  GRID K260Q
+	11b1  GK104GL [GRID K2 Tesla USM]
+	11b4  GK104GL [Quadro K4200]
+	11b6  GK104GLM [Quadro K3100M]
+	11b7  GK104GLM [Quadro K4100M]
+	11b8  GK104GLM [Quadro K5100M]
+	11b9  GK104GLM
+	11ba  GK104GL [Quadro K5000]
+	11bb  GK104GL [Quadro 4100]
+	11bc  GK104GLM [Quadro K5000M]
+	11bd  GK104GLM [Quadro K4000M]
+	11be  GK104GLM [Quadro K3000M]
+	11bf  GK104GL [GRID K2]
+	11c0  GK106 [GeForce GTX 660]
+	11c1  GK106 [D14P2-30]
+	11c2  GK106 [GeForce GTX 650 Ti Boost]
+		1043 845b  GeForce GTX 650 Ti Boost DirectCU II OC
+		1462 2874  GeForce GTX 650 Ti Boost TwinFrozr II OC
+		1569 11c2  GeForce GTX 650 Ti Boost OC
+		19da 1281  GeForce GTX 650 Ti Boost OC
+		3842 3657  GeForce GTX 650 Ti Boost
+		3842 3658  GeForce GTX 650 Ti Boost Superclocked
+	11c3  GK106 [GeForce GTX 650 Ti OEM]
+		10de 1030  GeForce GTX 650 Ti OEM
+	11c4  GK106 [GeForce GTX 645 OEM]
+	11c5  GK106 [GeForce GT 740]
+	11c6  GK106 [GeForce GTX 650 Ti]
+	11c7  GK106 [GeForce GTX 750 Ti]
+	11c8  GK106 [GeForce GTX 650 OEM]
+	11cb  GK106 [GeForce GT 740]
+	11d0  GK106 [GK106-INT353]
+	11d1  GK106 [GK106-INT343]
+	11d2  GK106 [GK106-INT232]
+	11d3  GK106 [GK106-ES]
+	11e0  GK106M [GeForce GTX 770M]
+	11e1  GK106M [GeForce GTX 765M]
+	11e2  GK106M [GeForce GTX 765M]
+	11e3  GK106M [GeForce GTX 760M]
+		17aa 3683  GeForce GTX 760A
+	11e7  GK106M
+	11fa  GK106GL [Quadro K4000]
+	11fc  GK106GLM [Quadro K2100M]
+	11ff  GK106 [NB1Q]
+	1200  GF114 [GeForce GTX 560 Ti]
+	1201  GF114 [GeForce GTX 560]
+	1202  GF114 [GeForce GTX 560 Ti OEM]
+	1203  GF114 [GeForce GTX 460 SE v2]
+	1205  GF114 [GeForce GTX 460 v2]
+	1206  GF114 [GeForce GTX 555]
+	1207  GF114 [GeForce GT 645 OEM]
+	1208  GF114 [GeForce GTX 560 SE]
+	1210  GF114M [GeForce GTX 570M]
+	1211  GF114M [GeForce GTX 580M]
+	1212  GF114M [GeForce GTX 675M]
+	1213  GF114M [GeForce GTX 670M]
+	1241  GF116 [GeForce GT 545 OEM]
+	1243  GF116 [GeForce GT 545]
+	1244  GF116 [GeForce GTX 550 Ti]
+	1245  GF116 [GeForce GTS 450 Rev. 2]
+	1246  GF116M [GeForce GT 550M]
+	1247  GF116M [GeForce GT 555M/635M]
+		1043 1752  GeForce GT 555M
+		1043 2050  GeForce GT 555M
+		1043 2051  GeForce GT 555M
+		1043 212a  GeForce GT 635M
+		1043 212b  GeForce GT 635M
+		1043 212c  GeForce GT 635M
+		152d 0930  GeForce GT 635M
+	1248  GF116M [GeForce GT 555M/635M]
+		152d 0930  GeForce GT 635M
+		17c0 10e7  GeForce GT 555M
+		17c0 10e8  GeForce GT 555M
+		17c0 10ea  GeForce GT 555M
+		1854 0890  GeForce GT 555M
+		1854 0891  GeForce GT 555M
+		1854 1795  GeForce GT 555M
+		1854 1796  GeForce GT 555M
+		1854 3005  GeForce GT 555M
+	1249  GF116 [GeForce GTS 450 Rev. 3]
+	124b  GF116 [GeForce GT 640 OEM]
+	124d  GF116M [GeForce GT 555M/635M]
+		1028 0491  GeForce GT 555M
+		1028 0570  GeForce GT 555M
+		1028 0571  GeForce GT 555M
+		1462 108d  GeForce GT 555M
+		1462 10cc  GeForce GT 635M
+	1251  GF116M [GeForce GT 560M]
+	1280  GK208 [GeForce GT 635]
+	1281  GK208 [GeForce GT 710]
+	1282  GK208 [GeForce GT 640 Rev. 2]
+	1283  GK208 [D15M2-10]
+	1284  GK208 [GeForce GT 630 Rev. 2]
+	1285  GK208 [GK208-100]
+	1286  GK208 [GeForce GT 720]
+	1287  GK208B [GeForce GT 730]
+	1288  GK208B [GeForce GT 720]
+	1289  GK208 [GeForce GT 710]
+	128a  GK208B
+	128b  GK208B [GeForce GT 710]
+		1043 85f7  GT710-SL-1GD5
+		1043 8770  GT710-4H-SL-2GD5
+	128c  GK208B
+	1290  GK208M [GeForce GT 730M]
+		103c 2afa  GeForce GT 730A
+		103c 2b04  GeForce GT 730A
+		1043 13ad  GeForce GT 730M
+		1043 13cd  GeForce GT 730M
+	1291  GK208M [GeForce GT 735M]
+	1292  GK208M [GeForce GT 740M]
+		17aa 3675  GeForce GT 740A
+		17aa 367c  GeForce GT 740A
+		17aa 3684  GeForce GT 740A
+	1293  GK208M [GeForce GT 730M]
+	1294  GK208M [GeForce GT 740M]
+	1295  GK208M [GeForce 710M]
+		103c 2b0d  GeForce 710A
+		103c 2b0f  GeForce 710A
+		103c 2b11  GeForce 710A
+		103c 2b20  GeForce 810A
+		103c 2b21  GeForce 810A
+		103c 2b22  GeForce 810A
+		17aa 367a  GeForce 805A
+		17aa 367c  GeForce 710A
+	1296  GK208M [GeForce 825M]
+	1298  GK208M [GeForce GT 720M]
+	1299  GK208BM [GeForce 920M]
+		17aa 30bb  GeForce 920A
+		17aa 30df  GeForce 920A
+		17aa 36a7  GeForce 920A
+		17aa 36af  GeForce 920M
+	129a  GK208BM [GeForce 910M]
+	12a0  GK208
+	12ad  GK208 [GK208-ES]
+	12ae  GK208 [GK208-CS1-C]
+	12af  GK208 [GK208-INT]
+	12b0  GK208 [GK208-CS-Q]
+	12b1  GK208 [GK208 INT]
+	12b9  GK208GLM [Quadro K610M]
+	12ba  GK208GLM [Quadro K510M]
+	130b  GK110 [Q12U-1]
+	1340  GM108M [GeForce 830M]
+		103c 2b2b  GeForce 830A
+	1341  GM108M [GeForce 840M]
+		17aa 3697  GeForce 840A
+		17aa 3699  GeForce 840A
+		17aa 369c  GeForce 840A
+	1344  GM108M [GeForce 845M]
+	1346  GM108M [GeForce 930M]
+	1347  GM108M [GeForce 940M]
+	1348  GM108M [GeForce 945M / 945A]
+	1349  GM108M [GeForce 930M]
+	134b  GM108M [GeForce 940MX]
+	134d  GM108M [GeForce 940MX]
+		17aa 2248  ThinkPad T570
+	134e  GM108M [GeForce 930MX]
+	134f  GM108M [GeForce 920MX]
+	137a  GM108GLM [Quadro K620M / Quadro M500M]
+		17aa 505a  Quadro M500M
+	137b  GM108GLM [Quadro M520 Mobile]
+	137d  GM108M [GeForce 940A]
+	1380  GM107 [GeForce GTX 750 Ti]
+	1381  GM107 [GeForce GTX 750]
+	1382  GM107 [GeForce GTX 745]
+	1389  GM107GL [GRID M30]
+	1390  GM107M [GeForce 845M]
+	1391  GM107M [GeForce GTX 850M]
+		17aa 3697  GeForce GTX 850A
+		17aa a125  GeForce GTX 850A
+	1392  GM107M [GeForce GTX 860M]
+	1393  GM107M [GeForce 840M]
+	1398  GM107M [GeForce 845M]
+	1399  GM107M [GeForce 945M]
+	139a  GM107M [GeForce GTX 950M]
+		17aa 362c  GeForce GTX 950A
+		17aa 362f  GeForce GTX 950A
+		17aa 363f  GeForce GTX 950A
+		17aa 3640  GeForce GTX 950A
+		17aa 3647  GeForce GTX 950A
+		17aa 36b9  GeForce GTX 950A
+	139b  GM107M [GeForce GTX 960M]
+		1028 06e4  XPS 15 9550
+		103c 2b4c  GeForce GTX 960A
+	139c  GM107M [GeForce 940M]
+	139d  GM107M [GeForce GTX 750 Ti]
+	13ad  GM204 [GM107 INT52]
+	13ae  GM204 [GM107 CS1]
+	13b0  GM107GLM [Quadro M2000M]
+	13b1  GM107GLM [Quadro M1000M]
+	13b2  GM107GLM [Quadro M600M]
+	13b3  GM107GLM [Quadro K2200M]
+	13b4  GM107GLM [Quadro M620 Mobile]
+	13b6  GM107GLM [Quadro M1200 Mobile]
+	13b9  GM107GL [NVS 810]
+	13ba  GM107GL [Quadro K2200]
+	13bb  GM107GL [Quadro K620]
+	13bc  GM107GL [Quadro K1200]
+	13bd  GM107GL [Tesla M10]
+		10de 110a  GRID M40
+		10de 1160  Tesla M10
+		10de 11d2  GRID M10-8Q
+	13be  GM204 [GM107 CS1]
+	13bf  GM204 [GM107 INT52]
+	13c0  GM204 [GeForce GTX 980]
+		1043 8504  GTX980-4GD5
+	13c1  GM204
+	13c2  GM204 [GeForce GTX 970]
+	13c3  GM204
+	13c4  GM204 [D17U-20]
+	13d7  GM204M [GeForce GTX 980M]
+	13d8  GM204M [GeForce GTX 960 OEM / 970M]
+	13d9  GM204M [GeForce GTX 965M]
+	13da  GM204M [GeForce GTX 980 Mobile]
+	13e4  GM204 [Graphics Device ES-A]
+	13e7  GM204GL [GeForce GTX 980 Engineering Sample]
+	13f0  GM204GL [Quadro M5000]
+	13f1  GM204GL [Quadro M4000]
+	13f2  GM204GL [Tesla M60]
+		10de 114d  GRID M60-1Q
+		10de 114e  GRID M60-2Q
+		10de 1150  GRID M60-8Q
+		10de 11b0  GRID M60-4A
+	13f3  GM204GL [Tesla M6]
+		10de 1184  GRID M6-8Q
+	13f8  GM204GLM [Quadro M5000M / M5000 SE]
+	13f9  GM204GLM [Quadro M4000M]
+	13fa  GM204GLM [Quadro M3000M]
+		10de 11c9  Quadro M3000 SE
+	13fb  GM204GLM [Quadro M5500]
+	1401  GM206 [GeForce GTX 960]
+	1402  GM206 [GeForce GTX 950]
+	1404  GM206 [GeForce GTX 960 FAKE]
+	1406  GM206 [GeForce GTX 960 OEM]
+	1407  GM206 [GeForce GTX 750 v2]
+	1427  GM206M [GeForce GTX 965M]
+		103c 825b  OMEN-17-w001nv
+	1430  GM206GL [Quadro M2000]
+	1431  GM206GL [Tesla M4]
+	1436  GM206GLM [Quadro M2200 Mobile]
+	15c2  GP100 [CMP 100-100]
+	15f0  GP100GL [Quadro GP100]
+	15f1  GP100GL
+	15f7  GP100GL [Tesla P100 PCIe 12GB]
+	15f8  GP100GL [Tesla P100 PCIe 16GB]
+	15f9  GP100GL [Tesla P100 SXM2 16GB]
+	15fa  GP100GL [DGX Station / PH402 SKU 200]
+	15fb  GP100GL [GP100 SKU 200]
+	15fc  GP100GL [Tesla P100-DGXS-16GB]
+	15ff  GP100GL [GP100 SKU 15ff]
+	1613  GM204GL [GRID M60 Service Provider]
+	1617  GM204M [GeForce GTX 980M]
+	1618  GM204M [GeForce GTX 970M]
+	1619  GM204M [GeForce GTX 965M]
+	161a  GM204M [GeForce GTX 980 Mobile]
+	1667  GM204M [GeForce GTX 965M]
+	1676  GM204GLM [Quadro M2200 Mobile]
+	1725  GP100
+	172e  GP100
+	172f  GP100
+	174d  GM108M [GeForce MX130]
+	174e  GM108M [GeForce MX110]
+	1789  GM107GL [GRID M3-3020]
+	179c  GM107 [GeForce 940MX]
+		1025 1094  Acer Aspire E5-575G
+	17c2  GM200 [GeForce GTX TITAN X]
+	17c8  GM200 [GeForce GTX 980 Ti]
+	17f0  GM200GL [Quadro M6000]
+		10de 1141  VCA 6000
+	17f1  GM200GL [Quadro M6000 24GB]
+	17fd  GM200GL [Tesla M40]
+	1ad0  Tegra PCIe x8 Endpoint
+	1ad1  Tegra PCIe x4/x8 Endpoint/Root Complex
+	1ad2  Tegra PCIe x1 Root Complex
+	1ad3  Xavier SATA Controller
+	1ad6  TU102 USB 3.1 Host Controller
+	1ad7  TU102 USB Type-C UCSI Controller
+	1ad8  TU104 USB 3.1 Host Controller
+	1ad9  TU104 USB Type-C UCSI Controller
+	1ada  TU106 USB 3.1 Host Controller
+		1043 8673  TURBO-RTX2070-8G
+	1adb  TU106 USB Type-C UCSI Controller
+		1043 8673  TURBO-RTX2070-8G
+	1aeb  TU116 High Definition Audio Controller
+	1aec  TU116 USB 3.1 Host Controller
+	1aed  TU116 USB Type-C UCSI Controller
+	1aef  GA102 High Definition Audio Controller
+	1af1  GA100 [A100 NVSwitch]
+	1b00  GP102 [TITAN X Pascal]
+	1b01  GP102 [GeForce GTX 1080 Ti 10GB]
+	1b02  GP102 [TITAN Xp]
+	1b04  GP102
+	1b06  GP102 [GeForce GTX 1080 Ti]
+	1b07  GP102 [P102-100]
+	1b30  GP102GL [Quadro P6000]
+	1b38  GP102GL [Tesla P40]
+	1b39  GP102GL [Tesla P10]
+	1b70  GP102GL
+	1b78  GP102GL
+	1b80  GP104 [GeForce GTX 1080]
+	1b81  GP104 [GeForce GTX 1070]
+	1b82  GP104 [GeForce GTX 1070 Ti]
+	1b83  GP104 [GeForce GTX 1060 6GB]
+	1b84  GP104 [GeForce GTX 1060 3GB]
+	1b87  GP104 [P104-100]
+	1ba0  GP104M [GeForce GTX 1080 Mobile]
+	1ba1  GP104M [GeForce GTX 1070 Mobile]
+		1458 1651  GeForce GTX 1070 Max-Q
+		1462 11e8  GeForce GTX 1070 Max-Q
+		1462 11e9  GeForce GTX 1070 Max-Q
+		1558 9501  GeForce GTX 1070 Max-Q
+	1ba2  GP104M [GeForce GTX 1070 Mobile]
+	1ba9  GP104M
+	1baa  GP104M
+	1bad  GP104 [GeForce GTX 1070 Engineering Sample]
+	1bb0  GP104GL [Quadro P5000]
+	1bb1  GP104GL [Quadro P4000]
+	1bb3  GP104GL [Tesla P4]
+	1bb4  GP104GL [Tesla P6]
+	1bb5  GP104GLM [Quadro P5200 Mobile]
+		103c 842f  P5200 [Zbook 17 G5 mobile workstation]
+	1bb6  GP104GLM [Quadro P5000 Mobile]
+	1bb7  GP104GLM [Quadro P4000 Mobile]
+		1462 11e9  Quadro P4000 Max-Q
+	1bb8  GP104GLM [Quadro P3000 Mobile]
+	1bb9  GP104GLM [Quadro P4200 Mobile]
+		103c 842f  P4200 [Zbook 17 G5 mobile workstation]
+	1bbb  GP104GLM [Quadro P3200 Mobile]
+		103c 842f  P3200 [Zbook 17 G5 moble workstation]
+	1bc7  GP104 [P104-101]
+	1be0  GP104BM [GeForce GTX 1080 Mobile]
+		1028 07c0  GeForce GTX 1080 Max-Q
+		1458 355b  GeForce GTX 1080 Max-Q
+	1be1  GP104BM [GeForce GTX 1070 Mobile]
+	1c00  GP106
+	1c01  GP106
+	1c02  GP106 [GeForce GTX 1060 3GB]
+	1c03  GP106 [GeForce GTX 1060 6GB]
+		1043 85b6  DUAL-GTX1060-O6G [GeForce GTX 1060 6GB Dual]
+	1c04  GP106 [GeForce GTX 1060 5GB]
+	1c06  GP106 [GeForce GTX 1060 6GB Rev. 2]
+	1c07  GP106 [P106-100]
+	1c09  GP106 [P106-090]
+	1c20  GP106M [GeForce GTX 1060 Mobile]
+		17aa 39b9  GeForce GTX 1060 Max-Q 3GB
+	1c21  GP106M [GeForce GTX 1050 Ti Mobile]
+	1c22  GP106M [GeForce GTX 1050 Mobile]
+	1c23  GP106M [GeForce GTX 1060 Mobile Rev. 2]
+		1414 0020  GTX 1060 Mobile
+	1c2d  GP106M
+	1c30  GP106GL [Quadro P2000]
+	1c31  GP106GL [Quadro P2200]
+	1c35  GP106M [Quadro P2000 Mobile / DRIVE PX 2 AutoChauffeur]
+	1c36  GP106 [P106M]
+	1c60  GP106BM [GeForce GTX 1060 Mobile 6GB]
+		103c 8390  GeForce GTX 1060 Max-Q 6GB
+	1c61  GP106BM [GeForce GTX 1050 Ti Mobile]
+	1c62  GP106BM [GeForce GTX 1050 Mobile]
+	1c70  GP106GL
+	1c75  GP106
+	1c81  GP107 [GeForce GTX 1050]
+	1c82  GP107 [GeForce GTX 1050 Ti]
+		1043 8613  PH-GTX1050TI-4G
+		1458 3763  GV-N105TOC-4GD
+	1c83  GP107 [GeForce GTX 1050 3GB]
+	1c8c  GP107M [GeForce GTX 1050 Ti Mobile]
+	1c8d  GP107M [GeForce GTX 1050 Mobile]
+	1c8e  GP107M
+	1c8f  GP107M [GeForce GTX 1050 Ti Max-Q]
+	1c90  GP107M [GeForce MX150]
+	1c91  GP107M [GeForce GTX 1050 3 GB Max-Q]
+	1c92  GP107M [GeForce GTX 1050 Mobile]
+	1c94  GP107M [GeForce MX350]
+	1c96  GP107M [GeForce MX350]
+	1ca7  GP107GL
+	1ca8  GP107GL
+	1caa  GP107GL
+	1cb1  GP107GL [Quadro P1000]
+	1cb2  GP107GL [Quadro P600]
+	1cb3  GP107GL [Quadro P400]
+	1cb6  GP107GL [Quadro P620]
+	1cba  GP107GLM [Quadro P2000 Mobile]
+		103c 842c  P2000 [Zbook 15 G5 mobile workstation]
+		103c 842f  P2000 [Zbook 17 G5 mobile workstation]
+	1cbb  GP107GLM [Quadro P1000 Mobile]
+		103c 8429  P1000 [Zbook Studio G5 mobile workstation]
+		103c 842c  P1000 [Zbook 15 G5 mobile workstation]
+		103c 842f  P1000 [Zbook 17 G5 mobile workstation]
+		103c 8451  P1000 [Zbook Studio x360 G5 mobile workstation]
+	1cbc  GP107GLM [Quadro P600 Mobile]
+	1cbd  GP107GLM [Quadro P620]
+	1ccc  GP107BM [GeForce GTX 1050 Ti Mobile]
+	1ccd  GP107BM [GeForce GTX 1050 Mobile]
+	1cfa  GP107GL [Quadro P2000]
+	1cfb  GP107GL [Quadro P1000]
+	1d01  GP108 [GeForce GT 1030]
+	1d02  GP108 [GeForce GT 1010]
+	1d10  GP108M [GeForce MX150]
+		17aa 225e  ThinkPad T480
+	1d11  GP108M [GeForce MX230]
+	1d12  GP108M [GeForce MX150]
+		1d72 1701  Mi Notebook Pro [GeForce MX150]
+	1d13  GP108M [GeForce MX250]
+	1d16  GP108M [GeForce MX330]
+	1d33  GP108GLM [Quadro P500 Mobile]
+	1d34  GP108GLM [Quadro P520]
+	1d52  GP108BM [GeForce MX250]
+	1d56  GP108BM [GeForce MX330]
+	1d81  GV100 [TITAN V]
+	1d83  GV100 [CMP 100-200]
+	1d84  GV100 [CMP 100-210]
+	1db0  GV100GL [Tesla GV100 SXM2-16GB SKU 890]
+	1db1  GV100GL [Tesla V100 SXM2 16GB]
+	1db2  GV100GL [Tesla V100 DGXS 16GB]
+	1db3  GV100GL [Tesla V100 FHHL 16GB]
+	1db4  GV100GL [Tesla V100 PCIe 16GB]
+	1db5  GV100GL [Tesla V100 SXM2 32GB]
+	1db6  GV100GL [Tesla V100 PCIe 32GB]
+	1db7  GV100GL [Tesla V100 DGXS 32GB]
+	1db8  GV100GL [Tesla V100 SXM3 32GB]
+		10de 131d  Tesla V100-SXM3-32GB-H
+	1dba  GV100GL [Quadro GV100]
+		10de 12eb  TITAN V CEO Edition
+	1dbd  GV100GL [Tesla GV100 DGX1-V]
+	1dbe  GV100 Engineering Sample
+	1dc1  GV100 [CMP 100-200]
+	1df0  GV100GL [Tesla PG500-216]
+	1df2  GV100GL [Tesla PG503-216]
+	1df4  GV100 [CMP 100-210]
+	1df5  GV100GL [Tesla V100 SXM2 16GB]
+	1df6  GV100GL [Tesla V100S PCIe 32GB]
+	1e02  TU102 [TITAN RTX]
+		10de 12a3  TITAN RTX
+	1e03  TU102 [GeForce RTX 2080 Ti 12GB]
+	1e04  TU102 [GeForce RTX 2080 Ti]
+	1e07  TU102 [GeForce RTX 2080 Ti Rev. A]
+		1462 3715  RTX 2080 Ti GAMING X TRIO
+	1e09  TU102 [CMP 50HX]
+	1e2d  TU102 [GeForce RTX 2080 Ti Engineering Sample]
+	1e2e  TU102 [GeForce RTX 2080 Ti 12GB Engineering Sample]
+	1e30  TU102GL [Quadro RTX 6000/8000]
+		10de 129e  Quadro RTX 8000
+		10de 12ba  Quadro RTX 6000
+	1e35  TU102GL [Tesla T10]
+	1e36  TU102GL [Quadro RTX 6000]
+	1e37  TU102GL [Tesla T10 16GB / GRID RTX T10-2/T10-4/T10-8]
+		10de 1304  Tesla T10 16GB
+		10de 1347  GRID RTX T10-8
+		10de 1348  GRID RTX T10-4
+		10de 1349  GRID RTX T10-2
+		10de 1370  Tesla T10 16GB
+		10de 13a5  GRID RTX T10-8
+	1e38  TU102GL [Tesla T40 24GB]
+	1e3c  TU102GL
+	1e3d  TU102GL
+	1e3e  TU102GL
+	1e78  TU102GL [Quadro RTX 6000/8000]
+		10de 13d8  Quadro RTX 8000
+		10de 13d9  Quadro RTX 6000
+	1e81  TU104 [GeForce RTX 2080 SUPER]
+	1e82  TU104 [GeForce RTX 2080]
+	1e84  TU104 [GeForce RTX 2070 SUPER]
+	1e87  TU104 [GeForce RTX 2080 Rev. A]
+	1e89  TU104 [GeForce RTX 2060]
+	1e90  TU104M [GeForce RTX 2080 Mobile]
+	1e91  TU104M [GeForce RTX 2070 SUPER Mobile / Max-Q]
+	1e93  TU104M [GeForce RTX 2080 SUPER Mobile / Max-Q]
+	1eab  TU104M
+	1eae  TU104M [GeForce GTX 2080 Engineering Sample]
+	1eb0  TU104GL [Quadro RTX 5000]
+	1eb1  TU104GL [Quadro RTX 4000]
+	1eb4  TU104GL [T4G]
+	1eb5  TU104GLM [Quadro RTX 5000 Mobile / Max-Q]
+	1eb6  TU104GLM [Quadro RTX 4000 Mobile / Max-Q]
+	1eb8  TU104GL [Tesla T4]
+	1eb9  TU104GL
+	1eba  TU104GL [PG189 SKU600]
+	1ebe  TU104GL
+	1ec2  TU104 [GeForce RTX 2070 SUPER]
+	1ec7  TU104 [GeForce RTX 2070 SUPER]
+	1ed0  TU104BM [GeForce RTX 2080 Mobile]
+	1ed1  TU104BM [GeForce RTX 2070 SUPER Mobile / Max-Q]
+	1ed3  TU104BM [GeForce RTX 2080 SUPER Mobile / Max-Q]
+	1ef5  TU104GLM [Quadro RTX 5000 Mobile Refresh]
+	1f02  TU106 [GeForce RTX 2070]
+		1043 8673  TURBO RTX 2070
+	1f03  TU106 [GeForce RTX 2060 12GB]
+	1f04  TU106
+	1f06  TU106 [GeForce RTX 2060 SUPER]
+	1f07  TU106 [GeForce RTX 2070 Rev. A]
+	1f08  TU106 [GeForce RTX 2060 Rev. A]
+	1f09  TU106 [GeForce GTX 1660 SUPER]
+	1f0a  TU106 [GeForce GTX 1650]
+	1f0b  TU106 [CMP 40HX]
+	1f10  TU106M [GeForce RTX 2070 Mobile]
+	1f11  TU106M [GeForce RTX 2060 Mobile]
+	1f12  TU106M [GeForce RTX 2060 Max-Q]
+	1f14  TU106M [GeForce RTX 2070 Mobile / Max-Q Refresh]
+	1f15  TU106M [GeForce RTX 2060 Mobile]
+	1f2e  TU106M
+	1f36  TU106GLM [Quadro RTX 3000 Mobile / Max-Q]
+	1f42  TU106 [GeForce RTX 2060 SUPER]
+	1f47  TU106 [GeForce RTX 2060 SUPER]
+	1f50  TU106BM [GeForce RTX 2070 Mobile / Max-Q]
+	1f51  TU106BM [GeForce RTX 2060 Mobile]
+	1f54  TU106BM [GeForce RTX 2070 Mobile]
+	1f55  TU106BM [GeForce RTX 2060 Mobile]
+	1f76  TU106GLM [Quadro RTX 3000 Mobile Refresh]
+	1f81  TU117
+	1f82  TU117 [GeForce GTX 1650]
+		19da 3595  GeForce GTX 1650 OC GDDR6
+	1f83  TU117 [GeForce GTX 1630]
+	1f91  TU117M [GeForce GTX 1650 Mobile / Max-Q]
+	1f92  TU117M [GeForce GTX 1650 Mobile]
+	1f94  TU117M [GeForce GTX 1650 Mobile]
+	1f95  TU117M [GeForce GTX 1650 Ti Mobile]
+	1f96  TU117M [GeForce GTX 1650 Mobile / Max-Q]
+	1f97  TU117M [GeForce MX450]
+	1f98  TU117M [GeForce MX450]
+	1f99  TU117M [GeForce GTX 1650 Mobile / Max-Q]
+	1f9c  TU117M [GeForce MX450]
+	1f9d  TU117M [GeForce GTX 1650 Mobile / Max-Q]
+
+	1f9f  TU117M [GeForce MX550]
+	1fa0  TU117M [GeForce MX550]
+	1fa1  TU117M
+	1fae  TU117GL
+	1fb0  TU117GLM [Quadro T1000 Mobile]
+	1fb1  TU117GL [T600]
+	1fb2  TU117GLM [Quadro T400 Mobile]
+	1fb6  TU117GLM [T600 Laptop GPU]
+		1028 0b10  Precision 3571
+	1fb7  TU117GLM [T550 Laptop GPU]
+	1fb8  TU117GLM [Quadro T2000 Mobile / Max-Q]
+	1fb9  TU117GLM [Quadro T1000 Mobile]
+	1fba  TU117GLM [T600 Mobile]
+	1fbb  TU117GLM [Quadro T500 Mobile]
+	1fbc  TU117GLM [T1200 Laptop GPU]
+	1fbf  TU117GL
+	1fd9  TU117BM [GeForce GTX 1650 Mobile Refresh]
+	1fdd  TU117BM [GeForce GTX 1650 Mobile Refresh]
+	1ff0  TU117GL [T1000 8GB]
+	1ff2  TU117GL [T400 4GB / T400E]
+	1ff9  TU117GLM [Quadro T1000 Mobile]
+	200a  NPU
+	2080  GA100
+	2081  GA100
+	2082  GA100 [CMP 170HX]
+	20b0  GA100 [A100 SXM4 40GB]
+	20b1  GA100 [A100 PCIe 40GB]
+	20b2  GA100 [A100 SXM4 80GB]
+	20b3  GA100 [A100-SXM-64GB]
+	20b4  GA100
+	20b5  GA100 [A100 PCIe 80GB]
+	20b6  GA100GL [PG506-232]
+	20b7  GA100GL [A30 PCIe]
+	20b8  GA100 [A100X]
+	20b9  GA100 [A30X]
+	20bb  GA100 [DRIVE A100 PROD]
+	20bd  GA100 [A800 SXM4 40GB]
+	20be  GA100 [GRID A100A]
+	20bf  GA100 [GRID A100B]
+	20c0  GA100 [Initial DevID]
+	20c2  GA100 [CMP 170HX]
+	20f0  GA100 [A100-PG506-207]
+	20f1  GA100 [A100 PCIe 40GB]
+	20f2  GA100 [A100-PG506-217]
+	20f3  GA100 [A800-SXM4-80GB]
+	20f5  GA100 [A800 80GB PCIe]
+	20f6  GA100 [A800 40GB PCIe]
+	20fd  GA100 [AX800 Converged Accelerator]
+	20fe  GA100 [INT SKU]
+	20ff  GA100
+	2182  TU116 [GeForce GTX 1660 Ti]
+	2183  TU116
+	2184  TU116 [GeForce GTX 1660]
+	2186  TU116 [PG160 SKU18]
+	2187  TU116 [GeForce GTX 1650 SUPER]
+	2188  TU116 [GeForce GTX 1650]
+	2189  TU116 [CMP 30HX]
+	2191  TU116M [GeForce GTX 1660 Ti Mobile]
+	2192  TU116M [GeForce GTX 1650 Ti Mobile]
+	21ae  TU116GL
+	21bf  TU116GL
+	21c2  TU116
+	21c3  TU116
+	21c4  TU116 [GeForce GTX 1660 SUPER]
+	21d1  TU116BM [GeForce GTX 1660 Ti Mobile]
+	2200  GA102
+	2203  GA102 [GeForce RTX 3090 Ti]
+	2204  GA102 [GeForce RTX 3090]
+		10de 147d  GeForce RTX 3090 Founders Edition
+		1462 3881  MSI RTX 3090 VENTUS 3X OC
+		3842 3973  GeForce RTX 3090 XC3
+	2205  GA102 [GeForce RTX 3080 Ti 20GB]
+	2206  GA102 [GeForce RTX 3080]
+		10de 1467  GA102 [GeForce RTX 3080]
+		10de 146d  GA102 [GeForce RTX 3080 20GB]
+		1462 3892  RTX 3080 10GB GAMING X TRIO
+	2207  GA102 [GeForce RTX 3070 Ti]
+	2208  GA102 [GeForce RTX 3080 Ti]
+	220a  GA102 [GeForce RTX 3080 12GB]
+	220d  GA102 [CMP 90HX]
+	2216  GA102 [GeForce RTX 3080 Lite Hash Rate]
+	222b  GA102 [GeForce RTX 3090 Engineering Sample]
+	222f  GA102 [GeForce RTX 3080 11GB / 12GB Engineering Sample]
+	2230  GA102GL [RTX A6000]
+	2231  GA102GL [RTX A5000]
+	2232  GA102GL [RTX A4500]
+	2233  GA102GL [RTX A5500]
+	2235  GA102GL [A40]
+	2236  GA102GL [A10]
+	2237  GA102GL [A10G]
+	2238  GA102GL [A10M]
+	223f  GA102GL
+	228b  GA104 High Definition Audio Controller
+	228e  GA106 High Definition Audio Controller
+	2291  GA107 High Definition Audio Controller
+	2296  Tegra PCIe Endpoint Virtual Network
+	229a  Orin PCIe x8 Root Complex
+	229c  Orin PCIe x4/x8 Endpoint/Root Complex
+	229e  Orin PCIe x1 Root Complex
+	22a3  GH100 [H100 NVSwitch]
+	22ba  AD102 High Definition Audio Controller
+	22bb  AD103 High Definition Audio Controller
+	22bc  AD104 High Definition Audio Controller
+	22bd  AD106M High Definition Audio Controller
+	22be  AD107 High Definition Audio Controller
+	22ce  GB10 GEN5 X4 PCIe host
+	22d0  GB10 GEN4 X1 PCIe host
+	22d1  GB20B PCI bridge
+	22d8  THOR Processor PCI Express Root Port
+	22e6  THOR Processor PCI Express x16 Controller
+	22e8  GB202 High Definition Audio Controller
+	22e9  GB203 High Definition Audio Controller
+	22eb  GB206 High Definition Audio Controller
+	22ec  GB207 High Definition Audio Controller
+	2302  GH100
+	230c  GH100 [H20 NVL16]
+	230e  GH100 [H20 NVL16]
+	2313  GH100 [H100 CNX]
+	2321  GH100 [H100L 94GB]
+	2322  GH100 [H800 PCIe]
+	2324  GH100 [H800]
+	2328  GH100 [H20B]
+	2329  GH100 [H20]
+	232c  GH100 [H20 HBM3e]
+	2330  GH100 [H100 SXM5 80GB]
+	2331  GH100 [H100 PCIe]
+	2335  GH100 [H200 SXM 141GB]
+	2336  GH100 [H100]
+	2337  GH100 [H100 SXM5 64GB]
+	2338  GH100 [H100 SXM5 96GB]
+	2339  GH100 [H100 SXM5 94GB]
+	233a  GH100 [H800L 94GB]
+	233b  GH100 [H200 NVL]
+	233d  GH100 [H100 96GB]
+	2342  GH100 [GH200 120GB / 480GB]
+	2343  GH100
+	2345  GH100 [GH100-88K-A1]
+	2348  GH100 [GH200 144G HBM3e]
+	237e  GH100 [H100 GH3]
+	237f  GH100 [Skinny Joe]
+	23b0  GH100
+	23f0  GH100
+	2414  GA103 [GeForce RTX 3060 Ti]
+	2420  GA103M [GeForce RTX 3080 Ti Mobile]
+	2438  GA103GLM [RTX A5500 Laptop GPU]
+	2460  GA103M [GeForce RTX 3080 Ti Laptop GPU]
+	2480  GA104 [Reserved Dev ID A]
+	2482  GA104 [GeForce RTX 3070 Ti]
+	2483  GA104
+	2484  GA104 [GeForce RTX 3070]
+		10de 146b  GA104 [GeForce RTX 3070]
+		10de 14ae  GA104 [GeForce RTX 3070 16GB]
+	2486  GA104 [GeForce RTX 3060 Ti]
+		19da 6630  ZT-A30610H-10M [RTX 3060 Ti Twin Edge OC]
+	2487  GA104 [GeForce RTX 3060]
+	2488  GA104 [GeForce RTX 3070 Lite Hash Rate]
+	2489  GA104 [GeForce RTX 3060 Ti Lite Hash Rate]
+	248a  GA104 [CMP 70HX]
+	248c  GA104 [GeForce RTX 3070 Ti]
+	248d  GA104 [GeForce RTX 3070]
+	248e  GA104 [GeForce RTX 3060 Ti]
+	249c  GA104M [GeForce RTX 3080 Mobile / Max-Q 8GB/16GB]
+	249d  GA104M [GeForce RTX 3070 Mobile / Max-Q]
+	249f  GA104M
+	24a0  GA104 [Geforce RTX 3070 Ti Laptop GPU]
+	24a4  GA104M
+	24ac  GA104 [GeForce RTX 30x0 Engineering Sample]
+	24ad  GA104 [GeForce RTX 3060 Engineering Sample]
+	24af  GA104 [GeForce RTX 3070 Engineering Sample]
+	24b0  GA104GL [RTX A4000]
+	24b1  GA104GL [RTX A4000H]
+	24b6  GA104GLM [RTX A5000 Mobile]
+	24b7  GA104GLM [RTX A4000 Mobile]
+	24b8  GA104GLM [RTX A3000 Mobile]
+	24b9  GA104GLM [RTX A3000 12GB Laptop GPU]
+	24ba  GA104GLM [RTX A4500 Laptop GPU]
+	24bb  GA104GLM [RTX A3000 Laptop GPU]
+	24bf  GA104 [GeForce RTX 3070 Engineering Sample]
+	24c0  GA104 [Initial Dev ID B]
+	24c7  GA104 [GeForce RTX 3060 8GB]
+	24c8  GA104 [GeForce RTX 3070 GDDR6X]
+	24c9  GA104 [GeForce RTX 3060 Ti GDDR6X]
+	24dc  GA104M [GeForce RTX 3080 Mobile / Max-Q 8GB/16GB]
+	24dd  GA104M [GeForce RTX 3070 Mobile / Max-Q]
+	24df  GA104M
+	24e0  GA104M [Geforce RTX 3070 Ti Laptop GPU]
+	24fa  GA104 [RTX A4500 Embedded GPU]
+	2501  GA106 [GeForce RTX 3060]
+	2503  GA106 [GeForce RTX 3060]
+	2504  GA106 [GeForce RTX 3060 Lite Hash Rate]
+	2505  GA106
+	2507  GA106 [Geforce RTX 3050]
+	2508  GA106 [GeForce RTX 3050 OEM]
+	2509  GA106 [GeForce RTX 3060 12GB Rev. 2]
+	2520  GA106M [GeForce RTX 3060 Mobile / Max-Q]
+	2521  GA106M [GeForce RTX 3060 Laptop GPU]
+	2523  GA106M [GeForce RTX 3050 Ti Mobile / Max-Q]
+	252f  GA106 [GeForce RTX 3060 Engineering Sample]
+	2531  GA106 [RTX A2000]
+	2544  GA106 [GeForce RTX 3060]
+	2560  GA106M [GeForce RTX 3060 Mobile / Max-Q]
+	2561  GA106M [GeForce RTX 3060 Laptop GPU]
+	2563  GA106M [GeForce RTX 3050 Ti Mobile / Max-Q]
+	2571  GA106 [RTX A2000 12GB]
+	2582  GA107 [GeForce RTX 3050 8GB]
+	2583  GA107 [GeForce RTX 3050 4GB]
+	2584  GA107 [GeForce RTX 3050 6GB]
+	25a0  GA107M [GeForce RTX 3050 Ti Mobile]
+	25a2  GA107M [GeForce RTX 3050 Mobile]
+	25a3  GA107
+	25a4  GA107
+	25a5  GA107M [GeForce RTX 3050 Mobile]
+	25a6  GA107M [GeForce MX570]
+	25a7  GA107M [GeForce MX570]
+	25a9  GA107M [GeForce RTX 2050]
+	25aa  GA107M [GeForce MX570 A]
+	25ab  GA107M [GeForce RTX 3050 4GB Laptop GPU]
+	25ac  GA107BM / GN20-P0-R-K2 [GeForce RTX 3050 6GB Laptop GPU]
+	25ad  GA107 [GeForce RTX 2050]
+	25af  GA107 [GeForce RTX 3050 Engineering Sample]
+	25b0  GA107GL [RTX A1000]
+	25b2  GA107GL [RTX A400]
+	25b5  GA107GLM [RTX A4 Mobile]
+
+	25b6  GA107GL [A2 / A16]
+	25b8  GA107GLM [RTX A2000 Mobile]
+	25b9  GA107GLM [RTX A1000 Laptop GPU]
+	25ba  GA107GLM [RTX A2000 8GB Laptop GPU]
+	25bb  GA107GLM [RTX A500 Laptop GPU]
+	25bc  GA107GLM [RTX A1000 6GB Laptop GPU]
+	25bd  GA107GLM [RTX A500 Laptop GPU]
+	25e0  GA107BM [GeForce RTX 3050 Ti Mobile]
+	25e2  GA107BM [GeForce RTX 3050 Mobile]
+	25e5  GA107BM [GeForce RTX 3050 Mobile]
+	25ec  GA107BM / GN20-P0-R-K2 [GeForce RTX 3050 6GB Laptop GPU]
+	25ed  GA107 [GeForce RTX 2050]
+	25f9  GA107 [RTX A1000 Embedded GPU]
+	25fa  GA107 [RTX A2000 Embedded GPU]
+	25fb  GA107 [RTX A500 Embedded GPU]
+	2681  AD102 [RTX TITAN Ada]
+	2682  AD102 [GeForce RTX 4090 Ti]
+	2684  AD102 [GeForce RTX 4090]
+	2685  AD102 [GeForce RTX 4090 D]
+	2687  AD102 [GeForce RTX 4080]
+	2689  AD102 [GeForce RTX 4070 Ti SUPER]
+	26af  AD102 [PG137]
+	26b1  AD102GL [RTX 6000 Ada Generation]
+	26b2  AD102GL [RTX 5000 Ada Generation]
+	26b3  AD102GL [RTX 5880 Ada Generation]
+	26b5  AD102GL [L40]
+	26b7  AD102GL [L20]
+	26b8  AD102GL [L40G]
+	26b9  AD102GL [L40S]
+	26ba  AD102GL [L20]
+	26bb  AD102GL [L30]
+	26f5  AD102GL [L40 CNX]
+	2702  AD103 [GeForce RTX 4080 SUPER]
+	2703  AD103 [GeForce RTX 4080 SUPER]
+	2704  AD103 [GeForce RTX 4080]
+	2705  AD103 [GeForce RTX 4070 Ti SUPER]
+	2709  AD103 [GeForce RTX 4070]
+	2717  AD103M / GN21-X11 [GeForce RTX 4090 Laptop GPU]
+	2730  AD103GLM [RTX 5000 Ada Generation Laptop GPU]
+	2757  AD103M / GN21-X11 [GeForce RTX 4090 Laptop GPU]
+	2770  AD103GLM [RTX 5000 Ada Generation Embedded GPU]
+	2782  AD104 [GeForce RTX 4070 Ti]
+	2783  AD104 [GeForce RTX 4070 SUPER]
+	2785  AD104 [AC AD104 20GB]
+	2786  AD104 [GeForce RTX 4070]
+	2788  AD104 [GeForce RTX 4060 Ti]
+	27a0  AD104M [GeForce RTX 4080 Max-Q / Mobile]
+	27b0  AD104GL [RTX 4000 SFF Ada Generation]
+	27b1  AD104GL [RTX 4500 Ada Generation]
+	27b2  AD104GL [RTX 4000 Ada Generation]
+	27b6  AD104GL [L2]
+	27b7  AD104GL [L16]
+	27b8  AD104GL [L4]
+	27ba  AD104GLM [RTX 4000 Ada Generation Laptop GPU]
+	27bb  AD104GLM [RTX 3500 Ada Generation Laptop GPU]
+	27e0  AD104M [GeForce RTX 4080 Max-Q / Mobile]
+	27fa  AD104GLM [RTX 4000 Ada Generation Embedded GPU]
+	27fb  AD104GLM [RTX 3500 Ada Generation Embedded GPU]
+	2803  AD106 [GeForce RTX 4060 Ti]
+	2805  AD106 [GeForce RTX 4060 Ti 16GB]
+	2808  AD106 [GeForce RTX 4060]
+	2820  AD106M [GeForce RTX 4070 Max-Q / Mobile]
+	2822  AD106M [GeForce RTX 3050 A Laptop GPU]
+	2838  AD106GLM [RTX 3000 Ada Generation Laptop GPU]
+	2860  AD106M [GeForce RTX 4070 Max-Q / Mobile]
+	2878  AD106GLM [RTX 3000 Ada Generation Embedded GPU]
+	2882  AD107 [GeForce RTX 4060]
+	28a0  AD107M [GeForce RTX 4060 Max-Q / Mobile]
+	28a1  AD107M [GeForce RTX 4050 Max-Q / Mobile]
+	28a3  AD107M [GeForce RTX 3050 A Laptop GPU]
+	28b0  AD107GL [RTX 2000 / 2000E Ada Generation]
+	28b8  AD107GLM [RTX 2000 Ada Generation Laptop GPU]
+	28b9  AD107GLM [RTX 1000 Ada Generation Laptop GPU]
+	28ba  AD107GLM [RTX 500 Ada Generation Laptop GPU]
+	28bb  AD107GLM [RTX 500 Ada Generation Laptop GPU]
+	28e0  AD107M [GeForce RTX 4060 Max-Q / Mobile]
+	28e1  AD107M [GeForce RTX 4050 Max-Q / Mobile]
+	28e3  AD107M [GeForce RTX 3050 A Laptop GPU]
+	28f8  AD107GLM [RTX 2000 Ada Generation Embedded GPU]
+	2900  GB100 [Reserved Dev ID A]
+	2901  GB100 [B200]
+	2909  GB100 [HGX B200 168GB]
+	290a  GB100 [B200]
+	2920  GB100 [TS4 / B100]
+	2924  GB100
+	2925  GB100
+	293d  GB100
+	2940  GB100 [Reserved Dev ID B]
+	2941  GB100 [HGX GB200]
+	297e  GB100
+	2980  GB102 [Reserved Dev ID A]
+	29bb  GB102 [DRIVE P2021]
+	29bc  GB102 [B100]
+	29c0  GB102 [Reserved Dev ID B]
+	29f1  GB102
+
+	2b00  GB10B [Jetson AGX Thor]
+	2b85  GB202 [GeForce RTX 5090]
+	2b87  GB202 [GeForce RTX 5090 D]
+	2b8c  GB202 [GeForce RTX 5090 D V2]
+	2bb1  GB202GL [RTX PRO 6000 Blackwell Workstation Edition]
+	2bb2  GB202GL [RTX PRO 6000D Blackwell Workstation Edition]
+	2bb3  GB202GL [RTX PRO 5000 Blackwell / RTX PRO 5000 72GB Blackwell]
+	2bb4  GB202GL [RTX PRO 6000 Blackwell Max-Q Workstation Edition]
+	2bb5  GB202GL [RTX PRO 6000 Blackwell Server Edition]
+	2bb9  GB202GL [RTX 6000D]
+	2bbc  GB202GL [RTX PRO 6000D Blackwell Max-Q Workstation Edition]
+	2bbd  GB202GL [RTX PRO 5500 Blackwell Workstation Edition]
+	2c02  GB203 [GeForce RTX 5080]
+	2c05  GB203 [GeForce RTX 5070 Ti]
+	2c09  GB203 [GeForce RTX 5070]
+	2c18  GB203M / GN22 [GeForce RTX 5090 Max-Q / Mobile]
+	2c19  GB203M / GN22 [GeForce RTX 5080 Max-Q / Mobile]
+	2c2c  GB6-256(N22W-ES-A1)
+	2c31  GB203GL [RTX PRO 4500 Blackwell]
+	2c33  GB203GL [RTX PRO 4000 Blackwell SFF Edition]
+	2c34  GB203GL [RTX PRO 4000 Blackwell]
+	2c38  GB203GLM [RTX PRO 5000 Blackwell Generation Laptop GPU]
+	2c39  GB203GLM [RTX PRO 4000 Blackwell Generation Laptop GPU]
+	2c3a  GB203GL [RTX PRO 4500 Blackwell Server Edition]
+	2c3b  GB203GL [GB203 980]
+	2c58  GB203M / GN22-X11 [GeForce RTX 5090 Max-Q / Mobile]
+	2c59  GB203M / GN22-X9 [GeForce RTX 5080 Max-Q / Mobile]
+	2c77  GB203GLM [RTX PRO 5000 Blackwell Embedded GPU]
+	2c79  GB203GLM [RTX PRO 4000 Blackwell Embedded GPU]
+	2d04  GB206 [GeForce RTX 5060 Ti]
+	2d05  GB206 [GeForce RTX 5060]
+	2d18  GB206M [GeForce RTX 5070 Max-Q / Mobile]
+	2d19  GB206M [GeForce RTX 5060 Max-Q / Mobile]
+	2d2c  GB6-128 (N22Y-ES-A1)
+	2d30  GB206GL [RTX PRO 2000 Blackwell]
+	2d39  GB206GLM [RTX PRO 2000 Blackwell Generation Laptop GPU]
+	2d58  GB206M [GeForce RTX 5070 Max-Q / Mobile]
+	2d59  GB206M [GeForce RTX 5060 Max-Q / Mobile]
+	2d79  GB206GLM [RTX PRO 2000 Blackwell Embedded GPU]
+	2d83  GB207 [GeForce RTX 5050]
+	2d98  GB207M [GeForce RTX 5050 Max-Q / Mobile]
+	2db8  GB207GLM [RTX PRO 1000 Blackwell Generation Laptop GPU]
+	2db9  GB207GLM [RTX PRO 500 Blackwell Generation Laptop GPU]
+	2dd8  GB207M [GeForce RTX 5050 Max-Q / Mobile]
+	2df9  GB207GLM [RTX PRO 500 Blackwell Embedded GPU]
+	2e02  GB20B [JMJWOA-Generic-GPU]
+	2e03  GB20B [RTX Spark N1X (6144-core Blackwell RTX GPU)]
+	2e06  GB20B [RTX Spark N1X (5120-core Blackwell RTX GPU)]
+	2e12  GB20B [GB10]
+	2e13  GB20B [RTX Spark N1X (6144-core Blackwell RTX GPU)]
+
+	2e2a  GB20B [JMJWOA-Generic-GPU]
+	2f02  GB205 [GeForce RTX 5070 SUPER]
+	2f04  GB205 [GeForce RTX 5070]
+	2f06  GB205 [GeForce RTX 5060]
+	2f18  GB205M [GeForce RTX 5070 Ti Mobile]
+	2f38  GB205GLM [RTX PRO 3000 Blackwell Generation Laptop GPU]
+	2f58  GB205M [GeForce RTX 5070 Ti Mobile]
+	2f80  GB205 High Definition Audio Controller
+	2f88  T256
+	2f95  TB500 RP x16
+	2f96  TB500 RP x8
+	2f97  TB500 RP x4
+	2f98  TB500 RP x2
+	2f99  TB500 RP x1
+	3000  GR100 [Reserved Dev ID A]
+	3002  GR100
+	3021  GR100 [PCIe Faber]
+	3040  GR100 [Reserved Dev ID B]
+	3041  GR100 [VR NVL72 / NVL4]
+	307e  GR100 [VR NVL72 ES]
+	307f  GR100 [VR NVL TS2B]
+	3080  GR102 [Reserved Dev ID A]
+	30c0  GR102 [Reserved Dev ID B]
+	30ff  GR102
+	3180  GB110 [Reserved Dev ID A]
+	3182  GB110 [B300 SXM6 AC]
+	3183  GB110
+	3184  GB110
+	31a1  GB110 [GB300 MaxQ]
+	31c0  GB110 [Reserved Dev ID B]
+	31c2  GB110 [GB300]
+	31c3  GB110 [GB300-252]
+	31fe  GB110
+	3200  GB112
+	3224  GB112
+	323e  GB112
+	3340  GB120
+	3400  GB10B [Tegra RP iGPU]
+10df  Emulex Corporation
+	0720  OneConnect NIC (Skyhawk)
+		103c 1934  FlexFabric 20Gb 2-port 650M Adapter
+		103c 1935  FlexFabric 20Gb 2-port 650FLB Adapter
+		103c 21d4  StoreFabric CN1200E 10Gb Converged Network Adapter
+		103c 220a  FlexFabric 10Gb 2-port 556FLR-SFP+ Adapter
+		103c 803f  Ethernet 10Gb 2-port 557SFP+ Adapter
+		103c 8144  FlexFabric 10GB 2-port 556FLR-T Adapter
+		17aa 1056  ThinkServer OCm14102-UX-L AnyFabric
+		17aa 1057  ThinkServer OCm14104-UX-L AnyFabric
+		17aa 1059  ThinkServer OCm14104-UT-L AnyFabric
+		17aa 4014  ThinkServer OCm14102-NX-L AnyFabric
+	0722  OneConnect iSCSI Initiator (Skyhawk)
+	0723  OneConnect iSCSI Initiator + Target (Skyhawk)
+	0724  OneConnect FCoE Initiator (Skyhawk)
+	0728  OneConnect NIC (Skyhawk-VF)
+	072a  OneConnect iSCSI Initiator (Skyhawk-VF)
+	072b  OneConnect iSCSI Initiator + Target (Skyhawk-VF)
+	072c  OneConnect FCoE Initiator (Skyhawk-VF)
+	1ae5  LP6000 Fibre Channel Host Adapter
+	d300  LPE41100/LPE42100 Series 64G/128G Fibre Channel Adapter
+	e100  Proteus-X: LightPulse IOV Fibre Channel Host Adapter
+	e131  LightPulse 8Gb/s PCIe Shared I/O Fibre Channel Adapter
+	e180  Proteus-X: LightPulse IOV Fibre Channel Host Adapter
+	e200  LPe15000/LPe16000 Series 8Gb/16Gb Fibre Channel Adapter
+		1014 03f1  PCIe2 2-Port 16Gb Fibre Channel Adapter for POWER (FC EL5B; CCIN 577F)
+		1014 04e3  PCIe3 4-Port 10GbE SR Adapter for POWER (FC EN15/EN16; CCIN 2CE3)
+		1014 04e4  PCIe3 4-Port 10GbE SFP+ Adapter for POWER (FC EN18; CCIN 2CE4)
+		10df e280  LPe16002B-M6 2-Port 16Gb Fibre Channel Adapter
+		10df e281  LPe16000B-M6 1-Port 16Gb Fibre Channel Adapter
+		10df e282  Flex System FC5054 4-port 16Gb FC Adapter
+	e208  LightPulse 16Gb Fibre Channel Host Adapter (Lancer-VF)
+	e220  OneConnect NIC (Lancer)
+		17aa 1054  ThinkServer LPm16002B-M6-L AnyFabric
+		17aa 1055  ThinkServer LPm16004B-M8-L AnyFabric
+	e240  OneConnect iSCSI Initiator (Lancer)
+	e260  OneConnect FCoE Initiator (Lancer)
+	e268  OneConnect 10Gb FCoE Converged Network Adapter (Lancer-VF)
+	e300  LPe31000/LPe32000 Series 16Gb/32Gb Fibre Channel Adapter
+		1014 0614  PCIe3 4-Port 16Gb Fibre Channel Adapter for POWER (FC EN1C/EN1D; CCIN 578E)
+		1014 0615  PCIe3 2-Port 32Gb Fibre Channel Adapter for POWER (FC EN1A/EN1B; CCIN 578F)
+		1014 06a0  PCIe3 2-Port 16Gb Fibre Channel Adapter for POWER (FC EN1L/EN1M; CCIN 2CFC)
+		10df e300  LPe32002-M2 2-Port 32Gb Fibre Channel Adapter
+		10df e301  LPe32000-M2 1-Port 32Gb Fibre Channel Adapter
+		10df e310  LPe31002-M6 2-Port 16Gb Fibre Channel Adapter
+		10df e311  LPe31000-M6 1-Port 16Gb Fibre Channel Adapter
+		10df e312  LPe31004-M6 4-Port 16Gb Fibre Channel Adapter
+		10df e320  LPe32002-M2-D 2-Port 32Gb Fibre Channel Adapter
+		10df e321  LPe32000-M2-D 1-Port 32Gb Fibre Channel Adapter
+		10df e322  LPe31002-M6-D 2-Port 16Gb Fibre Channel Adapter
+		10df e323  LPe31000-M6-D 1-Port 16Gb Fibre Channel Adapter
+		10df e324  LPm32002-D 2-Port 32Gb Fibre Channel Mezz Card
+		10df e325  LPm31002-D 2-Port 16Gb Fibre Channel Mezz Card
+		10df e330  LPe32002-M2-L 2-Port 32Gb PCIe Fibre Channel Adapter
+		10df e331  LPe32000-M2-L 1-Port 32Gb PCIe Fibre Channel Adapter
+		10df e332  LPe31002-M6-L 2-Port 16Gb PCIe Fibre Channel Adapter
+		10df e333  LPe31000-M6-L 1-Port 16Gb PCIe Fibre Channel Adapter
+		1590 0201  StoreFabric SN1600E 1-Port 32Gb Fibre Channel Adapter
+		1590 0202  StoreFabric SN1600E 2-Port 32Gb Fibre Channel Adapter
+		1590 0213  StoreFabric SN1200E 1-Port 16Gb Fibre Channel Adapter
+		1590 0214  StoreFabric SN1200E 2-Port 16Gb Fibre Channel Adapter
+		1590 022e  Synergy 5330C 2-Port 32Gb Fibre Channel Mezz Card
+		193d 1060  NIC-FC730i-Mb-2P
+	f011  Saturn: LightPulse Fibre Channel Host Adapter
+	f015  Saturn: LightPulse Fibre Channel Host Adapter
+	f085  LP850 Fibre Channel Host Adapter
+	f095  LP952 Fibre Channel Host Adapter
+	f098  LP982 Fibre Channel Host Adapter
+	f0a1  Thor LightPulse Fibre Channel Host Adapter
+	f0a5  Thor LightPulse Fibre Channel Host Adapter
+	f0b5  Viper LightPulse Fibre Channel Host Adapter
+	f0d1  Helios LightPulse Fibre Channel Host Adapter
+	f0d5  Helios LightPulse Fibre Channel Host Adapter
+	f0e1  Zephyr LightPulse Fibre Channel Host Adapter
+	f0e5  Zephyr LightPulse Fibre Channel Host Adapter
+	f0f5  Neptune LightPulse Fibre Channel Host Adapter
+	f100  LPe12000 Series 8Gb Fibre Channel Adapter
+		1014 038a  8Gb PCI Express Dual Port FC Adapter for POWER
+		103c 3282  8Gb Dual-port PCI-e FC HBA
+		10df f140  LPe12000-M8-L 1-Port 8Gb PCIe Fibre Channel Adapter
+		10df f141  LPe12002-M8-L 2-Port 8Gb PCIe Fibre Channel Adapter
+	f111  Saturn-X LightPulse Fibre Channel Host Adapter
+	f112  Saturn-X LightPulse Fibre Channel Host Adapter
+	f180  LPSe12002 EmulexSecure Fibre Channel Adapter
+	f400  LPe35000/LPe36000 Series 32Gb/64Gb Fibre Channel Adapter
+		10df f401  LPe35000-M2 1-Port 32Gb Fibre Channel Adapter
+		10df f402  LPe35002-M2 2-Port 32Gb Fibre Channel Adapter
+		10df f403  LPe36000-M64 1-Port 64Gb Fibre Channel Adapter
+		10df f404  LPe36002-M64 2-Port 64Gb Fibre Channel Adapter
+		10df f405  LPe35004-M2 4-Port 32Gb Fibre Channel Adapter
+		10df f406  LPe35004-X6 4-Port Fibre Channel Adapter
+		10df f410  LPe35002-M2-D 2-Port 32Gb Fibre Channel Adapter
+		10df f411  LPe35000-M2-D 1-Port 32Gb Fibre Channel Adapter
+		10df f418  LPe35000-M2-L 1-Port 32Gb PCIe Fibre Channel Adapter
+		10df f419  LPe35002-M2-L 2-Port 32Gb PCIe Fibre Channel Adapter
+		10df f421  LPe36002-M2-L 2-Port 64Gb PCIe Fibre Channel Adapter
+		10df f422  LPe36002-M64-D 2-Port 64Gb Fibre Channel Adapter
+		1590 02d5  StoreFabric SN1610E 1-Port 32Gb Fibre Channel Adapter
+		1590 02d6  StoreFabric SN1610E 2-Port 32Gb Fibre Channel Adapter
+	f500  LPe37000/LPe38000 Series 32Gb/64Gb Fibre Channel Adapter
+		1014 06c1  PCIe4 4-Port 32Gb Fibre Channel Adapter for POWER (FC EN1L/EN1M; CCIN 2CFC)
+		1014 06c2  PCIe4 2-Port 64Gb Fibre Channel Adapter for POWER (FC EN1N/EN1P; CCIN 2CFD)
+		1590 042e  Synergy 7330C 64Gb Fibre Channel Host Bus Adapter
+		1590 0451  SN1620E 2-Port 32Gb Fibre Channel Adapter
+		1590 0452  SN1720E 2-Port 64Gb Fibre Channel Adapter
+		1590 0454  Synergy 5331C 32Gb Fibre Channel Host Bus Adapter
+	f600  LPe37100S/LPe38100S Series 32Gb/64Gb Fibre Channel Adapter
+	f700  LP7000 Fibre Channel Host Adapter
+	f701  LP7000 Fibre Channel Host Adapter Alternate ID (JX1:2-3, JX2:1-2)
+	f800  LP8000 Fibre Channel Host Adapter
+	f801  LP8000 Fibre Channel Host Adapter Alternate ID (JX1:2-3, JX2:1-2)
+	f900  LP9000 Fibre Channel Host Adapter
+	f901  LP9000 Fibre Channel Host Adapter Alternate ID (JX1:2-3, JX2:1-2)
+	f980  LP9802 Fibre Channel Host Adapter
+	f981  LP9802 Fibre Channel Host Adapter Alternate ID
+	f982  LP9802 Fibre Channel Host Adapter Alternate ID
+	fa00  Thor-X LightPulse Fibre Channel Host Adapter
+	fb00  Viper LightPulse Fibre Channel Host Adapter
+	fc00  Thor-X LightPulse Fibre Channel Host Adapter
+		10df fc00  LP10000 LightPulse Fibre Channel Host Adapter
+	fc10  Helios-X LightPulse Fibre Channel Host Adapter
+	fc20  Zephyr-X LightPulse Fibre Channel Host Adapter
+	fc40  Saturn-X: LightPulse Fibre Channel Host Adapter
+	fc50  Proteus-X: LightPulse IOV Fibre Channel Host Adapter
+	fd00  Helios-X LightPulse Fibre Channel Host Adapter
+
+		10df fd02  LightPulse LP11002 Dual-port 4Gigabit PCI Fibre Channel Adapter
+	fd11  Helios-X LightPulse Fibre Channel Host Adapter
+	fd12  Helios-X LightPulse Fibre Channel Host Adapter
+	fe00  Zephyr-X LightPulse Fibre Channel Host Adapter
+	fe05  Zephyr-X: LightPulse FCoE Adapter
+	fe11  Zephyr-X LightPulse Fibre Channel Host Adapter
+	fe12  Zephyr-X LightPulse FCoE Adapter
+	ff00  Neptune LightPulse Fibre Channel Host Adapter
+10e0  Integrated Micro Solutions Inc.
+	5026  IMS5026/27/28
+	5027  IMS5027
+	5028  IMS5028
+	8849  IMS8849
+	8853  IMS8853
+	9128  IMS9128 [Twin turbo 128]
+10e1  Tekram Technology Co.,Ltd.
+	0391  TRM-S1040
+		10e1 0391  DC-315U SCSI-3 Host Adapter
+	690c  DC-690c
+	dc29  DC-290
+10e2  Aptix Corporation
+10e3  Tundra Semiconductor Corp.
+	0000  CA91C042 [Universe]
+	0108  Tsi108 Host Bridge for Single PowerPC
+	0148  Tsi148 [Tempe]
+		1775 1100  VR11 Single Board Computer
+	0860  CA91C860 [QSpan]
+	0862  CA91C862A [QSpan-II]
+	8111  Tsi381 PCIe to PCI Bridge
+	8113  89HPEB383 PCIe-to-PCI Bridge
+	8260  CA91L8200B [Dual PCI PowerSpan II]
+	8261  CA91L8260B [Single PCI PowerSpan II]
+	a108  Tsi109 Host Bridge for Dual PowerPC
+10e4  Tandem Computers
+	8029  Realtek 8029 Network Card
+10e5  Micro Industries Corporation
+10e6  Gainbery Computer Products Inc.
+10e7  Vadem
+10e8  Applied Micro Circuits Corp.
+	1072  INES GPIB-PCI (AMCC5920 based)
+	2011  Q-Motion Video Capture/Edit board
+	4750  S5930 [Matchmaker]
+	5920  S5920
+	801d  Roper Scientific PCI TAXI interface
+	8043  LANai4.x [Myrinet LANai interface chip]
+	8062  S5933_PARASTATION
+	807d  S5933 [Matchmaker]
+	8081  GPIB interface card [IOtech Inc. PCI488]
+	8088  Kongsberg Spacetec Format Synchronizer
+	8089  Kongsberg Spacetec Serial Output Board
+	809c  S5933_HEPC3
+	80b9  Harmonix Hi-Card P8 (4x active ISDN BRI)
+	80d7  PCI-9112
+	80d8  PCI-7200
+	80d9  PCI-9118
+	80da  PCI-9812
+	80fc  APCI1500 Signal processing controller (16 dig. inputs + 16 dig. outputs)
+	811a  PCI-IEEE1355-DS-DE Interface
+	814c  Fastcom ESCC-PCI (Commtech, Inc.)
+	8170  S5933 [Matchmaker] (Chipset Development Tool)
+	81e6  Multimedia video controller
+	828d  APCI3001 Signal processing controller (up to 16 analog inputs)
+	8291  Fastcom 232/8-PCI (Commtech, Inc.)
+	82c4  Fastcom 422/4-PCI (Commtech, Inc.)
+	82c5  Fastcom 422/2-PCI (Commtech, Inc.)
+	82c6  Fastcom IG422/1-PCI (Commtech, Inc.)
+	82c7  Fastcom IG232/2-PCI (Commtech, Inc.)
+	82ca  Fastcom 232/4-PCI (Commtech, Inc.)
+	82db  AJA HDNTV HD SDI Framestore
+	82e2  Fastcom DIO24H-PCI (Commtech, Inc.)
+	8406  PCIcanx/PCIcan CAN interface [Kvaser AB]
+	8407  PCIcan II CAN interface (A1021, PCB-07, PCB-08) [Kvaser AB]
+	8851  S5933 on Innes Corp FM Radio Capture card
+	e004  X-Gene PCIe bridge
+10e9  Alps Electric Co., Ltd.
+10ea  Integraphics
+	1680  IGA-1680
+	1682  IGA-1682
+	1683  IGA-1683
+	2000  CyberPro 2000
+	2010  CyberPro 2000A
+	5000  CyberPro 5000
+	5050  CyberPro 5050
+	5202  CyberPro 5202
+
+	5252  CyberPro5252
+10eb  Artists Graphics
+	0101  3GA
+	8111  Twist3 Frame Grabber
+10ec  Realtek Semiconductor Co., Ltd.
+	0139  RTL-8139/8139C/8139C+ Ethernet Controller
+	2502  Killer E2500B GbE Controller
+	2600  Killer E2600 GbE Controller
+	3000  Killer E3000 2.5GbE Controller
+	4321  RTL8852BE 802.11ax PCIe Wireless Network Adapter
+	5000  Killer E5000 5GbE Controller
+	5208  RTS5208 PCI Express Card Reader
+	5209  RTS5209 PCI Express Card Reader
+	5227  RTS5227 PCI Express Card Reader
+		17aa 220e  ThinkPad T440p
+		17aa 2214  ThinkPad X240
+	5228  RTS5288 PCIe SD UHS-I Card Reader controller
+	5229  RTS5229 PCI Express Card Reader
+		1025 0813  Aspire R7-571
+		103c 194e  ProBook 455 G1 Notebook
+		103c 1985  Pavilion 17-e163sg Notebook PC
+		17aa 3832  Yoga 520
+	522a  RTS522A PCI Express Card Reader
+		103c 8079  EliteBook 840 G3
+		103c 825b  OMEN-17-w001nv
+		17aa 5124  ThinkPad E595
+	5249  RTS5249 PCI Express Card Reader
+		103c 1909  ZBook 15
+	524a  RTS524A PCI Express Card Reader
+	5250  RTS5250 PCI Express Card Reader
+	525a  RTS525A PCI Express Card Reader
+		1028 06d6  Latitude 7275 tablet
+		1028 06dc  Latitude E7470
+		1028 06e4  XPS 15 9550
+		1028 06e6  Latitude 11 5175 2-in-1
+		1028 0704  XPS 13 9350
+		1028 09be  Latitude 7410
+		1028 0b10  Precision 3571
+		1028 0c06  Precision 3580
+		1462 14af  MSI Claw A8
+		17aa 224f  ThinkPad X1 Carbon 5th Gen
+	5260  RTS5260 PCI Express Card Reader
+	5261  RTS5261 PCIe SD Express Card Reader controller
+	5264  RTS5264 PCIe SD UHS-II & SD Express Card Reader controller
+	5286  RTS5286 PCI Express Card Reader
+	5287  RTL8411B PCI Express Card Reader
+		1025 1094  Acer Aspire E5-575G
+	5288  RTS5288 PCI Express Card Reader
+	5289  RTL8411 PCI Express Card Reader
+		1043 1457  K55A Laptop
+	5760  RTS5763DL x2 NVMe SSD Controller
+	5762  RTS5762 NVMe SSD Controller
+	5763  RTS5763DL NVMe SSD Controller (DRAM-less)
+	5765  RTS5765DL NVMe SSD Controller (DRAM-less)
+	5770  RTS5770DL NVMe SSD Controller (DRAM-less)
+	5771  RTS5771 NVMe SSD Controller (DRAM-less)
+	5772  RTS5772DL NVMe SSD Controller (DRAM-less)
+	8029  RTL-8029(AS)
+		10b8 2011  EZ-Card (SMC1208)
+		10ec 8029  RTL-8029(AS)
+		1113 1208  EN1208
+		1186 0300  DE-528
+		1259 2400  AT-2400
+		1af4 1100  QEMU Virtual Machine
+	8125  RTL8125 2.5GbE Controller
+		4c52 2022  LRES2022PT Single-port 2.5Gb Ethernet Network Adapter
+	8126  RTL8126 5GbE Controller
+	8127  RTL8127 10GbE Controller
+	8129  RTL-8129
+		10ec 8129  RT8129 Fast Ethernet Adapter
+		11ec 8129  RTL8111/8168 PCIe Gigabit Ethernet (misconfigured)
+	8136  RTL810xE PCI Express Fast Ethernet controller
+		103c 1985  RTL8106E on Pavilion 17-e163sg Notebook PC
+		103c 2a8c  Compaq 500B Microtower
+		103c 2ab1  Pavilion p6774
+		103c 30cc  Pavilion dv6700
+		1179 ff64  RTL8102E PCI-E Fast Ethernet NIC
+		17c0 1053  RTL8101e Medion WIM 2210 Notebook PC [MD96850]
+	8137  RTL8104E PCIe Fast Ethernet Controller
+	8138  RT8139 (B/C) Cardbus Fast Ethernet Adapter
+		10ec 8138  RT8139 (B/C) Fast Ethernet Adapter
+	8139  RTL-8100/8101L/8139 PCI Fast Ethernet Adapter
+		0357 000a  TTP-Monitoring Card V2.0
+		1025 005a  TravelMate 290
+		1025 8920  ALN-325
+		1025 8921  ALN-325
+		103c 006a  NX9500
+		103c 2a20  Pavilion t3030.de Desktop PC
+		103c 30d9  Presario C700
+		1043 1045  L8400B, L3C/S, X58LE notebook
+		1043 8109  P5P800-MX Mainboard
+		1071 8160  MIM2000
+		10bd 0320  EP-320X-R
+		10ec 8139  RTL-8100/8101L/8139 PCI Fast Ethernet Adapter
+		10f7 8338  Panasonic CF-Y5 laptop
+		1113 ec01  LevelOne FNC-0107TX/FNC-0109TX
+		1186 1104  DFE-520TX Fast Ethernet PCI Adapter (rev. D1)
+		1186 1300  DFE-538TX
+		1186 1320  SN5200
+		1186 8139  DRN-32TX
+		11f6 8139  FN22-3(A) LinxPRO Ethernet Adapter
+		1259 2500  AT-2500TX
+		1259 2503  AT-2500TX/ACPI
+		1385 f31d  FA311 v2
+		1395 2100  AMB2100
+		1429 d010  ND010/ND012
+		1432 9130  EN-9130TX
+		1436 8139  RT8139
+		144d c00c  P30/P35 notebook
+		1458 e000  GA-7VM400M/7VT600 Motherboard
+		1462 0131  MS-1013 Notebook
+		1462 217c  Aspire L250
+		1462 788c  865PE Neo2-V Mainboard
+		146c 1439  FE-1439TX
+		1489 6001  GF100TXRII
+		1489 6002  GF100TXRA
+		149c 139a  LFE-8139ATX
+		149c 8139  LFE-8139TX
+		14cb 0200  LNR-100 Family 10/100 Base-TX Ethernet
+		1565 2300  P4TSV Onboard LAN (RTL8100B)
+		1631 7003  Onboard RTL8111 on GA-8SIML Rev1.0 Mainboard
+		1695 9001  Onboard RTL8101L 10/100 MBit
+		16ec 00ff  USR997900A
+		1799 5000  F5D5000 PCI Card/Desktop Network PCI Card
+		1799 5010  F5D5010 CardBus Notebook Network Card
+		187e 3303  FN312
+		1904 8139  RTL8139D Fast Ethernet Adapter
+		1af4 1100  QEMU Virtual Machine
+		2646 0001  KNE120TX
+		8e2e 7000  KF-230TX
+		8e2e 7100  KF-230TX/2
+		a0a0 0007  ALN-325C
+	8161  RTL8111/8168/8411 PCI Express Gigabit Ethernet Controller
+		10ec 8168  TP-Link TG-3468 v4.0 Gigabit PCI Express Network Adapter
+	8167  RTL-8110SC/8169SC Gigabit Ethernet
+		105b 0e10  RTL-8110SC-GR on a N15235/A74MX mainboard
+		1458 e000  GA-MA69G-S3H Motherboard
+		1462 235c  P965 Neo MS-7235 mainboard
+		1462 236c  945P Neo3-F motherboard
+	8168  RTL8111/8168/8211/8411 PCI Express Gigabit Ethernet Controller
+		1019 8168  RTL8111/8168 PCI Express Gigabit Ethernet controller
+		1025 1094  Acer Aspire E5-575G
+		1028 0283  Vostro 220
+		1028 04b2  Vostro 3350
+		1028 04da  Vostro 3750
+		1028 05d7  Alienware X51 R2
+		1028 06f2  Latitude 3470
+		1028 06f3  Latitude 3570
+		1028 0869  Vostro 3470
+		103c 1611  Pavilion DM1Z-3000
+		103c 1950  ProBook 450/455
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		103c 825b  OMEN-17-w001nv
+		103c 8615  Pavilion Laptop 15-cw1xxx
+		103c 86d4  Pavilion Laptop 15-ec0xxx
+
+		103c 8882  HP ProDesk 405 G8 Desktop Mini PC
+		103c 8b17  ProBook 445 G9/455 G9 [RTL8111HSH-CG GbE Controller]
+		1043 11f5  Notebook motherboard (one of many models)
+		1043 16d5  U6V/U31J laptop
+		1043 81aa  P5B
+		1043 82c6  M3A78 Series Motherboard
+		1043 83a3  M4A785/P7P55/AT3IONT-I Motherboard
+		1043 8432  P8P67 and other motherboards
+		1043 8505  P8 series motherboard
+		1043 8554  H81M-C Motherboard
+		1043 859e  AM1I-A Motherboard
+		1043 8677  Onboard RTL8111H Ethernet
+		105b 0d7c  D270S/D250S Motherboard
+		10ec 8168  RTL8111/8168 PCI Express Gigabit Ethernet controller
+		144d c652  RTL8168 on a NP300E5C series laptop
+		1458 e000  Onboard Ethernet
+		1462 238c  Onboard RTL8111b on MSI P965 Platinum Mainboard
+		1462 345c  RTL8111B on MS-7345 Motherboard
+		1462 368c  K9AG Neo2
+		1462 4180  Wind PC MS-7418
+		1462 7522  X58 Pro-E
+		1462 7c37  X570-A PRO motherboard
+		1734 11c0  RTL8211DN on Esprimo P510 D3171 motherboard
+		1775 11cc  CC11/CL11
+		17aa 3098  ThinkCentre E73
+		17aa 3814  Z50-75
+		17aa 3823  Lenovo V130-15IGM Laptop - Type 81HL
+		17aa 5068  Thinkpad E480/E580
+		17aa 5124  ThinkPad E595
+		1849 8168  Motherboard (one of many)
+		7470 3468  TG-3468 Gigabit PCI Express Network Adapter
+		8086 2055  NUC Kit DN2820FYKH
+		8086 d615  Desktop Board D510MO/D525MW
+		ea50 ce19  mCOM10-L1900
+	8169  RTL8169 PCI Gigabit Ethernet Controller
+		1025 0079  Aspire 5024WLMi
+		10bd 3202  EP-320G-TX1 32-bit PCI Gigabit Ethernet Adapter
+		10ec 8169  RTL8169/8110 Family PCI Gigabit Ethernet NIC
+		1259 c107  CG-LAPCIGT
+		1371 434e  ProG-2000L
+		1385 311a  GA311
+		1385 5200  GA511 Gigabit PC Card
+		1458 e000  GA-8I915ME-G Mainboard
+		1462 030c  K8N Neo-FSR v2.0 mainboard
+		1462 065c  Hetis 865GV-E (MS-7065)
+		1462 702c  K8T NEO 2 motherboard
+		1462 7094  K8T Neo2-F V2.0
+		16ec 011f  USR997903
+		1734 1091  D2030-A1
+		a0a0 0449  AK86-L motherboard
+	816a  RTL8111xP UART #1
+		ea50 ce19  mCOM10-L1900
+	816b  RTL8111xP UART #2
+		ea50 ce19  mCOM10-L1900
+	816c  RTL8111xP IPMI interface
+		ea50 ce19  mCOM10-L1900
+	816d  RTL811x EHCI host controller
+		ea50 ce19  mCOM10-L1900
+	816e  RealManage BMC
+	8171  RTL8191SEvA Wireless LAN Controller
+	8172  RTL8191SEvB Wireless LAN Controller
+	8173  RTL8192SE Wireless LAN Controller
+	8174  RTL8192SE Wireless LAN Controller
+	8176  RTL8188CE 802.11b/g/n WiFi Adapter
+		1043 84b5  PCE-N10
+		1a3b 1139  AW-NE139H Half-size Mini PCIe Card
+	8177  RTL8191CE PCIe Wireless Network Adapter
+	8178  RTL8192CE PCIe Wireless Network Adapter
+	8179  RTL8188EE Wireless Network Adapter
+		103c 197d  RTL8188EE mini-PCIe card
+	8180  RTL8180L 802.11b MAC
+		1385 4700  MA521 802.11b Wireless PC Card
+		1737 0019  WPC11v4 802.11b Wireless-B Notebook Adapter
+	8185  RTL-8185 IEEE 802.11a/b/g Wireless LAN Controller
+		187e 8225  ZyAIR G-302 v3
+	818b  RTL8192EE PCIe Wireless Network Adapter
+	8190  RTL8190 802.11n PCI Wireless Network Adapter
+	8191  RTL8192CE PCIe Wireless Network Adapter
+	8192  RTL8192E/RTL8192SE Wireless LAN Controller
+	8193  RTL8192DE Wireless LAN Controller
+	8196  RTL8196 Integrated PCI-e Bridge
+	8197  SmartLAN56 56K Modem
+	8199  RTL8187SE Wireless LAN Controller
+		1462 6894  MN54G2 / MS-6894 Wireless Mini PCIe Card
+	8723  RTL8723AE PCIe Wireless Network Adapter
+	8812  RTL8812AE 802.11ac PCIe Wireless Network Adapter
+	8813  RTL8813AE 802.11ac PCIe Wireless Network Adapter
+	8821  RTL8821AE 802.11ac PCIe Wireless Network Adapter
+	8852  RTL8852AE 802.11ax PCIe Wireless Network Adapter
+	8922  RTL8922AE 802.11be PCIe Wireless Network Adapter
+		17aa 4923  IdeaPad Slim 5 16AGP11
+	892d  RTL8922DE-VS 802.11be PCIe Wireless Network Adapter
+	895d  RTL8922DE-VV 802.11be PCIe Wireless Network Adapter
+	9100  RTL9100 SATA Controller
+	a85a  RTL8852AE WiFi 6 802.11ax PCIe Adapter
+	b520  RTL8852BE-VT PCIe 802.11ax Wireless Network Controller
+	b723  RTL8723BE PCIe Wireless Network Adapter
+		10ec 8739  Dell Wireless 1801
+		17aa b736  Z50-75
+	b821  RTL8821CE PCIe 802.11ac Wireless Network Controller
+	b822  RTL8822BE 802.11a/b/g/n/ac WiFi adapter
+		103c 831b  Realtek RTL8822BE 802.11ac 2x2 Wi-Fi + Bluetooth 4.2 Combo Adapter (MU-MIMO supported)
+		17aa 5124  ThinkPad E595
+		17aa b023  ThinkPad E595
+	b851  RTL8851BE PCIe 802.11ax Wireless Network Controller
+	b852  RTL8852BE PCIe 802.11ax Wireless Network Controller
+	b85b  RTL8852BE PCIe 802.11ax Wireless Network Controller [1T1R]
+	c821  RTL8821CE 802.11ac PCIe Wireless Network Adapter
+	c822  RTL8822CE 802.11ac PCIe Wireless Network Adapter
+	c82f  RTL8822CE 802.11ac PCIe Wireless Network Adapter
+	c852  RTL8852CE PCIe 802.11ax Wireless Network Controller
+	d723  RTL8723DE 802.11b/g/n PCIe Adapter
+10ed  Ascii Corporation
+	7310  V7310
+10ee  Xilinx Corporation
+	0001  EUROCOM for PCI (ECOMP)
+	0002  Octal E1/T1 for PCI ETP Card
+	0007  Default PCIe endpoint ID
+	0205  Wildcard TE205P
+	0210  Wildcard TE210P
+	0300  Spartan 3 Designs (Xilinx IP)
+	0314  Wildcard TE405P/TE410P (1st Gen)
+	0405  Wildcard TE405P (2nd Gen)
+	0410  Wildcard TE410P (2nd Gen)
+	0600  Xilinx 6 Designs (Xilinx IP)
+	3fc0  RME Digi96
+	3fc1  RME Digi96/8
+	3fc2  RME Digi96/8 Pro
+	3fc3  RME Digi96/8 Pad
+	3fc4  RME Digi9652 (Hammerfall)
+	3fc5  RME Hammerfall DSP
+	3fc6  RME Hammerfall DSP MADI
+	5000  Alveo U200 XDMA Platform
+		10ee 000e  Alveo card
+	5004  Alveo U250 XDMA Platform
+		10ee 000e  Alveo card
+	5005  Alveo U250
+	500c  Alveo U280 XDMA Platform
+		10ee 000e  Alveo card
+	5020  Alveo U50 XMDA Platform
+		10ee 000e  Alveo card
+	505c  Alveo U55C
+		10ee 000e  Alveo card
+	5074  Alveo X3522, Quad Port, 10/25GbE Adaptable Accelerator Card
+	5084  Alveo X3522, Quad Port, 10/25GbE Low Latency Network Adapter
+	6987  SmartSSD
+	6988  SmartSSD
+	7011  7-Series FPGA Hard PCIe block (AXI/debug)
+	7038  FPGA Card XC7VX690T
+		17aa 402f  FPGA XC7VX690T-3FFG1157E
+	8019  Memory controller
+		1eec 0201  VSEC10232X Dual-port 100Gb/s Etherent PCIe
+	8380  Ellips ProfiXpress Profibus Master
+	8381  Ellips Santos Frame Grabber
+	9134  SmartSSD
+	9234  SmartSSD
+	9434  SmartSSD
+	d000  Alveo U200 Golden Image
+		10ee 000e  Alveo card
+	d004  Alveo U250 Golden Image
+		10ee 000e  Alveo card
+	d00c  Alveo U280 Golden Image
+		10ee 000e  Alveo card
+	d020  Alveo U50 Golden Image
+		10ee 000e  Alveo card
+	d154  Copley Controls CAN card (PCI-CAN-02)
+
+	ebf0  SED Systems Modulator/Demodulator
+	ebf1  SED Systems Audio Interface Card
+	ebf2  SED Systems Common PCI Interface
+	ebf3  SED Systems PCIe-AXI Bridge
+10ef  Racore Computer Products, Inc.
+	8154  M815x Token Ring Adapter
+10f0  Peritek Corporation
+10f1  Tyan Computer
+	2865  Tyan Thunder K8E S2865
+	5300  Tyan S5380 Mainboard
+10f2  Achme Computer, Inc.
+10f3  Alaris, Inc.
+10f4  S-MOS Systems, Inc.
+10f5  NKK Corporation
+	a001  NDR4000 [NR4600 Bridge]
+10f6  Creative Electronic Systems SA
+10f7  Matsushita Electric Industrial Co., Ltd.
+10f8  Altos India Ltd
+10f9  PC Direct
+10fa  Truevision
+	000c  TARGA 1000
+10fb  Thesys Gesellschaft fuer Mikroelektronik mbH
+	186f  TH 6255
+10fc  I-O Data Device, Inc.
+
+	0003  Cardbus IDE Controller
+	0005  Cardbus SCSI CBSC II
+10fd  Soyo Computer, Inc
+10fe  Fast Multimedia AG
+10ff  NCube
+1100  Jazz Multimedia
+1101  Initio Corporation
+	0002  INI-920 Ultra SCSI Adapter
+	1060  INI-A100U2W
+	1622  INI-1623 PCI SATA-II Controller
+	9100  INI-9100/9100W
+	9400  INI-940 Fast Wide SCSI Adapter
+	9401  INI-935 Fast Wide SCSI Adapter
+	9500  INI-950 SCSI Adapter
+	9502  INI-950P Ultra Wide SCSI Adapter
+1102  Creative Labs
+	0002  EMU10k1 [Sound Blaster Live! Series]
+		100a 1102  SB Live! 5.1 Digital OEM SB0220 EMU10K1-JFF
+		1102 0020  CT4670/4850 SBLive! Value
+		1102 0021  CT4620 SBLive!
+		1102 002f  M002/M003 Integrated SBLive!
+		1102 100a  SB0220/0229 SBLive! 5.1 Digital OEM
+		1102 4001  E-mu APS
+		1102 8022  CT4780 SBLive! Value
+		1102 8023  CT4790 SoundBlaster PCI512
+		1102 8024  CT4760 SBLive!
+		1102 8025  CT1140/SB0040 Integrated SBLive!
+		1102 8026  CT4830 SBLive! Value
+		1102 8027  CT4832 SBLive! Value
+		1102 8028  CT4870 SBLive! Value
+		1102 8029  CT4872 SBLive! Value
+		1102 802a  CT4890 SoundBlaster PCI256
+		1102 802b  CT4891 SoundBlaster PCI256
+		1102 8031  CT4831 SBLive! Value
+		1102 8032  CT4871 SBLive! Value
+		1102 8033  CT4893 SoundBlaster PCI256
+		1102 8035  CT0060 SBLive!
+		1102 8040  CT4760 SBLive!
+		1102 8050  CT4750 SoundBlaster PCI512
+		1102 8051  CT4850 SBLive! Value
+		1102 8061  SB060 SBLive! Player 5.1
+		1102 8062  SB0100 SBLive! 5.1
+		1102 8063  DXW Integrated SBLive! 5.1
+		1102 8064  SB0100/SB0102 SBLive! 5.1
+		1102 8065  SB0220/0222 SBLive! 5.1 Digital
+		1102 8066  SB0228 SBLive! 5.1 Digital
+		1102 8067  SB0220 SBLive! 5.1
+		1102 8068  CT0061 SBLive!
+		1102 8069  SB0101 SBLive! 5.1 Value
+		1102 806a  SB0103 SBLive! 5.1
+		1102 806b  SB0105 SBLive! 5.1
+		1102 806c  SB0221 SBLive! 5.1
+		1102 8071  SB0150 SoundBlaster PCI512
+
+	0003  SB AWE64(D)
+		1102 0010  CT4600 AWE64D
+		1102 0030  CT4650 AWE64D
+		1102 0031  CT4655 AWE64D
+	0004  EMU10k2/CA0100/CA0102/CA10200 [Sound Blaster Audigy Series]
+		1102 0040  SB0090 Audigy Player
+
+		1102 0041  CT4820 SBLive!2
+		1102 0042  CT0070 Audigy
+		1102 0043  CT0072 Audigy
+		1102 0051  SB0090 Audigy Player/Platinum (EX)
+		1102 0052  SB0162 Audigy ES
+		1102 0053  CT0090/SB0092 Audigy Player/OEM
+		1102 0054  SB0161 Audigy ES
+		1102 0055  SB0192 Audigy
+		1102 0056  SB0191 Audigy
+		1102 0057  SB0091 Audigy
+		1102 0058  SB0095 Audigy Player/OEM
+		1102 0059  SB0230 Audigy
+		1102 005a  SB0231 Audigy
+		1102 005b  SB0232 Audigy
+		1102 005c  SB0238 Audigy
+		1102 1002  SB0240 Audigy 2 Platinum 6.1
+		1102 1003  SB0350 Audigy 2 / SB0243 Audigy 2 OEM
+		1102 1004  SB0242 Audigy 2
+		1102 1005  SB0280 Audigy 2 Platinum Ex
+		1102 1006  SB0245 Audigy 2 OEM
+		1102 1007  SB0240/SB0244 Audigy 2 Platinum
+		1102 1008  SB0320 Audigy 2
+		1102 1009  SB0249 Audigy 2 OEM
+		1102 100a  SB0246 Audigy 2
+		1102 2001  SB0360 Audigy 2 ZS Platinum Pro
+		1102 2002  SB0350 Audigy 2 ZS
+		1102 2003  SB0352 Audigy 2 ZS
+		1102 2004  SB0355 Audigy 2 ZS
+		1102 2005  SB0359 Audigy 2 ZS
+		1102 2006  SB035x Audigy 2 OEM
+		1102 2007  SB0380 Audigy 4 Pro
+		1102 4001  E-MU 1010 [MAEM8810]
+		1102 4002  E-MU 0404
+		1102 4003  E-MU 1010
+	0005  EMU20k1 [Sound Blaster X-Fi Series]
+		1102 0021  X-Fi Platinum
+		1102 002c  X-Fi XtremeGamer FATAL1TY PRO
+		1102 1003  X-Fi XtremeMusic
+
+	0006  EMU10k1X / CA0103 [SB Live! OEM / SB 5.1 / Ectiva 5.1]
+		1102 1001  SB0680 Sound Blaster 5.1
+		1102 1003  SB0203 SB Live! 5.1 (Dell)
+		1102 1004  TP0033 Ectiva Audio 5.1
+	0007  CA0106/CA0111 [SB Live!/Audigy/X-Fi Series]
+		1102 0007  SBLive! 24bit
+		1102 1001  SB0310 Audigy LS
+		1102 1002  SB0312 Audigy LS
+		1102 1006  SB0410 SBLive! 24-bit
+		1102 100a  SB0570 [SB Audigy SE]
+		1102 1012  SB0790 X-Fi XA
+		1102 1013  Soundblaster X-Fi Xtreme Audio
+		1462 1009  K8N Diamond
+	0008  CA0108/CA10300 [Sound Blaster Audigy Series]
+		1102 0008  EMU0404 Digital Audio System
+		1102 1001  SB0400 Audigy 2 Value
+		1102 1021  SB0610 Audigy 4 Value
+		1102 1022  SBxxx Audigy 2/4 Value
+		1102 1023  SB0612 Audigy 2 LS
+		1102 1024  SB1550 Audigy 5/Rx
+		1102 1101  SBxxxx Audigy 2 SA
+		1102 2001  SB0530 Audigy 2 ZS Notebook
+		1102 2021  SBxxxx Audigy 4 Notebook
+		1102 4002  E-MU 0404
+		1102 4003  E-MU 1010
+		1102 4004  EMU1010 Digital Audio System [MAEM8960]
+		1102 4005  E-MU 0404 [MAEM8984]
+		1102 4007  E-MU 1010 [MAEM8982]
+		1102 4201  E-MU 0202 [MAEM8950]
+	0009  CA0110 [Sound Blaster X-Fi Xtreme Audio]
+		1102 0010  MB0820 Integrated
+		1102 0018  SB1040 PCI Express
+	000b  EMU20k2 [Sound Blaster X-Fi Titanium Series]
+		1102 0041  SB0880 [SoundBlaster X-Fi Titanium PCI-e]
+		1102 0062  SB1270 [SoundBlaster X-Fi Titanium HD]
+	0010  CA0132 Sound Core3D [Sound Blaster AE-7/AE-9]
+		1102 0071  Sound Blaster AE-9
+		1102 0081  Sound Blaster AE-7
+	0012  CA0132 Sound Core3D [Sound Blaster Recon3D / Z-Series / Sound BlasterX AE-5 Plus]
+		1102 0010  SB1570 SB Audigy Fx
+		1102 0191  CA0132 Sound Core3D - CA0113 [ Sound BlasterX AE-5 Plus]
+	4001  SB Audigy FireWire Port
+		1102 0010  SB Audigy FireWire Port
+	7002  SB Live! Game Port
+		1102 0020  Gameport Joystick
+	7003  SB Audigy Game Port
+		1102 0040  SB Audigy Game Port
+		1102 0060  SB Audigy2 MIDI/Game Port
+	7004  [SB Live! Value] Input device controller
+	7005  SB Audigy LS Game Port
+		1102 1001  SB0310 Audigy LS MIDI/Game port
+		1102 1002  SB0312 Audigy LS MIDI/Game port
+	7006  [SB X-Fi Xtreme Audio] CA0110-IBG PCIe to PCI Bridge
+	8938  Ectiva EV1938
+		1033 80e5  SlimTower-Jim (NEC)
+		1071 7150  Mitac 7150
+		110a 5938  Siemens Scenic Mobile 510PIII
+		13bd 100c  Ceres-C (Sharp, Intel BX)
+		13bd 100d  Sharp, Intel Banister
+		13bd 100e  TwinHead P09S/P09S3 (Sharp)
+		13bd f6f1  Marlin (Sharp)
+		14ff 0e70  P88TE (TWINHEAD INTERNATIONAL Corp)
+		14ff c401  Notebook 9100/9200/2000 (TWINHEAD INTERNATIONAL Corp)
+		156d b400  G400 - Geo (AlphaTop (Taiwan))
+		156d b550  G560  (AlphaTop (Taiwan))
+		156d b560  G560  (AlphaTop (Taiwan))
+		156d b700  G700/U700  (AlphaTop (Taiwan))
+		156d b795  G795  (AlphaTop (Taiwan))
+		156d b797  G797  (AlphaTop (Taiwan))
+
+1103  HighPoint Technologies, Inc.
+	0003  HPT343/345/346/363
+	0004  HPT366/368/370/370A/372/372N
+		1103 0001  HPT370A
+		1103 0004  HPT366 UDMA66 (r1) / HPT368 UDMA66 (r2) / HPT370 UDMA100 (r3) / HPT370 UDMA100 RAID (r4)
+		1103 0005  HPT370 UDMA100
+		1103 0006  HPT302/302N
+	0005  HPT372A/372N
+	0006  HPT302/302N
+	0007  HPT371/371N
+	0008  HPT374
+	0009  HPT372N
+	0620  RocketRAID 620 2 Port SATA-III Controller
+	0622  RocketRAID 622 2 Port SATA-III Controller
+	0640  RocketRAID 640 4 Port SATA-III Controller
+	0641  RocketRAID 640L 4 Port SATA-III Controller
+	0642  RocketRAID 642L SATA-III Controller (2 eSATA ports + 2 internal SATA ports)
+	0644  RocketRAID 644 4 Port SATA-III Controller (eSATA)
+	0645  RocketRAID 644L 4 Port SATA-III Controller (eSATA)
+	0646  RocketRAID 644LS SATA-III Controller (4 eSATA devices connected by 1 SAS cable)
+	0750  Rocket 750 PCIe Gen2 SATA III Controller
+	0840  RocketRAID 840 PCIe Gen3 SATA III Controller
+	1720  RocketRAID 1720 (2x SATA II RAID Controller)
+	1740  RocketRAID 1740
+	1742  RocketRAID 1742
+	2210  RocketRAID 2210 SATA-II Controller
+		11ab 11ab  88SX6042
+	2300  RocketRAID 230x 4 Port SATA-II Controller
+	2310  RocketRAID 2310 4 Port SATA-II Controller
+	2320  RocketRAID 2320 SATA-II Controller
+	2322  RocketRAID 2322 SATA-II Controller
+	2340  RocketRAID 2340 16 Port SATA-II Controller
+	2640  RocketRAID 2640 SAS/SATA Controller
+	2720  RocketRAID 2720 PCIe Gen2 6Gb/s SAS/SATA Controller
+	2722  RocketRAID 2722
+
+	2740  RocketRAID 2740
+
+	2744  RocketRaid 2744
+
+	2782  RocketRAID 2782
+	2840  RocketRAID 2840 PCIe Gen3 6Gb/s SAS/SATA Controller
+	3120  RocketRAID 3120
+	3220  RocketRAID 3220
+	3320  RocketRAID 3320
+	3520  RocketRAID 3520 PCIe Gen1 8-Port SATA II Controller
+	3530  RocketRAID 3530 PCIe Gen1 12-Port SATA II Controller
+	3740  RocketRAID 3740 PCIe Gen3 12Gb/s SAS/SATA Controller
+	4310  RocketRaid 4310
+	4320  RocketRAID 4320 SAS Controller
+	7103  SSD7103 PCIe Gen3 x16 4-Port M.2 NVMe RAID Controller
+	7105  SSD7105 PCIe Gen3 x16 4-Port M.2 NVMe RAID Controller
+	7110  SSD7110 PCIe Gen3 x16 NVMe RAID Controller
+	7505  SSD7505 PCIe Gen4 x16 4-Port M.2 NVMe RAID Controller
+	7540  SSD7540 PCIe Gen4 x16 8-Port M.2 NVMe RAID Controller
+	7580  SSD7580 PCIe Gen4 x16 8-Port M.2 NVMe RAID Controller
+1104  RasterOps Corp.
+1105  Sigma Designs, Inc.
+	1105  REALmagic Xcard MPEG 1/2/3/4 DVD Decoder
+	8300  REALmagic Hollywood Plus DVD Decoder
+	8400  EM840x REALmagic DVD/MPEG-2 Audio/Video Decoder
+	8401  EM8401 REALmagic DVD/MPEG-2 A/V Decoder
+	8470  EM8470 REALmagic DVD/MPEG-4 A/V Decoder
+	8471  EM8471 REALmagic DVD/MPEG-4 A/V Decoder
+	8475  EM8475 REALmagic DVD/MPEG-4 A/V Decoder
+		1105 0001  REALmagic X-Card
+	8476  EM8476 REALmagic DVD/MPEG-4 A/V Decoder
+		127d 0000  CineView II
+	8485  EM8485 REALmagic DVD/MPEG-4 A/V Decoder
+	8486  EM8486 REALmagic DVD/MPEG-4 A/V Decoder
+
+	c621  EM8621L Digital Media Processor
+	c622  EM8622L MPEG-4.10 (H.264) and SMPTE 421M (VC-1) A/V Decoder
+1106  VIA Technologies, Inc.
+	0102  Embedded VIA Ethernet Controller
+	0130  VT6305 1394.A Controller
+	0198  P4X600 Host Bridge
+	0204  K8M800 Host Bridge
+	0208  PT890 Host Bridge
+	0238  K8T890 Host Bridge
+	0258  PT880 Host Bridge
+	0259  CN333/CN400/PM880 Host Bridge
+	0269  KT880 Host Bridge
+	0282  K8T800Pro Host Bridge
+		1043 80a3  A8V Deluxe
+	0290  K8M890 Host Bridge
+	0293  PM896 Host Bridge
+	0296  P4M800 Host Bridge
+	0305  VT8363/8365 [KT133/KM133]
+		1019 0987  K7VZA Mainboard
+		1043 8033  A7V Mainboard
+		1043 803e  A7V-E Mainboard
+		1043 8042  A7V133/A7V133-C Mainboard
+		147b a401  KT7/KT7-RAID/KT7A/KT7A-RAID Mainboard
+	0308  PT880 Ultra/PT894 Host Bridge
+		1043 8199  P4V800D-X Mainboard
+		1849 0308  Motherboard
+	0314  CN700/VN800/P4M800CE/Pro Host Bridge
+	0324  CX700/VX700 Host Bridge
+	0327  P4M890 Host Bridge
+	0336  K8M890CE Host Bridge
+	0340  PT900 Host Bridge
+	0351  K8T890CF Host Bridge
+	0353  VX800/820-Series Chipset Host-Bridge Controller
+	0364  CN896/VN896/P4M900 Host Bridge
+		1043 81ce  P5VD2-VM mothervoard
+	0391  VT8371 [KX133]
+	0409  VX855/VX875 Host Bridge: Host Control
+	0410  VX900 Series Host Bridge: Host Control
+	0415  VT6415 PATA IDE Host Controller
+		1043 838f  Motherboard
+		1849 0415  Motherboard
+	0419  VN1000 Host Bridge
+	0501  VT8501 [Apollo MVP4]
+	0505  VT82C505
+
+	0561  VT82C576MV
+	0571  VT82C586A/B/VT82C686/A/B/VT823x/A/C PIPC Bus Master IDE
+		1019 0985  P6VXA Motherboard
+		1019 0a81  L7VTA v1.0 Motherboard (KT400-8235)
+		1043 8052  VT8233A Bus Master ATA100/66/33 IDE
+		1043 808c  A7V8X / A7V333 motherboard
+		1043 80a1  A7V8X-X motherboard rev. 1.01
+		1043 80ed  A7V600/K8V-X/A8V Deluxe motherboard
+		1106 0571  VT82C586/B/VT82C686/A/B/VT8233/A/C/VT8235 PIPC Bus Master IDE
+		1179 0001  Magnia Z310
+		1297 f641  FX41 motherboard
+		1458 5002  GA-7VAX Mainboard
+		1462 5901  KT6 Delta-FIS2R (MS-6590)
+		1462 7020  K8T NEO 2 motherboard
+		1462 7094  K8T Neo2-F V2.0
+		1462 7120  KT4AV motherboard
+		1462 7181  K8MM3-V mainboard
+		147b 1407  KV8-MAX3 motherboard
+
+		1849 0571  K7VT series Motherboards
+	0576  VT82C576 3V [Apollo Master]
+	0581  CX700/VX700/VX800/820-Series Serial ATA RAID-Controller
+
+		1106 0581  Wrong IDE ID
+	0585  VT82C585VP [Apollo VP1/VPX]
+	0586  VT82C586/A/B PCI-to-ISA [Apollo VP]
+		1106 0000  MVP3 ISA Bridge
+	0591  VT8237A Integrated SATA RAID Controller
+	0595  VT82C595 [Apollo VP2]
+	0596  VT82C596 ISA [Mobile South]
+		1106 0000  VT82C596/A/B PCI to ISA Bridge
+		1458 0596  VT82C596/A/B PCI to ISA Bridge
+	0597  VT82C597 [Apollo VP3]
+	0598  VT82C598 [Apollo MVP3]
+	0601  VT8601 [Apollo ProMedia]
+	0605  VT8605 [ProSavage PM133]
+		103c 1254  D9840-60001 [Brio BA410 Motherboard]
+		1043 802c  CUV4X mainboard
+	0680  VT82C680 [Apollo P6]
+	0686  VT82C686 [Apollo Super South]
+		1019 0985  P6VXA Motherboard
+		103c 1256  D9840-60001 [Brio BA410 Motherboard]
+		1043 802c  CUV4X mainboard
+		1043 8033  A7V Mainboard
+		1043 803e  A7V-E Mainboard
+		1043 8040  A7M266 Mainboard
+		1043 8042  A7V133/A7V133-C Mainboard
+		1106 0000  VT82C686/A PCI to ISA Bridge
+		1106 0686  VT82C686/A PCI to ISA Bridge
+		1179 0001  Magnia Z310
+		147b a702  KG7-Lite Mainboard
+	0691  VT82C693A/694x [Apollo PRO133x]
+		1019 0985  P6VXA Motherboard
+		1179 0001  Magnia Z310
+		1458 0691  VT82C691 Apollo Pro System Controller
+	0693  VT82C693 [Apollo Pro Plus]
+	0698  VT82C693A [Apollo Pro133 AGP]
+	0709  VX11 Standard Host Bridge
+	070a  VX11 PCI Express Root Port
+	070b  VX11 PCI Express Root Port
+	070c  VX11 PCI Express Root Port
+	070d  VX11 PCI Express Root Port
+	070e  VX11 PCI Express Root Port
+	0926  VT82C926 [Amazon]
+	1000  VT82C570MV
+	1106  VT82C570MV
+	1122  VX800/VX820 Chrome 9 HC3 Integrated Graphics
+	1204  K8M800 Host Bridge
+	1208  PT890 Host Bridge
+	1238  K8T890 Host Bridge
+	1258  PT880 Host Bridge
+	1259  CN333/CN400/PM880 Host Bridge
+	1269  KT880 Host Bridge
+	1282  K8T800Pro Host Bridge
+	1290  K8M890 Host Bridge
+	1293  PM896 Host Bridge
+	1296  P4M800 Host Bridge
+	1308  PT894 Host Bridge
+	1314  CN700/VN800/P4M800CE/Pro Host Bridge
+	1324  CX700/VX700-Series Error Reporting
+	1327  P4M890 Host Bridge
+	1336  K8M890CE Host Bridge
+	1340  PT900 Host Bridge
+	1351  VT3351 Host Bridge
+	1353  VX800/VX820 Error Reporting
+	1364  CN896/VN896/P4M900 Host Bridge
+	1409  VX855/VX875 Error Reporting
+	1410  VX900 Series Error Reporting
+	1419  VN1000 Host Bridge
+	1571  VT82C576M/VT82C586
+	1595  VT82C595/97 [Apollo VP2/97]
+	1732  VT1732 [Envy24 II] PCI Multi-Channel Audio Controller
+	2106  VIA Rhine Family Fast Ethernet Adapter (VT6105)
+	2204  K8M800 Host Bridge
+	2208  PT890 Host Bridge
+	2238  K8T890 Host Bridge
+	2258  PT880 Host Bridge
+	2259  CN333/CN400/PM880 CPU Host Bridge
+	2269  KT880 Host Bridge
+	2282  K8T800Pro Host Bridge
+	2290  K8M890 Host Bridge
+	2293  PM896 Host Bridge
+	2296  P4M800 Host Bridge
+	2308  PT894 Host Bridge
+	2314  CN700/VN800/P4M800CE/Pro Host Bridge
+	2324  CX700/VX700-Series Host Interface Control
+	2327  P4M890 Host Bridge
+	2336  K8M890CE Host Bridge
+	2340  PT900 Host Bridge
+	2351  VT3351 Host Bridge
+	2353  VX800/VX820 Host Bus Control
+	2364  CN896/VN896/P4M900 Host Bridge
+	2409  VX855/VX875 Host Bus Control
+	2410  VX900 Series CPU Bus Controller
+	2419  VN1000 Host Bridge
+	287a  VT8251 PCI to PCI Bridge
+	287b  VT8251 Host Bridge
+	287c  VT8251 PCIE Root Port
+	287d  VT8251 PCIE Root Port
+	287e  VT8237/8251/8261 Ultra VLINK Controller
+	3022  CLE266
+	3038  VT82xx/62xx/VX700/8x0/900 UHCI USB 1.1 Controller
+		0925 1234  onboard UHCI USB 1.1 Controller
+		1019 0985  P6VXA Motherboard
+		1019 0a81  L7VTA v1.0 Motherboard (KT400-8235)
+		1043 8080  A7V333 motherboard
+		1043 808c  VT62xx USB1.1 4 port controller
+		1043 80a1  A7V8X-X motherboard
+		1043 80ed  A7V600/K8V-X/A8V Deluxe motherboard
+		1106 3038  USB 1.1 UHCI controller
+		1179 0001  Magnia Z310
+		1234 0925  MVP3 USB Controller
+		1458 5004  GA-7VAX Mainboard
+		1462 5901  KT6 Delta-FIS2R (MS-6590)
+		1462 7020  K8T NEO 2 motherboard
+		1462 7094  K8T Neo2-F V2.0
+		1462 7120  KT4AV motherboard
+		1462 7181  K8MM3-V mainboard
+		147b 1407  KV8-MAX3 motherboard
+		182d 201d  CN-029 USB2.0 4 port PCI Card
+
+		1849 3038  K7VT series Motherboards
+		19da a179  ZBOX nano VD01
+		1af4 1100  QEMU Virtual Machine
+	3040  VT82C586B ACPI
+	3043  VT86C100A [Rhine]
+		10bd 0000  VT86C100A Fast Ethernet Adapter
+		1106 0100  VT86C100A Fast Ethernet Adapter
+		1186 1400  DFE-530TX PCI Fast Ethernet Adapter (rev. A)
+	3044  VT6306/7/8 [Fire II(M)] IEEE 1394 OHCI Controller
+		0010 0001  IEEE 1394 4port DCST 1394-3+1B
+		1025 005a  TravelMate 290
+		103c 2a20  Pavilion t3030.de Desktop PC
+		103c 2a3b  Media Center PC m7590n
+		1043 808a  A8V/A8N/P4P800/P5SD2 series motherboard
+		1043 81fe  Motherboard
+		1458 1000  GA-7VT600-1394 Motherboard
+		1462 207d  K8NGM2 series motherboard
+		1462 217d  Aspire L250
+		1462 590d  KT6 Delta-FIS2R (MS-6590)
+		1462 702d  K8T NEO 2 motherboard
+		1462 971d  MS-6917
+		153b 1146  Cameo DV Firewire controller
+	3050  VT82C596 Power Management
+	3051  VT82C596 Power Management
+	3053  VT6105M [Rhine-III]
+		1186 1404  DFE-530TX PCI Fast Ethernet Adapter (rev. D)
+	3057  VT82C686 [Apollo Super ACPI]
+		1019 0985  P6VXA Motherboard
+		1019 0987  K7VZA Motherboard
+		1043 8033  A7V Mainboard
+		1043 803e  A7V-E Mainboard
+		1043 8040  A7M266 Mainboard
+		1043 8042  A7V133/A7V133-C Mainboard
+		1179 0001  Magnia Z310
+	3058  VT82C686 AC97 Audio Controller
+		0e11 0097  SoundMax Digital Integrated Audio
+		0e11 b194  Soundmax integrated digital audio
+		1019 0985  P6VXA Motherboard
+		1019 0987  K7VZA Motherboard
+		103c 1251  D9840-60001 [Brio BA410 Motherboard]
+		1043 1106  A7V133/A7V133-C Mainboard
+		1106 4511  Onboard Audio on EP7KXA
+		1106 aa03  VT1612A AC'97 Audio Controller
+		11d4 5348  AD1881A audio
+		1458 7600  Onboard Audio
+		1462 3091  MS-6309 Onboard Audio
+		1462 3092  MS-6309 v2.x Mainboard (VIA VT1611A codec)
+		1462 3300  MS-6330 Onboard Audio
+		1462 3400  MS-6340 (VT8363) motherboard
+		15dd 7609  Onboard Audio
+	3059  VT8233/A/8235/8237 AC97 Audio Controller
+		1019 0a81  L7VTA v1.0 Motherboard (KT400-8235)
+		1019 1841  M811 (VT8367/VT8235/VT6103) [KT333] motherboard
+		1019 1877  K8M800-M2 (V2.0) onboard audio
+		1043 8095  A7V8X Motherboard (Realtek ALC650 codec)
+		1043 80a1  A7V8X-X Motherboard
+		1043 80b0  A7V600/K8V-X/K8V Deluxe motherboard (ADI AD1980 codec [SoundMAX])
+		1043 80f3  SK8V motherboard
+		1043 810d  P5VD1-X (AD1888 codec [SoundMax])
+		1043 812a  A8V Deluxe motherboard (Realtek ALC850 codec)
+		10ec 8168  High Definition Audio
+		1106 3059  L7VMM2 Motherboard
+		1106 4161  K7VT2 motherboard
+		1106 4170  PCPartner P4M800-8237R Motherboard
+		1106 4552  Soyo KT-600 Dragon Plus (Realtek ALC 650)
+		1297 c160  FX41 motherboard (Realtek ALC650 codec)
+		1413 147b  KV8 Pro motherboard onboard audio
+		1458 a002  GA-7VAX Onboard Audio (Realtek ALC650)
+		1462 0080  K8T NEO 2 motherboard
+		1462 3800  KT266 onboard audio
+		1462 5901  KT6 Delta-FIS2R (MS-6590)
+		1462 7181  K8MM3-V mainboard
+		147b 1407  KV8-MAX3 motherboard
+		1695 300c  Realtek ALC655 audio on EP-8KRA series mainboard
+		16f3 4170  J7F2 motherboard
+		1734 1078  Amilo L7300T notebook
+		1849 0850  ASRock 775Dual-880 Pro onboard audio (Realtek ALC850)
+		1849 9739  P4VT8 Mainboard (C-Media CMI9739A codec)
+
+		1849 9761  K7VT series Motherboards
+		4005 4710  MSI K7T266 Pro2-RU (MSI-6380 v2) onboard audio (Realtek/ALC 200/200P)
+		a0a0 01b6  AK77-8XN onboard audio
+		a0a0 0342  AK86-L motherboard
+	3065  VT6102/VT6103 [Rhine-II]
+		1043 80a1  A7V8X-X Motherboard
+		1043 80ed  A7V600-X Motherboard
+		1106 0102  VT6102/6103 [Rhine II] Ethernet Controller
+		1186 1400  DFE-530TX PCI Fast Ethernet Adapter (rev. A)
+		1186 1401  DFE-530TX PCI Fast Ethernet Adapter (rev. B)
+		1186 1402  DFE-530TX PCI Fast Ethernet Adapter (rev. B)
+		13b9 1421  LD-10/100AL PCI Fast Ethernet Adapter (rev.B)
+		1462 7061  MS-7061
+		1462 7181  K8MM3-V mainboard
+		147b 1c09  NV7 Motherboard
+		1695 3005  VT6103
+
+		1849 3065  K7VT series Motherboards
+
+	3068  AC'97 Modem Controller
+		1462 309e  MS-6309 Saturn Motherboard
+	3074  VT8233 PCI to ISA Bridge
+		1043 8052  VT8233A
+	3091  VT8633 [Apollo Pro266]
+	3099  VT8366/A/7 [Apollo KT266/A/333]
+		1019 1841  M811 (VT8367/VT8235/VT6103) [KT333] motherboard
+		1043 8064  A7V266-E Mainboard
+		1043 807f  A7V333 Mainboard
+		1849 3099  K7VT2 motherboard
+	3101  VT8653 Host Bridge
+	3102  VT8662 Host Bridge
+	3103  VT8615 Host Bridge
+	3104  USB 2.0 EHCI-Compliant Host-Controller
+		0925 1234  onboard EHCI USB 2.0 Controller
+		1019 0a81  L7VTA v1.0 Motherboard (KT400-8235)
+		1043 808c  A7V8X motherboard
+		1043 80a1  A7V8X-X motherboard rev 1.01
+		1043 80ed  A7V600/K8V-X/A8V Deluxe motherboard
+		1106 3104  USB 2.0 EHCI controller
+		1297 f641  FX41 motherboard
+		1458 5004  GA-7VAX Mainboard
+		1462 5901  KT6 Delta-FIS2R (MS-6590)
+		1462 7020  K8T NEO 2 motherboard
+		1462 7094  K8T Neo2-F V2.0
+		1462 7120  KT4AV motherboard
+		1462 7181  K8MM3-V mainboard
+		147b 1407  KV8-MAX3 motherboard
+		182d 201d  CN-029 USB 2.0 4 port PCI Card
+
+		1849 3104  K7VT series Motherboards
+		19da a179  ZBOX nano VD01
+	3106  VT6105/VT6106S [Rhine-III]
+		1106 0105  VT6106S [Rhine-III]
+		1186 1403  DFE-530TX PCI Fast Ethernet Adapter (rev. C)
+		1186 1405  DFE-520TX Fast Ethernet PCI Adapter
+		1186 1406  DFE-530TX+ rev F2
+		1186 1407  DFE-538TX
+	3108  K8M800/K8N800/K8N800A [S3 UniChrome Pro]
+	3109  VT8233C PCI to ISA Bridge
+	3112  VT8361 [KLE133] Host Bridge
+	3113  VPX/VPX2 PCI to PCI Bridge Controller
+	3116  VT8375 [KM266/KL266] Host Bridge
+		1297 f641  FX41 motherboard
+	3118  CN400/PM800/PM880/PN800/PN880 [S3 UniChrome Pro]
+	3119  VT6120/VT6121/VT6122/VT6130 Gigabit Ethernet Adapter
+	3122  VT8623 [Apollo CLE266] integrated CastleRock graphics
+	3123  VT8623 [Apollo CLE266]
+	3128  VT8753 [P4X266 AGP]
+	3133  VT3133 Host Bridge
+	3142  VT6651 WiFi Adapter, 802.11b
+	3147  VT8233A ISA Bridge
+		1043 808c  A7V333 motherboard
+	3148  P4M266 Host Bridge
+	3149  VIA VT6420 SATA RAID Controller
+		1043 80ed  A7V600/K8V Deluxe/K8V-X/A8V Deluxe motherboard
+		1458 b003  GA-7VM400AM(F) Motherboard
+		1462 5901  KT6 Delta-FIS2R (MS-6590)
+		1462 7020  K8T Neo 2 Motherboard
+		1462 7094  K8T Neo2-F V2.0
+		1462 7181  K8MM3-V mainboard
+		147b 1407  KV8-MAX3 motherboard
+		147b 1408  KV7
+		1849 3149  K7VT6 motherboard
+		a0a0 04ad  AK86-L motherboard
+	3156  P/KN266 Host Bridge
+	3157  CX700/VX700 [S3 UniChrome Pro]
+	3164  VT6410 ATA133 RAID controller
+		1043 80f4  P4P800 Mainboard Deluxe ATX
+		1462 7028  915P/G Neo2
+	3168  P4X333/P4X400/PT800 AGP Bridge
+		1849 3168  P4VT8 Mainboard
+	3177  VT8235 ISA Bridge
+		1019 0a81  L7VTA v1.0 Motherboard (KT400-8235)
+		1019 1841  M811 (VT8367/VT8235/VT6103) [KT333] motherboard
+		1043 808c  A7V8X motherboard
+		1043 80a1  A7V8X-X motherboard
+		1106 0000  KT4AV motherboard
+		1297 f641  FX41 motherboard
+		1458 5001  GA-7VAX Mainboard
+
+		1849 3177  K7VT series Motherboards
+	3178  ProSavageDDR P4N333 Host Bridge
+	3188  VT8385 [K8T800 AGP] Host Bridge
+		1043 80a3  K8V Deluxe/K8V-X motherboard
+		147b 1407  KV8-MAX3 motherboard
+	3189  VT8377 [KT400/KT600 AGP] Host Bridge
+		1043 807f  A7V8X motherboard
+		1106 0000  KT4AV motherboard (KT400A)
+		1458 5000  GA-7VAX Mainboard
+
+		1849 3189  K7VT series Motherboards
+	31b0  VX11 Standard Host Bridge
+	31b1  VX11 Standard Host Bridge
+	31b2  VX11 DRAM Controller
+	31b3  VX11 Power Management Controller
+	31b4  VX11 I/O APIC
+	31b5  VX11 Scratch Device
+	31b7  VX11 Standard Host Bridge
+	31b8  VX11 PCI to PCI Bridge
+	3204  K8M800 Host Bridge
+	3205  VT8378 [KM400/A] Chipset Host Bridge
+		1458 5000  GA-7VM400M Motherboard
+	3208  PT890 Host Bridge
+	3213  VPX/VPX2 PCI to PCI Bridge Controller
+	3218  K8T800M Host Bridge
+	3227  VT8237 ISA bridge [KT600/K8T800/K8T890/CN700 South]
+		1043 80ed  A7V600/K8V-X/A8V Deluxe motherboard
+		1106 3227  VT8237 ISA bridge
+		1458 5001  GA-7VT600 Motherboard
+		147b 1407  KV8-MAX3 motherboard
+		1849 3227  K7VT4 motherboard
+	3230  K8M890CE/K8N890CE [Chrome 9]
+	3238  K8T890 Host Bridge
+	3249  VT6421 IDE/SATA Controller
+		1106 3249  VT6421 IDE/SATA Controller
+	324a  CX700/VX700 PCI to PCI Bridge
+	324b  CX700/VX700 Host Bridge
+	324e  CX700/VX700 Internal Module Bus
+	3253  VT6655 WiFi Adapter, 802.11a/b/g
+	3258  PT880 Host Bridge
+	3259  CN333/CN400/PM880 Host Bridge
+	3260  VIA Chrome9 HC IGP
+	3269  KT880 Host Bridge
+	3282  K8T800Pro Host Bridge
+	3287  VT8251 PCI to ISA Bridge
+	3288  VX900/VT8xxx High Definition Audio Controller
+		19da a179  ZBOX VD01
+	3290  K8M890 Host Bridge
+	3296  P4M800 Host Bridge
+	3324  CX700/VX700-Series DRAM Bus Control
+	3327  P4M890 Host Bridge
+	3336  K8M890CE Host Bridge
+	3337  VT8237A PCI to ISA Bridge
+	3340  PT900 Host Bridge
+	3343  P4M890 [S3 UniChrome Pro]
+	3344  CN700/P4M800 Pro/P4M800 CE/VN800 Graphics [S3 UniChrome Pro]
+	3349  VT8251 AHCI/SATA 4-Port Controller
+	3351  VT3351 Host Bridge
+	3353  VX800/820 PCI to PCI Bridge
+	3364  CN896/VN896/P4M900 Host Bridge
+	3365  VT630x IEEE 1394 Host Controller [Fire II/M]
+	3371  CN896/VN896/P4M900 [Chrome 9 HC]
+	3372  VT8237S PCI to ISA Bridge
+	337a  VT8237A PCI to PCI Bridge
+	337b  VT8237A Host Bridge
+	3401  VT6325 Firewire Controller
+	3402  VT8261 PCI to ISA Bridge
+	3403  VT6315 Series Firewire Controller
+		1043 8374  M5A88-V EVO
+		1043 8384  P8P67 Deluxe Motherboard
+	3409  VX855/VX875 DRAM Bus Control
+	3410  VX900 Series DRAM Bus Control
+		19da a179  ZBOX nano VD01
+	3419  VN1000 Host Bridge
+	3432  VL800/801 xHCI USB 3.0 Controller
+	3456  VX11 Standard Host Bridge
+	345b  VX11 Miscellaneous Bus
+	3483  VL805/806 xHCI USB 3.0 Controller
+	365a  VT3365 Card Reader Host Controller
+	365b  VT3365 SDIO Host Controller
+	3a01  VX11 Graphics [Chrome 645/640]
+	401a  VT6325 Card Reader Host Controller
+	401b  VT6325 SDIO PCI-E Host Controller
+	4149  VIA VT6420 (ATA133) Controller
+	4204  K8M800 Host Bridge
+	4208  PT890 Host Bridge
+	4238  K8T890 Host Bridge
+	4258  PT880 Host Bridge
+	4259  CN333/CN400/PM880 Host Bridge
+	4269  KT880 Host Bridge
+	4282  K8T800Pro Host Bridge
+	4290  K8M890 Host Bridge
+	4293  PM896 Host Bridge
+	4296  P4M800 Host Bridge
+	4308  PT894 Host Bridge
+	4314  CN700/VN800/P4M800CE/Pro Host Bridge
+	4324  CX700/VX700-Series Power Management and Testing Control
+	4327  P4M890 Host Bridge
+	4336  K8M890CE Host Bridge
+	4340  PT900 Host Bridge
+	4351  VT3351 Host Bridge
+	4353  VX800/VX820 Power Management Control
+	4364  CN896/VN896/P4M900 Host Bridge
+	4409  VX855/VX875 Power Management Control
+	4410  VX900 Series Power Management and Chip Testing Control
+		19da a179  ZBOX nano VD01
+	4419  VN1000 Host Bridge
+	5030  VT82C596 ACPI [Apollo PRO]
+	5122  VX855/VX875 Chrome 9 HCM Integrated Graphics
+	5208  PT890 I/O APIC Interrupt Controller
+	5238  K8T890 I/O APIC Interrupt Controller
+	5287  VT8251 Serial ATA Controller
+	5290  K8M890 I/O APIC Interrupt Controller
+	5308  PT894 I/O APIC Interrupt Controller
+	5324  CX700M2/VX700/VX800/820-Series Serial ATA & EIDE-Controller
+	5327  P4M890 I/O APIC Interrupt Controller
+	5336  K8M890CE I/O APIC Interrupt Controller
+	5337  VT8237A Integrated SATA Controller
+	5340  PT900 I/O APIC Interrupt Controller
+	5351  VT3351 I/O APIC Interrupt Controller
+	5353  VX800/VX820 APIC and Central Traffic Control
+	5364  CN896/VN896/P4M900 I/O APIC Interrupt Controller
+	5372  VT8237S SATA Controller
+	5409  VX855/VX875 APIC and Central Traffic Control
+	5410  VX900 Series APIC and Central Traffic Control
+	5419  VN1000 I/O APIC Interrupt Controller
+	6100  VT85C100A [Rhine II]
+	6122  VN1000 Graphics [Chrome 520 IGP]
+	6287  VT8251 AHCI SATA Controller
+	6290  K8M890CE Host Bridge
+	6327  P4M890 Security Device
+	6353  VX800/VX820 Scratch Registers
+	6364  CN896/VN896/P4M900 Security Device
+	6409  VX855/VX875 Scratch Registers
+	6410  VX900 Series Scratch Registers
+		19da a179  ZBOX nano VD01
+	6419  VN1000 Host Bridge
+	7122  VX900 Graphics [Chrome9 HD]
+	7204  K8M800 Host Bridge
+	7205  KM400/KN400/P4M800 [S3 UniChrome]
+		1458 d000  Gigabyte GA-7VM400(A)M(F) Motherboard
+		1462 7061  MS-7061
+	7208  PT890 Host Bridge
+	7238  K8T890 Host Bridge
+	7258  PT880 Host Bridge
+	7259  CN333/CN400/PM880 Host Bridge
+	7269  KT880 Host Bridge
+	7282  K8T800Pro Host Bridge
+	7290  K8M890 Host Bridge
+	7293  PM896 Host Bridge
+	7296  P4M800 Host Bridge
+	7308  PT894 Host Bridge
+	7314  CN700/VN800/P4M800CE/Pro Host Bridge
+	7324  CX700/VX700-Series North-South Module Interface Control
+	7327  P4M890 Host Bridge
+	7336  K8M890CE Host Bridge
+	7340  PT900 Host Bridge
+	7351  VT3351 Host Bridge
+	7353  VX800/VX820 North-South Module Interface Control
+	7364  CN896/VN896/P4M900 Host Bridge
+	7372  VT8237S SATA RAID Controller
+	7409  VX855/VX875 North-South Module Interface Control
+	7410  VX900 Series North-South Module Interface Control
+		19da a179  ZBOX nano VD01
+	7419  VN1000 Host Bridge
+	8231  VT8231 [PCI-to-ISA Bridge]
+	8235  VT8235 ACPI
+	8305  VT8363/8365 [KT133/KM133 AGP]
+	8324  CX700/VX700-Series Bus Control and Power Management
+	8353  VX800/VX820 Bus Control and Power Management
+	8391  VT8371 [KX133 AGP]
+	8400  MVP4
+	8409  VX855/VX875 Bus Control and Power Management
+	8410  VX900 Series Bus Control and Power Management
+		19da a179  ZBOX VD01
+	8500  KLE133/PLE133/PLE133T
+	8501  VT8501 [Apollo MVP4 AGP]
+	8596  VT82C596 [Apollo PRO AGP]
+	8597  VT82C597 [Apollo VP3 AGP]
+	8598  VT82C598/694x [Apollo MVP3/Pro133x AGP]
+		1019 0985  P6VXA Motherboard
+	8601  VT8601 [Apollo ProMedia AGP]
+	8605  VT8605 [PM133 AGP]
+	8691  VT82C691 [Apollo Pro]
+	8693  VT82C693 [Apollo Pro Plus] PCI Bridge
+	8a25  PL133/PL133T [S3 ProSavage]
+	8a26  KL133/KL133A/KM133/KM133A [S3 ProSavage]
+	8d01  PN133/PN133T [S3 Twister]
+	8d04  KM266/P4M266/P4M266A/P4N266 [S3 ProSavageDDR]
+	9000  VT8261 IDE Controller [StorX IDE Controller - 9000]
+	9001  VX900 Series Serial-ATA Controller
+	9040  VT8261 SATA Controller [StorX RAID Controller - 9040]
+	9041  VX900/VX11 SATA Controller [StorX RAID Controller - 9041]
+	9082  Standard AHCI 1.0 SATA Controller
+	9140  VX11 Graphics [Chrome 645/640] HDMI Audio Device
+	9170  VX900 Graphics [Chrome9 HD] HDMI Audio Device
+	9201  USB3.0 Controller
+	9380  Ncore Coprocessor for Centaur CNS
+	9530  VX800/820/900/VT8261 Series Secure Digital Memory Card Controller
+	95d0  VX800/820/900 Series SDIO Host Controller
+	a208  PT890 PCI to PCI Bridge Controller
+	a238  K8T890 PCI to PCI Bridge Controller
+	a327  P4M890 PCI to PCI Bridge Controller
+	a353  VX8xx/900 Series South-North Module Interface Control
+	a364  CN896/VN896/P4M900 PCI to PCI Bridge Controller
+	a409  VX855/VX875/VX900 Series USB Device Controller
+	a410  VX900 Series PCI Express Root Port 0
+	a419  VN1000 PCI to PCI Bridge
+	b091  VT8633 [Apollo Pro266 AGP]
+	b099  VT8366/A/7 [Apollo KT266/A/333 AGP]
+	b101  VT8653 AGP Bridge
+	b102  VT8362 AGP Bridge
+	b103  VT8615 AGP Bridge
+	b112  VT8361 [KLE133] AGP Bridge
+	b113  VPX/VPX2 I/O APIC Interrupt Controller
+	b115  VT8363/8365 [KT133/KM133] PCI Bridge
+	b168  VT8235 PCI Bridge
+	b188  VT8237/8251 PCI bridge [K8M890/K8T800/K8T890 South]
+		147b 1407  KV8-MAX3 motherboard
+	b198  VT8237/CX700/VX700-Series PCI to PCI Bridge
+	b213  VPX/VPX2 I/O APIC Interrupt Controller
+	b353  VX855/VX875/VX900 PCI to PCI Bridge
+	b410  VX900 Series PCI Express Root Port 1
+	b419  VN1000 Host Bridge
+	b999  [K8T890 North / VT8237 South] PCI Bridge
+	c208  PT890 PCI to PCI Bridge Controller
+	c238  K8T890 PCI to PCI Bridge Controller
+	c327  P4M890 PCI to PCI Bridge Controller
+	c340  PT900 PCI to PCI Bridge Controller
+	c353  VX800/820-Series PCI-Express Root (PCI-to-PCI Virtual Bridge)
+	c364  CN896/VN896/P4M900 PCI to PCI Bridge Controller
+	c409  VX855/VX875 EIDE Controller
+	c410  VX900 Series PCI Express Root Port 2
+	c419  VN1000 PCI to PCI Bridge
+	d104  VT8237R USB UDCI Controller
+	d208  PT890 PCI to PCI Bridge Controller
+	d213  VPX/VPX2 PCI to PCI Bridge Controller
+	d238  K8T890 PCI to PCI Bridge Controller
+	d340  PT900 PCI to PCI Bridge Controller
+	d410  VX900 Series PCI Express Root Port 3
+	d419  VN1000 PCI to PCI Bridge
+	e208  PT890 PCI to PCI Bridge Controller
+	e238  K8T890 PCI to PCI Bridge Controller
+	e340  PT900 PCI to PCI Bridge Controller
+	e353  VX800/820-Series PCI-Express Root Port 0
+	e410  VX900 Series PCI Express Physical Layer Electrical Sub-block
+	e419  VN1000 PCI to PCI Bridge
+	f208  PT890 PCI to PCI Bridge Controller
+	f238  K8T890 PCI to PCI Bridge Controller
+	f340  PT900 PCI to PCI Bridge Controller
+	f353  VX800/820-Series PCI-Express Root Port 1
+	f410  VX900 Series PCI UART Port 0-3
+	f419  VN1000 PCI to PCI Bridge
+1107  Stratus Computers
+	0576  VIA VT82C570MV [Apollo] (Wrong vendor ID!)
+1108  Proteon, Inc.
+	0100  p1690plus_AA
+	0101  p1690plus_AB
+	0105  P1690Plus
+	0108  P1690Plus
+	0138  P1690Plus
+	0139  P1690Plus
+	013c  P1690Plus
+	013d  P1690Plus
+1109  Cogent Data Technologies, Inc.
+	1400  EM110TX [EX110TX]
+110a  Siemens AG
+	0002  Pirahna 2-port
+	0005  Tulip controller, power management, switch extender
+	0006  FSC PINC (I/O-APIC)
+	0015  FSC Multiprocessor Interrupt Controller
+	001d  FSC Copernicus Management Controller
+	007b  FSC Remote Service Controller, mailbox device
+	007c  FSC Remote Service Controller, shared memory device
+	007d  FSC Remote Service Controller, SMIC device
+	2101  HST SAPHIR V Primary PCI (ISDN/PMx)
+
+	2102  DSCC4 PEB/PEF 20534 DMA Supported Serial Communication Controller with 4 Channels
+	2104  Eicon Diva 2.02 compatible passive ISDN card
+
+	3101  HiPath 4000 PCI card
+	3141  SIMATIC NET CP 5611 / 5621
+	3142  SIMATIC NET CP 5613 / 5614
+	3143  SIMATIC NET CP 1613
+	4021  SIMATIC NET CP 5512 (Profibus and MPI Cardbus Adapter)
+	4029  SIMATIC NET CP 5613 A2
+		110a 4029  SIMATIC NET CP 5613 A2
+		110a c029  SIMATIC NET CP 5614 A2
+	4035  SIMATIC NET CP 1613 A2
+	4036  SIMATIC NET CP 1616
+	4038  SIMATIC NET CP 1604
+	4069  SIMATIC NET CP 5623
+		110a 4069  SIMATIC NET CP 5623
+		110a c069  SIMATIC NET CP 5624
+	407c  SIMATIC NET CP 5612
+	407d  SIMATIC NET CP 5613 A3
+	407e  SIMATIC NET CP 5622
+	4083  SIMATIC NET CP 5614 A3
+	4084  SIMATIC NET CP 1626
+	4942  FPGA I-Bus Tracer for MBD
+	6120  SZB6120
+110b  Chromatic Research Inc.
+	0001  Mpact Media Processor
+	0004  Mpact 2
+110c  Mini-Max Technology, Inc.
+110d  Znyx Advanced Systems
+110e  CPU Technology
+110f  Ross Technology
+1110  Powerhouse Systems
+	6037  Firepower Powerized SMP I/O ASIC
+	6073  Firepower Powerized SMP I/O ASIC
+1111  Santa Cruz Operation
+
+1112  Osicom Technologies Inc
+	2200  FDDI Adapter
+	2300  Fast Ethernet Adapter
+	2340  4 Port Fast Ethernet Adapter
+	2400  ATM Adapter
+1113  Accton Technology Corporation
+	1211  SMC2-1211TX
+		103c 1207  EN-1207D Fast Ethernet Adapter
+		1113 1211  EN-1207D Fast Ethernet Adapter
+	1216  EN-1216 Ethernet Adapter
+		1113 1216  EN1207F series PCI Fast Ethernet Adapter
+		1113 2220  EN2220A Cardbus Fast Ethernet Adapter
+		1113 2242  EN2242 10/100 Ethernet Mini-PCI Card
+		111a 1020  SpeedStream 1020 PCI 10/100 Ethernet Adaptor [EN-1207F-TX ?]
+	1217  EN-1217 Ethernet Adapter
+	5105  10Mbps Network card
+	9211  EN-1207D Fast Ethernet Adapter
+		1113 9211  EN-1207D Fast Ethernet Adapter
+	9511  21x4x DEC-Tulip compatible Fast Ethernet
+	d301  CPWNA100 (Philips wireless PCMCIA)
+	ec02  SMC 1244TX v3
+	ee23  SMCWPCIT-G 108Mbps Wireless PCI adapter
+1114  Atmel Corporation
+	0506  at76c506 802.11b Wireless Network Adaptor
+1115  3D Labs
+1116  Data Translation
+	0022  DT3001
+	0023  DT3002
+	0024  DT3003
+	0025  DT3004
+	0026  DT3005
+	0027  DT3001-PGL
+	0028  DT3003-PGL
+	0051  DT322
+	0060  DT340
+	0069  DT332
+	80c2  DT3162
+1117  Datacube, Inc
+	9500  Max-1C SVGA card
+	9501  Max-1C image processing
+1118  Berg Electronics
+1119  ICP Vortex Computersysteme GmbH
+	0000  GDT 6000/6020/6050
+	0001  GDT 6000B/6010
+	0002  GDT 6110/6510
+	0003  GDT 6120/6520
+	0004  GDT 6530
+	0005  GDT 6550
+	0006  GDT 6117/6517
+	0007  GDT 6127/6527
+	0008  GDT 6537
+	0009  GDT 6557/6557-ECC
+	000a  GDT 6115/6515
+	000b  GDT 6125/6525
+	000c  GDT 6535
+	000d  GDT 6555/6555-ECC
+	0100  GDT 6117RP/6517RP
+	0101  GDT 6127RP/6527RP
+	0102  GDT 6537RP
+	0103  GDT 6557RP
+	0104  GDT 6111RP/6511RP
+	0105  GDT 6121RP/6521RP
+	0110  GDT 6117RD/6517RD
+	0111  GDT 6127RD/6527RD
+	0112  GDT 6537RD
+	0113  GDT 6557RD
+	0114  GDT 6111RD/6511RD
+	0115  GDT 6121RD/6521RD
+	0118  GDT 6118RD/6518RD/6618RD
+	0119  GDT 6128RD/6528RD/6628RD
+	011a  GDT 6538RD/6638RD
+	011b  GDT 6558RD/6658RD
+	0120  GDT 6117RP2/6517RP2
+	0121  GDT 6127RP2/6527RP2
+	0122  GDT 6537RP2
+	0123  GDT 6557RP2
+	0124  GDT 6111RP2/6511RP2
+	0125  GDT 6121RP2/6521RP2
+	0136  GDT 6113RS/6513RS
+	0137  GDT 6123RS/6523RS
+	0138  GDT 6118RS/6518RS/6618RS
+	0139  GDT 6128RS/6528RS/6628RS
+	013a  GDT 6538RS/6638RS
+	013b  GDT 6558RS/6658RS
+	013c  GDT 6533RS/6633RS
+	013d  GDT 6543RS/6643RS
+	013e  GDT 6553RS/6653RS
+	013f  GDT 6563RS/6663RS
+	0166  GDT 7113RN/7513RN/7613RN
+	0167  GDT 7123RN/7523RN/7623RN
+	0168  GDT 7118RN/7518RN/7518RN
+	0169  GDT 7128RN/7528RN/7628RN
+	016a  GDT 7538RN/7638RN
+	016b  GDT 7558RN/7658RN
+	016c  GDT 7533RN/7633RN
+	016d  GDT 7543RN/7643RN
+	016e  GDT 7553RN/7653RN
+	016f  GDT 7563RN/7663RN
+	01d6  GDT 4x13RZ
+	01d7  GDT 4x23RZ
+	01f6  GDT 8x13RZ
+	01f7  GDT 8x23RZ
+	01fc  GDT 8x33RZ
+	01fd  GDT 8x43RZ
+	01fe  GDT 8x53RZ
+	01ff  GDT 8x63RZ
+	0210  GDT 6519RD/6619RD
+	0211  GDT 6529RD/6629RD
+	0260  GDT 7519RN/7619RN
