@@ -6,6 +6,7 @@ import { assessLifecycle, parseFreshnessMinutes } from '@pc-scout/core';
 import type { FreshnessPolicy, Listing, ProviderRunStatus } from '@pc-scout/core';
 import { openDatabase, transaction } from './database.js';
 import { observation } from './observation.js';
+import { ValuationInputs } from '../valuation/inputs.js';
 import { ProductCatalog } from './catalog.js';
 
 export interface CollectionRun {
@@ -45,6 +46,7 @@ const PARSER_VERSION = 3;
 export class Ledger {
   private readonly db: DatabaseSync;
   readonly catalog: ProductCatalog;
+  readonly valuations: ValuationInputs;
   private readonly sources: ReadonlySet<string>;
 
   constructor(
@@ -54,6 +56,7 @@ export class Ledger {
     this.db = openDatabase(file);
     this.sources = new Set(liveSources);
     this.catalog = new ProductCatalog(this.db);
+    this.valuations = new ValuationInputs(this.db);
   }
 
   close(): void { this.db.close(); }

@@ -23,8 +23,8 @@ app.addHook('onClose', async () => ledger.close());
 registerInventory(app, ledger);
 
 if (mode === 'live') {
-  void refreshRates();
-  setInterval(() => void refreshRates(), 6 * 3600_000).unref();
+  void refreshRates(ledger.valuations);
+  setInterval(() => void refreshRates(ledger.valuations), 6 * 3600_000).unref();
 }
 
 app.get('/api/health', async () => ({
