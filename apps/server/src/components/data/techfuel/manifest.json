@@ -1,0 +1,23 @@
+{
+  "credit": "TechFuelHQ PC Builder Parts Dataset (CC BY 4.0)",
+  "url": "https://techfuelhq.com/tools/pc-builder/",
+  "license": "CC BY 4.0",
+  "terms": "https://creativecommons.org/licenses/by/4.0/",
+  "commit": "bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304",
+  "committed": "2026-09-30T20:19:45-05:00",
+  "groups": [
+    "cpu",
+    "gpu",
+    "motherboard",
+    "ram",
+    "storage",
+    "psu",
+    "case"
+  ],
+  "chunks": [
+    {
+      "sha256": "556e9eb67cb29c8cf8df0c52fabcb19e294096dd0cfd6826448b8dec1e5c2a22",
+      "records": 126
+    }
+  ]
+}
