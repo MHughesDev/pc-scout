@@ -1,28 +1,50 @@
 import { defineProvider } from './define.js';
 import { getJson } from '../transports/rest-json.js';
 import type { RawListing } from '@pc-scout/core';
+import { decimal, offerId } from '../transports/offer-fields.js';
 
 export const retailerProviders = [
   defineProvider({
     definition: {
       id: 'bestbuy', name: 'Best Buy', tier: 'T1', cost: 'free_key', category: 'retailer',
-      regions: ['US'], kinds: ['pc', 'part'], nativeFacets: ['q', 'priceMin', 'priceMax'],
+      regions: ['US'], kinds: ['pc', 'part'], nativeFacets: ['q'],
       rateLimit: { rps: 3, burst: 6 },
       credentials: { env: ['BESTBUY_API_KEY'], howTo: 'Free key at developer.bestbuy.com', free: true },
       notes: 'Products API; bulk product-archive JSON also available for T0 ingest.',
     },
     fixtureCount: 30,
     async fetch(ctx) {
-      const key = process.env.BESTBUY_API_KEY;
+      const terms = ctx.query.q?.trim() || (ctx.query.mode === 'part' ? ctx.query.category?.replaceAll('_', ' ') : '') || 'computer';
+      const params = new URLSearchParams({
+        apiKey: process.env.BESTBUY_API_KEY!.trim(), format: 'json', pageSize: String(Math.min(ctx.limit, 100)),
+        show: 'sku,upc,manufacturer,modelNumber,name,salePrice,regularPrice,image,url,condition,onlineAvailability,inStoreAvailability,freeShipping,shippingCost',
+      });
       const data = await getJson<{ products?: Array<Record<string, unknown>> }>(
-        `https://api.bestbuy.com/v1/products((search=${encodeURIComponent(ctx.query.q ?? 'desktop computer')}))?apiKey=${key}&format=json&show=sku,name,salePrice,regularPrice,image,url,condition`,
+        `https://api.bestbuy.com/v1/products((search=${encodeURIComponent(terms)}))?${params}`,
         { providerId: 'bestbuy', rateLimit: { rps: 3, burst: 6 }, signal: ctx.signal },
       );
-      return (data.products ?? []).map((p): RawListing => ({
-        externalId: String(p.sku), url: String(p.url), title: String(p.name),
-        images: [p.image as string].filter(Boolean), price: p.salePrice as number,
-        originalPrice: p.regularPrice as number, seller: { name: 'Best Buy', type: 'retailer' },
-      }));
+      if (!Array.isArray(data.products)) throw new Error('Invalid Best Buy response');
+      const items: RawListing[] = [];
+      for (const p of data.products) {
+        const sku = offerId(p?.sku);
+        const price = decimal(p?.salePrice);
+        if (!sku || !price || typeof p.url !== 'string' || typeof p.name !== 'string') continue;
+        const brand = typeof p.manufacturer === 'string' ? p.manufacturer : undefined;
+        const mpn = offerId(p.modelNumber);
+        const upc = offerId(p.upc);
+        items.push({
+          externalId: sku, url: p.url, title: p.name, currency: 'USD', price,
+          images: typeof p.image === 'string' ? [p.image] : [],
+          originalPrice: decimal(p.regularPrice), condition: typeof p.condition === 'string' ? p.condition : undefined,
+          identifiers: { sku, upc, mpn }, structured: { brand, mpn },
+          freeShipping: typeof p.freeShipping === 'boolean' ? p.freeShipping : undefined,
+          shippingCost: decimal(p.shippingCost),
+          quantity: p.onlineAvailability === false && p.inStoreAvailability === false ? 0 : undefined,
+          localPickupOnly: p.onlineAvailability === false && p.inStoreAvailability === true ? true : undefined,
+          seller: { name: 'Best Buy', type: 'retailer' },
+        });
+      }
+      return items;
     },
   }),
   defineProvider({

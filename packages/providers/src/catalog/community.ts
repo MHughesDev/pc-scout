@@ -1,6 +1,8 @@
 import { defineProvider } from './define.js';
 import { getJson } from '../transports/rest-json.js';
-import type { Money, RawListing } from '@pc-scout/core';
+import type { RawListing } from '@pc-scout/core';
+import { askingPrice, closedOrAmbiguous } from '../transports/asking-price.js';
+export { askingPrice };
 
 /** Reddit hardware-swap communities. Titles carry [USA-CA] [H] item [W] payment flair. */
 const HARDWARE_SUBS = [
@@ -18,46 +20,14 @@ const HARDWARE_SUBS = [
 type Community = (typeof HARDWARE_SUBS)[number];
 type Post = Record<string, unknown>;
 
-const codes: Record<string, string> = {
-  USD: 'USD', 'US$': 'USD', CAD: 'CAD', 'CA$': 'CAD', 'C$': 'CAD',
-  GBP: 'GBP', '£': 'GBP', EUR: 'EUR', '€': 'EUR', AUD: 'AUD', 'AU$': 'AUD',
-};
 const cash = /\b(?:paypal|cash|venmo|zelle|money|bank transfer|local cash|etransfer)\b/i;
-const invalid = /\b(?:wtb|buying|wanted|looking to buy|giveaway|sold|traded|expired|closed|price check|out of stock|pending|trade only|retail price|originally paid|purchased for|bought for|msrp)\b|\[pc\]|~~/i;
-
-// Avoid combining separate asks, local/shipped ranges, discounts, former
-// prices and ambiguous currencies into one invented offer.
-export function askingPrice(input: string, region: string): Money | undefined {
-  if (input.length > 50_000) return;
-  const text = input.replace(/\u00a0/g, ' ').replace(/\\\$/g, '$');
-  const hits = [...text.matchAll(/(\b(?:US\$|CA\$|C\$|AU\$|USD|CAD|GBP|EUR|AUD)|[$£€])\s*(\d[0-9.,]{0,17})(?![0-9.,])|(?<![0-9.,])(\d[0-9.,]{0,17})\s*\b(USD|CAD|GBP|EUR|AUD)\b/gi)];
-  if (!hits.length || invalid.test(text)) return;
-  let amount: Money | undefined;
-  for (const hit of hits) {
-    const symbol = (hit[1] ?? hit[4]!).toUpperCase();
-    const currency = symbol === '$' ? region === 'US' ? 'USD' : region === 'CA' ? 'CAD' : undefined : codes[symbol];
-    if (!currency) return;
-    const value = (hit[2] ?? hit[3]!).replace(/[.,]$/, '');
-    if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(value)) return;
-    const price = Number(value.replaceAll(',', ''));
-    if (!(price > 0 && price < 1_000_000)) return;
-    const start = hit.index ?? 0;
-    const before = text.slice(Math.max(0, start - 28), start);
-    const after = text.slice(start + hit[0].length);
-    if (/(?:\bwas|\bpaid|\bsave|\boff|\bshipping|\bbudget|\bworth|\bdiscount|\bcoupon|\bup to)\s*[:=]?\s*$/i.test(before)
-      || /^\s*(?:[-–—/]\s*\d|to\s+\d|(?:off|discount|coupon|saved|extra|per|each|shipping|budget|usd|cad|gbp|eur|aud)\b|[kKmM]\b)/i.test(after)) return;
-    if (amount && (amount.currency !== currency || amount.amount !== price)) return;
-    amount = { amount: price, currency };
-  }
-  return amount;
-}
 
 function communityListing(post: Post, community: Community): RawListing | undefined {
   const title = typeof post.title === 'string' ? post.title.trim() : '';
   const body = typeof post.selftext === 'string' ? post.selftext.trim() : '';
   const text = title + '\n' + body;
-  if (!title || post.removed_by_category || post.stickied || invalid.test(text)
-    || invalid.test(String(post.link_flair_text ?? '')) || /^\[(deleted|removed)\]$/i.test(body)) return;
+  if (!title || post.removed_by_category || post.stickied || closedOrAmbiguous.test(text)
+    || closedOrAmbiguous.test(String(post.link_flair_text ?? '')) || /^\[(deleted|removed)\]$/i.test(body)) return;
   if (typeof post.id !== 'string' || !/^[a-z\d]+$/i.test(post.id)
     || typeof post.permalink !== 'string' || !/^\/r\/[a-z\d_]+\/comments\//i.test(post.permalink)) return;
   const deals = /buildapcsales|bapcsalescanada/i.test(community.sub);
@@ -103,8 +73,9 @@ export const communityProviders = HARDWARE_SUBS.map((s) =>
       const data = await getJson<{ data?: { children?: Array<{ data?: Post }> } }>(
         url, { providerId: s.id, rateLimit: { rps: 1, burst: 3 }, signal: ctx.signal },
       );
-      if (!Array.isArray(data.data?.children)) throw new Error('Invalid community listing response');
-      return data.data.children.flatMap((post) => {
+      const children = data.data?.children;
+      if (!Array.isArray(children)) throw new Error('Invalid community listing response');
+      return children.flatMap((post) => {
         const listing = post?.data && communityListing(post.data, s);
         return listing ? [listing] : [];
       });
