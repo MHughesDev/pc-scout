@@ -1,5 +1,7 @@
 # Secondary market coverage
 
+[PC-21 historical government bids](PUBLIC_AUCTIONS.md) adds a searchable, attributed archive of real, closed U.S. computer lots. It is separate from the live provider and licensed file routes below.
+
 PC-17 covers the source contracts and evidence below. All examples and tests use synthetic inputs and intercepted requests. No real listings, credentials, auctions or purchases were used for verification. No source is reported as live-validated here. A catalog row is never proof of an offer.
 
 | Source | Route and coverage | Missing evidence |
