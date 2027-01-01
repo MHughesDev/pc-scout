@@ -12,3 +12,4 @@ export * from './lifecycle.js';
 export * from './hardware/schema.js';
 export * from './hardware/attributes.js';
 export * from './hardware/pci.js';
+export * from './compatibility/index.js';
