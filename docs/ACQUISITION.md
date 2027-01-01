@@ -1,0 +1,42 @@
+# Running and checking live collection
+
+A clean server starts in demo mode. For an authorized personal check, set `PC_SCOUT_MODE=live` on the server and restart it. Narrow the search by market and format. To retain repeated observations, use a private persistent database, enable `PC_SCOUT_SCHEDULED=1` and explicitly enable the [saved search](SCHEDULED.md). No other provider is substituted if a selected source fails.
+
+## Choose the route
+
+| Need | Live search settings | Limit |
+|---|---|---|
+| US surplus | Select [BidProwl](BIDPROWL.md), Auction, US and a specific hardware keyword. Clear **Exclude bulk lots**. | Whole-lot bids with deadlines. One page. No asking prices inferred from opening bids. |
+| Australian advertisements | Select OzBargain Computing, AU and Fixed. Use AUD. Choose PCs or a part category and optionally search title terms. | Recent community posts with uncertain stock. Prices may have changed. Check the linked post before relying on the offer. |
+| US and UK retail | Use an explicitly approved [retailer route](SOURCE_VERIFICATION.md) for the scope and retention required. Separate manual lookups have their own terms. | Zero reviewed direct retailer integrations on this installation. A price displayed in an external lookup does not enter history. |
+
+On January 1, 2027 the clean configuration after PC-27 and PC-31 had 178 registrations. Two could be attempted without settings, 27 needed credentials or scope, 59 needed retail grants, 22 accepted files only, 34 offered examples only and 34 were disabled. The keyless results are samples, not guarantees.
+
+## Verify a source
+
+From the repository root, run the first command to check configuration without requests, even in live mode. The second example uses a POSIX shell and contacts one provider without writing inventory. Use only a source whose query and access scope you accept.
+
+```sh
+pnpm --silent sources:check --json
+PC_SCOUT_MODE=live pnpm --silent sources:check --provider=ozbargain --json
+```
+
+Omit `--json` for a human-readable report. Unrecognized arguments and duplicate selections stop before any network access. In configuration mode a ready adapter is unprobed. For a targeted live check the command exits successfully only on a usable sample from a network read. It distinguishes partial, rejected and empty samples, HTTP status failures, timeouts, layout errors, access policy blocks and other failures without echoing raw responses or exception messages. A probe does not run a full shopper query or certify retailer availability.
+
+In JSON, `sourceRows` counts candidates seen, `extractionRejected` identifies early losses, `received` counts adapter output and `usable` counts normalized candidates passing stock and deadline checks. Missing counts are unmeasured. The Sources panel reports actual retained search outcomes separately.
+
+## Review of the five prior keyless routes
+
+- **OzBargain** publishes a [Computing feed](https://www.ozbargain.com.au/cat/computing/feed) on its [category page](https://www.ozbargain.com.au/cat/computing). The former general feed mixed non-hardware posts with computers and rejected bare Australian dollar prices. The dedicated adapter checks [robots](https://www.ozbargain.com.au/robots.txt) before reading this one feed, matches keywords locally, and keeps only a single AUD price and title evidence. It ignores descriptions, handles, comments, third-party images and redirects. Use for personal, noncommercial checks under the [published conditions](https://www.ozbargain.com.au/wiki/help:terms). It skips flagged, expired, future, ambiguous, conditional and 72-hour-old posts. This age ceiling is a local selection rule, not an advertised expiration. No price in a RAM post marked out of stock is promoted to a current offer.
+- **Slickdeals** explicitly excludes `/newsearch.php?*rss=*` in [robots.txt](https://slickdeals.net/robots.txt). No search request was made.
+- **HotUKDeals** returned HTTP 404 with HTML on the former `/rss/search?q=pc` route. There is no approved replacement in the registry.
+- **DealNews** declares a two-second [crawl delay](https://www.dealnews.com/robots.txt) that PC Scout cannot coordinate across processes. Its [RSS conditions](https://www.dealnews.com/pages/rss.html) also limit feed modification. The collector did not request a feed.
+- **MercadoLibre Argentina** [documents authenticated seller inventory](https://developers.mercadolibre.com.ar/en_us/net/items-and-searches). That does not establish general keyword search or retention rights. The adapter no longer makes anonymous calls. Only operators with explicit free authorization for the MLA search endpoint and retained comparisons may set `MELI_ACCESS_TOKEN` and `PC_SCOUT_MLA_APPROVAL=search-and-history`. No token, permission or live response was available. The token must be managed outside PC Scout.
+
+The three retired RSS entries are read-only in existing saved scopes. Other sources on those schedules can continue. Replace retired entries when editing a saved scope.
+
+## Measured Australian check
+
+The first diagnostic attempt failed after one request, before any feed rows were visible. A subsequent direct provider read succeeded. At 18:19:12 UTC on January 1 a complete PC search with only OzBargain selected used two requests (policy and RSS), no cached bodies and one page. Of 30 feed entries, 29 were excluded and one fixed laptop advertisement normalized and matched. The isolated SQLite file reopened with one run, one offer, one observation and one qualifying network match. Original AUD currency and posting time survived. Shipping and availability were unknown. The test database was removed. No merchant pages or purchase links were requested.
+
+See [BidProwl measurements](BIDPROWL.md) for the separate four US searches. Historical auction bids, licensed local imports and example rows never count toward either set.

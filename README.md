@@ -32,9 +32,9 @@ Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [i
 
 ## Working with collected data
 
-- Search the [market archive](docs/MARKET.md) by part number and expand a product for dated store lows. Use `pnpm market:refresh` to fetch newly published historical data.
+- Search the [market archive](docs/MARKET.md) by part number and expand a product for dated store lows. Use `pnpm market:refresh --catch-up` to check for missing publications and install up to three at a time.
 - Explore [historic government auction lots](docs/PUBLIC_AUCTIONS.md) in Inventory or [benchmark submissions](docs/BENCHMARKS.md) in Benchmarks.
-- Open **Sources** for credential gaps, grant status and measured search results. The [UK lookup](docs/UK_LOOKUP.md) is a separate experimental, consent-based check.
+- Open **Sources** for credential gaps, grant status and measured search results. See [live acquisition](docs/ACQUISITION.md) for working routes and restrictions. The [UK lookup](docs/UK_LOOKUP.md) is a separate consent-based check.
 - Use [saved searches](docs/SCHEDULED.md) to keep filters and opt into local recurring collection. Scheduling is off by default. Opt in to [local price, stock and deadline alerts](docs/ALERTS.md) for scheduled observations.
 - Open **Inventory** to inspect previous observations and compare an offer's original prices across searches.
 - Expand **Source quality** in Inventory to compare attempts that saved observations over time and see where rows dropped out. [Coverage and quality](docs/COVERAGE.md) defines the counters.
