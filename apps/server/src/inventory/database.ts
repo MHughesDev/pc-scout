@@ -137,6 +137,15 @@ const migrations = [
     FOREIGN KEY (run_id, provider) REFERENCES provider_runs(run_id, provider) ON DELETE CASCADE
   ) STRICT;
   `,
+  `
+  CREATE TABLE deletion_watermarks (
+    entity TEXT PRIMARY KEY,
+    high_id INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX history_expiry ON observations(observed_ms, id);
+  CREATE INDEX decisions_by_observation ON product_decisions(observation_id);
+  CREATE INDEX product_origin ON products(created_from);
+  `,
 ];
 
 /** A migration and its version marker are committed together, even after an interrupted upgrade. */

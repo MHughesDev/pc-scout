@@ -1,3 +1,4 @@
+import { nextId } from './local-ids.js';
 import { qualityReport } from './quality-report.js';
 import { qualityWriter } from './quality.js';
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
@@ -68,15 +69,15 @@ export class Ledger {
       if (!inserted.changes) return { status: 'replay' as const, observed: 0, rejected: 0 };
 
       const offer = db.prepare(`
-        INSERT INTO offers(provider, external_id, first_ms, last_ms) VALUES(?, ?, ?, ?)
+        INSERT INTO offers(id, provider, external_id, first_ms, last_ms) VALUES(${nextId('offers')}, ?, ?, ?, ?)
         ON CONFLICT(provider, external_id) DO UPDATE SET
           first_ms = min(offers.first_ms, excluded.first_ms),
           last_ms = max(offers.last_ms, excluded.last_ms)
         RETURNING id
       `);
       const append = db.prepare(`
-        INSERT INTO observations(offer_id, run_id, observed_ms, title, kind, category, condition, format, amount, currency, snapshot)
-        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO observations(id, offer_id, run_id, observed_ms, title, kind, category, condition, format, amount, currency, snapshot)
+        VALUES(${nextId('observations')}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       const advance = db.prepare('UPDATE offers SET latest = ? WHERE id = ? AND last_ms = ?');
       const outcome = db.prepare(`
