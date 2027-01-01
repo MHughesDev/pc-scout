@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { canonicalGtin, type EnergyPage } from '@pc-scout/core';
+import { ComponentSpecifications } from './ComponentSpecifications.js';
 import { readInventory } from '../lib/inventory.js';
 
 const count = (n: number) => n.toLocaleString('en-US');
@@ -41,7 +42,7 @@ export function Population({ source, fields }: { source: Publication; fields: En
   </details>;
 }
 
-export function Specifications() {
+function EnergySpecifications() {
   const [query, setQuery] = useState({ dataset: '', q: '', gtin: '', us: false, offset: 0 });
   const [result, setResult] = useState<{ url: string; data?: EnergyPage }>();
   const [attempt, setAttempt] = useState(0);
@@ -65,7 +66,7 @@ export function Specifications() {
   const publications = result?.data?.publications ?? [];
   const source = publications.find(s => s.id === dataset);
   const change = (patch: Partial<typeof query>) => setQuery(prev => ({ ...prev, offset: 0, ...patch }));
-  return <main className="market epa">
+  return <>
     <div className="market-heading">
       <div><small>US EPA · ENERGY STAR OPEN DATA</small><h1>Hardware specifications</h1></div>
       {!!publications.length && <div className="market-totals">
@@ -106,5 +107,16 @@ export function Specifications() {
           EPA ENERGY STAR</a> · <a href="https://edg.epa.gov/EPA_Data_License.html" target="_blank" rel="noreferrer">
           EPA Standard Open Data License</a>. The reference files are separate from live listings and canonical products.</p>
       </>}
+  </>;
+}
+
+export function Specifications() {
+  const [components, setComponents] = useState(false);
+  return <main className="market epa">
+    <nav className="spec-library" aria-label="Specification libraries">
+      <button aria-pressed={!components} onClick={() => setComponents(false)}>ENERGY STAR</button>
+      <button aria-pressed={components} onClick={() => setComponents(true)}>Components & standards</button>
+    </nav>
+    {components ? <ComponentSpecifications /> : <EnergySpecifications />}
   </main>;
 }
