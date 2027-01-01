@@ -1,9 +1,10 @@
+import { HardwareFilters } from './HardwareFilters.js';
 import { SavedSearches } from './SavedSearches.js';
 import { useState } from 'react';
 import type { DraftQuery } from '../lib/query.js';
 import { DEFAULT_DRAFT, SORTS, toSearchQuery } from '../lib/query.js';
 import type { ConditionGroup, ListingType, SearchQuery, MemoryFormFactor, MemoryType, PartCategory, SortMode, SystemType } from '@pc-scout/core';
-import { CONDITION_GROUPS, MEMORY_TYPES, MEMORY_FORM_FACTORS, PART_CATEGORY_GROUPS, SYSTEM_TYPE_LABELS } from '@pc-scout/core';
+import { CONDITION_GROUPS, MEMORY_TYPES, MEMORY_FORM_FACTORS, PART_CATEGORY_GROUPS, PART_CATEGORY_LABELS, SYSTEM_TYPE_LABELS } from '@pc-scout/core';
 
 function Section({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -45,11 +46,15 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
 
       {d.mode === 'part' && (
         <Section title="Category">
-          <select aria-label="Part category" value={d.category ?? ''} onChange={(e) => set('category', (e.target.value || undefined) as PartCategory)}>
+          <select aria-label="Part category" value={d.category ?? ''} onChange={(e) => setD({
+            ...d, category: (e.target.value || undefined) as PartCategory | undefined, attributeFilters: undefined,
+            specMode: undefined, memoryTypes: [], memoryFormFactors: [], memoryTotalMinGB: undefined,
+            memoryTotalMaxGB: undefined, moduleCount: undefined, memorySpeedMin: undefined, casMax: undefined,
+          })}>
             <option value="">All categories</option>
             {PART_CATEGORY_GROUPS.map((g) => (
               <optgroup key={g.label} label={g.label}>
-                {g.categories.map((c) => <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>)}
+                {g.categories.map((c) => <option key={c} value={c}>{PART_CATEGORY_LABELS[c]}</option>)}
               </optgroup>
             ))}
           </select>
@@ -74,8 +79,23 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
         </label>
       </Section>
 
+      {d.mode === 'part' && d.category && (
+        <Section title={'Specifications · ' + Object.keys(d.attributeFilters ?? {}).length}>
+          <HardwareFilters key={d.category} category={d.category} filters={d.attributeFilters}
+            onChange={value => set('attributeFilters', value)} />
+          <label className="checkbox-row">
+            <input type="checkbox" checked={d.specMode === 'strict'}
+              onChange={e => set('specMode', e.target.checked ? 'strict' : undefined)} />
+            Require structured category and specs
+          </label>
+        </Section>
+      )}
+
       {d.mode === 'part' && d.category === 'memory' && (
-        <Section title="Memory kit">
+        d.memoryTypes.length > 0 || d.memoryFormFactors.length > 0 ||
+        [d.moduleCount, d.memoryTotalMinGB, d.memoryTotalMaxGB, d.memorySpeedMin, d.casMax].some(v => v !== undefined)
+      ) && (
+        <Section title="Saved memory limits">
           <label className="field-row">
             Memory type
             <select value={d.memoryTypes[0] ?? ''} onChange={(e) => set('memoryTypes', e.target.value ? [e.target.value as MemoryType] : [])}>

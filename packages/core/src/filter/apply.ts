@@ -1,3 +1,4 @@
+import { matchesAttributes } from '../hardware/filters.js';
 import { unavailableOffer } from '../lifecycle.js';
 import type { Listing } from '../types/listing.js';
 import type { CommonQuery, PartQuery, PcQuery, SearchQuery } from '../types/query.js';
@@ -132,6 +133,7 @@ function passPart(l: Listing, q: PartQuery): boolean {
   if (l.kind !== 'part' || l.specs.kind !== 'part') return false;
   const s = l.specs;
   if (q.category && s.category !== q.category) return false;
+  if (!matchesAttributes(l, q)) return false;
   if (q.brands?.length && (!s.brand || !q.brands.includes(s.brand))) return false;
   if (q.mpn && (l.identifiers?.mpn ?? s.mpn)?.toLowerCase() !== q.mpn.toLowerCase()) return false;
   // Even loose keyword search must respect an explicit RAM generation and layout.
@@ -299,6 +301,23 @@ function passPart(l: Listing, q: PartQuery): boolean {
 // A strict filter may use only the specific fields verified by the source.
 // An identified GPU does not make its inferred VRAM a structured observation.
 const STRUCTURED_FIELDS: Record<string, string> = {
+  tdpMax: 'cpu.tdp', requireIgpu: 'cpu.igpu', unlockedOnly: 'cpu.unlocked', gpuSegment: 'gpu.segment',
+  gpuLengthMaxMm: 'gpu.lengthMm', chipsets: 'motherboard.chipset', mbFormFactors: 'motherboard.formFactor',
+  memorySlotsMin: 'motherboard.memorySlots', m2SlotsMin: 'motherboard.m2Slots', sataPortsMin: 'motherboard.sataPorts',
+  requireWifi: 'motherboard.wifi', storageMedia: 'storage.media', storageFormFactors: 'storage.formFactor',
+  nandTypes: 'storage.nand', requireDram: 'storage.dramCache', tbwMin: 'storage.tbw', readMin: 'storage.readMBs',
+  rpmMin: 'storage.rpm', enterpriseOnly: 'storage.enterprise', wattsMin: 'psu.watts', wattsMax: 'psu.watts',
+  psuEfficiency: 'psu.efficiency', psuModularity: 'psu.modularity', psuFormFactors: 'psu.formFactor',
+  requireAtx3: 'psu.atx3', min12vhpwr: 'psu.connectors12vhpwr', caseTypes: 'case.type',
+  caseSupports: 'case.motherboardFormFactor', maxGpuMmMin: 'case.maxGpuMm', maxCoolerMmMin: 'case.maxCoolerMm',
+  radiatorSupport: 'case.radiatorMm', bays35Min: 'case.bays35', coolerTypes: 'cooler.type',
+  coolerSockets: 'cooler.socket', coolerHeightMaxMm: 'cooler.heightMm', radiatorSizeMm: 'cooler.radiatorMm',
+  fanSizeMm: 'fan.sizeMm', noiseMaxDba: 'cooler.noiseDba', rgb: 'cooler.rgb', screenSizeMin: 'display.sizeInches',
+  screenSizeMax: 'display.sizeInches', refreshMin: 'display.refreshHz', panelTypes: 'display.panel',
+  responseMaxMs: 'display.responseMs', curved: 'display.curved', syncTypes: 'display.sync',
+  usbcPowerMin: 'display.usbcPowerW', networkClass: 'network.class', networkSpeed: 'network.speed',
+  portsMin: 'network.ports', switchTypes: 'peripheral.switchType', keyboardSizes: 'peripheral.size',
+  wireless: 'peripheral.wireless', hotswap: 'peripheral.hotswap', dpiMin: 'peripheral.dpi', weightMaxG: 'peripheral.weightG',
   category: 'category', systemTypes: 'systemType', brands: 'brand', mpn: 'mpn', os: 'os',
   cpuModel: 'cpu.model', gpuModel: 'gpu.model', cpuBrands: 'cpu.brand', gpuBrands: 'gpu.brand',
   cpuFamilies: 'cpu.family', cpuSockets: 'cpu.socket', coresMin: 'cpu.cores', threadsMin: 'cpu.threads',
@@ -316,10 +335,14 @@ const STRUCTURED_FIELDS: Record<string, string> = {
 function hasStructuredEvidence(l: Listing, q: SearchQuery): boolean {
   for (const [key, path] of Object.entries(STRUCTURED_FIELDS)) {
     const requested: unknown = q[key as keyof SearchQuery];
-    if (requested == null || requested === false || requested === '' || (Array.isArray(requested) && !requested.length)) continue;
+    if (requested == null || (requested === false && !['wireless', 'hotswap', 'curved', 'rgb'].includes(key)) || requested === '' || (Array.isArray(requested) && !requested.length)) continue;
     if (key === 'mpn' && l.identifiers?.mpn) continue;
-    if (l.provenance?.[path]?.source !== 'structured') return false;
+    const field = l.category === 'motherboard' && key === 'cpuSockets' ? 'motherboard.socket'
+      : l.category === 'case_fan' && path.startsWith('cooler.') ? path.replace('cooler.', 'fan.') : path;
+    if (l.provenance?.[field]?.source !== 'structured') return false;
   }
+  if (q.resolutionMin && (l.provenance?.['display.width']?.source !== 'structured' ||
+    l.provenance?.['display.height']?.source !== 'structured')) return false;
   return true;
 }
 

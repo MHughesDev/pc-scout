@@ -8,7 +8,7 @@ import { registerSavedSearches } from './saved/routes.js';
 import { registerInventory } from './inventory/routes.js';
 import { collectRun } from './inventory/collect.js';
 import type { SearchQuery } from '@pc-scout/core';
-import { DEFAULT_QUERY, facetsForQuery, PART_CATEGORY_OPTIONS } from '@pc-scout/core';
+import { DEFAULT_QUERY, facetsForQuery, PART_CATEGORY_OPTIONS, validAttributeFilters } from '@pc-scout/core';
 import { runSearch } from '@pc-scout/engine';
 import { defaultRegistry, providerReadiness, scoutMode } from '@pc-scout/providers';
 import { createSession, getSession } from './search-store.js';
@@ -72,6 +72,10 @@ app.post('/api/search', async (req, reply) => {
   if (query.maxProviders !== undefined) query.maxProviders = bounded(query.maxProviders, 24, defaultRegistry.count());
   if (!['pc', 'part'].includes(query.mode) || (query.q !== undefined && (typeof query.q !== 'string' || query.q.length > 300))) {
     return reply.code(400).send({ error: 'Invalid search mode or query' });
+  }
+  if ('attributeFilters' in query &&
+      (query.mode !== 'part' || !validAttributeFilters(query.category, query.attributeFilters))) {
+    return reply.code(400).send({ error: 'Invalid category or hardware filters' });
   }
   const searchId = randomUUID();
   const session = createSession(searchId);
