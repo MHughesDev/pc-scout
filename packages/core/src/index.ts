@@ -16,3 +16,4 @@ export * from './hardware/usb.js';
 export * from './compatibility/index.js';
 export * from './hardware/filters.js';
 export * from './types/components.js';
+export * from './types/display-reference.js';

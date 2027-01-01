@@ -1,3 +1,4 @@
+import { DisplayModels } from './DisplayModels.js';
 import React, { useEffect, useState } from 'react';
 import { canonicalGtin, type EnergyPage } from '@pc-scout/core';
 import { IdentifierReferences } from './PciReferences.js';
@@ -44,6 +45,17 @@ export function Population({ source, fields }: { source: Publication; fields: En
 }
 
 function EnergySpecifications() {
+  const [display, setDisplay] = useState(false);
+  return <>
+    <nav className="spec-library" aria-label="Certification and display reports">
+      <button aria-pressed={!display} onClick={() => setDisplay(false)}>EPA certifications</button>
+      <button aria-pressed={display} onClick={() => setDisplay(true)}>Display models · EDID</button>
+    </nav>
+    {display ? <DisplayModels /> : <EnergyLibrary />}
+  </>;
+}
+
+function EnergyLibrary() {
   const [query, setQuery] = useState({ dataset: '', q: '', gtin: '', us: false, offset: 0 });
   const [result, setResult] = useState<{ url: string; data?: EnergyPage }>();
   const [attempt, setAttempt] = useState(0);
