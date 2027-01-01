@@ -9,7 +9,7 @@ import { publication, sites } from './publication.mjs';
 
 const updateLimit = 26;
 const bundle = fileURLToPath(new URL('./data/', import.meta.url));
-const directory = () => process.env.PC_SCOUT_MARKET_DIR || join(homedir(), '.pc-scout', 'market');
+export const directory = () => process.env.PC_SCOUT_MARKET_DIR || join(homedir(), '.pc-scout', 'market');
 const isWeek = /^\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])$/;
 
 function checked(documents, revision) {
@@ -42,8 +42,11 @@ export async function refreshWeek({ week, revision, folder = directory(), reques
 
 // Reconstruct the work list from the validated local files. Each completed week
 // is its own checkpoint if a later download fails or the process is stopped.
-export async function catchUp({ revision, folder = directory(), request = fetch } = {}) {
-  const repo = await publication(revision, request, AbortSignal.timeout(120_000));
+export async function catchUp({ revision, folder = directory(), request = fetch, signal, onInstalled } = {}) {
+  const timeout = AbortSignal.timeout(120_000);
+  const deadline = signal ? AbortSignal.any([timeout, signal]) : timeout;
+  deadline.throwIfAborted();
+  const repo = await publication(revision, request, deadline);
   const latest = await repo.manifest();
   const existing = new Map(loadWeeks(folder).weeks.map(w => [w.week, w]));
   const due = [];
@@ -59,7 +62,8 @@ export async function catchUp({ revision, folder = directory(), request = fetch 
   for (const week of due.slice(0, 3)) {
     try {
       const manifest = week === latest.week ? latest : await repo.manifest(week);
-      installed.push(await install(repo, manifest, folder));
+      installed.push(await install(repo, manifest, folder, deadline));
+      onInstalled?.(installed.length, due.length - installed.length);
     } catch (cause) {
       throw new Error('Could not install ' + week + '. Completed weeks kept: ' +
         (installed.map(w => w.week).join(', ') || 'none'), { cause });
@@ -68,9 +72,10 @@ export async function catchUp({ revision, folder = directory(), request = fetch 
   return { revision: repo.revision, latest: latest.week, installed, remaining: due.slice(installed.length) };
 }
 
-async function install(repo, manifest, folder) {
+async function install(repo, manifest, folder, signal) {
   const ref = repo.revision;
   const documents = await repo.download(manifest);
+  signal?.throwIfAborted();
   const result = checked(documents, ref);
   // Keep full upstream releases so customized or damaged inputs are revalidated
   // on reload exactly as they are on first installation.
