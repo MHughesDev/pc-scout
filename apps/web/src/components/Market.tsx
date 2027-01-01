@@ -77,7 +77,7 @@ function Product({ row }: { row: PriceRow }) {
   </article>;
 }
 
-function Prices() {
+function PricifyPrices() {
   const [filters, setFilters] = useState(initialFilters);
   const [offset, setOffset] = useState(0);
   const { data, prior, status, refresh } = useReport<MarketPage>(marketUrl(filters, offset));
@@ -228,6 +228,7 @@ function Catalog() {
 
 export function Market() {
   const [source, setSource] = useState('pricify');
+  const Prices = source === 'hdd' ? HddIndex : PricifyPrices;
   return <main className="market">
     <nav aria-label="Market source" className="market-sources">
       <button type="button" aria-pressed={source === 'pricify'} onClick={() => setSource('pricify')}>Pricify history</button>
@@ -236,6 +237,6 @@ export function Market() {
       <button type="button" id="storage-toggle" aria-pressed={source === 'storage'} onClick={() => setSource('storage')}>Storage and RAM</button>
       <button type="button" aria-pressed={source === 'hdd'} onClick={() => setSource('hdd')}>HDD price index</button>
     </nav>
-    {source === 'hdd' ? <HddIndex /> : source === 'catalog' ? <Catalog /> : source === 'regional' ? <RegionalPrices /> : source === 'storage' ? <StoragePrices /> : <Prices />}
+    {source === 'catalog' ? <Catalog /> : source === 'regional' ? <RegionalPrices /> : source === 'storage' ? <StoragePrices /> : <Prices />}
   </main>;
 }
