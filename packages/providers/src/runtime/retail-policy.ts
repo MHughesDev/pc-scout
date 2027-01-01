@@ -1,0 +1,91 @@
+import { globalCache } from './cache.js';
+import { countQuality } from './quality.js';
+import type { TokenBucket } from './rate-limiter.js';
+
+/** Bound decompressed responses too, including those without Content-Length. */
+export async function boundedText(res: Response, limit: number) {
+  const reader = res.body?.getReader();
+  if (!reader) return '';
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let total = 0;
+  let text = '';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return text + decoder.decode();
+      if ((total += value.byteLength) > limit) throw new Error('Retail response too large');
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+}
+
+// This path deliberately errs on the side of skipping collection. Respect
+// restrictions for both the wildcard and named group, even on an Allow tie.
+// A declared crawl delay needs coordination beyond the process-local limiter.
+export function retailAllowed(policy: string, target: URL) {
+  if (/<[!a-z]/i.test(policy) || !/^\s*user-agent\s*:/im.test(policy)) return false;
+  let relevant = false, rules = false;
+  const path = target.pathname + target.search;
+  const decoded = decodeURIComponent(path);
+  for (const row of policy.split(/\r?\n/)) {
+    const line = row.split('#', 1)[0]!.trim();
+    if (!line) continue;
+    const colon = line.indexOf(':');
+    if (colon < 1) return false;
+    const key = line.slice(0, colon).trim().toLowerCase();
+    const value = line.slice(colon + 1).trim();
+    if (key === 'user-agent') {
+      if (rules) relevant = false;
+      relevant ||= value === '*' || /^pcscout(?:bot)?(?:\/.*)?$/i.test(value);
+      rules = false;
+      continue;
+    }
+    rules = true;
+    if (!relevant || !value) continue;
+    if (key === 'crawl-delay' && Number(value) !== 0) return false;
+    if (key === 'request-rate' || key === 'visit-time') return false;
+    if (key !== 'disallow') continue;
+    // Linear literal matching. Don't compile remote wildcard expressions as regex.
+    if (value.length > 2048) return false;
+    const fixedEnd = value.endsWith('$');
+    const pieces = decodeURIComponent(fixedEnd ? value.slice(0, -1) : value).split('*');
+    if (pieces.length > 64) return false;
+    for (const candidate of [path, decoded, target.pathname, decodeURIComponent(target.pathname)]) {
+      if (!candidate.startsWith(pieces[0]!)) continue;
+      let offset = pieces[0]!.length;
+      const matched = pieces.slice(1).every((piece) => {
+        const at = candidate.indexOf(piece, offset);
+        offset = at + piece.length;
+        return at >= 0;
+      });
+      if (matched && (!fixedEnd || (pieces.length === 1 ? offset === candidate.length : candidate.endsWith(pieces.at(-1)!)))) return false;
+    }
+  }
+  return true;
+}
+
+/** Separate cache namespace from best-effort transports. No redirects,
+ * fallback probes or requests after a missing/invalid policy. */
+export async function checkRetailPolicy(target: URL, bucket: TokenBucket, agent: string, signal?: AbortSignal) {
+  const key = 'retail-policy:' + target.origin;
+  let policy = globalCache.get<string>(key);
+  if (policy === undefined) {
+    await bucket.acquire(signal);
+    signal?.throwIfAborted();
+    countQuality('requests');
+    const timeout = AbortSignal.timeout(5000);
+    const res = await fetch(target.origin + '/robots.txt', {
+      redirect: 'error', headers: { 'User-Agent': agent, Accept: 'text/plain' },
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    });
+    if (res.status !== 200) {
+      void res.body?.cancel().catch(() => {});
+      return false;
+    }
+    policy = await boundedText(res, 512 * 1024);
+    globalCache.set(key, policy, 15 * 60_000);
+  } else countQuality('cacheHits');
+  return retailAllowed(policy, target);
+}
