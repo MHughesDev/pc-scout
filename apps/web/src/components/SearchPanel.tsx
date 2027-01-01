@@ -1,3 +1,4 @@
+import { UKLookup } from './UKLookup.js';
 import { HardwareFilters } from './HardwareFilters.js';
 import { SavedSearches } from './SavedSearches.js';
 import { useState } from 'react';
@@ -31,6 +32,7 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
   return (
     <>
     <SavedSearches draft={d} onLoad={setD} />
+    <UKLookup />
     <form className="search-panel" onSubmit={submit}>
       <div className="mode-switch">
         <button type="button" className={d.mode === 'pc' ? 'active' : ''} onClick={() => set('mode', 'pc')}>PCs</button>
