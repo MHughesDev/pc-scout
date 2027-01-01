@@ -6,6 +6,7 @@ export interface PriceRow {
 export interface MarketPage {
   total: number; items: PriceRow[]; coverage: {
     products: number; observations: number; from: string; through: string; ignored: number;
+    retention: { loaded: number; omitted: number; limit: number };
     weeks: { week: string; through: string; products: number }[]; stores: string[];
   };
 }

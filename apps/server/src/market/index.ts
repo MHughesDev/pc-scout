@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { loadWeeks, type Row, type Week } from './refresh.mjs';
+import { archiveVersion, loadWeeks, type Row, type Week } from './refresh.mjs';
 
 export const groups = ['cpu', 'gpu', 'ram', 'mobo', 'ssd', 'hdd', 'psu', 'case'] as const;
 export interface MarketQuery {
@@ -33,7 +33,7 @@ function signpost({ row, release }: Entry) {
 /** Independent from the live ledger. Products can disappear from the top 100,
  * and an unknown price on Sunday never inherits another day's low. */
 export function createMarket(folder?: string | null) {
-  const { weeks, ignored } = loadWeeks(folder);
+  const { weeks, ignored, retention } = loadWeeks(folder);
   const products = new Map<number, Entry[]>();
   const entries: Entry[] = [];
   let observations = 0;
@@ -49,7 +49,7 @@ export function createMarket(folder?: string | null) {
   }
   const latest = weeks.at(-1)!;
   const coverage = {
-    products: products.size, observations, from: weeks[0]!.from, through: latest.to, ignored,
+    products: products.size, observations, from: weeks[0]!.from, through: latest.to, ignored, retention,
     weeks: weeks.map(w => ({ week: w.week, through: w.to, products: w.rows.length })).reverse(),
     stores: [...new Set(weeks.flatMap(w => w.stores))].sort(),
   };
@@ -103,7 +103,21 @@ export function createMarket(folder?: string | null) {
 
 export function registerMarket(app: FastifyInstance, folder?: string | null) {
   let book: ReturnType<typeof createMarket> | undefined;
-  const market = () => book ??= createMarket(folder);
+  let version: string | undefined;
+  const market = () => {
+    try {
+      const current = archiveVersion(folder);
+      if (!book || version !== current) {
+        book = createMarket(folder);
+        version = current;
+      }
+      return book;
+    } catch (error) {
+      if (!book) throw error;
+      app.log.warn('Could not reload market archive. Serving the last validated prices.');
+      return book;
+    }
+  };
   const week = { type: 'string', pattern: '^([0-9]{4}-W[0-9]{2})$' };
   app.get<{ Querystring: MarketQuery }>('/api/market', {
     schema: { querystring: { type: 'object', additionalProperties: false, properties: {

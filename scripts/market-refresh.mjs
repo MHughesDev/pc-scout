@@ -5,4 +5,4 @@ if (extra.length) throw new Error('Usage: pnpm market:refresh [YYYY-Www|--catch-
 const result = week === '--catch-up' ? await catchUp({ revision }) : await refreshWeek({ week, revision });
 console.log(JSON.stringify(result));
 console.log('Pricify (pricify.ai) · https://pricify.ai · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/');
-console.log('Restart PC Scout to load the validated historical release.');
+console.log('Refresh the Market view to see installed history.');
