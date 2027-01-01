@@ -42,22 +42,27 @@ export function localProofs(directory: string): ProofReader {
   };
 }
 
-/** The operator attests to the contents. Hashing proves the local document
- * was supplied and prevents the same proof counting against two offers. */
-export function checkedSettlement(sale: Sale, now: number, read?: ProofReader): string {
-  const p = sale.proof;
-  if (!read || !p || !['paid_receipt', 'marketplace_settlement'].includes(p.kind)
-      || typeof p.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(p.sha256)
+export function reconciles(sale: Pick<Sale, 'amount' | 'currency' | 'soldMs'>, p: Settlement, now: number) {
+  if (!p || !['paid_receipt', 'marketplace_settlement'].includes(p.kind)
       || !Number.isSafeInteger(p.settledMs) || p.settledMs < sale.soldMs || p.settledMs > now
       || !Number.isSafeInteger(p.paidMinor) || p.paidMinor <= 0 || !Number.isSafeInteger(p.quantity)
       || p.quantity < 1 || p.quantity > 1000 || typeof p.destination !== 'string'
       || !destinationPattern.test(p.destination) || p.premium === undefined
       || (p.shipping !== null && (!p.shipping || p.shipping.min !== p.shipping.max))) {
-    throw new RangeError('Invalid settlement evidence');
+    return false;
   }
   const cost = deliveredCost(sale.amount, sale.currency, p, sale.currency, sale.soldMs, null, 0);
-  if (cost.minMinor === null || cost.minMinor > p.paidMinor ||
-      (cost.totalMinor !== null && cost.totalMinor !== p.paidMinor)) throw new RangeError('Settlement does not reconcile');
+  return cost.minMinor !== null && cost.minMinor <= p.paidMinor &&
+      (cost.totalMinor === null || cost.totalMinor === p.paidMinor);
+}
+
+/** The operator attests to the contents. Hashing proves the local document
+ * was supplied and prevents the same proof counting against two offers. */
+export function checkedSettlement(sale: Sale, now: number, read?: ProofReader): string {
+  const p = sale.proof;
+  if (!read || !reconciles(sale, p, now) || typeof p.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(p.sha256)) {
+    throw new RangeError('Invalid or unreconciled settlement evidence');
+  }
   const bytes = read(p.sha256);
   if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > 5_000_000 ||
       createHash('sha256').update(bytes).digest('hex') !== p.sha256) throw new RangeError('Missing or mismatched settlement document');
