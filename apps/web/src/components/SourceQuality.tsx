@@ -1,0 +1,105 @@
+import { useEffect, useState } from 'react';
+import { observedAt, readInventory } from '../lib/inventory.js';
+import { attemptRate, usableTrend } from '../lib/source-quality.js';
+import type { QualityReport, SourceReport } from '../lib/source-quality.js';
+
+const when = (value: number | null) => value === null ? 'None recorded' : observedAt(value);
+
+function Breakdown({ row }: { row: SourceReport }) {
+  const { current: c, previous: p } = row;
+  const reasons = Object.entries(c.reasons).sort((a, b) => b[1] - a[1]);
+  const groups: [string, [string, number][]][] = [
+    ['Attempts', [['Failed', c.failures], ['Partial', c.partial], ['Empty', c.empty], ['Layout errors', c.layoutErrors], ['Inconsistent counts', c.unreconciled]]],
+    ['Collection', [['Requests', c.requests], ['Cache hits', c.cacheHits], ['Pages', c.pages], ['Source rows', c.sourceRows]]],
+    ['Extraction', [['Rejected', c.extractionRejected], ['Duplicates', c.duplicates], ['Over limit', c.capped], ['Passed on', c.rawReceived]]],
+    ['Validation', [['Rejected', c.rejected], ['Normalized', c.normalized], ['Of those, unavailable', c.unavailable]]],
+    ['Search', [['Filtered out', c.postFiltered], ['Matched', c.matched]]],
+    ['Storage', [['Rejected', c.storageRejected], ['Repeated', c.repeated], ['Saved observations', c.observed]]],
+  ];
+  if (reasons.length) groups.push(['Recorded reasons', reasons]);
+  return (
+    <div className="quality-breakdown">
+      <p>Last completed read {when(row.lastSuccessMs)} · Usable attempts in previous period {attemptRate(p.usableRuns, p.attempts)}</p>
+      <div className="quality-counts">
+        {groups.map(([title, entries]) => (
+          <div key={title}>
+            <strong>{title}</strong>
+            <dl>
+              {entries.map(([label, count]) => <div key={label}><dt>{label.replace(/[_-]/g, ' ')}</dt><dd>{count.toLocaleString()}</dd></div>)}
+            </dl>
+          </div>
+        ))}
+      </div>
+      {!reasons.length && <p>No reasons recorded for this period.</p>}
+    </div>
+  );
+}
+
+function Source({ row }: { row: SourceReport }) {
+  const [open, setOpen] = useState(false);
+  const c = row.current;
+  return (
+    <details className="quality-row" onToggle={event => setOpen(event.currentTarget.open)}>
+      <summary>
+        <span className="quality-line">
+          <strong>{row.provider}</strong>
+          <span><small>Completed</small>{attemptRate(c.successes, c.attempts)}</span>
+          <span><small>Usable</small>{attemptRate(c.usableRuns, c.attempts)}</span>
+          <span><small>Usable trend</small>{usableTrend(c, row.previous)}</span>
+          <span><small>Last usable</small>{when(row.lastUsableMs)}</span>
+        </span>
+      </summary>
+      {open && <Breakdown row={row} />}
+    </details>
+  );
+}
+
+function Report({ days }: { days: number }) {
+  const [report, setReport] = useState<QualityReport | null>();
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    void readInventory<QualityReport>('/api/collection/quality?days=' + days, controller.signal)
+      .then(data => {
+        if (data.days !== days || !Array.isArray(data.providers)) throw new Error('Unexpected report');
+        if (!controller.signal.aborted) setReport(data);
+      })
+      .catch(() => { if (!controller.signal.aborted) setReport(null); });
+    return () => controller.abort();
+  }, [days, reload]);
+
+  if (report === undefined) return <p role="status">Loading source quality…</p>;
+  if (report === null) return (
+    <p role="alert">Could not load source quality. <button type="button" onClick={() => { setReport(undefined); setReload(n => n + 1); }}>Retry</button></p>
+  );
+  if (!report.providers.length) return <p role="status">No measured live searches in this period. Try a wider window or run a live search.</p>;
+  return <>
+    <p>Through {observedAt(report.asOfMs)} · Both rates use all measured attempts for that source. Completed reads can be partial or empty.
+      Usable attempts saved at least one offer. Trend compares the usable rate with the preceding {days === 1 ? '24 hours' : days + ' days'} in percentage points (pp).</p>
+    <p>Expand a source for counts and reasons. Last read and last usable dates cover both periods. Validation turns extracted rows into normalized offers,
+      including unavailable ones. Search filters and duplicate checks limit matches. Storage can save offers outside your filters.
+      Counts from different stages overlap.</p>
+    <div className="quality-list">
+      {report.providers.map(row => <Source key={row.provider} row={row} />)}
+    </div>
+  </>;
+}
+
+export function SourceQuality() {
+  const [open, setOpen] = useState(false);
+  const [days, setDays] = useState(7);
+  return (
+    <details className="quality" onToggle={event => setOpen(event.currentTarget.open)}>
+      <summary>Source quality</summary>
+      {open && <>
+        <label>Measurement window <select value={days} onChange={event => setDays(Number(event.target.value))}>
+          <option value={1}>Last 24 hours</option>
+          <option value={7}>Last 7 days</option>
+          <option value={30}>Last 30 days</option>
+        </select></label>
+        <p>Across all live searches, independent of the filters below. Demo runs and searches before measurement began are excluded.</p>
+        <Report days={days} key={days} />
+      </>}
+    </details>
+  );
+}

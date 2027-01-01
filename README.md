@@ -1,6 +1,6 @@
 # PC Scout
 
-PC Scout aims to compare complete computers and parts across retailers, marketplaces, classifieds and auction sites, including used and broken hardware. It currently ships as a search prototype with generated examples and a partially connected provider catalog.
+PC Scout aims to compare complete computers and parts across retailers, marketplaces, classifieds and auction sites, including used and broken hardware. It includes local price history, source diagnostics and a partially connected provider catalog. The default demo uses generated examples.
 
 Start with the [master build plan](MASTER_BUILD_PLAN.md) for the implementation sequence and acceptance criteria. The [search specification](docs/SPEC.md) and [provider research](docs/PROVIDERS.md) include future work.
 
@@ -27,6 +27,13 @@ pnpm dev            # server on :8787, web on :5173
 Open http://localhost:5173. Demo mode generates examples and never writes observations. For live searches set `PC_SCOUT_MODE=live` in the server environment before starting. The [provider guide](docs/PROVIDERS.md) explains how to check configuration offline with `pnpm doctor` or probe a specific adapter in live mode.
 
 Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [inventory operations](docs/INVENTORY.md) for the HTTP API, backups and privacy. This server is intended for one trusted user on loopback.
+
+## Working with collected data
+
+- Open **Inventory** to inspect previous observations and compare an offer's original prices across searches.
+- Expand **Source quality** in Inventory to compare usable attempts over time and see where rows dropped out. [Coverage and quality](docs/COVERAGE.md) defines the counters.
+- Use the [catalog guide](docs/CATALOG.md) to backfill older inventory, inspect product matches and reverse a mistaken association.
+- Review the [verification register](docs/SOURCE_VERIFICATION.md) before counting storefronts as operational.
 
 ## Status
 

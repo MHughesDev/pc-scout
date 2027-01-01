@@ -60,3 +60,60 @@ test('store only allowlisted measurement codes and roll back metrics with a fail
     assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(), []);
   } finally { sql.close(); }
 });
+
+function withoutOffers(id: string, ms: number, failure: boolean) {
+  const run = example(id, ms);
+  run.batches.clear();
+  const status = run.providers[0]!;
+  status.state = failure ? 'error' : 'done';
+  status.fetched = status.rawReceived = status.kept = status.rejected = 0;
+  status.pages = failure ? 0 : 1;
+  status.truncated = false;
+  status.quality = {
+    requests: 1, cacheHits: 0, sourceRows: 0, extractionRejected: 0, duplicates: 0,
+    capped: 0, unavailable: 0, layoutErrors: failure ? 1 : 0, reasons: failure ? { unsupported_layout: 1 } : {},
+  };
+  return run;
+}
+
+test('adjacent windows separate empty from layout failure and reconcile losses at the correct stage', (t) => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  assert.deepEqual(db.quality().providers, []);
+  assert.throws(() => db.quality(365), RangeError);
+  db.record(example('future', now + 1));
+  db.record(example('too-old', now - 2 * day));
+  db.record(withoutOffers('prior', now - day, false));
+  db.record(example('source', now - 3));
+  db.record(withoutOffers('empty', now - 2, false));
+  db.record(withoutOffers('failed', now, true));
+  const report = db.quality(1, now);
+  assert.equal(report.providers.length, 1);
+  const { current: c, previous: p, lastSuccessMs, lastUsableMs } = report.providers[0]!;
+  assert.equal(lastUsableMs, now - 3);
+  assert.equal(lastSuccessMs, now - 2);
+  assert.equal(p.attempts, 1);
+  assert.equal(p.empty, 1);
+  assert.equal(p.usableRuns, 0);
+  assert.deepEqual(p.reasons, {});
+  assert.equal(c.attempts, 3);
+  assert.equal(c.usableRuns, 1);
+  assert.equal(c.successes, 2);
+  assert.equal(c.failures, 1);
+  assert.equal(c.empty, 1);
+  assert.equal(c.partial, 1);
+  assert.equal(c.requests, 5);
+  assert.equal(c.cacheHits, 1);
+  assert.equal(c.layoutErrors, 1);
+  assert.equal(c.reasons.unsupported_layout, 1);
+  assert.equal(c.reasons.query_mismatch, 1);
+  assert.equal(c.unreconciled, 0);
+  assert.equal(c.sourceRows, 7);
+  assert.equal(c.sourceRows, c.extractionRejected + c.duplicates + c.capped + c.rawReceived);
+  assert.equal(c.rawReceived, c.rejected + c.normalized);
+  assert.equal(c.normalized, c.observed + c.storageRejected + c.repeated);
+  assert.equal(c.observed, 1);
+  assert.equal(c.repeated, 1);
+  assert.equal(db.quality(7, now).providers[0]!.current.attempts, 5);
+  assert.equal(db.quality(1, now + day).providers[0]!.previous.attempts, 3);
+});

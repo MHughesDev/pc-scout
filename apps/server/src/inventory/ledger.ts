@@ -1,3 +1,4 @@
+import { qualityReport } from './quality-report.js';
 import { qualityWriter } from './quality.js';
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import type { Listing, ProviderRunStatus } from '@pc-scout/core';
@@ -117,6 +118,10 @@ export class Ledger {
       SELECT (SELECT count(*) FROM offers) AS offers, (SELECT count(*) FROM observations) AS observations,
              (SELECT count(*) FROM runs) AS runs, (SELECT max(finished_ms) FROM runs) AS lastRunMs
     `).get();
+  }
+
+  quality(days = 7, asOfMs = Date.now()) {
+    return qualityReport(this.db, days, asOfMs);
   }
 
   recentRuns(limit = 10) {

@@ -33,6 +33,12 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger) {
     },
   }, async (req) => ledger.history(req.params.id, req.query));
 
+  app.get<{ Querystring: { days?: number } }>('/api/collection/quality', {
+    schema: { querystring: {
+      type: 'object', properties: { days: { type: 'integer', enum: [1, 7, 30] } }, additionalProperties: false,
+    } },
+  }, async (req) => ledger.quality(req.query.days));
+
   app.get('/api/collection/runs', async () => ({ runs: ledger.recentRuns() }));
   app.get('/api/collection/summary', async () => ledger.summary());
 }
