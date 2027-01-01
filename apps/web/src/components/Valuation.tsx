@@ -6,16 +6,23 @@ import './valuation.css';
 function Evidence({ point, places }: { point: PricePoint; places: number }) {
   const c = point.charges;
   const fx = point.conversion.fx;
+  const proof = point.settlement;
   const shipping = c.shipping ? (c.shipping.min === c.shipping.max ? c.shipping.min : c.shipping.min + '–' + c.shipping.max) : '?';
   return (
     <tr>
       <td>{observedAt(point.at)}<small>{point.provider} · offer {point.offerId} · #{point.observationId}</small></td>
-      <td>{labels[point.kind]}<small>{point.original.amount} {point.original.currency} {point.saleSource}</small></td>
+      <td>{labels[point.kind]}<small>{point.original.amount} {point.original.currency} {point.saleSource ?? point.referenceSource}</small>
+        {proof && <small>{proof.kind.replaceAll('_', ' ')} · settled {observedAt(proof.settledMs)} · {proof.destination} · paid {formattedMinor(proof.paidMinor, proof.places)} {point.original.currency}</small>}
+        {point.outliers.length > 0 && <small>Outlier · {point.outliers.join(' and ')}</small>}
+      </td>
       <td>{totalLabel(point.conversion, places)}
         <small>{point.conversion.reasons.join(', ').replaceAll('-', ' ') || point.ineligible || 'Eligible'}</small>
       </td>
       <td>Shipping {shipping} · Tax {c.tax ?? '?'} · Duty {c.duty ?? '?'} · Fees {c.fees ?? '?'}
-        <small>{point.original.currency} · {point.chargeSource ?? 'Listing only'}</small>
+        {c.premium !== undefined && <> · Buyer premium {c.premium ?? '?'}</>}
+        {point.advertisedPremium && <small>Advertised premium {point.advertisedPremium.amount} {point.advertisedPremium.currency}</small>}
+        {point.advertisedPremiumPercent !== null && <small>Advertised premium {point.advertisedPremiumPercent}%</small>}
+        <small>{point.original.currency} · {point.chargeSource ?? (point.referenceSource ? 'Reference only' : proof ? 'Other destination' : 'Listing only')}</small>
         {fx && <small>FX {fx.rate} · {fx.source} · {observedAt(fx.asOf)}</small>}
       </td>
     </tr>
@@ -58,6 +65,7 @@ function Summary({ data }: { data: ValuationReport }) {
           })}</tbody>
         </table>
       </div>
+      <p>Documented sales require a local operator’s verification against a paid receipt or settlement. Awards and estimates are separate unit-price references. The selected quantity applies to all three.</p>
       <p>Each offer contributes once per window. P10–P90 shows the middle 80% of prices. Change compares the two halves of this period with at least three offers each. Confidence reflects the available evidence.</p>
       {exclusions && <p>Other exclusions · {exclusions}</p>}
     </>}
@@ -66,7 +74,7 @@ function Summary({ data }: { data: ValuationReport }) {
       <p>Native charges apply once per order. A question mark means unknown. Only complete totals on verified active offers qualify. Prices reflect saved observations and may have changed.</p>
       <div className="inv-scroll" tabIndex={0}>
         <table>
-          <thead><tr><th>Observed or sold</th><th>Original price</th><th>Delivered · {audit.currency}</th><th>Order costs and exchange rate</th></tr></thead>
+          <thead><tr><th>Evidence date</th><th>Original price</th><th>Delivered · {audit.currency}</th><th>Order costs and exchange rate</th></tr></thead>
           <tbody>{points.slice(0, limit).map(point => <Evidence key={point.id} point={point} places={audit.places} />)}</tbody>
         </table>
       </div>

@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { type FreshnessPolicy, type Money } from '@pc-scout/core';
 import { conflicts, identityOf, type Identity, type Snapshot } from '../inventory/identity.js';
 import { deliveredCost, precision, type Costs } from './cost.js';
+import { reconciles, type Settlement } from './proof.js';
 import { distribution, type Sample } from './distribution.js';
 import { destinationPattern, maxAgeMs, prices, unknownCosts, type PriceKind, type ValuationInputs } from './inputs.js';
 
@@ -14,7 +15,7 @@ export interface Comparison {
   through: number;
 }
 
-const kinds: PriceKind[] = ['ask', 'buy_now', 'bid', 'sale'];
+const kinds: PriceKind[] = ['ask', 'buy_now', 'bid', 'sale', 'procurement', 'estimate'];
 const limit = 2000;
 const market = (s: Snapshot) => [s.region, s.country].find(v => typeof v === 'string' && /^[A-Z]{2}$/.test(v));
 const validId = (n: number) => Number.isSafeInteger(n) && n > 0;
@@ -43,6 +44,11 @@ export interface Point {
   charges: Costs;
   chargeSource: string | null;
   saleSource: string | null;
+  settlement: Pick<Settlement, 'kind' | 'settledMs' | 'paidMinor' | 'destination'> & { places: number } | null;
+  referenceSource: string | null;
+  advertisedPremium: Money | null;
+  advertisedPremiumPercent: number | null;
+  outliers: ('item' | 'delivered')[];
   conversion: ReturnType<typeof deliveredCost>;
   ineligible: string | null;
 }
@@ -75,36 +81,47 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
     const unavailable = !identity ? 'No confirmed catalog match' : !region ? 'Unknown market' :
       !condition ? 'Unknown condition' : conflicts(identity, identityOf(selected)) ? 'Conflicting variant' : null;
     const scope = { productId, region, condition, variant: identity?.variant, offerId };
-    const audit = { version: 1, ...q, places, maxAgeMs, scope, freshnessMinutes: Object.fromEntries(policy) };
+    const audit = { version: 2, ...q, places, maxAgeMs, scope, freshnessMinutes: Object.fromEntries(policy) };
     const excluded: Record<string, number> = {};
     function exclude(reason: string) { excluded[reason] = (excluded[reason] ?? 0) + 1; }
 
     // Separate indexed paths let a sale fall inside the window even if its
     // supporting observation predates it. Limit before parsing any snapshots.
-    const read = (sale: boolean) => db.prepare(`
+    type Stream = 'observation' | 'sale' | 'reference';
+    const read = (stream: Stream) => db.prepare(`
       SELECT o.id AS offer, o.provider, ${latest} AS latest, s.id, s.observed_ms, s.run_id, s.snapshot,
         s.amount, s.currency, d.id AS decision, d.evidence, ${readEvidence},
-        v.sold_ms, v.amount AS paid, v.currency AS paid_currency, v.source AS receipt
+        v.sold_ms, v.amount AS paid, v.currency AS paid_currency, v.source AS receipt, w.settlement,
+        ${stream === 'reference' ? 'u.kind, u.as_of, u.quantity, u.unit_amount, u.currency AS unit_currency, u.source AS line' : 'NULL AS line'}
       FROM product_decisions d JOIN offers o ON o.id=d.offer_id
-      ${sale ? 'JOIN valuation_sales_v1 v ON v.offer_id=o.id JOIN observations s ON s.id=v.observation_id'
+      ${stream === 'sale' ? 'JOIN valuation_sales_v1 v ON v.offer_id=o.id JOIN observations s ON s.id=v.observation_id'
         : 'JOIN observations s ON s.offer_id=o.id LEFT JOIN valuation_sales_v1 v ON v.offer_id=o.id'}
+      LEFT JOIN valuation_settlements_v1 w ON w.observation_id=v.observation_id
+      ${stream === 'reference' ? 'JOIN valuation_references_v1 u ON u.observation_id=s.id' : ''}
       JOIN runs r ON r.id=s.run_id
       LEFT JOIN provider_runs p ON p.run_id=s.run_id AND p.provider=o.provider
       LEFT JOIN provider_quality q ON q.run_id=s.run_id AND q.provider=o.provider
       WHERE d.active=1 AND ${unavailable ? 'd.offer_id' : 'd.product_id'}=?
-        AND ${sale ? 'v.sold_ms' : 's.observed_ms'} BETWEEN ? AND ?
+        AND ${stream === 'sale' ? 'v.sold_ms' : stream === 'reference' ? 'u.as_of' : 's.observed_ms'} BETWEEN ? AND ?
       LIMIT ?
     `).all(q.through, unavailable ? offerId : productId, q.from, q.through, limit + 1);
 
-    const observations = read(false);
-    const sales = read(true);
-    const overflow = observations.length + sales.length > limit;
+    const observations = read('observation');
+    const sales = read('sale');
+    const references = read('reference');
+    const overflow = observations.length + sales.length + references.length > limit;
     const points: Point[] = [];
-    function append(row: (typeof observations)[number], sale: boolean) {
+    function append(row: (typeof observations)[number], stream: Stream) {
+      const sale = stream === 'sale';
+      const reference = stream === 'reference';
+      const proof: Settlement | null = row.settlement ? JSON.parse(String(row.settlement)) : null;
+      if (sale && !proof) return exclude('missing settlement proof');
+      if (sale && proof!.settledMs > q.through) return exclude('not yet settled');
+      if (sale && proof!.quantity !== q.quantity || reference && row.quantity !== q.quantity) return exclude('different order quantity');
       const s = JSON.parse(String(row.snapshot)) as Snapshot;
       const id = Number(row.id);
       const observedMs = Number(row.observed_ms);
-      const at = sale ? Number(row.sold_ms) : observedMs;
+      const at = sale ? Number(row.sold_ms) : reference ? Number(row.as_of) : observedMs;
       if (!s?.price || !s.specs || !Array.isArray(s.flags) || typeof s.title !== 'string' ||
           s.price.amount !== row.amount || s.price.currency !== row.currency) return exclude('corrupt observation');
       if (!unavailable) {
@@ -118,20 +135,38 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
             JSON.stringify(historical) !== JSON.stringify(decision.identity)) return exclude('different identity');
       }
       const lifecycle = storedLifecycle(s, row, observedMs, q.through, policy);
-      const values: Partial<Record<PriceKind, Money>> = sale ? { sale: { amount: Number(row.paid), currency: String(row.paid_currency) } } : prices(s);
+      const values: Partial<Record<PriceKind, Money>> = sale
+        ? { sale: { amount: Number(row.paid), currency: String(row.paid_currency) } }
+        : reference ? { [String(row.kind)]: { amount: Number(row.unit_amount), currency: String(row.unit_currency) } }
+        : prices(s);
       if (!Object.keys(values).length) return exclude('no priced offer or bid');
       for (const [key, original] of Object.entries(values)) {
         const kind = key as PriceKind;
         if (!original || typeof original.currency !== 'string' || typeof original.amount !== 'number') {
           exclude('corrupt price'); continue;
         }
-        const quote = inputs.quote(id, kind, q.destination, q.quantity);
-        const charges = quote ?? fallback(s, kind, original, q);
+        if (sale && (observedMs > at || s.price.currency !== original.currency ||
+            !reconciles({ ...original, soldMs: at }, proof!, q.through))) {
+          exclude('invalid settlement'); continue;
+        }
+        const quote = stream === 'observation' ? inputs.quote(id, kind, q.destination, q.quantity) : null;
+        const charges = reference ? unknownCosts(q.destination, q.quantity) : quote ?? fallback(s, kind, original, q);
+        const settledHere = sale && proof?.destination === q.destination;
+        if (settledHere) {
+          const { tax, duty, fees, premium, shipping } = proof;
+          Object.assign(charges, { tax, duty, fees, premium, shipping });
+        } else if (stream === 'observation' && charges.premium === undefined &&
+            (s.listingType === 'auction' || s.buyerPremium || s.buyerPremiumPercent !== undefined)) {
+          // A posted percentage need not be the effective charge for the
+          // selected quantity. Never assume zero, or apply it twice.
+          charges.premium = null;
+        }
         if (quote && quote.currency !== original.currency) { exclude('charge currency mismatch'); continue; }
         const fx = inputs.rate(original.currency, q.currency, at);
         const conversion = deliveredCost(original.amount, original.currency, charges, q.currency, at, fx, maxAgeMs);
-        const issue = s.shipping === 'pickup' ? 'pickup-only' :
-          kind === 'sale' ? (q.quantity > 1 ? 'single-sale-only' : null) :
+        const issue = reference ? 'reference-only' :
+          s.shipping === 'pickup' ? 'pickup-only' :
+          sale ? (settledHere ? null : 'different-settlement-destination') :
           (s.quantity ?? 1) < q.quantity ? 'insufficient-stock' :
           s.availability === 'unavailable' || s.availability === 'removed' ? 'unavailable' :
           kind === 'buy_now' && (!s.endsAt || !(Date.parse(s.endsAt) > at)) ? 'unverified-auction-deadline' : null;
@@ -140,22 +175,29 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
           if (conversion.status !== 'invalid') conversion.status = 'incomplete';
           conversion.totalMinor = conversion.minMinor = conversion.maxMinor = null;
         }
-        const ineligible = unavailable ?? (kind === 'sale' || kind === 'bid' ? 'historical only' :
+        const ineligible = unavailable ?? (sale || reference || kind === 'bid' ? 'historical only' :
           row.latest !== row.id ? 'superseded' :
-          row.sold_ms != null && Number(row.sold_ms) <= q.through ? 'verified sale recorded' :
+          row.sold_ms != null && Number(row.sold_ms) <= q.through
+            ? proof && proof.settledMs <= q.through ? 'settled sale recorded' : 'unconfirmed sale recorded' :
           lifecycle.state !== 'verified_active' ? lifecycle.state :
           issue ?? (conversion.status !== 'complete' ? conversion.status : null));
         points.push({
-          id: String(id).padStart(16, '0') + '-' + kind, observationId: id, decisionId: Number(row.decision),
+          id: String(id).padStart(16, '0') + '-' + kind + (reference ? '-' + at : ''), observationId: id, decisionId: Number(row.decision),
           offerId: Number(row.offer), provider: String(row.provider), run: String(row.run_id), at, kind,
-          original, charges, chargeSource: quote?.source ?? null, saleSource: sale ? String(row.receipt) : null,
+          original, charges, chargeSource: settledHere ? String(row.receipt) : quote?.source ?? null,
+          saleSource: sale ? String(row.receipt) : null, referenceSource: reference ? String(row.line) : null,
+          settlement: sale && proof ? { kind: proof.kind, settledMs: proof.settledMs, paidMinor: proof.paidMinor,
+            destination: proof.destination, places: precision(original.currency)! } : null,
+          advertisedPremium: reference ? null : s.buyerPremium ?? null,
+          advertisedPremiumPercent: reference ? null : s.buyerPremiumPercent ?? null, outliers: [],
           conversion, ineligible,
         });
       }
     }
     if (!overflow) {
-      for (const row of observations) append(row, false);
-      for (const row of sales) append(row, true);
+      for (const row of observations) append(row, 'observation');
+      for (const row of sales) append(row, 'sale');
+      for (const row of references) append(row, 'reference');
     }
     points.sort((a, b) => b.at - a.at || b.observationId - a.observationId);
     const blocked = overflow ? 'Over 2,000 events. Choose a shorter window.' : unavailable;
@@ -181,8 +223,13 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
       };
       return { kind, observations: rows.length, missing, item: summarize(item), delivered: summarize(delivered) };
     });
-    const flagged = new Set(groups.flatMap(g => [...g.item.outlierIds, ...g.delivered.outlierIds]));
-    for (const p of points) if (!p.ineligible && flagged.has(p.id)) p.ineligible = 'statistical outlier';
+    for (const basis of ['item', 'delivered'] as const) {
+      const flagged = new Set(groups.flatMap(g => g[basis].outlierIds));
+      for (const p of points) if (flagged.has(p.id)) {
+        p.outliers.push(basis);
+        p.ineligible ??= 'statistical outlier';
+      }
+    }
     const cheapest = points.filter(p => !p.ineligible).sort((a, b) =>
       a.conversion.totalMinor! - b.conversion.totalMinor! || a.offerId - b.offerId)[0] ?? null;
     return { audit, blocked, excluded, groups, cheapest, points };

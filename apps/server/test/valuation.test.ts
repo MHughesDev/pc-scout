@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { Ledger } from '../src/inventory/ledger.js';
 import { openDatabase } from '../src/inventory/database.js';
 import { deliveredCost } from '../src/valuation/cost.js';
-import { at, quote, run, sources } from './valuation-fixture.js';
+import { at, proof, receipt, quote, run, sources } from './valuation-fixture.js';
 
 const query = { currency: 'USD', from: at - 1000, through: at + 1000, destination: 'US-MO', quantity: 1 };
 
@@ -60,19 +60,19 @@ test('bids, buy-now, sales and asks remain separate even after deadlines and an 
     currentBid: 30, bids: 2, buyItNow: 80, endsAt: new Date(at + 500).toISOString() } }));
   db.record(run('opening', { listingType: 'auction', auction: { currentBid: 1, bids: 0 } }));
   db.record(run('fixed', { price: 89 }));
-  db.valuations.record({ quotes: [quote(1, { kind: 'bid' }), quote(1, { kind: 'buy_now' }), quote(3)] });
+  db.valuations.record({ quotes: [quote(1, { kind: 'bid' }), quote(1, { kind: 'buy_now', premium: 0 }), quote(3)] });
   assert.equal(db.compare(1, { ...query, through: at + 100 })!.cheapest?.kind, 'buy_now');
   const afterDeadline = db.compare(1, query)!;
   assert.equal(afterDeadline.cheapest?.kind, 'ask');
-  assert.deepEqual(afterDeadline.groups.map(g => g.item.median), [8900, 8000, 3000, null]);
+  assert.deepEqual(afterDeadline.groups.map(g => g.item.median), [8900, 8000, 3000, null, null, null]);
   assert.equal(afterDeadline.excluded['no priced offer or bid'], 1);
   db.valuations.record({ sales: [{ observationId: 3, verified: true, soldMs: at + 300,
-    amount: 85, currency: 'USD', source: 'merchant.receipt-1' }] });
+    amount: 85, currency: 'USD', source: 'merchant.receipt-1', proof }] }, at + 500, receipt);
   const after = db.compare(1, query)!;
   assert.equal(after.cheapest, null);
-  assert.deepEqual(after.groups.map(g => g.item.median), [8900, 8000, 3000, 8500]);
+  assert.deepEqual(after.groups.map(g => g.item.median), [8900, 8000, 3000, 8500, null, null]);
   const late = db.compare(1, { ...query, from: at + 250 })!;
-  assert.deepEqual(late.groups.map(g => g.item.median), [null, null, null, 8500]);
+  assert.deepEqual(late.groups.map(g => g.item.median), [null, null, null, 8500, null, null]);
   assert.equal(late.points[0]?.saleSource, 'merchant.receipt-1');
 });
 

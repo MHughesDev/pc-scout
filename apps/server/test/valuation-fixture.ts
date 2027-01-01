@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { normalizeListing, type RawListing } from '@pc-scout/core';
 import type { CollectionRun } from '../src/inventory/ledger.js';
 import type { Quote } from '../src/valuation/inputs.js';
@@ -25,3 +26,9 @@ export function quote(observationId: number, patch: Partial<Quote> = {}): Quote 
   return { observationId, source: 'quote.' + observationId, kind: 'ask', currency: 'USD', quantity: 1, destination: 'US-MO',
     shipping: { min: 5, max: 5 }, tax: 2, fees: 0, duty: 0, ...patch };
 }
+
+export const receipt = () => Buffer.from('Synthetic test receipt. No transaction occurred.');
+export const proof = {
+  kind: 'paid_receipt' as const, sha256: createHash('sha256').update(receipt()).digest('hex'), settledMs: at + 400,
+  paidMinor: 9200, quantity: 1, destination: 'US-MO', shipping: { min: 5, max: 5 }, tax: 2, duty: 0, premium: 0, fees: 0,
+};

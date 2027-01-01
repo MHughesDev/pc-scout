@@ -1,6 +1,7 @@
 import type { Money } from '@pc-scout/core';
 
-export const labels = { ask: 'Asking prices', buy_now: 'Buy now', bid: 'Current bids', sale: 'Verified sales' };
+export const labels = { ask: 'Asking prices', buy_now: 'Buy now', bid: 'Current bids', sale: 'Documented sales',
+  procurement: 'Procurement awards', estimate: 'Estimates' };
 interface Stats {
   count: number;
   median: number | null;
@@ -28,11 +29,16 @@ export interface PricePoint {
   original: Money;
   at: number;
   kind: keyof typeof labels;
-  charges: { shipping: { min: number; max: number } | null; fees: number | null; duty: number | null; tax: number | null };
+  charges: { shipping: { min: number; max: number } | null; premium?: number | null; fees: number | null; duty: number | null; tax: number | null };
   conversion: Conversion;
   ineligible: string | null;
   chargeSource: string | null;
   saleSource: string | null;
+  referenceSource: string | null;
+  settlement: { kind: string; settledMs: number; paidMinor: number; destination: string; places: number } | null;
+  advertisedPremium: Money | null;
+  advertisedPremiumPercent: number | null;
+  outliers: string[];
 }
 export interface ValuationReport {
   audit: {

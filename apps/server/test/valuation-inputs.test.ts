@@ -8,7 +8,7 @@ import { Ledger } from '../src/inventory/ledger.js';
 import { openDatabase } from '../src/inventory/database.js';
 import { forgetOffer } from '../src/inventory/maintenance.js';
 import { ValuationInputs } from '../src/valuation/inputs.js';
-import { at, quote, run, sources } from './valuation-fixture.js';
+import { at, proof, receipt, quote, run, sources } from './valuation-fixture.js';
 
 test('the dated feed preserves original quotes and reciprocals without relabeling fallback data', () => {
   const feed = { result: 'success', provider: 'https://www.exchangerate-api.com', base_code: 'USD', time_last_update_unix: at / 1000, rates: { USD: 1, CAD: 1.25, EUR: -1, XXX: 1 } };
@@ -27,15 +27,15 @@ test('durable valuation evidence is immutable, scoped, atomic and erased with it
   const file = join(dir, 'inventory.sqlite');
   const ledger = new Ledger(file, sources);
   const fx = { from: 'CAD', to: 'USD', asOf: at, source: 'official', rate: '0.80' };
-  const sale = { observationId: 1, amount: 96, currency: 'USD', verified: true as const, soldMs: at + 1, source: 'receipt.271' };
+  const sale = { observationId: 1, amount: 96, currency: 'USD', verified: true as const, soldMs: at + 1, source: 'receipt.271', proof: { ...proof, paidMinor: 10300 } };
   const evidence = { rates: [fx], quotes: [quote(1)], sales: [sale] };
   try {
     ledger.record(run('one'));
     const store = ledger.valuations;
-    assert.deepEqual(store.record(evidence), { rates: 1, quotes: 1, sales: 1 });
-    assert.deepEqual(store.record(evidence), { rates: 0, quotes: 0, sales: 0 });
-    assert.throws(() => store.record({ sales: [{ ...sale, verified: false as true }] }));
-    assert.throws(() => store.record({ sales: [{ ...sale, amount: 39 }] }));
+    assert.deepEqual(store.record(evidence, at + 500, receipt), { rates: 1, quotes: 1, sales: 1 });
+    assert.deepEqual(store.record(evidence, at + 500, receipt), { rates: 0, quotes: 0, sales: 0 });
+    assert.throws(() => store.record({ sales: [{ ...sale, verified: false as true }] }, at + 500, receipt));
+    assert.throws(() => store.record({ sales: [{ ...sale, amount: 39 }] }, at + 500, receipt));
     assert.throws(() => store.record({ quotes: [quote(1, { currency: 'CAD' })] }));
     assert.throws(() => store.record({ quotes: [quote(1, { kind: 'bid' })] }));
     assert.throws(() => store.record({ quotes: [quote(2)] }));
@@ -54,6 +54,7 @@ test('durable valuation evidence is immutable, scoped, atomic and erased with it
     forgetOffer(db, 1, 1, () => {});
     assert.equal(store.quote(1, 'ask', 'US-MO', 1), null);
     assert.equal(db.prepare('SELECT * FROM valuation_sales_v1').get(), undefined);
+    assert.equal(db.prepare('SELECT * FROM valuation_settlements_v1').get(), undefined);
     assert.deepEqual(store.rate('CAD', 'USD', at), fx);
   } finally { db.close(); }
 });

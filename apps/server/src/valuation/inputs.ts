@@ -1,17 +1,21 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { Money } from '@pc-scout/core';
 import { transaction } from '../inventory/database.js';
-import type { Snapshot } from '../inventory/identity.js';
+import { identityOf, type Snapshot } from '../inventory/identity.js';
 import { deliveredCost, validFx, type Costs, type FxSnapshot } from './cost.js';
+import { checkedSettlement, destinationPattern, type ProofReader, type Sale } from './proof.js';
+export { destinationPattern, type Sale };
 
-export type PriceKind = 'ask' | 'bid' | 'buy_now' | 'sale';
-export interface Sale {
+export type PriceKind = 'ask' | 'bid' | 'buy_now' | 'sale' | 'procurement' | 'estimate';
+export interface Reference {
+  kind: 'procurement' | 'estimate';
   observationId: number;
-  soldMs: number;
-  amount: number;
+  asOf: number;
+  quantity: number;
+  unitAmount: number;
   currency: string;
-  verified: true;
   source: string;
+  basis: 'awarded_unit' | 'estimated_unit';
 }
 export interface Quote extends Costs {
   observationId: number;
@@ -19,10 +23,9 @@ export interface Quote extends Costs {
   currency: string;
   source: string;
 }
-export interface Evidence { rates?: FxSnapshot[]; sales?: Sale[]; quotes?: Quote[] }
+export interface Evidence { rates?: FxSnapshot[]; sales?: Sale[]; references?: Reference[]; quotes?: Quote[] }
 
 export const maxAgeMs = 72 * 3600_000;
-export const destinationPattern = /^[A-Z]{2}(?:-[A-Z0-9]{1,12})?$/;
 export function unknownCosts(destination: string, quantity: number): Costs {
   return { destination, quantity, shipping: null, tax: null, duty: null, fees: null };
 }
@@ -54,6 +57,17 @@ const schema = `
     sold_ms INTEGER NOT NULL, amount REAL NOT NULL, currency TEXT NOT NULL, source TEXT NOT NULL UNIQUE
   ) STRICT;
   CREATE INDEX IF NOT EXISTS valuation_sales_time ON valuation_sales_v1(sold_ms);
+  CREATE TABLE IF NOT EXISTS valuation_settlements_v1 (
+    observation_id INTEGER PRIMARY KEY REFERENCES valuation_sales_v1(observation_id) ON DELETE CASCADE,
+    digest TEXT NOT NULL UNIQUE, settlement TEXT NOT NULL CHECK(json_valid(settlement))
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS valuation_references_v1 (
+    observation_id INTEGER NOT NULL REFERENCES observations(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK(kind IN ('procurement','estimate')), as_of INTEGER NOT NULL,
+    quantity INTEGER NOT NULL, unit_amount REAL NOT NULL, currency TEXT NOT NULL, source TEXT NOT NULL UNIQUE,
+    PRIMARY KEY(observation_id,kind,as_of,quantity)
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS valuation_reference_time ON valuation_references_v1(as_of);
   CREATE TABLE IF NOT EXISTS valuation_quotes_v1 (
     observation_id INTEGER NOT NULL REFERENCES observations(id) ON DELETE CASCADE,
     kind TEXT NOT NULL, destination TEXT NOT NULL, quantity INTEGER NOT NULL,
@@ -141,14 +155,21 @@ export class ValuationInputs {
     return this.persist({ rates }, now, true);
   }
 
-  record(input: Evidence, now = Date.now()) {
-    return this.persist(input, now, false);
+  record(input: Evidence, now = Date.now(), read?: ProofReader) {
+    return this.persist(input, now, false, read);
   }
 
   /** Replays are no-ops. Conflicting evidence rolls back the whole import. */
-  private persist(input: Evidence, now: number, publication: boolean) {
-    requireValid(input && Object.keys(input).length && Object.keys(input).every(k => ['rates', 'sales', 'quotes'].includes(k)));
+  private persist(input: Evidence, now: number, publication: boolean, read?: ProofReader) {
+    requireValid(Number.isSafeInteger(now) && now >= 0 && now <= 8640000000000000);
+    requireValid(input && Object.keys(input).length && Object.keys(input).every(k => ['rates', 'sales', 'quotes', 'references'].includes(k)));
     for (const list of Object.values(input)) requireValid(Array.isArray(list) && list.length <= 2000);
+    // Do not hold the writer lock while reading and hashing private receipts.
+    const settlements = new Map<Sale, string>();
+    for (const sale of input.sales ?? []) {
+      requireValid(sale && typeof sale === 'object');
+      settlements.set(sale, checkedSettlement(sale, now, read));
+    }
     return transaction(this.db, () => {
       const insertRate = this.db.prepare(`
         INSERT INTO valuation_fx_v1 VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING
@@ -179,31 +200,52 @@ export class ValuationInputs {
             .run(asOf, currencies);
         }
       }
+      let references = 0;
+      for (const line of input.references ?? []) {
+        requireValid(line && reference(line.source) && Number.isSafeInteger(line.asOf) && line.asOf <= now
+          && Number.isSafeInteger(line.quantity) && line.quantity > 0 && line.quantity <= 1000
+          && (line.kind === 'procurement' && line.basis === 'awarded_unit'
+            || line.kind === 'estimate' && line.basis === 'estimated_unit'));
+        const { data } = observation(this.db, line.observationId);
+        requireValid(!identityOf(data).problem && deliveredCost(line.unitAmount, line.currency,
+          unknownCosts('US', line.quantity), line.currency, line.asOf, null, maxAgeMs).itemMinor !== null);
+        requireValid(!this.db.prepare('SELECT 1 FROM valuation_sales_v1 WHERE source=?').get(line.source));
+        const args = [line.observationId, line.kind, line.asOf, line.quantity, line.unitAmount, line.currency, line.source] as const;
+        if (this.db.prepare('INSERT INTO valuation_references_v1 VALUES(?,?,?,?,?,?,?) ON CONFLICT DO NOTHING').run(...args).changes) {
+          references++;
+        } else requireValid(this.db.prepare(`
+          SELECT 1 FROM valuation_references_v1 WHERE observation_id=? AND kind=? AND as_of=? AND quantity=?
+            AND unit_amount=? AND currency=? AND source=?
+        `).get(...args));
+      }
       for (const sale of input.sales ?? []) {
-        requireValid(sale && typeof sale === 'object');
-        const { offer, at } = observation(this.db, sale.observationId);
+        const { offer, at, data } = observation(this.db, sale.observationId);
+        requireValid(!identityOf(data).problem && data.listingType !== 'wanted' && sale.currency === data.price.currency);
         requireValid(sale.verified === true && reference(sale.source) && Number.isSafeInteger(sale.soldMs)
           && sale.soldMs >= at && sale.soldMs <= now && deliveredCost(sale.amount, sale.currency, unknownCosts('US', 1),
             sale.currency, sale.soldMs, null, maxAgeMs).itemMinor !== null);
+        requireValid(!this.db.prepare('SELECT 1 FROM valuation_references_v1 WHERE source=?').get(sale.source));
         const args = [sale.observationId, offer, sale.soldMs, sale.amount, sale.currency, sale.source] as const;
-        if (this.db.prepare('INSERT INTO valuation_sales_v1 VALUES(?,?,?,?,?,?) ON CONFLICT DO NOTHING').run(...args).changes) {
-          added.sales++;
-        } else requireValid(this.db.prepare(`
+        if (!this.db.prepare('INSERT INTO valuation_sales_v1 VALUES(?,?,?,?,?,?) ON CONFLICT DO NOTHING').run(...args).changes) requireValid(this.db.prepare(`
           SELECT 1 FROM valuation_sales_v1 WHERE observation_id=? AND offer_id=? AND sold_ms=? AND amount=? AND currency=? AND source=?
         `).get(...args));
+        const proof = [sale.observationId, sale.proof.sha256, settlements.get(sale)!] as const;
+        if (this.db.prepare('INSERT INTO valuation_settlements_v1 VALUES(?,?,?) ON CONFLICT DO NOTHING').run(...proof).changes) {
+          added.sales++;
+        } else {
+          requireValid(this.db.prepare('SELECT 1 FROM valuation_settlements_v1 WHERE observation_id=? AND digest=? AND settlement=?').get(...proof));
+        }
       }
       for (const q of input.quotes ?? []) {
-        requireValid(q && ['ask', 'bid', 'buy_now', 'sale'].includes(q.kind));
+        requireValid(q && ['ask', 'bid', 'buy_now'].includes(q.kind));
         const { at, data } = observation(this.db, q.observationId);
-        const money = q.kind === 'sale'
-          ? this.db.prepare('SELECT amount, currency FROM valuation_sales_v1 WHERE observation_id=?').get(q.observationId)
-          : prices(data)[q.kind];
+        const money = prices(data)[q.kind];
         requireValid(money && typeof money.amount === 'number' && money.currency === q.currency && reference(q.source) && typeof q.destination === 'string'
-          && destinationPattern.test(q.destination) && q.quantity <= 1000 && (q.kind !== 'sale' || q.quantity === 1)
+          && destinationPattern.test(q.destination) && q.quantity <= 1000
           && deliveredCost(money.amount, q.currency, q, q.currency, at, null, maxAgeMs).status !== 'invalid');
         const key = [q.observationId, q.kind, q.destination, q.quantity] as const;
         const charges = JSON.stringify({ shipping: q.shipping && { min: q.shipping.min, max: q.shipping.max },
-          tax: q.tax, duty: q.duty, fees: q.fees });
+          tax: q.tax, duty: q.duty, fees: q.fees, premium: q.premium });
         const args = [...key, charges, q.source, q.currency] as const;
         if (this.db.prepare('INSERT INTO valuation_quotes_v1 VALUES(?,?,?,?,?,?,?) ON CONFLICT DO NOTHING').run(...args).changes) {
           added.quotes++;
@@ -212,7 +254,7 @@ export class ValuationInputs {
             AND charges=? AND source=? AND currency=?
         `).get(...args));
       }
-      return added;
+      return input.references ? { ...added, references } : added;
     });
   }
 }
