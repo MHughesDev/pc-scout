@@ -11,7 +11,7 @@ async function json(url, request, signal, max, digest) {
     signal, redirect: 'error', credentials: 'omit',
     headers: { Accept: 'application/json', 'User-Agent': 'PC-Scout-open-history' },
   });
-  if (!response.ok || !response.body) {
+  if (response.status !== 200 || response.redirected || (response.url && response.url !== url) || !response.body) {
     await response.body?.cancel();
     throw new Error('Price publication unavailable (' + response.status + ')');
   }

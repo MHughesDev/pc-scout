@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { packWeek, weekOf } from './release.mjs';
+import { withWeeklyPolicy } from './weekly-request.mjs';
 import { publication, sites } from './publication.mjs';
 
 const updateLimit = 26;
@@ -50,21 +51,35 @@ function checkRecency(candidate, current) {
 }
 
 /** Explicit CLI only. No user queries, credentials, redirects or arbitrary hosts. */
-export async function refreshWeek({ week, revision, folder = directory(), request = fetch } = {}) {
+export async function refreshWeek({ week, revision, folder = directory(), request = fetch, now = Date.now } = {}) {
   if (week !== undefined && (typeof week !== 'string' || !isWeek.test(week) || week < '2026-W41')) throw new Error('Expected YYYY-Www');
-  const repo = await publication(revision, request, AbortSignal.timeout(60_000));
-  return install(repo, await repo.manifest(week), folder);
+  return withWeeklyPolicy(folder, request, now, async read => {
+    const deadline = AbortSignal.timeout(60_000);
+    const repo = await publication(revision, read, deadline);
+    return install(repo, await repo.manifest(week), folder, deadline);
+  });
 }
 
 // Reconstruct the work list from the validated local files. Each completed week
 // is its own checkpoint if a later download fails or the process is stopped.
-export async function catchUp({ revision, folder = directory(), request = fetch, signal, onInstalled } = {}) {
+export async function catchUp({ revision, folder = directory(), request = fetch, signal, onInstalled, now = Date.now } = {}) {
+  signal?.throwIfAborted();
+  return withWeeklyPolicy(folder, request, now, read => checkWeeks(revision, folder, read, signal, onInstalled));
+}
+
+async function checkWeeks(revision, folder, request, signal, onInstalled) {
   const timeout = AbortSignal.timeout(120_000);
   const deadline = signal ? AbortSignal.any([timeout, signal]) : timeout;
   deadline.throwIfAborted();
   const repo = await publication(revision, request, deadline);
   const latest = await repo.manifest();
-  const existing = new Map(loadWeeks(folder).weeks.map(w => [w.week, w]));
+  const { weeks } = loadWeeks(folder);
+  const newest = weeks.at(-1);
+  if (!revision && (latest.week < newest.week || (latest.week === newest.week &&
+      newest.feeds.some(feed => Date.parse(feed.generated) > Date.parse(latest.generated))))) {
+    throw new Error('Older latest price publication');
+  }
+  const existing = new Map(weeks.map(w => [w.week, w]));
   const due = [];
   for (let offset = 0; offset < updateLimit; offset++) {
     const week = weekOf(Date.parse(latest.from) - offset * 7 * 86_400_000);
@@ -75,17 +90,20 @@ export async function catchUp({ revision, folder = directory(), request = fetch,
     }
   }
   const installed = [];
+  let completed = 0;
   for (const week of due.slice(0, 3)) {
     try {
       const manifest = week === latest.week ? latest : await repo.manifest(week);
-      installed.push(await install(repo, manifest, folder, deadline));
-      onInstalled?.(installed.length, due.length - installed.length);
+      const result = await install(repo, manifest, folder, deadline);
+      if (result.changed) installed.push(result);
+      completed++;
+      onInstalled?.(installed.length, due.length - completed);
     } catch (cause) {
       throw new Error('Could not install ' + week + '. Completed weeks kept: ' +
         (installed.map(w => w.week).join(', ') || 'none'), { cause });
     }
   }
-  return { revision: repo.revision, latest: latest.week, installed, remaining: due.slice(installed.length) };
+  return { revision: repo.revision, latest: latest.week, installed, remaining: due.slice(completed) };
 }
 
 async function install(repo, manifest, folder, signal) {
@@ -104,11 +122,13 @@ async function install(repo, manifest, folder, signal) {
   // Use an OS-backed SQLite writer lock so interruption never strands a lockfile.
   // The lock belongs to the price folder, never the user's offer ledger.
   const { DatabaseSync } = await import('node:sqlite');
+  let changed = false;
   const lock = new DatabaseSync(join(folder, '.market-writer.sqlite'));
   try {
     lock.exec('PRAGMA busy_timeout = 5000; BEGIN IMMEDIATE');
     const packaged = join(bundle, file);
-    if (existsSync(packaged)) checkRecency(result, packagedWeek(file));
+    const bundled = existsSync(packaged) ? packagedWeek(file) : undefined;
+    checkRecency(result, bundled);
     // A manual refresh can target a release outside the in-memory window.
     // Always read its actual file again *after* obtaining the write lock.
     let previous;
@@ -119,7 +139,9 @@ async function install(repo, manifest, folder, signal) {
       if (error.code && error.code !== 'ENOENT') throw error;
     }
     checkRecency(result, previous);
-    if (!isDeepStrictEqual(previous, result)) {
+    const baseline = previous ?? (existsSync(target) ? undefined : bundled);
+    changed = !baseline || !isDeepStrictEqual(baseline, { ...result, revision: baseline.revision });
+    if (changed) {
       writeFileSync(stage, data, { flag: 'wx', mode: 0o600, flush: true });
       renameSync(stage, target);
     }
@@ -127,7 +149,7 @@ async function install(repo, manifest, folder, signal) {
     lock.close();
     if (existsSync(stage)) unlinkSync(stage);
   }
-  return { week: result.week, revision: ref, products: result.rows.length, through: result.to,
+  return { week: result.week, revision: ref, changed, products: result.rows.length, through: result.to,
     observations: result.rows.reduce((n, row) => n + row[9].filter(d => d[0] !== null).length, 0) };
 }
 

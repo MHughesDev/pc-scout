@@ -19,11 +19,11 @@ export function archiveVersion(folder?: string | null): string;
 export function loadWeeks(folder?: string | null): {
   ignored: number; weeks: Week[]; retention: { loaded: number; omitted: number; limit: number };
 };
-interface RefreshOptions { revision?: string; folder?: string; request?: typeof fetch }
-interface InstalledWeek { week: string; products: number; through: string; revision: string; observations: number }
-export function refreshWeek(options?: RefreshOptions & { week?: string }): Promise<InstalledWeek>;
+interface RefreshOptions { revision?: string; folder?: string; request?: typeof fetch; now?: () => number }
+interface InstalledWeek { changed: boolean; week: string; products: number; through: string; revision: string; observations: number }
+export function refreshWeek(options?: RefreshOptions & { week?: string }): Promise<InstalledWeek & { cached: boolean }>;
 export function catchUp(options?: RefreshOptions & {
   signal?: AbortSignal; onInstalled?: (installed: number, remaining: number) => void;
 }): Promise<{
-  revision: string; latest: string; installed: InstalledWeek[]; remaining: string[];
+  cached: boolean; revision: string; latest: string; installed: InstalledWeek[]; remaining: string[];
 }>;

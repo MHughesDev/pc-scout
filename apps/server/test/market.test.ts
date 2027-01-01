@@ -324,3 +324,56 @@ test('shutdown interrupts downloads and a stale process cannot advance a reclaim
     assert.throws(() => reopened.progress(now, 2, 4), /Superseded/);
   } finally { reopened.close(); }
 });
+
+test('weekly commands share publisher blocks, including a successful final quota request', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'pc-weekly-quota-'));
+  t.after(() => rmSync(folder, { force: true, recursive: true }));
+  let now = Date.parse('2027-01-10T00:00Z'), calls = 0;
+  const reset = now + 7200_000;
+  const request: typeof fetch = async (_url, init) => {
+    assert.equal(init?.cache, 'no-store');
+    calls++;
+    return Response.json({ object: { sha: revision } }, { headers: {
+      'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': String(reset / 1000),
+    } });
+  };
+  const opts = { folder, request, now: () => now };
+  await assert.rejects(catchUp(opts), /publication paused/);
+  now = reset - 1;
+  await assert.rejects(refreshWeek({ ...opts, revision }), /publication paused/);
+  assert.equal(calls, 1);
+  now++;
+  await assert.rejects(refreshWeek({ ...opts, revision, request: async () => {
+    calls++;
+    return new Response(null, { status: 429, headers: {
+      'Retry-After': new Date(now + 3600_000).toUTCString(),
+      'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': String((now + 600_000) / 1000),
+    } });
+  } }), /429/);
+  now += 3599_999;
+  await assert.rejects(catchUp(opts), /publication paused/);
+  assert.equal(calls, 2);
+  now++;
+  assert.equal((await refreshWeek({ ...opts, revision, request: mockRequest() })).changed, true);
+});
+
+test('weekly installs honor cache signals, reject partial responses and count concurrent copies once', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'pc-weekly-repeat-'));
+  t.after(() => rmSync(folder, { force: true, recursive: true }));
+  await assert.rejects(refreshWeek({ folder, revision, request: async () =>
+    new Response('{}', { status: 206 }) }), /206/);
+  const data = mockRequest();
+  const request: typeof fetch = async (url, init) => {
+    const response = await data(url, init);
+    if (String(url).endsWith('rams.live.json')) response.headers.set('Age', '0');
+    return response;
+  };
+  const results = await Promise.all([refreshWeek({ folder, request, revision }),
+    refreshWeek({ folder, request, revision })]);
+  assert.deepEqual(results.map(r => r.changed).sort(), [false, true]);
+  assert.ok(results.every(r => r.cached));
+  const stored = join(folder, '2026-W52.json');
+  const before = statSync(stored, { bigint: true }).ino;
+  assert.equal((await refreshWeek({ folder, revision, request: data })).changed, false);
+  assert.equal(statSync(stored, { bigint: true }).ino, before);
+});
