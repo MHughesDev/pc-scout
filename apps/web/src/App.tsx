@@ -1,3 +1,4 @@
+import { Market } from './components/Market.js';
 import { Benchmarks } from './components/Benchmarks.js';
 import { useState } from 'react';
 import { Inventory } from './components/Inventory.js';
@@ -7,10 +8,10 @@ import { StatusRail } from './components/StatusRail.js';
 import { ResultsView } from './components/ResultsView.js';
 import { useSearch } from './hooks/useSearch.js';
 
-const tabs = [['search', 'Search'], ['inventory', 'Inventory'], ['benchmarks', 'Benchmarks']] as const;
+const tabs = [['market', 'Market'], ['search', 'Search'], ['inventory', 'Inventory'], ['benchmarks', 'Benchmarks']] as const;
 
 export default function App() {
-  const [view, setView] = useState<(typeof tabs)[number][0]>('search');
+  const [view, setView] = useState<(typeof tabs)[number][0]>('market');
   const { state, run } = useSearch();
 
   return (
@@ -24,6 +25,7 @@ export default function App() {
           ))}
         </nav>
       </header>
+      {view === 'market' && <Market />}
       {view === 'inventory' && <Inventory />}
       {view === 'benchmarks' && <Benchmarks />}
       <div className="app-body" style={view !== 'search' ? { display: 'none' } : undefined}>

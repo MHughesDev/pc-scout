@@ -212,6 +212,35 @@ Depends on PC-12, PC-14 and PC-15.
 
 Accept when every displayed performance comparison links back to a compatible test and dated price observation.
 
+## Wave 5 · Useful data on a fresh install
+
+### PC-20 · Public component price history
+Depends on PC-07 and PC-08.
+
+1. Package attributed, licensed US component history. Preserve gaps, source dates, part identifiers and retail channels. Reject conflicting duplicates.
+2. Provide a searchable read-only API and an explicit keyless refresh with bounded requests, validation and rollback on failure.
+3. Build a market view with date-aware filtering and history. Test real release counts, provenance, gaps and common hardware queries.
+
+Accept when a fresh install can find observed prices and trace each to a dated release without credentials, demo generation or writing live observations.
+
+### PC-21 · Public surplus bid archive
+Depends on PC-17.
+
+1. Select dated computer lots with bid evidence from a permitted public archive. Validate the source and license.
+2. Provide a reproducible offline snapshot and a bounded, opt-in refresh.
+3. Show bid history with lot quantities and source links. Test rejection of starting asks without bids and prevent promotion to live or confirmed-sale data.
+
+Accept when a user can inspect real closed equipment lots with provenance, with no implied sale or per-unit cost.
+
+### PC-22 · Source activation and diagnostics
+Depends on PC-08, PC-16 and PC-17.
+
+1. Reconcile provider configuration, credential gaps and eligible live adapters with what the app displays.
+2. Surface connection readiness and a safe path to useful data when no live sources are configured.
+3. Test missing authorization, scoped access and activation failure. Keep publication, history access and live verification distinct.
+
+Accept when someone with no credentials can see exactly what is usable, what needs configuration and what has returned live offers.
+
 ## Release checks
 
 For a realistic first release, run a saved DDR5 2×16 GB desktop memory search, a whole PC search with a discrete GPU and mixed drives, and a damaged-machine auction search. Verify source links, regional prices, module counts, shipping, deadline, duplicate grouping, retained history and stale behavior. Reconcile the final UI with the engine and the observation ledger. Publish actual coverage, latency, missing-field rates and exclusions alongside the release. Keep unverified endpoints out of claims about working live coverage.

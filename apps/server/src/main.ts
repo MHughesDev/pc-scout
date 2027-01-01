@@ -8,6 +8,7 @@ import { DEFAULT_QUERY, facetsForQuery, PART_CATEGORY_OPTIONS } from '@pc-scout/
 import { defaultRegistry, providerReadiness, scoutMode } from '@pc-scout/providers';
 import { localServer, loopbackHost } from './access.js';
 import { registerSearch } from './search-routes.js';
+import { registerMarket } from './market/index.js';
 import { refreshRates } from './fx.js';
 
 // Serve the SPA through the same-origin Vite proxy. Inventory is local to this installation.
@@ -57,6 +58,7 @@ app.get('/api/facets', async (req) => {
   return { fields: facetsForQuery(mode === 'part' ? 'part' : 'pc', category), categories: PART_CATEGORY_OPTIONS, defaultQuery: DEFAULT_QUERY };
 });
 
+registerMarket(app);
 registerSearch(app, ledger, mode, () => { writeFailures++; });
 
 const port = Number(process.env.PORT ?? 8787);

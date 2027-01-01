@@ -1,0 +1,60 @@
+.market { width: min(1220px, 100%); margin: 0 auto; padding: 38px 26px 60px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.market h1 { margin: 6px 0; letter-spacing: -.04em; font-size: clamp(26px, 4vw, 36px); }
+.market p { color: var(--text-dim); margin: 4px 0; line-height: 1.6; }
+.market a { color: inherit; text-underline-offset: 3px; }
+.market-heading, .market-totals, .market-caption, .market-pager, .market-detail p { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+.market-heading small { letter-spacing: .12em; font-weight: 650; color: var(--accent); }
+.market-totals { gap: 28px; color: var(--text-dim); font-size: 12px; }
+.market-totals b { display: block; font-size: 24px; color: var(--text); margin-bottom: 3px; }
+.market-controls { display: grid; grid-template-columns: 1.8fr 1.1fr 1.2fr 1.1fr .7fr 1.1fr auto; align-items: end; gap: 12px; margin: 24px 0 20px; }
+.market-controls label { display: grid; gap: 7px; min-width: 0; color: var(--text-dim); font-size: 12px; }
+.market input, .market select, .market button { border-radius: 7px; font: inherit; color: var(--text); }
+.market-controls input, .market-controls select, .market button:not(.market-product) { min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--border); font-size: 13px; background: var(--panel); }
+.market button, .market select { cursor: pointer; }
+.market button:disabled { opacity: .45; cursor: default; }
+.market button:focus-visible, .market input:focus, .market select:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.market button:not(.market-product):hover { border-color: var(--accent); }
+.market-caption { padding: 6px 0 14px; color: var(--text-dim); font-size: 13px; }
+.market-caption span:first-child { color: var(--text); font-weight: 600; }
+.market-grid { display: grid; grid-template-columns: minmax(0, 1fr) 180px 110px 110px 20px; align-items: center; gap: 12px; padding: 14px; }
+.market-labels { background: var(--panel-2); color: var(--text-dim); font-weight: 550; font-size: 12px; border-radius: 8px; }
+.market article { border-bottom: 1px solid var(--border); }
+.market-product { background: transparent; border: 0; width: 100%; text-align: left; }
+.market-product:hover, .market-product[aria-expanded=true] { background: var(--panel); }
+.market-product strong { font-weight: 580; }
+.market-product small, .market-detail small { display: block; font-size: 12px; color: var(--text-dim); margin-top: 5px; }
+.market-low b { font-size: 16px; }
+.market-name, .market-low, .market-days { overflow-wrap: anywhere; }
+.market-line { width: 100%; max-width: 105px; color: var(--accent); }
+.market-down { color: var(--good); }
+.market-up { color: var(--bad); }
+.market-detail { max-height: 480px; overflow-y: auto; background: var(--panel); border-left: 2px solid var(--accent); padding: 12px 20px; }
+.market-detail p { justify-content: flex-start; margin: 0 0 16px; font-size: 13px; }
+.market-week { margin-bottom: 14px; font-size: 12px; }
+.market-days { margin-top: 7px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.market-days > div { background: var(--panel-2); border-radius: 6px; padding: 11px; }
+.market-days b { display: block; margin-top: 6px; font-size: 14px; }
+.market-days time { color: var(--text-dim); }
+.market-pager { justify-content: center; margin: 24px 0; }
+.market-credit { max-width: 900px; font-size: 12px; }
+.market-empty { padding: 32px 0; }
+.market-empty button { margin-top: 14px; }
+@media (prefers-color-scheme: light) {
+  .market-down { color: #057455; } .market-up { color: #b62929; }
+  .market-heading small { color: #264fba; }
+}
+@media (max-width: 1000px) {
+  .market-controls { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .market-grid { grid-template-columns: minmax(0,1fr) 145px 95px 78px 16px; }
+}
+@media (max-width: 720px) {
+  .market { padding: 18px 13px 38px; }
+  .market-controls { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .market-controls label:first-child { grid-column: 1/-1; }
+  .market-grid { grid-template-columns: minmax(0,1fr) minmax(82px, .6fr) 70px 15px; gap: 7px; padding: 13px 5px; }
+  .market-name { grid-column: 1/-1; }
+  .market-labels { display: none; }
+  .market-days { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .app-header { gap: 8px; flex-wrap: wrap; padding: 10px; }
+  .top-nav { gap: 9px; flex-wrap: wrap; }
+}
