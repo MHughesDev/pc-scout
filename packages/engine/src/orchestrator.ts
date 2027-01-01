@@ -173,7 +173,7 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
         log: () => {},
         progress: (p) => {
           if (providerController.signal.aborted || status.state !== 'fetching') return;
-          if (p.phase) status.phase = p.phase;
+          if (p.phase && ['fetching', 'parsing', 'partial'].includes(p.phase)) status.phase = p.phase;
           if (p.fetched !== undefined) status.fetched = p.fetched;
           if (p.pages !== undefined) status.pages = p.pages;
           status.elapsedMs = Date.now() - startedAtP;
@@ -297,10 +297,24 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
       }
     : undefined;
 
+  const liveHosts = new Set<string>();
+  const withOffers = new Set<string>();
+  for (const listing of allListings.values()) {
+    withOffers.add(listing.provider.id);
+    if (scoutMode() !== 'live') continue;
+    try {
+      const url = new URL(listing.url);
+      if (url.protocol === 'https:' || url.protocol === 'http:') liveHosts.add(url.hostname);
+    } catch { /* Do not infer a host from a malformed provider link. */ }
+  }
+
   const stats: SearchStats = {
     durationMs: Date.now() - startedAt,
     providersPlanned: planned.length,
-    coverage: { registered: registry.count(), eligible, attempted, skipped },
+    coverage: {
+      registered: registry.count(), eligible, attempted, skipped,
+      usableOffers: allListings.size, providersWithOffers: withOffers.size, liveOfferHosts: liveHosts.size,
+    },
     providersSucceeded: [...statuses.values()].filter((s) => s.state === 'done').length,
     providersFailed: [...statuses.values()].filter((s) => !['done', 'queued'].includes(s.state)).length,
     totalFetched,
