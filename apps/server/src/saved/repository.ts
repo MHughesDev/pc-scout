@@ -4,6 +4,8 @@ import type { SearchQuery } from '@pc-scout/core';
 import { transaction } from '../inventory/database.js';
 import { safeText, validateQuery } from './validation.js';
 
+export const MAX_SAVED_SEARCHES = 1000;
+
 export class InvalidSearch extends Error {}
 export class SearchConflict extends Error {}
 
@@ -50,7 +52,7 @@ export class SavedSearches {
 
   list(limit = 50, offset = 0) {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100 ||
-        !Number.isInteger(offset) || offset < 0 || offset > 1000) throw new InvalidSearch();
+        !Number.isInteger(offset) || offset < 0 || offset > MAX_SAVED_SEARCHES) throw new InvalidSearch();
     const items = this.db.prepare(`
       SELECT * FROM saved_searches WHERE owner = 'local' ORDER BY rowid DESC LIMIT ? OFFSET ?
     `).all(limit, offset).map(decode);
@@ -72,7 +74,7 @@ export class SavedSearches {
         SELECT 1 FROM saved_searches WHERE owner = 'local' AND query = ? AND enabled = 1 AND id <> ?
       `).get(data.query, id)) throw new SearchConflict('An identical search is already scheduled');
       if (existing === undefined) {
-        if (this.count() >= 1000) throw new SearchConflict('Saved search limit reached');
+        if (this.count() >= MAX_SAVED_SEARCHES) throw new SearchConflict('Saved search limit reached');
         db.prepare(`
           INSERT INTO saved_searches(id, owner, revision, format, name, query, interval_min, enabled, next_ms, status)
           VALUES(?, 'local', 1, 1, ?, ?, ?, ?, ?, ?)
