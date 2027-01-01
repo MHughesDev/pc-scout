@@ -82,7 +82,7 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
     const priced = new Map<number, string>();
     const ages = result.ages;
     let seen = 0, mean = 0, middle = 0;
-    // Ordered covering index supports nearest-rank P95 and the midpoint median without retaining all ages.
+    // Ordered last-seen index supports nearest-rank P95 and the midpoint median without retaining all ages.
     const current = db.prepare(`SELECT o.last_ms, o.provider, s.snapshot, d.product_id, d.reason,
         ${readEvidence}
       FROM offers o JOIN observations s ON s.id=o.latest JOIN runs r ON s.run_id=r.id

@@ -11,9 +11,10 @@ import { StatusRail } from './components/StatusRail.js';
 import { ResultsView } from './components/ResultsView.js';
 import { useSearch } from './hooks/useSearch.js';
 
+const DataHealthView = lazy(() => import('./components/DataHealth.js').then(module => ({ default: module.DataHealthView })));
 const Benchmarks = lazy(() => import('./components/Benchmarks.js').then(module => ({ default: module.Benchmarks })));
 
-const tabs = [['market', 'Market'], ['search', 'Search'], ['inventory', 'Inventory'], ['specifications', 'Specifications'], ['benchmarks', 'Benchmarks'], ['sources', 'Sources']] as const;
+const tabs = [['market', 'Market'], ['search', 'Search'], ['inventory', 'Inventory'], ['specifications', 'Specifications'], ['benchmarks', 'Benchmarks'], ['sources', 'Sources'], ['health', 'Data health']] as const;
 
 export default function App() {
   const [view, setView] = useState<(typeof tabs)[number][0]>('market');
@@ -39,6 +40,9 @@ export default function App() {
           ))}
         </nav>
       </header>
+      {view === 'health' && <Suspense fallback={<p role="status">Loading data health…</p>}>
+        <DataHealthView open={setView} />
+      </Suspense>}
       {view === 'sources' && <Sources open={setView} />}
       {view === 'market' && <Market />}
       {view === 'specifications' && <Specifications />}

@@ -59,7 +59,7 @@ function read(fn: () => unknown) {
   return percentiles(Array.from({ length: 21 }, () => elapsed(fn)));
 }
 
-function measure(file: string, target: number) {
+async function measure(file: string, target: number) {
   const ledger = new Ledger(file, sources);
   const times: number[] = [];
   let peakRss = 0;
@@ -77,6 +77,17 @@ function measure(file: string, target: number) {
     assert.equal(reopened.summary()!.observations, target);
     assert.equal(reopened.summary()!.offers, target / 10);
     assert.equal(reopened.history(1).items.length, 10);
+    // Optional because the CI comparison also runs this file against the pre-dashboard ledger.
+    if (process.env.PC_SCOUT_BENCH_HEALTH === '1' && 'measure' in reopened) {
+      const begun = performance.now();
+      const health = await reopened.measure(start + 86_400_000 * 10);
+      assert.equal(health.observations, target);
+      assert.equal(health.listings, target / 10);
+      assert.equal(health.fields.find(f => f.category === 'memory')!.listings, target / 10);
+      assert.equal(health.lifecycle.verified_active, 0);
+      console.log(JSON.stringify({ measurementMs: performance.now() - begun, target,
+        databaseBytes: health.databaseBytes, healthBytes: Buffer.byteLength(JSON.stringify(health)) }));
+    }
     const first = reopened.inventory();
     assert.equal(first.items.length, 30);
     const next = () => reopened.inventory({ before: first.next! });
@@ -113,6 +124,6 @@ if (!sizes.includes(max)) throw new RangeError('Use 10000, 100000 or 1000000 obs
 console.log(JSON.stringify({ node: process.version, platform: process.platform, arch: process.arch, batch }));
 for (const target of sizes.filter(size => size <= max)) {
   const root = mkdtempSync(join(tmpdir(), 'pc-scout-scale-'));
-  try { measure(join(root, 'bench.sqlite'), target); }
+  try { await measure(join(root, 'bench.sqlite'), target); }
   finally { rmSync(root, { recursive: true, force: true }); }
 }

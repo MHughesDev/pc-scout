@@ -32,7 +32,10 @@ Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [i
 
 ## Working with collected data
 
+Open **Data health** for [measured inventory, freshness, provider coverage and gaps](docs/DATA_HEALTH.md). Public references and local listings have separate counts.
+
 - Search the [market archive](docs/MARKET.md) by part number and expand a product for dated store lows. Use `pnpm market:refresh --catch-up` to check for missing publications and install up to three at a time. For daily checks, set `PC_SCOUT_MODE=live` and `PC_SCOUT_MARKET_AUTO=1` on the server.
+- Explore [US regional price panels](docs/REGIONAL.md) in Market. Equal prices across ZIPs remain distinguishable from separate price changes.
 - Open **Market → Newegg catalog** for [daily US component prices](docs/DAILY_CATALOG.md). Search by part number or kit size. Run `pnpm catalog:refresh` to retain the latest licensed snapshot.
 - Explore [historic government auction lots](docs/PUBLIC_AUCTIONS.md) in Inventory or [benchmark submissions](docs/BENCHMARKS.md) in Benchmarks.
 - Open **Sources** for credential gaps, grant status and measured search results. See [live acquisition](docs/ACQUISITION.md) for working routes and restrictions. The [US](docs/US_LOOKUP.md) and [UK](docs/UK_LOOKUP.md) lookups require individual consent and keep prices out of history.

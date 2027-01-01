@@ -61,6 +61,7 @@ test('health reconciles active links, partial samples, replay, ages and the 14-d
   assert.equal(h.days.at(-1)?.observations, 3);
   assert.equal(h.pastDay, 3);
   assert.equal(h.pastHour, 3);
+  assert.equal(h.fields.find(f => f.category === 'memory')!.counts['product.brand'], 3);
   assert.equal(h.fields.find(f => f.category === 'memory')!.listings, 3);
   assert.equal(h.providers.find(p => p.provider === 'three')!.partial, 1);
   assert.equal(h.providers.find(p => p.provider === 'one')!.categories.memory, 1);
