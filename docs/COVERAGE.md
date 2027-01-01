@@ -56,3 +56,30 @@ For example, a measured run with seven source rows can contain two extraction ex
 The **Search** coverage summary names providers that reused listing data. Cached listings can still appear in search results. Inventory excludes that provider's entire attempt, including mixed fresh and cached pages, because page-level evidence cannot identify which returned rows are fresh. Other providers in the same search can still add observations. The ledger records the attempt and the number of repeats even when no price was saved.
 
 Only numeric counters and an allowlisted set of reasons enter the quality table. Provider error text, request arguments and response payloads are excluded. Replaying a run cannot double its counts. Each measurement commits in the same transaction as the observations. No historical measurement is inferred during a database upgrade.
+
+## Diagnosing missing coverage in Sources
+
+Open **Sources**, select **Configured** under **Access**, then **Latest run did not qualify** under **Activity**. A failed attempt can follow a successful one. Expand the row to compare the two timestamps, check the seven-day counts and review the suggested action. **Attempted without a match** finds sources with measured runs and no qualifying result in the sample. **No measured attempts** finds gaps where there is no evidence either way. Search eligibility, credentials, grants and the selected server mode describe the current configuration. Prior measurements survive a restart or loss of access.
+
+**Refresh status** reads the local ledger again. It never triggers a provider call. For each provider in the registry, `GET /api/source-status` returns `activity` with a fixed outcome code, flags, counts and completion times in Unix milliseconds. An absent measurement gives `activity: null`. The endpoint omits run IDs, terms, raw errors, listing contents and request URLs.
+
+- **Totals** cover seven rolling days. `matches` uses the same complete network evidence as Inventory's `networkMatches`. `withMatches` counts catalog entries with at least one such run in those days, including entries that have since lost access.
+- **Last attempt** and **last network match** look back 30 rolling days. Both use search finish time. A provider can have zero attempts in seven days and still show an older outcome. The lower time boundary is exclusive and the server's `asOfMs` is inclusive. A run finishing in the future is ignored. Equal finish times use descending run ID for a stable display.
+- **Stale** means the last qualifying run finished at least 24 hours before the report. This is a prompt to review collection cadence. It does not establish offer age, current availability or the provider's publication schedule. See [offer lifecycle](LIFECYCLE.md) for item-level freshness.
+- **Read limit** is 20,000 measured provider attempts across all sources, newest first. One additional measurement detects overflow. When `limited` is true, the page warns that totals are lower bounds and earlier attempts may fall outside the sample. SQLite range-reads the runs index and looks up counters by key. This page never loads observation snapshots.
+- **What counts** includes persisted, instrumented live searches and saved collection. Demo searches, historical imports, skipped providers, older uninstrumented runs, probes and single-use lookups supply no measurements. A provider that reads a local route without an HTTP attempt cannot establish a network match. A storage rollback leaves no committed attempt to inspect. Check `inventory.writeFailures` in `/api/health` for server write failures.
+
+### Reading the outcome
+
+| Latest result | How to interpret it |
+| --- | --- |
+| Network match | At least one saved observation and a filter match in the same complete network run. Cross-check the offer in Inventory. |
+| Failed, timed out, rate limited or access failed | Check the provider's access requirements and respect cooldowns. Raw errors are deliberately absent, so a generic failure cannot identify a specific outage. |
+| Unreadable response or inconsistent counts | Inspect layout errors and unreconciled measurements under Inventory → Source quality. |
+| Cached, partial or no measured request | Evidence is insufficient for a fresh network match. A partial scan can still save observations. A mixed cached read cannot. |
+| Empty read | A complete, reconciled, uncached network read saw zero source rows. A cached empty page counts as cached here. |
+| Rows excluded, all unavailable or no filter match | Check the exclusion stages in Inventory and review query scope before changing any settings. |
+
+The latest attempt has one primary reason. Separate partial and cache flags preserve overlaps, including interrupted runs with a cached page. Seven-day failed counts use the provider's terminal state, as in Source quality. An overall failed search can disqualify a provider result even when the provider finished successfully. Cache hit counts measure responses and cached run counts measure attempts. These columns can overlap and should not be added.
+
+The offline regression suite uses generated attempts in temporary SQLite databases, including 20,001 measurements for overflow and a timeout after a match followed by restart and removal of credentials. It exercises the 24-hour, seven-day and 30-day boundaries without contacting providers.
