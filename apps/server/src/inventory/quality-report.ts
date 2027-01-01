@@ -10,6 +10,11 @@ const facts = {
   partial: 'q.partial',
   empty: "p.state = 'done' AND q.partial = 0 AND q.layout_errors = 0 AND q.source_rows = 0 AND q.unreconciled = 0",
   usableRuns: 'p.observed > 0',
+  // Require all facts in the same run. A network attempt followed by a
+  // cache-only hit in another run cannot establish a network match.
+  networkMatches: `r.outcome = 'completed' AND p.state = 'done' AND p.observed > 0 AND p.rejected = 0
+    AND q.matched > 0 AND q.requests > 0 AND q.cache_hits = 0 AND q.unavailable < p.normalized
+    AND q.partial = 0 AND q.layout_errors = 0 AND q.unreconciled = 0`,
   requests: 'q.requests',
   cacheHits: 'q.cache_hits',
   pages: 'p.pages',
