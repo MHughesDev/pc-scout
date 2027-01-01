@@ -59,40 +59,8 @@ export const marketplaceProviders = [
 
   defineProvider({
     definition: {
-      id: 'offerup', name: 'OfferUp', tier: 'T2', cost: 'free_open', category: 'marketplace',
-      regions: ['US'], kinds: ['pc', 'part'], nativeFacets: ['q', 'priceMin', 'priceMax'],
-      rateLimit: { rps: 1.5, burst: 4 }, notes: 'Backend GraphQL used by the web client.',
-    },
-    fixtureCount: 45,
-  }),
-  defineProvider({
-    definition: {
-      id: 'mercari', name: 'Mercari', tier: 'T2', cost: 'free_open', category: 'marketplace',
-      regions: ['US', 'JP'], kinds: ['pc', 'part'], nativeFacets: ['q', 'priceMin', 'priceMax', 'conditions'],
-      rateLimit: { rps: 1.5, burst: 4 },
-    },
-    fixtureCount: 45,
-  }),
-  defineProvider({
-    definition: {
       id: 'bonanza', name: 'Bonanza', tier: 'T2', cost: 'free_open', category: 'marketplace',
       regions: ['US'], kinds: ['pc', 'part'], nativeFacets: ['q'], rateLimit: { rps: 1, burst: 3 },
-    },
-    fixtureCount: 25,
-  }),
-  defineProvider({
-    definition: {
-      id: 'swappa', name: 'Swappa', tier: 'T2', cost: 'free_open', category: 'marketplace',
-      regions: ['US'], kinds: ['pc', 'part'], nativeFacets: ['q'], rateLimit: { rps: 1, burst: 3 },
-      notes: 'Used-tech-specialist marketplace; strong for laptops and phones-adjacent gear.',
-    },
-    fixtureCount: 30,
-  }),
-  defineProvider({
-    definition: {
-      id: 'jawa', name: 'Jawa', tier: 'T2', cost: 'free_open', category: 'marketplace',
-      regions: ['US'], kinds: ['pc'], nativeFacets: ['q', 'priceMin', 'priceMax'], rateLimit: { rps: 1, burst: 3 },
-      notes: 'Gaming-PC-specific marketplace.',
     },
     fixtureCount: 25,
   }),

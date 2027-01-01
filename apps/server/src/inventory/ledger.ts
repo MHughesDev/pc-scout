@@ -14,7 +14,7 @@ import { ProductCatalog } from './catalog.js';
 
 export interface CollectionRun {
   id: string;
-  mode: 'live' | 'fixtures';
+  mode: 'live' | 'fixtures' | 'import';
   kind: 'pc' | 'part';
   startedMs: number;
   finishedMs: number;
@@ -43,7 +43,7 @@ function cursor(before: string): [number, number] {
   return [time!, id];
 }
 
-const PARSER_VERSION = 3;
+const PARSER_VERSION = 4;
 
 /** Single-writer, local inventory. Each completed or failed live search is one atomic unit. */
 export class Ledger {
@@ -69,7 +69,9 @@ export class Ledger {
   close(): void { this.db.close(); }
 
   record(run: CollectionRun, checkpoint?: () => void) {
-    if (run.mode !== 'live') return { status: 'skipped' as const, observed: 0, rejected: 0 };
+    const imported = run.mode === 'import' && run.id.startsWith('import:') &&
+      run.providers.every(s => s.providerId.startsWith('import-') && !s.quality);
+    if (run.mode !== 'live' && !imported) return { status: 'skipped' as const, observed: 0, rejected: 0 };
     const db = this.db;
     return transaction(db, () => {
       // Fencing and the next checkpoint roll back if any inventory write fails.

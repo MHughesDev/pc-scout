@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { passesQuery, type SearchContext } from '@pc-scout/core';
+import { gsaAuctions } from '../src/catalog/gsa.js';
+import { startProviderQuality } from '../src/runtime/quality.js';
+import { bucketFor } from '../src/runtime/rate-limiter.js';
+
+const row = {
+  SaleNo: 'ABC123', LotNo: '004', ItemName: 'Lot of 6 desktop computers',
+  AuctionStatus: 'A', AucEndDt: '2099-05-03', AgencyName: 'Test Office',
+  PropertyCity: 'Joplin', PropertyState: 'MO', PropertyAddr3: 'private',
+  ItemDescURL: 'https://gsaauctions.gov/auctions/abc123', BiddersCount: 50,
+  HighBidAmount: '125.00', Reserve: 200, COEmail: 'private',
+  LotInfo: [{ LotSequence: 90, LotDescript: 'Untested, local pickup only, no warranty' }],
+};
+const ctx: SearchContext = {
+  query: { mode: 'pc', q: 'desktop' }, signal: new AbortController().signal,
+  limit: 10, now: Date.now, budgetMs: 10000, log: () => {},
+};
+
+test('credential-bound GSA search retains bid evidence and rejects previews, broken links and unrelated lots', async t => {
+  const old = { ...process.env };
+  t.after(() => {
+    for (const key of ['GSA_AUCTIONS_API_KEY', 'PC_SCOUT_MODE']) {
+      if (old[key] === undefined) delete process.env[key];
+      else process.env[key] = old[key];
+    }
+  });
+  process.env.PC_SCOUT_MODE = 'live';
+  delete process.env.GSA_AUCTIONS_API_KEY;
+  assert.equal(gsaAuctions.supports(ctx.query), false);
+  process.env.GSA_AUCTIONS_API_KEY = 'mock-key';
+  t.mock.method(bucketFor('api.gsa.gov', 1), 'acquire', async () => {});
+  let calls = 0;
+  let payload: unknown = { results: [
+    row, row, { ...row, AuctionStatus: 'P' }, { ...row, HighBidAmount: '0.00' },
+    { ...row, ItemDescURL: 'https://gsaauctions.gov.invalid/test' }, { ...row, ItemName: 'Office chairs' },
+    { ...row, AucEndDt: '2026-02-31' }, { ...row, LotNo: 5, AucEndDt: '2000-01-01' },
+  ] };
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    calls++;
+    assert.equal(url, 'https://api.gsa.gov/assets/gsaauctions/v2/auctions?format=JSON');
+    assert.equal(new Headers(init.headers).get('X-API-KEY'), 'mock-key');
+    assert.equal(init.redirect, 'error');
+    return Response.json(payload);
+  });
+  const meter = startProviderQuality();
+  const result = await meter.run(() => gsaAuctions.search(ctx));
+  const quality = meter.snapshot(result);
+  assert.equal(quality.sourceRows, 8);
+  assert.equal(quality.extractionRejected, 5);
+  assert.equal(quality.duplicates, 1);
+  const [lot, expired] = result.listings;
+  assert.equal(lot?.externalId, 'ABC123:4');
+  assert.equal(lot?.auction?.bids, undefined);
+  assert.equal(lot?.auction?.currentBid?.amount, 125);
+  assert.equal(lot?.auction?.reserveMet, false);
+  assert.equal(lot?.lotSize, 6);
+  assert.equal(lot?.quantity, undefined);
+  assert.equal(lot?.shipping.localPickupOnly, true);
+  assert.equal(lot?.condition, 'for_parts');
+  assert.equal(lot?.warrantyTerms, 'No warranty');
+  assert.equal(lot?.location?.region, 'MO');
+  assert.equal(lot?.endsAt, undefined);
+  assert.equal(lot?.endsOn, '2099-05-03');
+  assert.equal(passesQuery(expired!, ctx.query), false);
+  assert.doesNotMatch(JSON.stringify(result), /private|mock-key/);
+  payload = { results: [] };
+  assert.equal((await gsaAuctions.search(ctx)).listings.length, 0);
+  payload = { unexpected: [] };
+  await assert.rejects(gsaAuctions.search(ctx), /Invalid GSA/);
+  assert.equal(calls, 3);
+});
