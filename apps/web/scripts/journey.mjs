@@ -36,6 +36,12 @@ export async function check() {
     await tab('Inventory');
     (await find('#surplus-history summary')).click();
     await find('#surplus-history tbody tr');
+    setValue(await find('#surplus-history input[type=search]'), 'gsa-4-1-QSC-I-27-110-011');
+    await until('December lot and original bid', () => {
+      const row = one('#surplus-history tbody tr');
+      return row?.textContent.includes('2026-12-30') && row.textContent.includes('$300.00') &&
+        row.querySelector('a')?.href === 'https://www.gsaauctions.gov/auctions/preview/386386';
+    });
     await tab('Benchmarks');
     await find('.bench-table tbody tr');
     await tab('Search');
