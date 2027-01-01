@@ -56,6 +56,11 @@ test('query a real kit by MPN, inspect dates, exclude unknown closings and sort 
   assert.equal(book.list({ week: 'all' }).total, 2278);
   assert.equal(book.list().total, 1000);
   assert.equal(book.list({ maxCents: 1_000_000_000 }).total, 972);
+  const corrected = book.list({ week: '2026-W49', q: 'TX400-GF' }).items.find(r => r.id === 36578);
+  assert.equal(corrected?.previousCents, 9999);
+  assert.equal(corrected?.delta, 0);
+  assert.equal(book.history(36578, '2026-W48')?.weeks[0]?.days[6]?.cents, 11355);
+  assert.equal(book.list({ week: '2026-W49', order: 'drop', q: 'TX400-GF' }).total, 0);
   const drops = book.list({ order: 'drop' }).items;
   assert.ok(drops.length > 5 && drops.every((item, i) => item.delta! < 0 && (!i || drops[i-1]!.delta! <= item.delta!)));
   assert.equal(book.list({ week: '2026-W41', order: 'drop' }).total, 0);
@@ -76,12 +81,13 @@ function mockRequest(issue = ''): typeof fetch {
     return Response.json({
       dataset: 'Pricify weekly PC hardware prices', license: bad && issue === 'license' ? 'unspecified' : 'CC BY 4.0',
       attribution: 'Pricify (pricify.ai)', currency: 'USD', timezone: 'America/New_York',
-      site, week: '2026-W52', generated: '2026-12-28T05:00:00Z', from: dates[0], to: dates[6],
+      site, week: '2026-W52', generated: issue === 'early' ? '2026-12-28T04:59:59Z' :
+        issue === 'stale' ? '2026-12-28T05:00:00Z' : '2026-12-28T07:00:00Z', from: dates[0], to: dates[6],
       products: [{
         product_id: 900000 + index, name: 'Test item', maker: 'Lab', part_number: 'ABC', upc: null,
         category: ['cpu','hdd','psu','ram','gpu','ssd','gpu','ram','mobo','case'][index],
         url: bad && issue === 'url' ? 'https://store.example.com/1' : 'https://' + site + '/abc',
-        typical_price_end: 22.055, week_close: 20,
+        typical_price_end: 22.055, week_close: 20, prev_week_close: bad && issue === 'baseline' ? -1 : null,
         daily: dates.map(date => ({ date, low: bad && issue === 'amount' ? 0 : 20, low_store: 'Test', retailers_in_stock: 1 })),
       }],
     });
@@ -98,7 +104,7 @@ test('one pin for all feeds, repeat-safe update and recovery from invalid local 
   assert.equal(latest.total, 10);
   const path = join(folder, '2026-W52.json');
   const saved = readFileSync(path);
-  for (const issue of ['license', 'url', 'amount', 'down']) {
+  for (const issue of ['license', 'url', 'amount', 'down', 'stale', 'early', 'baseline']) {
     await assert.rejects(sync(issue));
     assert.deepEqual(readFileSync(path), saved);
   }

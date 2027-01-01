@@ -12,7 +12,6 @@ export interface MarketQuery {
   offset?: number;
 }
 type Entry = { row: Row; release: Week };
-function low({ row }: Entry) { return row[9][6]![0]; }
 const fold = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[×✕]/g, 'x');
 const day = (week: Week, offset: number) => new Date(Date.parse(week.from) + offset * 86400000).toISOString().slice(0, 10);
 
@@ -71,10 +70,12 @@ export function createMarket(folder?: string | null) {
       const history = products.get(row[0])!;
       const prior = history.find(x => x.release.to === day(release, -1) && x.row[1] === row[1] &&
         x.row[4] === row[4] && x.row[5] === row[5] && x.row[3] === row[3]);
-      const prev = prior && low(prior);
+      // The newer release corrects earlier listing matches. Keep archived
+      // daily lows intact but use the revised baseline for comparisons.
+      const prev = prior ? row[10] : null;
       const delta = prev != null && cents !== null ? cents - prev : null;
       if (query.order === 'drop' && (delta === null || delta >= 0)) continue;
-      results.push({ ...signpost(e), cents, store, retailers, medianUSD: row[8], delta,
+      results.push({ ...signpost(e), cents, store, retailers, medianUSD: row[8], delta, previousCents: prev,
         trend: row[9].map(point => point[0]) });
     }
     results.sort((a, b) => {

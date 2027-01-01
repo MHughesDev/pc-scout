@@ -1,5 +1,5 @@
 export type Point = [number | null, number | null, number];
-export type Row = [number, string, string, string, string | null, string | null, number, string, number | null, Point[]];
+export type Row = [number, string, string, string, string | null, string | null, number, string, number | null, Point[], number | null];
 export interface Week {
   week: string;
   from: string;

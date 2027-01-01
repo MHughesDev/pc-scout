@@ -1,6 +1,6 @@
 export interface PriceRow {
   id: number; name: string; category: string; maker: string; mpn: string | null; upc: string | null;
-  week: string; end: string; cents: number | null; medianUSD: number | null; delta: number | null;
+  week: string; end: string; cents: number | null; medianUSD: number | null; delta: number | null; previousCents: number | null;
   source: string; url: string; trend: (number | null)[]; store: string | null; retailers: number;
 }
 export interface MarketPage {

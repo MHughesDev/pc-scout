@@ -43,6 +43,7 @@ function Timeline({ row }: { row: PriceRow }) {
       {row.upc && <span>UPC / EAN {row.upc}</span>}
       <span>Sunday retailer median {row.medianUSD == null ? 'unknown' : price(Math.round(row.medianUSD * 100))}</span>
     </p>
+    {row.previousCents != null && <p>Prior close used for change {price(row.previousCents)} · The publisher may correct past matches. Daily history shows original releases.</p>}
     {report.status}
     {report.data?.weeks.map(({ week, days, source }) => <div className="market-week" key={week}>
       <a href={source} target="_blank" rel="noreferrer">{week} ↗</a>

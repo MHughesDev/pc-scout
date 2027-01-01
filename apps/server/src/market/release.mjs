@@ -16,6 +16,9 @@ export function packWeek(documents, revision, asOf = Date.now()) {
   const year = date(3).slice(0, 4);
   const week = Math.ceil(((Date.parse(date(3)) - Date.parse(year + '-01-01')) / 86400000 + 1) / 7);
   check(first.week === year + '-W' + String(week).padStart(2, '0'), 'ISO week');
+  const eastern = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+  });
   const stores = [], feeds = [], rows = new Map();
   let repeated = 0;
   for (const doc of documents.slice().sort((a,b) => a.site < b.site ? -1 : 1)) {
@@ -23,7 +26,10 @@ export function packWeek(documents, revision, asOf = Date.now()) {
     check(doc.dataset === 'Pricify weekly PC hardware prices' && doc.license === 'CC BY 4.0' &&
       doc.attribution === 'Pricify (pricify.ai)' && doc.currency === 'USD' && doc.timezone === 'America/New_York' &&
       doc.week === first.week && doc.from === first.from && doc.to === first.to &&
-      Date.parse(doc.generated) <= asOf && Date.parse(doc.generated) >= Date.parse(doc.to), 'release metadata');
+      typeof doc.generated === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(doc.generated) &&
+      Date.parse(doc.generated) <= asOf, 'release metadata');
+    const fields = Object.fromEntries(eastern.formatToParts(Date.parse(doc.generated)).map(f => [f.type, f.value]));
+    check([fields.year, fields.month, fields.day].join('-') > doc.to, 'unfinished week');
     check(/^[a-z]+\.live$/.test(site) && Object.hasOwn(categories, site.split('.')[0]) &&
       !feeds.some(f => f.site === site) && Array.isArray(doc.products) &&
       doc.products.length > 0 && doc.products.length <= 100, 'feed');
@@ -46,22 +52,25 @@ export function packWeek(documents, revision, asOf = Date.now()) {
         if (!stores.includes(d.low_store)) stores.push(d.low_store);
         return [Math.round(d.low * 100), stores.indexOf(d.low_store), d.retailers_in_stock];
       });
+      check(money(p.prev_week_close), 'prior close ' + id);
+      const previous = p.prev_week_close === null ? null : Math.round(p.prev_week_close * 100);
       check(p.week_close === p.daily[6].low, 'closing price ' + id);
       const prev = rows.get(id);
       if (prev) {
         check(prev[1] === p.category && prev[3] === p.maker && prev[4] === p.part_number && prev[5] === p.upc &&
-          JSON.stringify(prev[9]) === JSON.stringify(days), 'conflicting product ' + id);
+          prev[10] === previous && JSON.stringify(prev[9]) === JSON.stringify(days), 'conflicting product ' + id);
         repeated++;
         continue;
       }
       rows.set(id, [id, p.category, p.name, p.maker, p.part_number, p.upc, feed, p.url,
-        p.typical_price_end, days]);
+        p.typical_price_end, days, previous]);
     }
   }
-  return { version: 1, credit: 'Pricify (pricify.ai)', license: 'CC BY 4.0', revision, week: first.week,
+  return { version: 2, credit: 'Pricify (pricify.ai)', license: 'CC BY 4.0', revision, week: first.week,
     from: first.from, to: first.to, feeds, stores, repeated, rows: [...rows.values()] };
 }
 
 export function serializeWeek(week) {
-  return JSON.stringify(week).replace(',"rows":[', ',"rows":[\n').replaceAll(']]],[', ']]],\n[') + '\n';
+  const { rows, ...header } = week;
+  return JSON.stringify(header).slice(0, -1) + ',"rows":[\n' + rows.map(row => JSON.stringify(row)).join(',\n') + ']}\n';
 }

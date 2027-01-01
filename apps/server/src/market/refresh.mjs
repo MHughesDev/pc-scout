@@ -39,12 +39,20 @@ function checked(documents, revision) {
   return result;
 }
 
+function checkRecency(candidate, current) {
+  if (!current) return;
+  for (const old of current.feeds) {
+    const next = candidate.feeds.find(f => f.site === old.site);
+    if (!next || Date.parse(next.generated) < Date.parse(old.generated)) throw new Error('Older price publication');
+  }
+}
+
 /** Explicit CLI only. No user queries, credentials, redirects or arbitrary hosts. */
 export async function refreshWeek({ week, revision, folder = directory(), request = fetch } = {}) {
   if (week !== undefined && (!isWeek.test(week) || week < '2026-W41')) throw new Error('Expected YYYY-Www');
   const signal = AbortSignal.timeout(60_000);
-  const ref = revision ?? (await json('https://api.github.com/repos/' + source + '/commits/main',
-    request, signal, 3_000_000)).sha;
+  const ref = revision ?? (await json('https://api.github.com/repos/' + source + '/git/ref/heads/main',
+    request, signal, 100_000)).object?.sha;
   if (typeof ref !== 'string' || !/^[a-f0-9]{40}$/.test(ref)) throw new Error('Invalid price source revision');
   const prefix = week ? 'data/' + week.replace('-', '/') : 'latest';
   const documents = [];
@@ -60,6 +68,7 @@ export async function refreshWeek({ week, revision, folder = directory(), reques
   const data = JSON.stringify({ revision: ref, documents });
   if (Buffer.byteLength(data) > 5_000_000) throw new Error('Week exceeds local storage budget');
   mkdirSync(folder, { recursive: true, mode: 0o700 });
+  checkRecency(result, loadWeeks(folder).weeks.find(w => w.week === result.week));
   const target = join(folder, result.week + '.json');
   const stage = join(folder, '.pending-' + randomUUID());
   try {
@@ -88,6 +97,7 @@ export function loadWeeks(folder = directory()) {
         if (!Array.isArray(documents) || documents.length > feeds.length) throw new Error('Invalid release');
         const week = checked(documents, revision);
         if (file !== week.week + '.json') throw new Error('Mismatched week');
+        checkRecency(week, releases.get(week.week));
         releases.set(week.week, week);
       } catch { ignored++; }
     }
