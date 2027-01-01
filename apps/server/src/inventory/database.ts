@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { savedSchema } from '../saved/schema.js';
 import { seedHardware } from './specifications.js';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -146,6 +147,7 @@ const migrations = [
   CREATE INDEX decisions_by_observation ON product_decisions(observation_id);
   CREATE INDEX product_origin ON products(created_from);
   `,
+  savedSchema,
 ];
 
 /** A migration and its version marker are committed together, even after an interrupted upgrade. */

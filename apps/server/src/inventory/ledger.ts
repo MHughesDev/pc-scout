@@ -1,3 +1,4 @@
+import { SavedSearches } from '../saved/repository.js';
 import { nextId } from './local-ids.js';
 import { qualityReport } from './quality-report.js';
 import { qualityWriter } from './quality.js';
@@ -44,6 +45,7 @@ const PARSER_VERSION = 3;
 /** Single-writer, local inventory. Each completed or failed live search is one atomic unit. */
 export class Ledger {
   private readonly db: DatabaseSync;
+  readonly saved: SavedSearches;
   readonly catalog: ProductCatalog;
   private readonly sources: ReadonlySet<string>;
 
@@ -52,6 +54,7 @@ export class Ledger {
     private readonly freshness: FreshnessPolicy = parseFreshnessMinutes(process.env.PC_SCOUT_FRESHNESS_MINUTES),
   ) {
     this.db = openDatabase(file);
+    this.saved = new SavedSearches(this.db);
     this.sources = new Set(liveSources);
     this.catalog = new ProductCatalog(this.db);
   }

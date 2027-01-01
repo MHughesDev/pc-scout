@@ -1,3 +1,4 @@
+import { SavedSearches } from './SavedSearches.js';
 import { useState } from 'react';
 import type { DraftQuery } from '../lib/query.js';
 import { DEFAULT_DRAFT, SORTS, toSearchQuery } from '../lib/query.js';
@@ -27,6 +28,8 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
   const submit = (e: React.FormEvent) => { e.preventDefault(); onSearch(toSearchQuery(d)); };
 
   return (
+    <>
+    <SavedSearches draft={d} onLoad={setD} />
     <form className="search-panel" onSubmit={submit}>
       <div className="mode-switch">
         <button type="button" className={d.mode === 'pc' ? 'active' : ''} onClick={() => set('mode', 'pc')}>PCs</button>
@@ -195,5 +198,6 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
         {running ? 'Searching…' : 'Search'}
       </button>
     </form>
+    </>
   );
 }

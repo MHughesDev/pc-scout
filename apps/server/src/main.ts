@@ -3,6 +3,7 @@ import Fastify from 'fastify';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { Ledger } from './inventory/ledger.js';
+import { registerSavedSearches } from './saved/routes.js';
 import { registerInventory } from './inventory/routes.js';
 import { collectRun } from './inventory/collect.js';
 import type { SearchQuery } from '@pc-scout/core';
@@ -21,6 +22,7 @@ const ledger = new Ledger(file, new Set(sources));
 let writeFailures = 0;
 app.addHook('onClose', async () => ledger.close());
 registerInventory(app, ledger);
+registerSavedSearches(app, ledger.saved, false);
 
 if (mode === 'live') {
   void refreshRates();
@@ -36,6 +38,7 @@ app.get('/api/providers', async () => {
   return defaultRegistry.all().map((p) => ({
     id: p.definition.id, name: p.definition.name, tier: p.definition.tier, cost: p.definition.cost,
     category: p.definition.category, regions: p.definition.regions, kinds: p.definition.kinds,
+    categories: p.definition.categories,
     readiness: providerReadiness(p), hasLiveFetch: Boolean(p.definition.hasLiveFetch),
     enabled: p.definition.enabled, disabledReason: p.definition.disabledReason,
     needsCredentials: Boolean(p.definition.credentials) && !p.definition.credentials!.env.every((k) => Boolean(process.env[k])),
