@@ -30,3 +30,4 @@
   .bench-controls label { width: 100%; }
   .benchmarks section { padding: 12px; }
 }
+.bench-controls button:disabled { opacity: .5; cursor: default; }
