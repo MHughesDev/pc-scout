@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 // Extensions are installed independently of inventory user_version. Never create
 // missing ones during offline maintenance or interpolate catalog-supplied names.
 const observations = ['valuation_sales_v1', 'valuation_quotes_v1', 'valuation_references_v1'];
-const all = [...observations, 'valuation_settlements_v1', 'valuation_fx_v1', 'valuation_live_fx_v1', 'benchmarks_v1'];
+const all = [...observations, 'valuation_settlements_v1', 'valuation_fx_v1', 'valuation_live_fx_v1', 'benchmarks_v1', 'archive_seal', 'scheduled_priorities_v1', 'scheduled_pages_v1'];
 
 export function inventoryExtensions(db: DatabaseSync, scope: 'all' | 'observations') {
   const installed = db.prepare("SELECT 1 FROM main.sqlite_schema WHERE type='table' AND name=? COLLATE NOCASE");

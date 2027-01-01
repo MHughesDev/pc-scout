@@ -1,3 +1,4 @@
+import { checkOpen } from './archive-guard.js';
 import { alertsSchema } from '../alerts/schema.js';
 import { DatabaseSync } from 'node:sqlite';
 import { savedSchema } from '../saved/schema.js';
@@ -186,6 +187,7 @@ export function openDatabase(file: string): DatabaseSync {
         db.exec(migrations[i]!);
         db.exec('PRAGMA user_version = ' + (i + 1));
       }
+      if (file !== ':memory:') checkOpen(db);
       seedHardware(db);
     });
     return db;

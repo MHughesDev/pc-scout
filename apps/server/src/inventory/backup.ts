@@ -1,3 +1,4 @@
+import { seal } from './archive-guard.js';
 import { closeSync, fsyncSync, linkSync, lstatSync, mkdtempSync, openSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -24,7 +25,7 @@ const tablesByVersion = [
   [], // Current title index uses existing columns.
 ];
 
-function inspect(db: DatabaseSync): InventorySnapshot {
+export function inspect(db: DatabaseSync): InventorySnapshot {
   const schemaVersion = Number(db.prepare('PRAGMA user_version').get()?.user_version);
   if (!Number.isInteger(schemaVersion) || schemaVersion < 1 || schemaVersion > tablesByVersion.length) {
     throw new Error('Unsupported inventory schema version');
@@ -86,6 +87,9 @@ function snapshot(input: string, output: string, restoring: boolean): InventoryS
       // SQLite reads committed frames from WAL. Copying the main file alone could lose them.
       const version = db.prepare('PRAGMA data_version');
       const start = version.get()!.data_version;
+      if (restoring && (seal(db) || process.env.PC_SCOUT_ARCHIVE_WITNESS)) {
+        throw Error('Use guarded archive recovery for enrolled inventories');
+      }
       const report = inspect(db);
       db.prepare('VACUUM INTO ?').run(staged);
       if (version.get()!.data_version !== start) throw new Error('Inventory changed during snapshot. Stop writers and retry.');
