@@ -119,3 +119,30 @@ test('a new edition accounts for every prior identity, link and reported bid bef
   assert.throws(() => compareEditions(before, { ...after, lots: [after.lots[0], ...after.lots.slice(0, 2)] }),
     /Ambiguous lot identity/);
 });
+
+test('preview is read-only, concurrent attempts stop, and failed refresh preserves last good evidence', async t => {
+  const { mkdtemp, readFile, rm, writeFile, unlink } = await import('node:fs/promises');
+  const { pathToFileURL } = await import('node:url');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { installEdition } = await import('../../../scripts/install-auction-archive.mjs');
+  const folder = await mkdtemp(join(tmpdir(), 'scout-auctions-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const destination = pathToFileURL(join(folder, 'gsa-archive.json'));
+  const stage = new URL('./gsa-archive.pending', destination);
+  const before = parse([row(1)]);
+  const after = { ...parse([row(1), row(2)]), generated: '2026-09-01', revision: 'b'.repeat(40) };
+  await writeFile(destination, serialize(before));
+  assert.equal((await installEdition(destination, after, '--preview')).added, 1);
+  await assert.rejects(installEdition(destination, after, '--check'), /differs/);
+  await writeFile(stage, 'another writer');
+  await assert.rejects(installEdition(destination, after, '--write'), /EEXIST/);
+  assert.equal(await readFile(stage, 'utf8'), 'another writer');
+  assert.equal(await readFile(destination, 'utf8'), serialize(before));
+  await unlink(stage);
+  await installEdition(destination, after, '--write');
+  await assert.rejects(installEdition(destination, before, '--write'), /non-cumulative/);
+  assert.equal((await installEdition(destination, after, '--write')).replay, true);
+  await installEdition(destination, after, '--check');
+  assert.equal(await readFile(destination, 'utf8'), serialize(after));
+});
