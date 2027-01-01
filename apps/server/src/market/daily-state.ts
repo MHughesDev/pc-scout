@@ -72,18 +72,23 @@ function current(folder: string | null): { date?: string; attempt?: Attempt } {
 }
 
 /** A pure read. Polling from a browser must never create a directory or reserve a day. */
-export function dailyStatus(folder: string | null, now: number) {
+export function dailyStatus(folder: string | null, now: number, peer?: string | null) {
   const { date, attempt } = current(folder);
+  // Separate UTC reservations for each publication. Only in-flight leases and
+  // publisher cooldowns prevent a different feed on the same host from running.
+  const sibling = peer ? current(peer).attempt : undefined;
   const lease = attempt?.leasedUntil ?? 0;
-  const retry = attempt?.retryAfter ?? 0;
+  const busyUntil = sibling?.leasedUntil ?? 0;
+  const retry = Math.max(attempt?.retryAfter ?? 0, sibling?.retryAfter ?? 0);
   const today = Math.floor(now / dayMs) * dayMs;
-  const eligible = Math.max(now, lease, retry, date ? Date.parse(date) + dayMs : 0);
+  const eligible = Math.max(now, lease, busyUntil, retry, date ? Date.parse(date) + dayMs : 0);
   const next = Math.min(8_640_000_000_000_000, Math.max(eligible, Math.floor(eligible / dayMs) * dayMs + automaticHour));
   if (!Number.isFinite(next) || next < today) throw new Error('Invalid catalog schedule');
   const expired = attempt?.state === 'running' && lease <= now;
   return {
     state: expired ? 'interrupted' : attempt?.state ?? (date ? 'unmeasured' : 'waiting'),
     attempted: attempt?.attempted ?? null, attemptedDay: date ?? null, next,
+    publisherBusyUntil: busyUntil > now ? busyUntil : null,
     retryAfter: retry > now ? retry : null, lastVerified: attempt?.verified ?? null,
     verifiedDay: attempt?.verifiedDay ?? null, lastAddition: attempt?.lastAddition ?? null,
   };
