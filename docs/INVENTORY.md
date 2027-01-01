@@ -20,6 +20,8 @@ Start with `GET /api/collection/summary`. Use `GET /api/collection/runs` for the
 - `GET /api/inventory/42/history?limit=20` returns successive observations of local offer 42, newest first.
 - Both support `q` (literal title substring), `provider`, `kind`, `category`, `condition`, `format`, `since` and `until` (inclusive epoch milliseconds). Pass the returned `next` as `before` without changing filters to read the next page. Page size is 1–100, default 30. Refresh from the beginning when the inventory changes.
 
+The [source quality report](COVERAGE.md) is available at `GET /api/collection/quality?days=7`. Its extraction and normalization counts start earlier than the storage outcomes in the runs endpoint. Schema version 4 adds the measurements without fabricating counts for earlier searches.
+
 ## Operation and recovery
 
 Use a private local folder with space for SQLite's WAL and shared memory files. This is a single-user server with no user accounts. Keep both the API and the Vite proxy on loopback. Do not expose the inventory to an untrusted network. `PC_SCOUT_HOST` overrides the API bind address only for deployments with separate access controls.

@@ -1,4 +1,5 @@
 import type { Condition, Money, RawListing, SearchContext, SearchQuery } from '@pc-scout/core';
+import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
 import { defineProvider } from './define.js';
 import { ebayToken, invalidateEbayGrant } from './ebay-auth.js';
 import { getJson } from '../transports/rest-json.js';
@@ -53,13 +54,18 @@ function money(value?: Amount): Money | undefined {
 }
 
 function toListing(item: Summary): RawListing | undefined {
-  if (typeof item?.itemId !== 'string' || !item.itemWebUrl || typeof item.title !== 'string') return undefined;
+  if (typeof item?.itemId !== 'string' || !item.itemId.trim()) return rejectRow('missing_id');
+  if (typeof item.itemWebUrl !== 'string' || !item.itemWebUrl) return rejectRow('invalid_link');
+  if (typeof item.title !== 'string' || !item.title.trim()) return rejectRow('parse_drift');
   const options = Array.isArray(item.buyingOptions) ? item.buyingOptions : [];
   const auction = options.includes('AUCTION') || !!item.currentBidPrice;
   const currentBid = money(item.currentBidPrice);
   const listed = money(item.price);
   const price = currentBid ?? listed;
-  if (!price || (item.currentBidPrice && !currentBid)) return undefined;
+  if (!price || (item.currentBidPrice && !currentBid)) {
+    const amount = item.currentBidPrice ?? item.price;
+    return rejectRow(amount && !/^[A-Z]{3}$/.test(amount.currency ?? '') ? 'invalid_currency' : 'missing_price');
+  }
   const shipping = (Array.isArray(item.shippingOptions) ? item.shippingOptions : []).map((o) => money(o?.shippingCost))
     .filter((v): v is Money => v?.currency === price.currency)
     .sort((a, b) => a.amount - b.amount)[0];
@@ -137,8 +143,8 @@ async function fetchEbay(id: string, region: string, ctx: SearchContext) {
       ctx.signal.throwIfAborted();
       if (ctx.now() >= deadline) throw new DOMException('Page budget exhausted', 'AbortError');
       data = await fetchPage(id, region, params, ctx.signal);
-      if (!data || (data.itemSummaries !== undefined && !Array.isArray(data.itemSummaries))) {
-        throw new Error('Invalid eBay Browse response');
+      if (!Array.isArray(data?.itemSummaries) && !(data?.total === 0 && data.itemSummaries === undefined)) {
+        invalidLayout('Invalid eBay Browse response');
       }
     } catch (error) {
       if (!rows.size) throw error;
@@ -146,14 +152,25 @@ async function fetchEbay(id: string, region: string, ctx: SearchContext) {
       break;
     }
     const before = rows.size;
-    for (const item of data.itemSummaries ?? []) {
+    const summaries = data.itemSummaries ?? [];
+    for (const [index, item] of summaries.entries()) {
+      if (rows.size === max) {
+        countQuality('capped', summaries.length - index);
+        ctx.progress?.({ phase: 'partial', pages: page + 1 });
+        break;
+      }
       const listing = toListing(item);
-      if (listing) rows.set(listing.externalId, listing);
-      if (rows.size === max) break;
+      if (!listing) continue;
+      if (rows.has(listing.externalId)) countQuality('duplicates');
+      rows.set(listing.externalId, listing);
     }
     ctx.progress?.({ fetched: rows.size, pages: page + 1 });
     // Advance by our own validated offsets. Never forward OAuth to a returned URL.
-    if (before === rows.size || (!data.next && (data.total ?? 0) <= offset + size)) break;
+    if (!data.next && (data.total ?? 0) <= offset + size) break;
+    if (before === rows.size || rows.size === max || page === 4) {
+      ctx.progress?.({ phase: 'partial', pages: page + 1 });
+      break;
+    }
   }
   return [...rows.values()];
 }

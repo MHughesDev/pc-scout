@@ -1,3 +1,5 @@
+import { qualityReport } from './quality-report.js';
+import { qualityWriter } from './quality.js';
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import type { Listing, ProviderRunStatus } from '@pc-scout/core';
 import { openDatabase, transaction } from './database.js';
@@ -77,6 +79,7 @@ export class Ledger {
         INSERT INTO provider_runs(run_id, provider, state, pages, elapsed_ms, normalized, observed, rejected, repeated)
         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
+      const writeQuality = qualityWriter(db);
       let observed = 0, rejected = 0;
       for (const status of run.providers) {
         const source = status.providerId;
@@ -102,6 +105,7 @@ export class Ledger {
           seen.add(listing.externalId);
         }
         outcome.run(run.id, source, status.state, status.pages, status.elapsedMs, listings.length, seen.size, bad, repeated);
+        if (this.sources.has(source)) writeQuality(run.id, status, listings.length);
         observed += seen.size;
         rejected += bad;
       }
@@ -114,6 +118,10 @@ export class Ledger {
       SELECT (SELECT count(*) FROM offers) AS offers, (SELECT count(*) FROM observations) AS observations,
              (SELECT count(*) FROM runs) AS runs, (SELECT max(finished_ms) FROM runs) AS lastRunMs
     `).get();
+  }
+
+  quality(days = 7, asOfMs = Date.now()) {
+    return qualityReport(this.db, days, asOfMs);
   }
 
   recentRuns(limit = 10) {

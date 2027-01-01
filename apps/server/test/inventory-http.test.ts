@@ -60,8 +60,18 @@ test('offline adapter → engine → reopen → inventory and timeline via HTTP'
     assert.deepEqual(history.items.map((point: { data: { price: { amount: number } } }) => point.data.price.amount), [189, 205]);
     assert.equal((await get('/api/collection/summary')).observations, 2);
     assert.equal((await get('/api/collection/runs')).runs.length, 2);
+    const quality = await get('/api/collection/quality?days=1');
+    assert.equal(quality.days, 1);
+    assert.equal(quality.providers[0].provider, 'offline');
+    const counts = quality.providers[0].current;
+    assert.equal(counts.attempts, 2);
+    assert.equal(counts.requests, 0);
+    assert.equal(counts.observed, 2);
+    assert.equal(counts.postFiltered, 1);
+    assert.equal(counts.matched, 1);
+    assert.equal(counts.unreconciled, 0);
     assert.equal((await get('/api/inventory?q=unrelated')).items.length, 0);
-    for (const bad of ['/api/inventory?limit=10000', '/api/inventory?before=bad', '/api/inventory/0/history']) {
+    for (const bad of ['/api/collection/quality?days=365', '/api/inventory?limit=10000', '/api/inventory?before=bad', '/api/inventory/0/history']) {
       assert.equal((await app.inject({ method: 'GET', url: bad })).statusCode, 400);
     }
     assert.equal(calls, 2);

@@ -1,3 +1,4 @@
+import { invalidLayout, rejectRow } from '../runtime/quality.js';
 import type { RawListing, RateLimitConfig } from '@pc-scout/core';
 import { providerFetchJson } from '../runtime/http.js';
 import { offerId, stablePageKey } from './offer-fields.js';
@@ -29,16 +30,20 @@ export async function fetchWooProducts(opts: {
   const products = await providerFetchJson<WooProduct[]>(url, {
     providerId: opts.providerId, rps: opts.rateLimit.rps, burst: opts.rateLimit.burst, signal: opts.signal,
   });
-  if (!Array.isArray(products)) throw new Error('Invalid WooCommerce catalog response');
+  if (!Array.isArray(products)) invalidLayout('Invalid WooCommerce catalog response');
   const items: RawListing[] = [];
   for (const p of products) {
     const id = offerId(p?.id);
     // A variable parent's lowest price does not identify a specific variant.
-    if (!id || !p?.name || !p.permalink || p.type === 'variable' || p.prices?.price_range) continue;
+    if (!id) { rejectRow('missing_id'); continue; }
+    if (!p.name) { rejectRow('parse_drift'); continue; }
+    if (!p.permalink) { rejectRow('invalid_link'); continue; }
+    if (p.type === 'variable' || p.prices?.price_range) { rejectRow('unsupported_layout'); continue; }
     const prices = p.prices;
-    if (!prices || !/^[A-Z]{3}$/.test(prices.currency_code)) continue;
+    if (!prices) { rejectRow('missing_price'); continue; }
+    if (!/^[A-Z]{3}$/.test(prices.currency_code)) { rejectRow('invalid_currency'); continue; }
     const price = minorUnits(prices.price, prices.currency_minor_unit);
-    if (!price) continue;
+    if (!price) { rejectRow('missing_price'); continue; }
     items.push({
       externalId: id, url: p.permalink, title: p.name,
       description: typeof p.description === 'string' ? p.description.replace(/<[^>]+>/g, ' ').trim() : undefined,

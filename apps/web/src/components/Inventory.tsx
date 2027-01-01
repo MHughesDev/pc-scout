@@ -4,6 +4,7 @@ import { useInventory } from '../hooks/useInventory.js';
 import { changeLabel, observedAt, observedStatus, priceKind, readInventory, shippingLabel } from '../lib/inventory.js';
 import type { ObservedOffer, Summary } from '../lib/inventory.js';
 import { formatPrice, safeOutboundUrl } from '../lib/format.js';
+import { SourceQuality } from './SourceQuality.js';
 import './inventory.css';
 
 function Totals({ refresh }: { refresh: number }) {
@@ -141,6 +142,7 @@ export function Inventory() {
         </div>
         <Totals refresh={refresh} />
       </div>
+      <SourceQuality />
       <form className="inv-filter" onReset={() => reload('')} onSubmit={event => {
         event.preventDefault();
         const params = new URLSearchParams();
@@ -164,3 +166,4 @@ export function Inventory() {
     </main>
   );
 }
+

@@ -1,3 +1,5 @@
+import { invalidLayout, rejectRow } from '../runtime/quality.js';
+import { decimal, offerId } from '../transports/offer-fields.js';
 import { defineProvider } from './define.js';
 import { getJson } from '../transports/rest-json.js';
 import type { RawListing } from '@pc-scout/core';
@@ -23,11 +25,24 @@ export const marketplaceProviders = [
         `https://api.mercadolibre.com/sites/MLA/search?q=${encodeURIComponent(ctx.query.q ?? 'computadora')}`,
         { providerId: 'mercadolibre-ar', rateLimit: { rps: 3, burst: 6 }, signal: ctx.signal },
       );
-      return (data.results ?? []).map((it): RawListing => ({
-        externalId: String(it.id), url: String(it.permalink), title: String(it.title),
-        images: [it.thumbnail as string].filter(Boolean), price: it.price as number, currency: 'ARS',
-        condition: it.condition as string, seller: { type: 'business' },
-      }));
+      if (!Array.isArray(data?.results)) invalidLayout('Invalid MercadoLibre response');
+      const items: RawListing[] = [];
+      for (const it of data.results) {
+        const id = offerId(it?.id);
+        const price = decimal(it?.price);
+        if (!id) { rejectRow('missing_id'); continue; }
+        if (!price) { rejectRow('missing_price'); continue; }
+        if (typeof it.title !== 'string' || !it.title.trim()) { rejectRow('parse_drift'); continue; }
+        if (typeof it.permalink !== 'string') { rejectRow('invalid_link'); continue; }
+        if (typeof it.currency_id !== 'string' || !it.currency_id.trim()) { rejectRow('invalid_currency'); continue; }
+        items.push({
+          externalId: id, url: it.permalink, title: it.title, price, currency: it.currency_id,
+          images: typeof it.thumbnail === 'string' ? [it.thumbnail] : [],
+          quantity: it.available_quantity === 0 ? 0 : undefined,
+          condition: typeof it.condition === 'string' ? it.condition : undefined, seller: { type: 'business' },
+        });
+      }
+      return items;
     },
   }),
 

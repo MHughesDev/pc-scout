@@ -177,6 +177,7 @@ test('upgrade from inventory v1 preserves histories and supports small replay-sa
     const fixture = new DatabaseSync(file);
     try {
       fixture.exec(`
+        DROP TABLE provider_quality;
         DROP TABLE product_specifications;
         DROP TABLE hardware_models;
         DROP TABLE hardware_releases;

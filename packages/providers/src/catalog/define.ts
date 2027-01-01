@@ -1,7 +1,8 @@
 import type {
   Provider, ProviderDefinition, SearchContext, SearchQuery, ProviderResult, RawListing, ProviderProbe,
 } from '@pc-scout/core';
-import { normalizeMany } from '@pc-scout/core';
+import { countQuality, invalidLayout, rejectNormalization } from '../runtime/quality.js';
+import { knownCurrency, normalizeMany } from '@pc-scout/core';
 import { generateFixtureListings, simulateNetwork } from '../fixtures/generator.js';
 
 export type FixtureBehavior = 'normal' | 'slow' | 'flaky' | 'empty' | 'error' | 'needs_credentials';
@@ -34,14 +35,26 @@ export function providerReadiness({ definition }: Pick<Provider, 'definition'>):
 }
 
 function usableLiveRow(row: RawListing): boolean {
-  if (typeof row?.externalId !== 'string' || !row.externalId.trim() || /^(?:undefined|null)$/i.test(row.externalId.trim())) return false;
-  try {
-    const link = new URL(row.url);
-    return ['http:', 'https:'].includes(link.protocol) && !link.username && !link.password
-      && !/(^|\.)(?:invalid|example|localhost|test)\.?$/i.test(link.hostname);
-  } catch {
+  if (typeof row?.externalId !== 'string' || !row.externalId.trim() || /^(?:undefined|null|nan)$/i.test(row.externalId.trim())) {
+    rejectNormalization('missing_id');
     return false;
   }
+  try {
+    const link = new URL(row.url);
+    if (['http:', 'https:'].includes(link.protocol) && !link.username && !link.password
+      && !/(^|\.)(?:invalid|example|localhost|test)\.?$/i.test(link.hostname)) return true;
+  } catch { /* Count unusable links together. */ }
+  rejectNormalization('invalid_link');
+  return false;
+}
+
+function rejectedLiveRow(row: RawListing, malformed: boolean) {
+  if (malformed) return rejectNormalization('normalization_failed');
+  if (!row.title?.trim()) return rejectNormalization('parse_drift');
+  const amount = row.auction?.currentBid ?? row.price ?? row.auction?.buyItNow;
+  const code = (typeof amount === 'object' && amount ? amount.currency : undefined) ?? row.currency;
+  const invalid = code !== undefined && (typeof code !== 'string' || !knownCurrency(code));
+  rejectNormalization(invalid ? 'invalid_currency' : 'missing_price');
 }
 
 export function defineProvider(opts: DefineProviderOptions): Provider {
@@ -55,7 +68,7 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
       defaultCurrency: definition.currency,
       targetCurrency: query.currency,
       keepRaw: process.env.PC_SCOUT_KEEP_RAW === '1',
-    });
+    }, live ? rejectedLiveRow : undefined);
   }
 
   return {
@@ -113,7 +126,9 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
       }
 
       ctx.progress?.({ phase: 'parsing' });
+      if (!Array.isArray(raw)) invalidLayout('Invalid provider result');
       const input = raw.slice(0, limit);
+      if (live && raw.length > input.length) countQuality('capped', raw.length - input.length);
       const listings = normalize(input, ctx.query, live);
       return {
         listings, pages,
