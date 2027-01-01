@@ -16,7 +16,16 @@ Open **Data health** and choose **Refresh measures**. Reading the report never s
 
 One SQLite read transaction covers all local measures. File-backed reports run in a separate read-only worker. Concurrent readers share only the in-flight computation. A later refresh recomputes ages and counts. The request fails after a two-minute worker deadline instead of displaying incomplete totals. Memory-only test instances share their local connection. Counts are independent of Inventory and Market result pagination.
 
-Work scales with current listings, retained recent events, index counts and quality rows. The current scan streams rows in descending age-key order without retaining full snapshots. Distinct product and label sets still use memory. A long reader may delay WAL checkpointing. This is an on-demand report. The next rollup milestone covers seller keys, request-level results and durable size trends. Older uninstrumented counts remain unknown.
+Work scales with current listings, retained recent events, index counts and quality rows. The current scan streams rows in descending age-key order without retaining full snapshots. Distinct product and label sets still use memory. A long reader may delay WAL checkpointing. This is an on-demand report. Older uninstrumented counts remain unknown.
+
+## Durable operational measures
+
+Schema 9 saves these measurements with inventory and checkpoints. A failed transaction records none of them. Run replay adds no samples. A backup includes each table. Migration leaves older counters and seller scopes unknown.
+
+- **HTTP 2xx** divides successful transport responses by attempts with observed status accounting in the last seven days. A network failure, timeout at snapshot, 304 or 429 does not earn success. Policy, authorization and retries each count. Local cache hits and denied reservations add no requests. A 2xx cache replay or malformed body still cannot verify an offer. Overall requests can exceed this instrumented denominator.
+- **Known sellers** counts distinct merchant IDs within a provider or authorized file namespace. The merchant adapter requires a seller prefix on marketplace item IDs. A direct retail profile must report a retailer. The new table stores only the grouping type and offer pointer. Missing IDs, uninstrumented history, auction labels and unrelated providers supply no seller. A store publishing across feeds may count separately. Removing an offer removes its scope. No contacts or individual keys appear in this report.
+- **Rows saved** counts retained, non-file observations by local write time. It differs from source observation day during delays or late delivery. Daily series and sellers rebuild against underlying records in the same read transaction. Erasure and compaction reduce those counts. Redacted historical transport work and storage samples survive erasure.
+- **Scheduled attempts** counts saved-source runs by write time, including individual retries. A job that dies before any attempt commits remains visible through queue status and due time. Backlog counts enabled, due searches without a current lease. **Storage** samples the logical database during the last recorded run per UTC day, before commit. Growth is last minus first available sample in 14 days. A day without a write has no size reading.
 
 ## Rehearsal
 

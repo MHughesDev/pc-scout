@@ -17,20 +17,20 @@ function Pairs({ title, rows }: { title: string; rows: [string, number][] }) {
 }
 
 function Trend({ data }: { data: DataHealth }) {
-  const [key, setKey] = useState<'observations' | 'products' | 'imported'>('observations');
+  const [key, setKey] = useState<'observations' | 'products' | 'imported' | 'saved'>('observations');
   const peak = Math.max(...data.days.map(d => d[key]), 1);
   return <section className="dh-trend">
     <div className="dh-row"><h3>Retained history · 14 UTC days</h3>
       <select aria-label="Daily measure" value={key} onChange={e => setKey(e.target.value as typeof key)}>
         <option value="observations">Search observations</option><option value="products">Product origins</option>
-        <option value="imported">File observations</option>
+        <option value="imported">File observations</option><option value="saved">Search rows by write day</option>
       </select>
     </div>
     <div className="dh-scroll"><div className="dh-bars">{data.days.map(d =>
       <div key={d.date} title={d.date}><b>{num(d[key])}</b>
         <i style={{ height: (d[key] / peak * 75) + 'px' }} /><time dateTime={d.date}>{d.date.slice(5)}</time>
       </div>)}</div></div>
-    <small>Observation date, including today so far. Product origins use the source observation on the retained product.
+    <small>{key === 'saved' ? 'Write day for retained rows since instrumentation.' : 'Observation date, including today so far.'} Product origins use the source observation on the retained product.
       A zero means there is no retained evidence for that day.</small>
   </section>;
 }
@@ -75,6 +75,8 @@ function Matrix({ data, sources }: { data: DataHealth; sources?: SourceReport })
         <div><dt>Provider completions</dt><dd>{p.complete} / {p.attempts} · {rate(p.complete, p.attempts)}</dd></div>
         <div><dt>Failed / partial</dt><dd>{p.failed} / {p.partial}</dd></div>
         <div><dt>HTTP requests</dt><dd>{num(p.requests)}</dd></div>
+        <div><dt>HTTP 2xx</dt><dd>{p.successfulRequests ?? '—'} / {p.measuredRequests} · {rate(p.successfulRequests ?? 0, p.measuredRequests)}</dd></div>
+        <div><dt>Known sellers*</dt><dd>{p.uniqueSellers ?? '—'} · {p.sellerListings} listings</dd></div>
         <div><dt>Network matches</dt><dd>{num(p.networkMatches)}</dd></div>
         <div><dt>Page duplicates</dt><dd>{num(p.duplicates)} · {p.inconsistent ? '—' : rate(p.duplicates, p.rows)}</dd></div>
         <div><dt>Rejected rows</dt><dd>{num(p.rejected)} · {p.inconsistent ? '—' : rate(p.rejected, p.rows)}</dd></div>
@@ -82,7 +84,7 @@ function Matrix({ data, sources }: { data: DataHealth; sources?: SourceReport })
         <div><dt>Capped / repeats</dt><dd>{num(p.capped)} / {num(p.repeats)}</dd></div>
         <div><dt>Linked listings*</dt><dd>{p.linked} / {p.listings}</dd></div>
       </dl><small>Completions can include partial reads. Rates use instrumented input rows. Repeats include cache holds.
-        * Link count covers the entire current inventory.</small></>}
+        * Seller and link counts cover the entire current inventory.</small></>}
     </section>}
   </>;
 }
@@ -106,16 +108,19 @@ function Fields({ data }: { data: DataHealth }) {
   </section>;
 }
 
+type Components = { total: number; coverage: { cells: number; populated: number }[] };
 type Regional = { coverage: { observations: number; regionalObservations: number; titles: number; dates: string[] } };
 type StorageHistory = { coverage: { observations: number; sellers: string[]; through: string; dates: string[] }; unavailable: boolean };
 type Certifications = { total: number; publications: { records: number; cells: number; columns: number }[] };
 async function referenceRows(signal: AbortSignal) {
   const get = <T,>(url: string) => readInventory<T>(url, signal).catch(() => undefined);
-  const [market, catalog, regional, spec, storage, lots, sample] = await Promise.all([
+  const [market, catalog, regional, spec, storage, lots, sample, parts, auctions] = await Promise.all([
     get<MarketPage>('/api/market?offset=100000'), get<CatalogPage>('/api/market/catalog?offset=100000'),
     get<Regional>('/api/market/regional?offset=100000'), get<Certifications>('/api/specifications?offset=70000'),
     get<StorageHistory>('/api/market/storage?offset=100000'),
     import('../data/gsa-archive.json').then(m => m.default), import('../data/blender-sample.json').then(m => m.default),
+    get<Components>('/api/component-specifications?offset=100000'),
+    import('../data/bidprowl-statistics.json').then(m => m.default),
   ]);
   const m = market?.coverage, r = regional?.coverage;
   const priceDays = storage?.coverage;
@@ -129,6 +134,8 @@ async function referenceRows(signal: AbortSignal) {
   return { holes, entries: [
     ['Pricify · US daily lows', m && num(m.observations), m && num(m.products) + ' IDs · ' + num(m.stores.length) +
       ' store labels · ' + num(expected! - m.observations) + ' missing daily lows · through ' + m.through],
+    ['Pricify · prior closes', m && num(m.closes.priorOnly), m &&
+      'Prior only · ' + num(m.closes.corrected) + ' revised · ' + num(m.closes.withheld) + ' withheld on identity change'],
     ['TechFuelHQ · daily asks', catalog && num(catalog.observations), catalog &&
       num(catalog.total) + ' on ' + catalog.date + ' · ' + num(catalog.excluded) + ' excluded that day'],
     ['CostInflation · dated prices', r && num(r.observations), r && num(r.titles) + ' titles · ' +
@@ -137,6 +144,11 @@ async function referenceRows(signal: AbortSignal) {
       num(priceDays.sellers.length) + ' seller labels · listed shipping included · through ' + priceDays.through],
     ['ENERGY STAR · certifications', spec && num(spec.total), spec && num(spec.publications.length) + ' EPA tables · ' +
       rate(cells!, possible!) + ' of cells populated, including metadata'],
+    ['Component references', parts && num(parts.total), parts &&
+      num(parts.coverage.reduce((n, p) => n + p.populated, 0)) + ' with technical data · ' +
+      num(parts.coverage.reduce((n, p) => n + p.cells, 0)) + ' populated fields'],
+    ['BidProwl · aggregate cells', num(auctions.electronics.cells.length + auctions.families.cells.length),
+      'Published summaries only · captured ' + auctions.captured],
     ['GovAuctions · bids', num(lots.lots.length), 'Whole lots · edition ' + lots.generated],
     ...(opening ? [['GovAuctions · opening only', num(opening.length), 'Zero reported bids']] : []),
     ['Blender · submissions', num(sample.rows.length), 'Selected sample · edition ' + sample.date],
@@ -205,7 +217,11 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
         <Matrix data={h} sources={sources} />
         <div className="dh-grid"><Pairs title="Manufacturer labels · top 100" rows={h.brands} />
           <Pairs title="Provider regions" rows={h.regions} /><Pairs title="Identity evidence" rows={h.decisions} /></div>
-        <p>The ledger omits seller identities and individual HTTP outcomes. Seller counts and HTTP success rates are unavailable.</p>
+        <p>Known sellers by source · {h.uniqueSellers ?? '—'} across {num(h.sellerListings)} listings, including {h.directStores} direct store sources.
+          Sellers on multiple sources can count more than once. Other seller identities remain unknown.</p>
+        <p>HTTP 2xx in seven days · {h.successfulRequests ?? '—'} of {num(h.measuredRequests)} instrumented attempts
+          {' · '}{rate(h.successfulRequests ?? 0, h.measuredRequests)}. Includes policy and authentication traffic.
+          A successful response can still yield no usable data.</p>
       </>}
       {page === 'Specifications' && <><Fields data={h} /><Pairs title="Parser confidence by evidence field"
         rows={[['Below 0.50', h.confidence.low], ['0.50 to below 0.90', h.confidence.medium], ['0.90 and above', h.confidence.high]]} />
@@ -221,6 +237,20 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
           <Pairs title="Saved searches by latest status" rows={Object.entries(h.jobs)} />
           <Pairs title="Observation volume" rows={[[ 'Last hour', h.pastHour ], ['Last 24 hours', h.pastDay],
             ['Database bytes', h.databaseBytes], ['Reusable bytes', h.freeBytes]]} /></div>
+        <div className="dh-grid">
+          <Pairs title="Scheduled source attempts · 7 days" rows={Object.entries(h.scheduled)} />
+          <section><h3>Collection backlog</h3><dl>
+            <div><dt>Due and unleased</dt><dd>{num(h.due)}</dd></div>
+            <div><dt>Longest wait</dt><dd>{duration(h.overdueMs)}</dd></div>
+            <div><dt>Rows saved · hour / day</dt><dd>{num(h.savedHour)} / {num(h.savedDay)}</dd></div>
+          </dl></section>
+          <section><h3>Daily storage · bytes</h3>
+            {h.storage.length > 1 ? <p>Net change · {num(h.storage.at(-1)!.bytes - h.storage[0]!.bytes)} bytes</p>
+              : <p>Two sampled days needed for growth.</p>}
+            <dl>{h.storage.map(r => <div key={r.ms}><dt>{new Date(r.ms).toISOString().slice(0, 10)}</dt><dd>{num(r.bytes)}</dd></div>)}</dl>
+            <small>Last recorded run per UTC day. Unsampled dates omitted.</small>
+          </section>
+        </div>
         <p>Rolling counts exclude file imports. SQLite size includes reusable pages and excludes WAL files and public archives.</p>
       </>}
     </>}

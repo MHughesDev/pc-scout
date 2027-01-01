@@ -170,10 +170,10 @@ export class Ledger {
         observed += seen.size;
         rejected += bad;
       }
+      this.writer.metrics(run.id, imported ? 'file' : checkpoint ? 'schedule' : 'search');
       if (alerts && run.mode === 'live' && run.outcome === 'completed' && observed) {
         this.alerts.observe(alerts, run.id, run.finishedMs);
       }
-      this.writer.metrics(run.id, imported ? 'file' : checkpoint ? 'schedule' : 'search');
       return { status: 'stored' as const, observed, rejected };
     });
   }

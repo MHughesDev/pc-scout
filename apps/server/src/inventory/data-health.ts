@@ -1,3 +1,4 @@
+import { measureOperations } from './measure-operations.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
 import { hardwareFields, PART_CATEGORIES } from '@pc-scout/core';
 import type { DataHealth, FreshnessPolicy, ProviderHealth } from '@pc-scout/core';
@@ -18,6 +19,7 @@ function histogram() {
 
 function providerRow(provider: string): ProviderHealth {
   return { provider, listings: 0, verified: 0, linked: 0, recent: 0, categories: Object.create(null),
+    uniqueSellers: null, sellerListings: 0, measuredRequests: 0, successfulRequests: null,
     attempts: 0, complete: 0, failed: 0, partial: 0, requests: 0, networkMatches: 0,
     rows: 0, rejected: 0, duplicates: 0, capped: 0, repeats: 0, inconsistent: 0 };
 }
@@ -41,9 +43,10 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
       confidence: { low: 0, medium: 0, high: 0 }, providers: [], fields: [], brands: [], regions: [],
       formats: [], decisions: [], jobs: {}, pastHour: 0, pastDay: 0,
       databaseBytes: Number(total.bytes), freeBytes: Number(total.free),
-      uniqueSellers: null, successfulRequests: null,
+      uniqueSellers: null, sellerListings: 0, directStores: 0, successfulRequests: null, measuredRequests: 0,
+      savedHour: 0, savedDay: 0, scheduled: {}, due: 0, overdueMs: null, storage: [],
       days: Array.from({ length: 14 }, (_, i) => ({
-        date: date(now - (13 - i) * day), products: 0, observations: 0, imported: 0,
+        date: date(now - (13 - i) * day), products: 0, saved: 0, observations: 0, imported: 0,
       })),
     };
     const start = Date.parse(result.days[0]!.date);
@@ -74,6 +77,33 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
         failed: q.failures, partial: q.partial, requests: q.requests, networkMatches: q.networkMatches,
         rows: q.sourceRows, rejected: q.extractionRejected + q.rejected + q.storageRejected,
         duplicates: q.duplicates, capped: q.capped, repeats: q.repeated, inconsistent: q.unreconciled });
+    }
+    const ops = measureOperations(db, now, start);
+    result.scheduled = ops.scheduled;
+    result.due = ops.due;
+    result.overdueMs = ops.overdueMs;
+    result.storage = ops.storage;
+    for (const row of ops.volume) {
+      bucket(Number(row.d) * day).saved = Number(row.n);
+      result.savedHour += Number(row.h);
+      result.savedDay += Number(row.recent);
+    }
+    for (const row of ops.attempts) {
+      const p = providers.get(String(row.provider))!;
+      p.measuredRequests = Number(row.n);
+      p.successfulRequests = Number(row.ok);
+      result.measuredRequests += p.measuredRequests;
+      result.successfulRequests = (result.successfulRequests ?? 0) + p.successfulRequests;
+    }
+    for (const row of ops.sellers) {
+      const id = String(row.provider);
+      const p = providers.get(id) ?? providerRow(id);
+      providers.set(id, p);
+      p.uniqueSellers = Number(row.n);
+      p.sellerListings = Number(row.measured);
+      result.uniqueSellers = (result.uniqueSellers ?? 0) + p.uniqueSellers;
+      result.sellerListings += p.sellerListings;
+      if (Number(row.direct)) result.directStores++;
     }
     const fields = new Map<string, DataHealth['fields'][number]>(PART_CATEGORIES.map(category => [category, {
       category, listings: 0, counts: Object.fromEntries(Object.keys(hardwareFields(category)).map(k => [k, 0])),
