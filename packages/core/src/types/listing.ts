@@ -335,7 +335,14 @@ export interface ListingGroup {
   id: string;
   primary: Listing;
   sources: Listing[];
+  /** Native amounts only. Item-only comparisons omit unknown shipping. */
   bestPrice: Money;
+  priceBasis: 'item' | 'with_shipping';
+  match: {
+    kind: 'same_listing';
+    sellerLabel: string;
+    gtin?: string;
+  };
   priceSpreadPct?: number;
   providerIds: string[];
 }

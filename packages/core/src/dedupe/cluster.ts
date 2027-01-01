@@ -1,114 +1,146 @@
-import type { Listing, ListingGroup, Money } from '../types/listing.js';
-import { jaccard, shingles } from '../parse/text.js';
-import { tryConvert } from '../normalize/money.js';
+import type { Listing, ListingGroup } from '../types/listing.js';
+import { canonicalGtin } from './gtin.js';
 
-/** Strips affiliate/tracking params so identical PDPs compare equal. */
-const TRACKING_PARAMS = /^(utm_|ref|refid|tag|aff|affid|campid|toolid|mkevt|mkcid|mkrid|_trk|clickid|fbclid|gclid|src|spm|scm)/i;
+// Keep selectors, including fragments, tags, ref codes and repeated keys.
+// A parameter *starting* with "ref" or "src" may select a merchant variant.
+const TRACKING = /^(?:utm_(?:source|medium|campaign|content|term|id)|fbclid|gclid|msclkid|affid|campid|toolid|mkevt|mkcid|mkrid|_trksid)$/i;
 
-export function canonicalUrl(url: string): string {
+function destination(url: string): URL | undefined {
   try {
     const u = new URL(url);
-    const keep = new URLSearchParams();
-    for (const [k, v] of u.searchParams) if (!TRACKING_PARAMS.test(k)) keep.append(k, v);
-    keep.sort();
-    u.search = keep.toString();
-    u.hash = '';
-    return `${u.origin}${u.pathname}${u.search}`.replace(/\/$/, '');
+    if (!/^https?:$/.test(u.protocol) || u.username || u.password) return;
+    for (const key of [...u.searchParams.keys()]) if (TRACKING.test(key)) u.searchParams.delete(key);
+    u.searchParams.sort();
+    return u;
   } catch {
-    return url;
+    return;
   }
 }
 
-/**
- * Require variant agreement before grouping even when two providers link
- * to the same product page. Never erase a separate seller, auction, lot or
- * layout because the product has the same MPN.
- */
-function offerKey(l: Listing): string {
-  const s = l.specs;
-  const m = s.memory;
-  const storage = s.kind === 'part' ? [s.storage?.capacityGB, s.storage?.media]
-    : s.storage?.map((d) => [d.capacityGB, d.media]);
-  const product = s.kind === 'part' ? [s.category, s.mpn?.toLowerCase(), s.model, s.quantity]
-    : [s.systemType, s.modelLine, s.faults];
+export function canonicalUrl(url: string): string {
+  return destination(url)?.href ?? url;
+}
+
+function specific(u: URL): boolean {
+  return !/^\/(?:(?:search|products?|shop|catalog|collections?)\/?)?$/i.test(u.pathname)
+    || [...u.searchParams].some(([k, v]) => /^(?:id|sku|pid|item|product_id|variant)$/i.test(k) && v.trim());
+}
+
+/** Stable object keys avoid depending on field insertion order. Array order
+ * remains significant. Missing variant information is never a wildcard. */
+function key(fields: unknown[]): string {
+  return JSON.stringify(fields, (_, v) => v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
+}
+
+function evidence(l: Listing) {
+  const url = destination(l.url);
+  const title = l.title.trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!title || !url || !specific(url) || l.flags.some(f => f === 'lot' || f === 'bundle')) return;
   const ids = l.identifiers;
-  return JSON.stringify([
-    l.kind, product, s.brand, l.conditionKnown === false ? 'unknown' : l.condition,
-    l.listingType, l.endsAt, l.seller.name?.trim().toLowerCase(), l.location?.country, l.location?.postalCode,
-    l.flags.filter((f) => f === 'lot' || f === 'bundle' || f === 'parts_only').sort(),
-    ids?.mpn?.toLowerCase(), ids?.gtin, ids?.ean, ids?.asin, ids?.upc,
-    s.cpu?.model, s.gpu?.modelId, s.gpu?.vramGB,
-    m?.type, m?.totalGB, m?.modules, m?.moduleGB, m?.formFactor, m?.speedMTs, m?.cas, m?.ecc, m?.registered,
-    storage, l.shipping.localPickupOnly === true, l.totalPrice !== undefined,
-  ]);
+  const codes = [ids?.gtin, ids?.upc, ids?.ean].filter(v => v !== undefined)
+    .map(v => typeof v === 'string' ? canonicalGtin(v) : undefined);
+  if (codes.some(c => !c || c !== codes[0])) return;
+  const gtin = codes[0];
+  const product = key([l.kind, l.category, l.systemType, title, l.specs, [...l.flags].sort(), gtin, ids?.mpn, ids?.asin, ids?.sku,
+    url.search, url.hash]);
+  const seller = l.seller.name?.trim();
+  const profile = l.seller.url ? destination(l.seller.url) : undefined;
+  const shipping = l.shipping;
+  const cost = shipping.cost;
+  const eligible = seller && !/^(?:unknown|n\/a|anonymous)$/i.test(seller)
+    && (!l.seller.url || profile) && l.conditionKnown !== false && l.listingType === 'fixed'
+    && Number.isFinite(l.price.amount) && l.price.amount > 0
+    && !!l.totalPrice === (shipping.free || !!cost)
+    && (!l.totalPrice || (l.totalPrice.currency === l.price.currency &&
+      Number.isFinite(l.totalPrice.amount) && l.totalPrice.amount >= l.price.amount))
+    && !shipping.localPickupOnly && (!cost || (cost.currency === l.price.currency &&
+      Number.isFinite(cost.amount) && cost.amount >= 0 && (cost.amount === 0) === shipping.free));
+  const offer = eligible ? key([product, seller, l.seller.type, profile?.href, l.provider.region, l.location,
+    l.condition, l.conditionRaw, l.endsAt, l.quantity, l.price.currency,
+    shipping.free ? 'free' : cost ?? 'unknown', shipping.shipsTo, shipping.etaDays]) : undefined;
+  return { url: url.href, gtin, product, offer, profile };
 }
 
-function priceUsd(l: Listing): number | undefined {
-  return tryConvert(l.totalPrice ?? l.price, 'USD')?.amount;
+function append<T>(map: Map<string, T[]>, id: string, value: T) {
+  const items = map.get(id);
+  if (items) items.push(value);
+  else map.set(id, [value]);
 }
 
-function possibleRepost(a: Listing, b: Listing): boolean {
-  // One candidate per cluster. Compare to the primary directly so a chain
-  // of partial matches cannot bridge two different items.
-  if (!a.seller.name?.trim() || a.provider.id === b.provider.id || a.listingType !== 'fixed') return false;
-  const x = priceUsd(a), y = priceUsd(b);
-  if (!x || !y || Math.min(x, y) / Math.max(x, y) < 0.93) return false;
-  const left = shingles(a.cleanTitle), right = shingles(b.cleanTitle);
-  return Math.min(left.size, right.size) >= 16 && jaccard(left, right) >= 0.9;
-}
-
+/** Only exact offer blocks may collapse. Do not pick an arbitrary pairing
+ * when a provider exposes multiple different offer IDs for the same page. */
 export function dedupeListings(listings: Listing[]): { groups: ListingGroup[]; singletons: Listing[] } {
-  const seen = new Set<string>();
-  const byUrl = new Map<string, Listing[]>();
-  const bySeller = new Map<string, Listing[][]>();
-  const clusters: Listing[][] = [];
+  const seen = new Map<string, Listing>();
+  const candidates = new Map<string, Listing[]>();
   for (const l of listings) {
     if (seen.has(l.id)) continue;
-    seen.add(l.id);
+    seen.set(l.id, l);
     delete l.groupId;
-    const amount = priceUsd(l);
-    if (!amount || amount <= 0) { clusters.push([l]); continue; }
-    const key = offerKey(l);
-    const urlKey = JSON.stringify([key, canonicalUrl(l.url)]);
-    let members = byUrl.get(urlKey);
-    if (!members && l.seller.name?.trim()) {
-      const candidates = bySeller.get(key) ?? [];
-      members = candidates.find((candidate) => possibleRepost(candidate[0]!, l));
-      if (!members) {
-        members = [];
-        candidates.push(members);
-        bySeller.set(key, candidates);
-      }
-    }
-    members ??= [];
-    if (!members.length) clusters.push(members);
-    byUrl.set(urlKey, members);
-    members.push(l);
+    const e = evidence(l);
+    if (e?.offer) append(candidates, key([e.url, e.offer]), l);
   }
 
   const groups: ListingGroup[] = [];
-  const singletons: Listing[] = [];
-  for (const members of clusters) {
-    const primary = members[0]!; // preserve the caller's chosen sort order
-    if (members.length === 1) { singletons.push(primary); continue; }
-    let cheapest = primary;
-    let min = priceUsd(primary)!;
-    let max = min;
-    const groupId = 'grp:' + primary.id;
-    for (const member of members) {
-      member.groupId = groupId;
-      const price = priceUsd(member)!;
-      if (price < min) { min = price; cheapest = member; }
-      max = Math.max(max, price);
+  for (const sources of candidates.values()) {
+    if (sources.length < 2) continue;
+    const providerIds = sources.map(l => l.provider.id);
+    if (new Set(providerIds).size !== sources.length) continue;
+    const primary = sources[0]!;
+    const id = 'grp:' + sources.reduce((min, l) => l.id < min ? l.id : min, primary.id);
+    let bestPrice = primary.totalPrice ?? primary.price;
+    let max = bestPrice.amount;
+    for (const source of sources) {
+      source.groupId = id;
+      const price = source.totalPrice ?? source.price;
+      if (price.amount < bestPrice.amount) bestPrice = price;
+      max = Math.max(max, price.amount);
     }
     groups.push({
-      id: groupId,
-      primary,
-      sources: members,
-      bestPrice: cheapest.totalPrice ?? cheapest.price,
-      priceSpreadPct: Math.round(((max - min) / min) * 100),
-      providerIds: [...new Set(members.map((l) => l.provider.id))],
+      id, primary, sources, providerIds, bestPrice,
+      priceBasis: primary.totalPrice ? 'with_shipping' : 'item',
+      priceSpreadPct: Math.round((max - bestPrice.amount) / bestPrice.amount * 100),
+      match: { kind: 'same_listing', sellerLabel: primary.seller.name!.trim(), gtin: evidence(primary)?.gtin },
     });
   }
-  return { groups, singletons };
+  return { groups, singletons: [...seen.values()].filter(l => !l.groupId) };
+}
+
+export interface OfferRelation {
+  kind: 'same_product' | 'possible_repost';
+  gtin: string;
+  other: Listing;
+}
+
+/** Advisory links over the visible results only. Retain one direct peer per
+ * offer, never traverse links or merge rows on a seller name or similar title. */
+export function relatedOffers(listings: Listing[]): Map<string, OfferRelation> {
+  const related = new Map<string, OfferRelation>();
+  const products = new Map<string, Listing[]>();
+  const reposts = new Map<string, Listing[]>();
+  const codes = new Map<string, string>();
+  for (const l of listings) {
+    if (codes.has(l.id)) continue;
+    const e = evidence(l);
+    if (!e?.gtin) continue;
+    codes.set(l.id, e.gtin);
+    append(products, e.product, l);
+    if (e.offer && e.profile && specific(e.profile)) append(reposts, key([e.offer, l.price.amount]), l);
+  }
+  for (const peers of products.values()) {
+    if (peers.length < 2) continue;
+    for (const l of peers) {
+      const other = peers[0] === l ? peers[1]! : peers[0]!;
+      related.set(l.id, { kind: 'same_product', gtin: codes.get(l.id)!, other });
+    }
+  }
+  for (const peers of reposts.values()) {
+    // A shared public profile is corroboration, never proof of account ownership.
+    if (peers.length !== 2) continue;
+    const [a, b] = peers;
+    if (!a || !b || a.provider.id === b.provider.id || canonicalUrl(a.url) === canonicalUrl(b.url)) continue;
+    related.set(a.id, { kind: 'possible_repost', gtin: codes.get(a.id)!, other: b });
+    related.set(b.id, { kind: 'possible_repost', gtin: codes.get(b.id)!, other: a });
+  }
+  return related;
 }
