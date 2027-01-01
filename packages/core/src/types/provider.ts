@@ -103,6 +103,8 @@ export type QualityReason = (typeof QUALITY_REASONS)[number];
 export interface ProviderQuality {
   /** Actual HTTP attempts including retries, robots and shared token issuance by the initiator. */
   requests: number;
+  /** Observed transport responses with HTTP 2xx. Absent for older adapters. */
+  successfulRequests?: number;
   /** Reused listing responses. Historical counts may also include access rules. */
   cacheHits: number;
   /** Warm access policies in this execution only, separate from listing evidence. */

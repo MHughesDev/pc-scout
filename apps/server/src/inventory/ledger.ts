@@ -8,6 +8,7 @@ import { SavedSearches } from '../saved/repository.js';
 import { nextId } from './local-ids.js';
 import { sourceActivity } from './source-activity.js';
 import { qualityReport } from './quality-report.js';
+import { metricsWriter, sellerWriter } from './metrics.js';
 import { qualityWriter } from './quality.js';
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
 import { parseFreshnessMinutes } from '@pc-scout/core';
@@ -78,7 +79,7 @@ function prepareWriter(db: DatabaseSync) {
     VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const writeQuality = qualityWriter(db);
-  return { insertRun, floors, lookup, insertOffer, append, initialize, advance, extend, outcome, writeQuality };
+  return { sellers: sellerWriter(db), metrics: metricsWriter(db), insertRun, floors, lookup, insertOffer, append, initialize, advance, extend, outcome, writeQuality };
 }
 
 /** Single-writer, local inventory. Each completed or failed live search is one atomic unit. */
@@ -159,6 +160,7 @@ export class Ledger {
           } else {
             if (current) advance.run(sample, observedMs, s.title, id);
             else initialize.run(sample, s.title, id);
+            this.writer.sellers(id, source, listing.externalId, s.sellerType, !!current);
             this.catalog.observe(id, sample, s);
           }
           seen.add(listing.externalId);
@@ -171,6 +173,7 @@ export class Ledger {
       if (alerts && run.mode === 'live' && run.outcome === 'completed' && observed) {
         this.alerts.observe(alerts, run.id, run.finishedMs);
       }
+      this.writer.metrics(run.id, imported ? 'file' : checkpoint ? 'schedule' : 'search');
       return { status: 'stored' as const, observed, rejected };
     });
   }

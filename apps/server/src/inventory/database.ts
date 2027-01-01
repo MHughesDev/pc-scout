@@ -5,6 +5,8 @@ import { seedHardware } from './specifications.js';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
+import { metricsSchema } from './metrics.js';
+
 const migrations = [
   `
   CREATE TABLE runs (
@@ -158,6 +160,7 @@ const migrations = [
   UPDATE offers SET title_lower = (SELECT lower(title) FROM observations WHERE id = offers.latest);
   `,
   alertsSchema,
+  metricsSchema,
 ];
 
 export const INVENTORY_SCHEMA_VERSION = migrations.length;
