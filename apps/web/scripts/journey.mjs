@@ -50,8 +50,21 @@ export async function check() {
       one('#storage-history article').textContent.includes('$429.99'));
     one('#storage-history summary').click();
     await until('storage seller history', () => all('#storage-history details[open] li').length === 17);
+    (await until('model price tab', () => all('button').find(b => b.textContent === 'Model price history'))).click();
+    const panel = '[aria-labelledby="histories-heading"]';
+    await until('dated model evidence', () => one(panel + ' .market-totals')?.textContent.includes('2,005') &&
+      all(panel + ' tbody tr').length === 7);
+    (await find(panel + ' .catalog-product button')).click();
+    await until('multiple source dates for one group', () => {
+      const dates = all(panel + ' .catalog-product time').map(t => t.dateTime);
+      return dates.length > 1 && new Set(dates).size === dates.length && !one(panel + ' .catalog-product button');
+    });
     await tab('Sources');
     await find('.source-entry');
+    setValue(await find('.source-filters input'), 'littlebird-au');
+    await until('direct trial cannot activate recurring collection', () => all('.source-entry').length === 1 &&
+      one('.source-entry summary').textContent.includes('Little Bird Electronics') &&
+      one('.source-entry summary').textContent.includes('Retail permission needed'));
     setValue(await find('.source-filters input'), 'gsa-auctions');
     await until('GSA setup', () => all('.source-entry').length === 1 &&
       one('.source-entry summary').textContent.includes('Check credentials'));
@@ -122,7 +135,7 @@ export async function check() {
       one('.dh table').textContent.includes('7,999') && one('.dh table').textContent.includes('29,015'));
     all('.dh-tabs button').find(b => b.textContent === 'Provider matrix').click();
     (await find('.dh-matrix input[type=checkbox]')).click();
-    await until('registered source matrix', () => all('.dh-matrix tbody tr').length >= 178);
+    await until('registered source matrix', () => all('.dh-matrix tbody tr').length >= 179);
     await until('no invented request measurements', () => one('.dh').textContent.includes('— of 0 instrumented attempts'));
     all('.dh-tabs button').find(b => b.textContent === 'Collection').click();
     await until('no invented growth', () => one('.dh').textContent.includes('Two sampled days needed'));
