@@ -117,3 +117,7 @@ The small title test regressed. In the initial million-row run before the paired
 | PC-55, schema 10 | 1,176,211,456 | 330,342,400 | 17,894 | 22.484 / 46.134 |
 
 The additional 8,663,040 bytes are about 87 bytes per current listing in this corpus. Wall-clock throughput varied under concurrent builds. No write-speed improvement is inferred. At one million observations the reopened ledger verified 100,000 listings, 10 observations on the sampled timeline and zero verified stock. A separate WAL reader retained its original snapshot during a 26.12 ms write, then counted 1,000,500 observations in its next transaction. The 500 extra rows exist only for the concurrency check. All temporary databases were removed. The run did not test ten million listings, a hundred million observations, cross-machine writers or disk durability under power loss.
+
+## PC-57 · Worker contention and distinct products
+
+The [worker capacity decision](WORKER_CAPACITY.md) adds independent tests of 250,000 distinct synthetic manufacturer part numbers and two competing local workers with up to 1,000 schedules. It covers reader latency, reservation overtaking, lock recovery and conditions for evaluating partitioning or a separate queue.
