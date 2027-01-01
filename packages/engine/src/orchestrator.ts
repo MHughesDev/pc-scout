@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import type {
-  Listing, Provider, ProviderRunStatus, ProviderState, SearchEvent, SearchQuery, SearchStats,
+  Listing, ListingGroup, Provider, ResultRow, ProviderRunStatus, ProviderState, SearchEvent, SearchQuery, SearchStats,
 } from '@pc-scout/core';
-import { buildCohort, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
-import { convert } from '@pc-scout/core';
+import { buildCohort, convert, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
 import { defaultRegistry, type ProviderRegistry } from '@pc-scout/providers';
+import { computeFacetCounts } from './facet-counts.js';
 
 export interface RunSearchOptions {
+  /** Use the caller's durable run ID when one exists. */
+  searchId?: string;
   query: SearchQuery;
   registry?: ProviderRegistry;
   signal?: AbortSignal;
@@ -40,7 +42,7 @@ function classifyError(err: unknown): ProviderState {
  * they land so the UI can start rendering within a few hundred milliseconds.
  */
 export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
-  const searchId = randomUUID();
+  const searchId = opts.searchId ?? randomUUID();
   const registry = opts.registry ?? defaultRegistry;
   const budgetMs = opts.budgetMs ?? opts.query.budgetMs ?? DEFAULT_BUDGET_MS;
   const maxConcurrent = opts.maxConcurrent ?? opts.query.maxProviders ?? DEFAULT_CONCURRENCY;
@@ -54,6 +56,7 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
   opts.onEvent({
     type: 'search.started',
     searchId,
+    mode: process.env.PC_SCOUT_MODE === 'live' ? 'live' : 'fixtures',
     query: opts.query,
     startedAt: new Date(startedAt).toISOString(),
     providers: planned.map((p) => ({
@@ -70,7 +73,7 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
     });
   }
 
-  const allListings: Listing[] = [];
+  const allListings = new Map<string, Listing>();
   const controller = new AbortController();
   opts.signal?.addEventListener('abort', () => controller.abort(), { once: true });
   const globalDeadline = setTimeout(() => controller.abort(), budgetMs + 2000);
@@ -79,10 +82,10 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
   let totalFetched = 0;
   let totalKept = 0;
 
-  const emitStatus = (id: string) => opts.onEvent({ type: 'provider.status', status: statuses.get(id)! });
-  const emitProgress = () => opts.onEvent({
+  const emitStatus = (id: string) => opts.onEvent({ type: 'provider.status', status: { ...statuses.get(id)! } });
+  const emitProgress = (duplicatesMerged = 0) => opts.onEvent({
     type: 'search.progress', done, total: planned.length, totalFetched, totalKept,
-    duplicatesMerged: 0, elapsedMs: Date.now() - startedAt,
+    duplicatesMerged, elapsedMs: Date.now() - startedAt,
   });
 
   async function runOne(provider: Provider): Promise<void> {
@@ -115,15 +118,24 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
       });
 
       status.fetched = result.listings.length;
-      status.kept = result.listings.length;
+      // Feed raw observations to storage unchanged. Never mutate an emitted
+      // batch while scoring or grouping later. Page overlaps share an ID.
+      const fresh: Listing[] = [];
+      for (const listing of result.listings) {
+        if (allListings.has(listing.id)) continue;
+        const copy = { ...listing };
+        allListings.set(listing.id, copy);
+        fresh.push(copy);
+      }
+      const matchedIds = filterListings(fresh, opts.query).map((l) => l.id);
+      status.kept = matchedIds.length;
       status.pages = result.pages ?? 1;
       status.elapsedMs = Date.now() - startedAtP;
       status.state = 'done';
       totalFetched += result.listings.length;
-      totalKept += result.listings.length;
-      allListings.push(...result.listings);
+      totalKept += status.kept;
       emitStatus(id);
-      if (result.listings.length) opts.onEvent({ type: 'results.batch', providerId: id, listings: result.listings });
+      if (result.listings.length) opts.onEvent({ type: 'results.batch', providerId: id, listings: result.listings, matchedIds });
     } catch (err) {
       status.state = classifyError(err);
       status.error = err instanceof Error ? err.message : String(err);
@@ -151,26 +163,63 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
   await Promise.all(Array.from({ length: Math.min(POOL, planned.length) }, worker));
   clearTimeout(globalDeadline);
 
-  // Post-filter (residual facets any provider couldn't push down), score, dedupe, sort.
-  const filtered = filterListings(allListings, opts.query);
+  // Recheck time-sensitive predicates at completion. Results include each
+  // provider-scoped identity at most once even when grouping is disabled.
+  const filtered = filterListings([...allListings.values()], opts.query);
+  totalKept = filtered.length;
+  const counts = new Map<string, number>();
+  for (const listing of filtered) {
+    const id = listing.provider.id;
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  for (const [id, status] of statuses) {
+    const kept = counts.get(id) ?? 0;
+    if (status.kept !== kept) {
+      status.kept = kept;
+      emitStatus(id);
+    }
+  }
   const cohort = buildCohort(filtered);
   scoreListings(filtered, opts.query, cohort);
   const sorted = sortListings(filtered, opts.query.sort);
-  const { groups, singletons } = opts.query.groupDuplicates === false
-    ? { groups: [], singletons: sorted }
-    : dedupeListings(sorted);
-
-  if (opts.query.groupDuplicates !== false) {
-    opts.onEvent({ type: 'results.merged', groups, removedIds: [] });
+  const groups = opts.query.groupDuplicates === false ? [] : dedupeListings(sorted).groups;
+  const bySource = new Map<string, ListingGroup>();
+  for (const group of groups) {
+    for (const source of group.sources) bySource.set(source.id, group);
   }
 
-  const limited = (opts.query.limit ?? 500);
-  const finalSingles = singletons.slice(0, limited);
-  if (finalSingles.length) opts.onEvent({ type: 'results.batch', providerId: '__final__', listings: finalSingles });
+  // One limit across the interleaved stream of singletons and groups. The
+  // first source in query order wins, even when relevance favors another.
+  const emitted = new Set<string>();
+  const rows: ResultRow[] = [];
+  const limit = Math.max(0, Math.floor(opts.query.limit ?? 500));
+  for (const listing of sorted) {
+    if (rows.length >= limit) break;
+    const group = bySource.get(listing.id);
+    if (!group) rows.push(listing);
+    else if (!emitted.has(group.id)) {
+      emitted.add(group.id);
+      rows.push({ ...group, primary: listing });
+    }
+  }
+  const duplicatesMerged = bySource.size - groups.length;
+  emitProgress(duplicatesMerged);
+  opts.onEvent({ type: 'facets.updated', counts: computeFacetCounts(filtered) });
+  opts.onEvent({ type: 'results.snapshot', rows });
 
-  const prices = filtered.map((l) => convert(l.totalPrice ?? l.price, 'USD').amount).sort((a, b) => a - b);
+  const prices = filtered.flatMap((l) => {
+    const amount = opts.query.includeShippingInPrice ? l.totalPrice : l.price;
+    if (!amount) return [];
+    const usd = convert(amount, 'USD');
+    return usd.currency === 'USD' && Number.isFinite(usd.amount) ? [usd.amount] : [];
+  }).sort((a, b) => a - b);
+  const middle = Math.floor(prices.length / 2);
   const priceStats = prices.length
-    ? { min: prices[0]!, median: prices[Math.floor(prices.length / 2)]!, max: prices[prices.length - 1]!, currency: 'USD' }
+    ? {
+        min: prices[0]!,
+        median: (prices[middle]! + prices[Math.floor((prices.length - 1) / 2)]!) / 2,
+        max: prices.at(-1)!, currency: 'USD',
+      }
     : undefined;
 
   const stats: SearchStats = {
@@ -180,7 +229,8 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
     providersFailed: [...statuses.values()].filter((s) => !['done', 'queued'].includes(s.state)).length,
     totalFetched,
     totalKept: filtered.length,
-    duplicatesMerged: Math.max(0, sorted.length - (groups.length + singletons.length)),
+    duplicatesMerged,
+    resultCount: rows.length,
     byProvider: [...statuses.values()],
     priceStats,
   };
