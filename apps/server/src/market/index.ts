@@ -1,5 +1,7 @@
 import type { FastifyInstance } from 'fastify';
-import { archiveVersion, loadWeeks, type Row, type Week } from './refresh.mjs';
+import { AutomaticMarket, automaticEnabled } from './automatic.js';
+import { scheduleStore } from './schedule.js';
+import { directory, archiveVersion, loadWeeks, type Row, type Week } from './refresh.mjs';
 
 export const groups = ['cpu', 'gpu', 'ram', 'mobo', 'ssd', 'hdd', 'psu', 'case'] as const;
 export interface MarketQuery {
@@ -102,6 +104,25 @@ export function createMarket(folder?: string | null) {
 }
 
 export function registerMarket(app: FastifyInstance, folder?: string | null) {
+  const enabled = folder !== null && automaticEnabled();
+  let updater: AutomaticMarket | undefined;
+  if (enabled) {
+    app.addHook('onReady', async () => {
+      try {
+        const target = folder ?? directory();
+        updater = new AutomaticMarket(scheduleStore(target), target);
+        updater.start();
+      } catch {
+        app.log.warn('Automatic market updates unavailable. Check the local update directory and restart.');
+      }
+    });
+    app.addHook('onClose', async () => { await updater?.close(); });
+  }
+  const updates = () => {
+    if (!enabled) return { state: 'off' };
+    try { return updater?.status() ?? { state: 'unavailable' }; }
+    catch { return { state: 'unavailable' }; }
+  };
   let book: ReturnType<typeof createMarket> | undefined;
   let version: string | undefined;
   const market = () => {
@@ -127,7 +148,7 @@ export function registerMarket(app: FastifyInstance, folder?: string | null) {
       offset: { type: 'integer', minimum: 0, maximum: 100_000 },
       week: { type: 'string', pattern: '^(all|[0-9]{4}-W[0-9]{2})$' },
     } } },
-  }, async req => market().list(req.query));
+  }, async req => ({ ...market().list(req.query), updates: updates() }));
   app.get<{ Params: { id: number }; Querystring: { week?: string } }>('/api/market/:id', {
     schema: {
       params: { type: 'object', properties: { id: { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER } } },
