@@ -17,7 +17,8 @@
     "verify": "pnpm typecheck && pnpm test && pnpm build && node apps/web/scripts/browser-smoke.mjs",
     "smoke:web": "pnpm build && node apps/web/scripts/browser-smoke.mjs --run",
     "market:refresh": "node scripts/market-refresh.mjs",
-    "doctor": "pnpm --filter @pc-scout/server doctor"
+    "sources:check": "pnpm --filter @pc-scout/server run doctor",
+    "doctor": "pnpm --filter @pc-scout/server run doctor"
   },
   "devDependencies": {
     "typescript": "^5.9.2"

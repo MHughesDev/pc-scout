@@ -1,3 +1,4 @@
+import { ProviderHttpError } from '../runtime/http.js';
 import type {
   Provider, ProviderDefinition, SearchContext, SearchQuery, ProviderResult, RawListing, ProviderProbe,
 } from '@pc-scout/core';
@@ -160,15 +161,26 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
       try {
         const query: SearchQuery = opts.probeQuery ?? (definition.kinds.includes('pc')
           ? { mode: 'pc', limit: 10 } : { mode: 'part', limit: 10 });
-        const raw = await opts.fetch({ query, signal, budgetMs: 8000, limit: 10, now: Date.now, log: () => {} });
+        let partial = false;
+        const raw = await opts.fetch({
+          query, signal, budgetMs: 8000, limit: 10, now: Date.now, log: () => {},
+          progress: update => { if (update.phase === 'partial') partial = true; },
+        });
+        signal.throwIfAborted();
         const usable = normalize(raw, query, true).filter(row => offerCandidate(row)).length;
         return {
           tier, received: raw.length, usable, ok: usable > 0,
+          ...(partial ? { detail: 'partial' } : {}),
           state: usable > 0 ? 'usable' : raw.length ? 'rejected' : 'empty',
         };
-      } catch {
-        // Adapter failures may contain provider URLs with private credentials.
-        return { ok: false, tier, state: 'failed', detail: signal.aborted ? 'timeout' : 'fetch or parse error' };
+      } catch (error) {
+        // Only closed transport codes can leave the adapter. Errors can include credentials.
+        const detail = signal.aborted || (error instanceof Error && error.name === 'AbortError') ? 'timeout'
+          : error instanceof ProviderHttpError && error.message === 'disallowed by robots.txt' ? 'policy_block'
+          : error instanceof ProviderHttpError && error.message === 'circuit open' ? 'circuit_open'
+          : error instanceof ProviderHttpError && /^[1-5][0-9]{2}$/.test(String(error.status)) ? 'http_' + error.status
+          : 'fetch_or_parse_error';
+        return { ok: false, tier, state: 'failed', detail };
       }
     },
   };

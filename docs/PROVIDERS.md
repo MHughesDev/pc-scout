@@ -4,7 +4,7 @@ Open **Sources** for per-provider setup, supported regions, retail grants and th
 
 `GET /api/health` reports registered entries, enabled adapters with live fetch code and adapters with valid local configuration. Counts reflect grant expiry. They do not verify access. The matching-run count requires a completed search and provider read, a network request with no cache hits, at least one match and stored observation, and no truncation, layout error, storage rejection or accounting discrepancy. Stock can be unknown. A failed configuration can coexist with earlier matching runs. A blank measurement means the ledger has no qualifying measurement rows in this window.
 
-Run `pnpm doctor` to inspect configuration offline even in live mode. A network probe requires both live mode and an explicit provider ID. The default mode generates examples. Only `PC_SCOUT_MODE=live` enables provider network calls. For a narrow probe, set that environment variable on the server and run `pnpm --filter @pc-scout/server doctor --provider=ebay-us`. This uses real quota when configured. Never put secrets in the command line, issue tracker or test fixtures.
+Run `pnpm sources:check` to inspect configuration offline even in live mode. A network probe requires both live mode and an explicit provider ID. The default mode generates examples. Only `PC_SCOUT_MODE=live` enables provider network calls. For a narrow probe, set that environment variable on the server and run `pnpm sources:check --provider=ebay-us`. This uses real quota when configured. Never put secrets in the command line, issue tracker or test fixtures.
 
 | Readiness | Meaning |
 | --- | --- |
