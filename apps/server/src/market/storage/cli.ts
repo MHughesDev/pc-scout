@@ -1,23 +1,15 @@
 import { CatalogDownloadError } from '../catalog/download.js';
-import { reserveDownload } from '../catalog/store.js';
-import { downloadStorage } from './release.js';
-import { installStorage, storageFolder } from './store.js';
+import { refreshDaily } from '../daily-refresh.js';
 
-let error = 'Unable to reserve storage refresh';
 try {
   if (process.argv.length !== 2) {
     console.log(JSON.stringify({ error: 'Storage refresh takes no arguments' }));
     process.exitCode = 2;
-  } else if (!reserveDownload(storageFolder())) {
-    console.log(JSON.stringify({ status: 'skipped', reason: 'Already attempted this UTC day' }));
   } else {
-    error = 'Storage download, policy or license check failed';
-    const release = await downloadStorage();
-    error = 'Invalid or conflicting history. Previous archive preserved.';
-    const added = installStorage(release);
-    console.log(JSON.stringify({ status: 'checked', added, ...release.meta }));
+    console.log(JSON.stringify(await refreshDaily('storage')));
   }
 } catch (cause) {
-  console.log(JSON.stringify({ error: cause instanceof CatalogDownloadError ? cause.message : error }));
+  console.log(JSON.stringify({ error: cause instanceof CatalogDownloadError ? cause.message :
+    'Unable to reserve, validate or install the storage release. Check the publisher and local archive.' }));
   process.exitCode = 1;
 }

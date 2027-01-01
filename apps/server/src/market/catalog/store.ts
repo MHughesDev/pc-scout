@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { reserveDay } from '../daily-state.js';
 import { directory } from '../refresh.mjs';
 import { bundleCatalog, parseCatalog, type CatalogRelease } from './parse.js';
 
@@ -22,13 +23,8 @@ export function exclusive<T>(folder: string, execute: (db: DatabaseSync) => T) {
   } finally { db.close(); }
 }
 
-export function reserveDownload(folder = catalogFolder(), now = Date.now()) {
-  return exclusive(folder, db => {
-    db.exec('CREATE TABLE IF NOT EXISTS daily (id INTEGER PRIMARY KEY CHECK(id=1), day TEXT NOT NULL) STRICT');
-    const date = new Date(now).toISOString().slice(0, 10);
-    return db.prepare(`INSERT INTO daily VALUES (1, ?)
-      ON CONFLICT(id) DO UPDATE SET day=excluded.day WHERE daily.day < excluded.day`).run(date).changes === 1;
-  });
+export function reserveDownload(folder = catalogFolder(), now = Date.now(), token?: string) {
+  return exclusive(folder, db => reserveDay(db, now, token));
 }
 
 function release(bytes: Uint8Array, sha256: string, count: number, now: number) {
@@ -53,14 +49,15 @@ function read(folder: string, file: string, now: number) {
 }
 
 export function installCatalog(bytes: Uint8Array, sha256: string, count: number,
-  folder = catalogFolder(), now = Date.now()) {
+  folder = catalogFolder(), now = Date.now(), guard?: (db: DatabaseSync) => void) {
   const { date, rows, excluded } = release(bytes, sha256, count, now);
   const bundle = bundleCatalog();
   if (date < bundle.date) throw new Error('Obsolete daily price catalog');
   const file = date + '.json';
   const path = join(folder, file);
   const contents = JSON.stringify({ sha256, count, csv: Buffer.from(bytes).toString('base64') });
-  return exclusive(folder, () => {
+  return exclusive(folder, db => {
+    guard?.(db);
     // One immutable slot per UTC day. Publisher corrections need explicit
     // review. A crash between rename and commit is safe to replay.
     const prior = date === bundle.date ? bundle : existsSync(path) ? read(folder, file, now) : null;
