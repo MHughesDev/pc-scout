@@ -3,7 +3,7 @@ import type { AttributeFilters, ConditionGroup, ListingType, MemoryFormFactor, M
 export const SORTS: Array<[SortMode, string]> = [
   ['relevance', 'Relevance'], ['best_value', 'Best value'], ['price_asc', 'Lowest item price'],
   ['total_price_asc', 'Lowest with shipping'], ['price_desc', 'Highest item price'],
-  ['ending_soonest', 'Ending soonest'], ['newest', 'Newest'], ['discount', 'Largest discount'],
+  ['distance', 'Nearest pickup'], ['ending_soonest', 'Ending soonest'], ['newest', 'Newest'], ['discount', 'Largest discount'],
   ['seller_rating', 'Seller rating'],
 ];
 
@@ -36,6 +36,9 @@ export interface DraftQuery {
   untestedOk: boolean;
   excludeLots: boolean;
   localPickupOnly: boolean;
+  pickupCountry?: string;
+  postalCode?: string;
+  radiusKm?: number;
 }
 
 export const DEFAULT_DRAFT: DraftQuery = {
@@ -54,6 +57,10 @@ export function toSearchQuery(d: DraftQuery): Partial<SearchQuery> {
     conditionGroups: d.conditionGroups,
     excludeLots: d.excludeLots,
     localPickupOnly: d.localPickupOnly || undefined,
+    ...(d.pickupCountry && d.postalCode?.trim() && d.radiusKm && d.radiusKm > 0 ? {
+      regions: [d.pickupCountry], countries: [d.pickupCountry],
+      postalCode: d.postalCode.trim(), radiusKm: d.radiusKm,
+    } : {}),
     limit: 300,
     budgetMs: 20_000,
   };

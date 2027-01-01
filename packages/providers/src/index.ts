@@ -14,3 +14,5 @@ export * from './transports/rest-json.js';
 export * from './fixtures/generator.js';
 export * from './catalog/define.js';
 export * from './catalog/index.js';
+export { secondarySources } from './catalog/secondary-sources.js';
+export { refurbTsv } from './transports/refurb-tsv.js';

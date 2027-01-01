@@ -11,7 +11,7 @@ Run `pnpm doctor` to inspect configuration offline. The default mode generates e
 
 In fixture mode the doctor reports ready sources as `unprobed`. In live mode it distinguishes `empty` (no adapter rows), `rejected` (normalization rejected every row), `failed` (request or parsing failed), and `usable` (one or more valid normalized offers). A sample request tests one path at one point in time. It cannot establish overall recall or marketplace reliability.
 
-At PC-01, the 129 regional, city, community and storefront registrations include 51 with network code, 76 demo-only and two disabled. The 51 consist of five eBay markets, MercadoLibre Argentina, Best Buy, 20 Craigslist city feeds, nine Reddit communities, four deal feeds and eleven potential Shopify storefronts. These are code counts. Many endpoints are still unverified and some may refuse access or yield no usable rows.
+See the [secondary market register](SECONDARY.md) for file-only coverage, supported regions and unresolved access gaps. Consult the runtime registry for capability.
 
 ## Marketplace configuration and limits
 
@@ -19,15 +19,19 @@ At PC-01, the 129 regional, city, community and storefront registrations include
 
 Set `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` in the server environment using a production keyset with Browse access. The app requests its own application token on demand, reuses the grant across regions, refreshes before expiry and retries once on a 401. The legacy `EBAY_OAUTH_TOKEN` variable is no longer read. Authenticated response bodies bypass the shared page cache.
 
-The five adapters send separate US, GB, DE, AU and CA marketplace headers. Query terms and buying options are requested from Browse. The adapter reads at most five pages of 200 summaries per source within the caller's limit, using local offsets and deduplicating item IDs. On a later request error, it retains earlier rows. A single search cannot guarantee complete auction coverage.
+Sixteen Browse adapters send distinct headers for US, GB, DE, AU, CA, AT, BE, CH, ES, FR, HK, IE, IT, NL, PL and SG. The defaults are en-US, en-GB, de-DE, en-AU, en-CA, de-AT, nl-BE, de-CH, es-ES, fr-FR, zh-HK, en-IE, it-IT, nl-NL, pl-PL and en-US respectively. Set `EBAY_CA_LANGUAGE=fr-CA` or `EBAY_BE_LANGUAGE=fr-BE` for those alternate languages. A language header does not translate the query or ensure localized parsing. Query terms and buying options are requested from Browse. The adapter reads at most five pages of 200 summaries per source within the caller's limit, using local offsets and deduplicating item IDs. On a later request error, it retains earlier rows. A single search cannot guarantee complete auction coverage.
 
 Auction rows keep an explicit current bid, bid count, deadline and buy-now price when supplied. For an item with both options the displayed offer uses the current bid when present. The adapter records the cheapest reported shipping option in the offer currency. An unavailable estimate stays unknown. This does not include any unquoted taxes, duties or other fees. A reported item location does not guarantee delivery to the searcher. A seller feedback score is not treated as a count of reviews.
 
-Official references for validation are the [Browse search API](https://developer.ebay.com/develop/api/buy), [buying option filters](https://developer.ebay.com/api-docs/buy/static/ref-buy-browse-filters.html) and [authorization guide](https://developer.ebay.com/develop/guides/sell/authorization). Production access, regional query behavior, shipping charges and listing completeness remain unverified. Offline tests use mocked summaries and grants only.
+A complete nearby pickup query needs one matching market, a postal code and a positive radius in kilometres. Only that market receives the postal code. The engine requires a reported distance for radius matches. Optional pickup does not establish a pickup-only restriction. Avoid broad live queries if your API approval or quota is region-specific. Use the region and provider filters.
+
+Item detail retrieval defaults to off. Setting `EBAY_DETAIL_LIMIT` to an integer from 1 to 5 adds up to that many item reads **per selected marketplace** within the original deadline, plus any transport retries. These reads can supply lot count, original identifiers, English warranty aspects, condition notes, estimated inventory, reserve status and delivery restrictions. PC Scout keeps stock separate from the lot and avoids adding overlapping delivery quantities. Missing or failed detail does not establish a sale. Localized amounts prefer explicit original currency and amount. Rows with price display restrictions are skipped.
+
+Official references for validation are the [supported marketplace table](https://developer.ebay.com/api-docs/buy/ref-marketplace-supported.html), [Browse schema](https://developer.ebay.com/api-docs/master/buy/browse/openapi/3/buy_browse_v1_oas3.json), [Browse search API](https://developer.ebay.com/develop/api/buy), [buying option filters](https://developer.ebay.com/api-docs/buy/static/ref-buy-browse-filters.html) and [authorization guide](https://developer.ebay.com/develop/guides/sell/authorization). Production access, regional query behavior, shipping charges and listing completeness remain unverified. Offline tests use mocked summaries and grants only.
 
 ### Community listings
 
-The adapters request a scoped keyword search when terms are available. They use explicit sale markers or deal forums and a single unambiguous price in the subject or body. They skip conflicting asks, budgets, closed sales, old prices and wanted posts. An unqualified dollar sign is interpreted only in a US or Canadian community. Unsupported currencies and formatting are omitted. Parsed offers link to the public post, without storing the post body or author identity. Check the original post for stock and terms. Availability, permissions and the accuracy of any particular community listing require separate verification.
+The [classifieds and community guide](CLASSIFIEDS.md) covers approval, OAuth, retention, language, geography and price interpretation. Craigslist city entries are disabled. Reddit needs individual community approval and deletion handling. [GSA Auctions](GSA.md) has a separate key requirement.
 
 ## Research backlog
 
@@ -37,7 +41,7 @@ The tables below are integration candidates and hypotheses, including prospectiv
 
 | Provider | Rung | Cost | Notes |
 |---|---|---|---|
-| eBay (US/GB/DE/AU/CA/FR/IT/ES) | T1 Browse API | `free_key` | Five registered regions use Browse, with other regions pending. Production keyset and permissions required. |
+| eBay Browse | T1 | `free_key` | Sixteen configured marketplaces. Requires approved production access. |
 | eBay Feed API | T0 bulk | `free_key` | Hourly/daily item feeds per category — poll once, serve locally. The "data warehouse" path. |
 | MercadoLibre (AR/MX/BR/CL/CO) | T1 public REST | `free_open` | `api.mercadolibre.com/sites/{site}/search` — open, generous, structured. |
 | AliExpress | T1 affiliate API | `free_key` | Open Platform app; free. |
@@ -45,9 +49,7 @@ The tables below are integration candidates and hypotheses, including prospectiv
 | TradeMe (NZ) | T1 REST | `free_key` | Free dev key. |
 | Tradera (SE) | T1 SOAP/REST | `free_key` | Free key. |
 | Rakuten (JP/global) | T1 | `free_key` | Free application id. |
-| OfferUp | T2 backend GraphQL | `free_open` | Used/local, strong on desktops. |
-| Mercari (US/JP) | T2 backend JSON | `free_open` | Access requirements need verification. |
-| Facebook Marketplace | — | — | `restricted` — login-walled. Ships disabled. |
+| OfferUp, Mercari, Facebook Marketplace | — | restricted | Disabled. No automated access or file import. |
 | Bonanza | T2 backend JSON | `free_open` | |
 | eBid | T5 RSS | `free_open` | |
 
@@ -55,7 +57,7 @@ The tables below are integration candidates and hypotheses, including prospectiv
 
 | Provider | Rung | Cost | Notes |
 |---|---|---|---|
-| **Craigslist** × ~90 cities | T5 RSS (`?format=rss`) | `free_open` | Officially published feeds. One adapter × N cities = N providers, free. Huge for whole PCs and for-parts. |
+| Craigslist | — | restricted | 26 disabled city directory entries. No RSS access assumed. |
 | Kijiji (CA) | T2 backend JSON | `free_open` | |
 | Gumtree (UK/AU) | T2/T7 | `free_open` | |
 | Leboncoin (FR) | T2 `api.leboncoin.fr/finder/search` | `free_open` | Rich structured payload. |
@@ -70,11 +72,11 @@ The tables below are integration candidates and hypotheses, including prospectiv
 | Anibis / Ricardo (CH) | T2 | `free_open` | |
 | Willhaben (AT) | T2 | `free_open` | |
 
-## 3. Reddit & community swap (free, high-signal)
+## 3. Reddit and community swap
 
 | Provider | Rung | Cost | Notes |
 |---|---|---|---|
-| **Reddit** — r/hardwareswap, r/buildapcsales, r/hardwareswapuk, r/bapcsalescanada, r/hardwareswapeu, r/homelabsales, r/mousemarket, r/monitorsales, r/AVexchange | T1 JSON / OAuth app | `free_open` (`.json`) / `free_key` (OAuth, higher limits) | One adapter × 9+ subs. Flair carries condition, titles carry `[USA-CA] [H] 3080 [W] PayPal`. Only unambiguous asks qualify. |
+| Reddit | T1 OAuth | approved free quota only | Nine communities. See the access guide above. |
 | Hardware Forums FS sections (Overclock.net, LTT, Anandtech FS) | T5 RSS / T7 | `free_open` | |
 | eBay-adjacent Discord/FB groups | — | — | Not attempted; policy. |
 
@@ -86,26 +88,17 @@ The tables below are integration candidates and hypotheses, including prospectiv
 | OzBargain (AU) | T5 RSS/JSON | `free_open` | Clean JSON API, free. |
 | HotUKDeals | T5 RSS | `free_open` | |
 | DealNews | T5 RSS | `free_open` | |
-| Reddit r/buildapcsales | (see §3) | `free_open` | |
+| Reddit r/buildapcsales | (see §3) | approved free quota only | |
 | Camelcamelcamel | T5 RSS | `free_open` | Amazon price drops. |
 
 ## 5. Refurb / liquidation / surplus (the refurb + broken supply)
 
 | Provider | Rung | Cost | Notes |
 |---|---|---|---|
-| **ShopGoodwill** | T2 backend JSON | `free_open` | Auction house for donated tech. Enormous for used/untested PCs. |
-| GovDeals | T2 backend JSON | `free_open` | Government surplus — pallets of desktops. |
-| Public Surplus | T2/T7 | `free_open` | |
-| GSA Auctions | T1 open data | `free_open` | |
-| Back Market | T3 Algolia | `free_open` | Public browser search key. |
-| Apple Certified Refurbished | T2 JSON | `free_open` | |
-| Dell Outlet / HP Renew / Lenovo Outlet | T2/T6 | `free_open` | |
-| Newegg Refurbished | T2 backend JSON | `free_open` | |
-| Amazon Renewed / Warehouse | T1 PA-API | `free_key`→`paid` at scale | Affiliate acct required; disabled until configured. |
-| PCLiquidations / Discount Electronics / SystemLiquidation | T4/T6 | `free_open` | Refurb desktop specialists. |
-| B-Stock / Liquidation.com | T7 | `free_open` | Pallet lots. |
-| Swappa | T2 backend JSON | `free_open` | |
-| Jawa | T2 backend JSON | `free_open` | Gaming-PC-specific marketplace. |
+| GSA Auctions | T1 | free key | Unverified live availability. |
+| ShopGoodwill, GovDeals, Public Surplus, B-Stock, Liquidation.com and additional auctions | T0 | restricted | Authorized local exports only. No private endpoints. |
+| Back Market, manufacturer outlets and specialist refurbishers | T0 | restricted | Authorized local files. See [supported bindings](SECONDARY.md). |
+| Amazon Renewed / Warehouse | T1 | paid | Disabled. |
 
 ## 6. Retailers — new parts & prebuilts
 

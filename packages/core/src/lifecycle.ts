@@ -59,7 +59,18 @@ interface ObservationRead {
   inconsistent: boolean;
 }
 
-type Signals = Pick<Listing, 'quantity' | 'availability' | 'endsAt'> & { region?: string };
+/** Passing the last UTC day is enough to establish expiry, never an exact closing instant. */
+export function validEndDay(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+export function endDayPassed(endsOn: string, now = Date.now()): boolean {
+  return validEndDay(endsOn) && now >= Date.parse(endsOn) + 86_400_000;
+}
+
+type Signals = Pick<Listing, 'quantity' | 'availability' | 'endsAt' | 'endsOn'> & { region?: string };
 
 /** Only the observation's own provider attempt is evidence. Later search misses are irrelevant. */
 export function assessLifecycle(
@@ -79,6 +90,9 @@ export function assessLifecycle(
     const deadline = Date.parse(offer.endsAt);
     if (!Number.isFinite(deadline)) return result('invalid_time');
     if (deadline <= asOfMs) return result('elapsed_deadline');
+  } else if (offer.endsOn !== undefined) {
+    if (!validEndDay(offer.endsOn)) return result('invalid_time');
+    if (endDayPassed(offer.endsOn, asOfMs)) return result('elapsed_deadline');
   }
 
   // The response may predate normalization by several pages. Use the earliest possible read.

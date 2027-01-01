@@ -10,7 +10,7 @@ let active: Grant | undefined;
 let pending: { authorization: string; grant: Promise<Grant> } | undefined;
 
 async function issue(authorization: string): Promise<Grant> {
-  // The five regions share one grant. Individual cancellations must not
+  // All regions share one grant. Individual cancellations must not
   // invalidate another region's pending token request.
   const issuedAt = Date.now();
   const data = await providerFetchJson<{ access_token?: unknown; expires_in?: unknown }>(
