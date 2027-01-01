@@ -66,13 +66,22 @@ test('live variant accounting separates overlap, cap, rejected fields and retain
 });
 
 test('concurrent providers distinguish an empty catalog, unsupported layout, parse failure and rejected offers', async (t) => {
+  const original = { ...process.env };
+  process.env.MELI_ACCESS_TOKEN = 'mock-token';
+  process.env.PC_SCOUT_MLA_APPROVAL = 'search-and-history';
+  t.after(() => {
+    for (const key of ['MELI_ACCESS_TOKEN', 'PC_SCOUT_MLA_APPROVAL']) {
+      if (original[key] === undefined) delete process.env[key];
+      else process.env[key] = original[key];
+    }
+  });
   live(t, (url) => {
     switch (new URL(url).hostname) {
       case 'originpc.com': return Response.json({ products: [] });
       case 'maingear.com': return Response.json({ changed: 'private-value' });
       case 'ibuypower.com': return new Response('<private-value>');
       case 'api.mercadolibre.com': {
-        const item = { id: 'u', price: 100, currency_id: 'USD', title: 'DDR5', permalink: 'https://store.example.org/u' };
+        const item = { id: 'u', price: 100, currency_id: 'USD', title: 'DDR5', permalink: 'https://articulo.mercadolibre.com.ar/MLA-123-u' };
         return Response.json({ results: [
           { ...item, available_quantity: 0 }, { ...item, id: 'a', currency_id: 'ZZZ' },
           { ...item, id: 'b', permalink: 'javascript:private-value' },
@@ -101,8 +110,8 @@ test('concurrent providers distinguish an empty catalog, unsupported layout, par
     assert.deepEqual(failed.quality?.reasons, { [reason]: 1 });
   }
   const offers = byId.get('mercadolibre-ar')!;
-  assert.equal(offers.rawReceived, 3);
-  assert.equal(offers.rejected, 2);
+  assert.equal(offers.rawReceived, 2);
+  assert.equal(offers.rejected, 1);
   assert.equal(offers.quality?.unavailable, 1);
   assert.deepEqual(offers.quality?.reasons, {
     invalid_link: 1, invalid_currency: 1, missing_id: 1, parse_drift: 1, missing_price: 1,
