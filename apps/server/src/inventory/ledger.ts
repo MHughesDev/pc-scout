@@ -11,6 +11,7 @@ import { observation } from './observation.js';
 import { report, type Comparison } from '../valuation/report.js';
 import { ValuationInputs } from '../valuation/inputs.js';
 import { BenchmarkLibrary } from '../benchmarks/library.js';
+import { compareBenchmarks, type Request as BenchmarkRequest } from '../benchmarks/report.js';
 import { ProductCatalog } from './catalog.js';
 
 export interface CollectionRun {
@@ -157,6 +158,10 @@ export class Ledger {
       }
       return { status: 'stored' as const, observed, rejected };
     });
+  }
+
+  benchmarkReport(q: BenchmarkRequest, now = Date.now()) {
+    return compareBenchmarks(this.db, this.valuations, q, now);
   }
 
   compare(offerId: number, query: Comparison) {
