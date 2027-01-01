@@ -1,0 +1,141 @@
+import { existsSync } from 'node:fs';
+import { isAbsolute, join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { AutomaticMarket, type Schedule } from './automatic.js';
+import { loadCatalog } from './catalog/store.js';
+import { publicationFolder, refreshDaily, type Publisher } from './daily-refresh.js';
+import { dailyStatus } from './daily-state.js';
+import { directory, loadWeeks } from './refresh.mjs';
+import { scheduleStore } from './schedule.js';
+import { loadStorage } from './storage/store.js';
+
+// Selection is explicit even when a server in the same account uses auto flags.
+// Never infer approval for a new publication from an old scheduled command.
+const channels = ['catalog', 'storage', 'weekly'] as const;
+type Channel = typeof channels[number];
+export interface Plan { action: 'status' | 'run' | 'watch'; sources: Channel[] }
+export function selection(args: string[]): Plan | undefined {
+  if (!args.length || (args.length === 1 && args[0] === '--status')) {
+    return { action: 'status', sources: [...channels] };
+  }
+  const m = args.length === 1 && /^--(run|watch|status)=([a-z]+(?:,[a-z]+)*)$/.exec(args[0]!);
+  if (!m) return;
+  const requested = new Set(m[2]!.split(','));
+  const sources = channels.filter(source => requested.has(source));
+  if (!sources.length || sources.length !== m[2]!.split(',').length) return;
+  return { action: m[1] as Plan['action'], sources };
+}
+
+interface Options { root?: string; now?: () => number; request?: typeof fetch; signal?: AbortSignal }
+type Context = Required<Options>;
+
+function dailyCoverage(source: Publisher, root: string, now: number) {
+  const folder = publicationFolder(source, root);
+  const schedule = dailyStatus(folder, now);
+  if (source === 'catalog') {
+    const { days, ignored, omitted } = loadCatalog(folder, now);
+    return { schedule, unit: 'dated_catalog_asks', through: days[0]!.date, days: days.length,
+      observations: days.reduce((n, d) => n + d.rows.length, 0), ignored, omitted };
+  }
+  const { meta, dates, rows } = loadStorage(folder);
+  return { schedule, unit: 'dated_storage_asks', through: meta.through, days: dates.length,
+    observations: rows.length, ignored: 0, omitted: 0 };
+}
+
+// Do not open a writer or bootstrap the schema for --status.
+function weeklyStatus(root: string, now: number) {
+  const path = join(root, '.market-writer.sqlite');
+  const empty: Schedule = { state: 'waiting', next: 0, attempted: null, succeeded: null,
+    remaining: null, installed: 0, failures: 0 };
+  if (!existsSync(path)) return empty;
+  const db = new DatabaseSync(path, { readOnly: true });
+  try {
+    if (!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='automatic_market'").get()) return empty;
+    const row = db.prepare('SELECT state,next,attempted,succeeded,remaining,installed,failures FROM automatic_market WHERE id=1')
+      .get() as unknown as Schedule | undefined;
+    if (!row) throw new Error('Missing schedule');
+    if (row.state === 'running' && row.attempted !== null && now - row.attempted > 300_000) row.state = 'interrupted';
+    return row;
+  } finally { db.close(); }
+}
+
+function coverage(source: Channel, root: string, now: number) {
+  if (source !== 'weekly') return dailyCoverage(source, root, now);
+  const { weeks, ignored, retention } = loadWeeks(root);
+  let observations = 0;
+  for (const { rows } of weeks) for (const row of rows) {
+    for (const [low] of row[9]) if (low !== null) observations++;
+  }
+  return { schedule: weeklyStatus(root, now), unit: 'daily_lows', through: weeks.at(-1)!.to,
+    observations, weeks: weeks.length, ignored, omitted: retention.omitted };
+}
+
+async function weekly({ root, now, request, signal }: Context) {
+  const store = scheduleStore(root);
+  let claimed = false;
+  // Observe this invocation's atomic claim. Another process may have run
+  // between reading the due time and attempting the claim.
+  const worker = new AutomaticMarket({ ...store, claim: at => (claimed = store.claim(at)) }, root, request, now);
+  let closing: Promise<void> | undefined;
+  const stop = () => { closing ??= worker.close(); };
+  signal.addEventListener('abort', stop, { once: true });
+  try {
+    signal.throwIfAborted();
+    await worker.tick();
+    signal.throwIfAborted();
+    if (!claimed) return { status: 'deferred' };
+    const result = worker.status();
+    const status = result.state === 'updated' || result.state === 'current'
+      ? ('cached' in result && result.cached ? 'cached' : 'checked') : 'failed';
+    // A replaced week may contain corrections. Count releases, never infer
+    // how many new prices they added by subtracting two bounded views.
+    return { status, installedWeeks: result.installed };
+  } finally {
+    signal.removeEventListener('abort', stop);
+    stop();
+    await closing;
+  }
+}
+
+async function check(source: Channel, context: Context) {
+  if (source === 'weekly') return weekly(context);
+  const result = await refreshDaily(source, context);
+  return !('added' in result) ? { status: 'deferred' } : { status: result.status, added: result.added };
+}
+
+async function visit(source: Channel, action: Plan['action'], context: Context) {
+  const { root, now, signal } = context;
+  try {
+    const local = coverage(source, root, now());
+    if (action === 'status') return { source, status: 'local', ...local };
+    if (signal.aborted) return { source, status: 'interrupted', ...local };
+    if (local.schedule.next > now()) return { source, status: 'deferred', ...local };
+    const outcome = await check(source, context);
+    return { source, ...outcome, ...coverage(source, root, now()) };
+  } catch {
+    // Remote errors may contain response bodies. Return only local evidence.
+    let local: ReturnType<typeof coverage> | undefined;
+    try { local = coverage(source, root, now()); } catch { /* corrupt or inaccessible */ }
+    return { source, status: signal.aborted ? 'interrupted' : 'failed', ...local, schedule: local?.schedule };
+  }
+}
+
+/** One bounded pass. Each channel owns its durable reservation, validators
+ * and cooldown. A refusal never substitutes an unrelated publication. */
+export async function acquire(plan: Plan, options: Options = {}) {
+  const { root = directory(), request = fetch, now = Date.now } = options;
+  if (!isAbsolute(root) || /^[\\/]{2}/.test(root)) throw new Error('Require an absolute local archive path');
+  const deadline = AbortSignal.timeout(300_000);
+  const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
+  const reports = [];
+  for (const source of plan.sources) {
+    reports.push(await visit(source, plan.action, { root, request, now, signal }));
+  }
+  return { at: now(), action: plan.action, reports,
+    ok: reports.every(row => row.status !== 'failed' && row.status !== 'interrupted') };
+}
+
+export function wakeIn(reports: Awaited<ReturnType<typeof acquire>>['reports'], now: number) {
+  // Avoid a hot loop on a corrupt archive, stale lease or local clock change.
+  return Math.max(60_000, Math.min(3_600_000, ...reports.map(r => (r.schedule?.next ?? now + 900_000) - now)));
+}

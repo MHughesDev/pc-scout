@@ -17,6 +17,7 @@
     "verify": "pnpm typecheck && pnpm test && pnpm build && node apps/web/scripts/browser-smoke.mjs",
     "smoke:web": "pnpm build && node apps/web/scripts/browser-smoke.mjs --run",
     "market:refresh": "node scripts/market-refresh.mjs",
+    "acquire": "pnpm --filter @pc-scout/server --silent run acquire",
     "catalog:refresh": "pnpm --filter @pc-scout/server --silent run catalog:refresh",
     "sources:check": "pnpm --filter @pc-scout/server run doctor",
     "doctor": "pnpm --filter @pc-scout/server run doctor"
