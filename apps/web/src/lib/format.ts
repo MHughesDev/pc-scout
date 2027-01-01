@@ -1,4 +1,5 @@
-import type { Listing, Money } from '@pc-scout/core';
+import { endDayPassed } from '@pc-scout/core';
+import type { Listing, Money, OfferTerms } from '@pc-scout/core';
 
 export function formatPrice(price: Money): string {
   try {
@@ -8,9 +9,32 @@ export function formatPrice(price: Money): string {
   }
 }
 
+export function lotLabel(offer: OfferTerms & { flags?: string[] }) {
+  if (!offer.isLot && !offer.flags?.includes('lot') && !(offer.lotSize && offer.lotSize > 1)) return '';
+  return offer.lotSize ? 'Whole lot of ' + offer.lotSize : 'Whole lot · count unknown';
+}
+
+export function offerDetails(offer: OfferTerms & {
+  city?: string; subdivision?: string; country?: string; reserveMet?: boolean; listingType?: string;
+}) {
+  const region = [offer.city, offer.subdivision, offer.country].filter(Boolean).join(', ');
+  const premium = [
+    offer.buyerPremiumPercent !== undefined && offer.buyerPremiumPercent + '%',
+    offer.buyerPremium && formatPrice(offer.buyerPremium),
+  ].filter(Boolean).join(' / ');
+  return [
+    region, offer.pickupTerms || (offer.pickupAvailable && 'Pickup available'),
+    premium ? 'Buyer premium ' + premium : offer.listingType === 'auction' && 'Buyer premium unknown',
+    offer.reserveMet !== undefined && (offer.reserveMet ? 'Reserve met' : 'Reserve unmet'),
+    offer.damageNotes && 'Reported condition · ' + offer.damageNotes,
+    offer.warrantyTerms && 'Warranty · ' + offer.warrantyTerms,
+  ].filter(Boolean).join(' · ');
+}
+
 /** Don't label native amounts USD if exchange data is missing. */
 export function priceText(listing: Listing): string {
-  const original = formatPrice(listing.price);
+  const lot = lotLabel(listing);
+  const original = (lot ? lot + ' · ' : '') + formatPrice(listing.price);
   const converted = listing.priceConverted;
   return converted && converted.currency !== listing.price.currency
     ? `${original} (≈ ${formatPrice(converted)})` : original;
@@ -30,15 +54,17 @@ export function auctionText(listing: Listing): string {
   if (listing.listingType !== 'auction') {
     return { fixed: 'Fixed price', best_offer: 'Best offer', classified: 'Classified', wanted: 'Wanted' }[listing.listingType];
   }
-  const { bids, currentBid, buyItNow } = listing.auction ?? {};
+  const { bids, currentBid, buyItNow, openingBid } = listing.auction ?? {};
   const end = Date.parse(listing.endsAt ?? listing.auction?.endsAt ?? '');
   const deadline = Number.isFinite(end)
     ? `${end > Date.now() ? 'Ends' : 'Ended'} ${new Intl.DateTimeFormat('en-US', {
         year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
       }).format(end)}`
+    : listing.endsOn ? (endDayPassed(listing.endsOn) ? 'Ended ' : 'Closing date ') + listing.endsOn + ' UTC · time unknown'
     : 'End time unknown';
   return [
-    'Auction', currentBid && `Bid ${formatPrice(currentBid)}`,
+    'Auction', openingBid && !currentBid && 'Opening bid ' + formatPrice(openingBid),
+    currentBid && `Bid ${formatPrice(currentBid)}`,
     bids !== undefined && `${bids} bid${bids === 1 ? '' : 's'}`, deadline,
     buyItNow && `Buy now ${formatPrice(buyItNow)}`,
   ].filter(Boolean).join(' · ');

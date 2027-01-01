@@ -194,6 +194,27 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
         </label>
       </Section>
 
+      <Section title="Nearby pickup" defaultOpen={false}>
+        <label className="field-row">Market
+          <select value={d.pickupCountry ?? ''} onChange={e => set('pickupCountry', e.target.value)}>
+            <option value="">No radius filter</option>
+            {['US','CA','GB','AU','AT','BE','CH','DE','ES','FR','HK','IE','IT','NL','PL','SG'].map(code =>
+              <option key={code} value={code}>{code}</option>)}
+          </select>
+        </label>
+        {d.pickupCountry && <>
+          <label className="field-row">Postal code
+            <input type="text" required maxLength={12} pattern="[A-Za-z0-9][A-Za-z0-9 \-]{0,11}"
+              value={d.postalCode ?? ''} onChange={e => set('postalCode', e.target.value)} />
+          </label>
+          <label className="field-row">Radius (km)
+            <input type="number" min={1} max={40000} required value={d.radiusKm ?? ''}
+              onChange={e => set('radiusKm', e.target.value ? Number(e.target.value) : undefined)} />
+          </label>
+          <p className="hint">Sends the postal code to the selected eBay market. Results need a reported pickup distance. Some markets may have no coverage.</p>
+        </>}
+      </Section>
+
       <button type="submit" className="search-submit" disabled={running}>
         {running ? 'Searching…' : 'Search'}
       </button>
