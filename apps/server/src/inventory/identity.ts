@@ -4,10 +4,10 @@ import type { observation } from './observation.js';
 
 export type Snapshot = NonNullable<ReturnType<typeof observation>>['snapshot'];
 
-function label(raw: unknown): string | undefined {
+function label(raw: unknown, min = 2): string | undefined {
   if (typeof raw !== 'string') return;
   const normalized = raw.trim().replace(/\s+/g, ' ').toUpperCase();
-  if (normalized.length < 2 || normalized.length > 96 || !/^[\p{L}\p{N} .+#_()/&-]+$/u.test(normalized)) return;
+  if (normalized.length < min || normalized.length > 96 || !/^[\p{L}\p{N} .+#_()/&-]+$/u.test(normalized)) return;
   if (/^(?:N\/?A|NONE|UNBRANDED|GENERIC|OEM|UNKNOWN|UNSPECIFIED|NOT APPLICABLE|DOES NOT APPLY|NULL|UNDEFINED|-+)$/i.test(normalized)) return;
   return normalized;
 }
@@ -21,7 +21,8 @@ export function manufacturerKey(brand: unknown, part: unknown) {
   }
 }
 
-type IdentityEvidence = Pick<Snapshot, 'kind' | 'title' | 'region' | 'specs' | 'identifiers' | 'flags' | 'provenance'>;
+type IdentityEvidence = Pick<Snapshot, 'kind' | 'title' | 'region' | 'specs' | 'identifiers' | 'flags' | 'provenance'> &
+  Partial<Pick<Snapshot, 'lotSize' | 'isLot'>>;
 export function identityOf(s: IdentityEvidence) {
   const spec = s.specs;
   const ids = s.identifiers;
@@ -40,17 +41,27 @@ export function identityOf(s: IdentityEvidence) {
 
   const model = label(spec.kind === 'part' ? spec.model : spec.modelLine);
   const attributes = spec.kind === 'part' ? spec.attributes : undefined;
-  const revision = label(attributes?.['motherboard.revision'] ?? attributes?.['product.revision']) ?? s.title.match(/\brev(?:ision)?[.:\s-]+([a-z0-9]+(?:\.[a-z0-9]+)*)\b/i)?.[1]?.toUpperCase();
-  const pack = s.title.match(/\b(?:pack|lot)\s+of\s+(\d{1,4})\b/i)?.[1] ??
-    s.title.match(/\b(\d{1,4})[ -]pack\b/i)?.[1];
+  // Contradictions can veto a key, but title text can never create one.
+  const revisions = [attributes?.['motherboard.revision'], attributes?.['product.revision'],
+    ...Array.from(s.title.matchAll(/\brev(?:ision)?[.:\s-]+([a-z0-9]+(?:[._/-][a-z0-9]+)*)\b/gi), m => m[1])]
+    .filter(v => v !== undefined).map(v => label(v, 1));
+  const revision = revisions[0];
+  const namedParts = Array.from(s.title.matchAll(/\b(?:mpn|p\/n|part number)\s*[:#]?\s*([a-z0-9][a-z0-9._/-]{2,95})\b/gi),
+    match => label(match[1]));
+  const pack = [attributes?.['product.packSize'], attributes?.['fan.packCount'], attributes?.['other.packCount'],
+    spec.kind === 'part' ? spec.quantity : undefined,
+    ...Array.from(s.title.matchAll(/\bpack\s+of\s+(\d{1,6})\b|\b(\d{1,6})[ -]pack\b/gi), m => Number(m[1] ?? m[2]))]
+    .filter(v => v !== undefined);
   const mem = spec.memory;
   const variant = {
-    model, revision, packSize: pack ? Number(pack) : undefined,
+    model, revision, packSize: pack.length ? Number(pack[0]) : undefined,
     type: spec.kind === 'pc' ? spec.systemType : spec.category,
     cpu: spec.cpu?.model, gpu: spec.gpu?.modelId, vram: spec.gpu?.vramGB,
     ramType: mem?.type, capacity: mem?.totalGB, modules: mem?.modules, moduleGB: mem?.moduleGB,
     ramSpeed: mem?.speedMTs, ramForm: mem?.formFactor, cas: mem?.cas, ecc: mem?.ecc,
     rank: mem?.rank, profile: mem?.profile, voltageV: mem?.voltageV, timings: attributes?.['memory.timings'],
+    xmp: attributes?.['memory.xmp'], expo: attributes?.['memory.expo'], onDieEcc: attributes?.['memory.onDieEcc'],
+    xmpVersion: attributes?.['memory.xmpVersion'], expoVersion: attributes?.['memory.expoVersion'],
     driveForm: attributes?.['storage.formFactor'], driveProtocol: attributes?.['storage.protocol'],
     boardModel: attributes?.['motherboard.model'], vramType: attributes?.['gpu.vramType'],
     registered: mem?.registered, driveGB: spec.kind === 'pc' ? spec.storageTotalGB : spec.storage?.capacityGB,
@@ -58,8 +69,15 @@ export function identityOf(s: IdentityEvidence) {
   };
   let problem: string | undefined;
   if (codes.some((c) => !c)) problem = 'invalid_gtin';
-  else if (new Set(codes).size > 1 || (explicitMpn && structuredMpn && explicitMpn !== structuredMpn)) problem = 'conflicting_identifiers';
-  else if (s.flags.includes('bundle') || s.flags.includes('lot')) problem = 'mixed_offer';
+  else if (new Set(codes).size > 1 || (explicitMpn && structuredMpn && explicitMpn !== structuredMpn) ||
+      (mpn && namedParts.some(part => part !== mpn)) || new Set(namedParts).size > 1 ||
+      (spec.kind === 'part' && spec.attributeConflicts?.some(key => key === 'product.brand' || key === 'product.mpn'))) {
+    problem = 'conflicting_identifiers';
+  } else if (s.isLot || (s.lotSize !== undefined && s.lotSize !== 1) ||
+      s.flags.includes('bundle') || s.flags.includes('lot')) problem = 'mixed_offer';
+  else if (new Set(revisions).size > 1 || revisions.some(r => !r || /\d\.X(?:\b|$)|[/*]/.test(r)) ||
+      new Set(pack).size > 1 || pack.some(n => typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1) ||
+      (spec.kind === 'part' && spec.attributeConflicts?.length)) problem = 'variant_conflict';
   else if (!keys.length) problem = 'insufficient_evidence';
   return {
     kind: s.kind, keys, gtin, mpn, manufacturer, model, revision, region: label(s.region), variant, problem,
@@ -70,6 +88,9 @@ export type Identity = ReturnType<typeof identityOf>;
 
 export function conflicts(a: Identity, b: Identity): boolean {
   if (a.kind !== b.kind) return true;
+  // A manual association may supply a missing identifier. It must never
+  // erase a contradictory observation from price or benchmark comparisons.
+  if ([a, b].some(i => i.problem && i.problem !== 'insufficient_evidence')) return true;
   for (const key of ['gtin', 'manufacturer', 'mpn'] as const) {
     if (a[key] && b[key] && a[key] !== b[key]) return true;
   }

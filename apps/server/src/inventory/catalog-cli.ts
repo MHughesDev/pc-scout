@@ -17,6 +17,9 @@ function execute(catalog: ProductCatalog, [command, ...args]: string[]) {
   if (args.length <= 1) {
     if (command === 'review') return catalog.review({ after: after(a) });
     if (command === 'products') return catalog.products({ after: after(a) });
+    if (command === 'recheck' || command === 'recheck-apply') {
+      return catalog.recheck({ after: after(a) }, command === 'recheck-apply');
+    }
     if (command === 'backfill') return { processed: catalog.backfill(a === undefined ? 50 : id(a)) };
   }
   if (args.length <= 2) {
