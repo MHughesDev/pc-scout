@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { transaction } from './database.js';
+import { inventoryExtensions } from './extensions.js';
 import { rememberIds } from './local-ids.js';
 
 function positive(value: number, max = Number.MAX_SAFE_INTEGER) {
@@ -7,19 +8,24 @@ function positive(value: number, max = Number.MAX_SAFE_INTEGER) {
   return value;
 }
 
-/** Trim price samples in bounded, restartable batches. Latest observations
- * and catalog evidence remain pinned, even when older than the cutoff. */
+/** Trim price samples in bounded, restartable batches. Pin latest observations,
+ * catalog decisions and valuation evidence even when older than the cutoff. */
 export function compactHistory(db: DatabaseSync, days: number, limit = 250, beforeApply?: () => void, now = Date.now()) {
   const cutoffMs = positive(now) - positive(days, 36500) * 86_400_000;
   positive(limit, 1000);
   return transaction(db, () => {
     const apply = beforeApply !== undefined;
     beforeApply?.();
+    // Settlement proofs cascade through sales. Pin that parent even for
+    // legacy sales without proof. Explicit offer erasure still cascades.
+    const pins = inventoryExtensions(db, 'observations')
+      .map(table => 'AND NOT EXISTS (SELECT 1 FROM main.' + table + ' e WHERE e.observation_id = s.id)').join(' ');
     const ids = db.prepare(`
       SELECT s.id FROM observations s JOIN offers o ON o.id = s.offer_id
       WHERE s.observed_ms < ? AND s.id <> o.latest
         AND NOT EXISTS (SELECT 1 FROM product_decisions d WHERE d.observation_id = s.id)
         AND NOT EXISTS (SELECT 1 FROM products p WHERE p.created_from = s.id)
+        ${pins}
       ORDER BY s.observed_ms, s.id LIMIT ?
     `).all(cutoffMs, limit);
     if (apply && ids.length) {
