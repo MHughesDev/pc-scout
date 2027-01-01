@@ -1,8 +1,10 @@
 # Benchmarks and performance per cost
 
-The **Benchmarks** tab offers two separate views.
+The **Benchmarks** tab keeps four sources of evidence separate.
 
 - **Blender Open Data** searches 2,000 linked public submissions by reported device, Blender version, OS or compute backend. The app loads the sample when this tab opens and shows 40 rows at a time. Select a device name to inspect its public submission. The score sums [Cycles samples per minute](https://opendata.blender.org/about/#benchmark-score) across Monster, Junkshop and Classroom, rounded to two decimals. Hardware configuration, software and submission conditions can vary even for the same label. Product SKUs remain unconfirmed, so these observations stay outside the cost rankings.
+- **Local Blender archive** shows device and workload statistics when a permitted ZIP has been imported. It compares submission IDs against the selected sample.
+- **GPU video workload timings** presents 55 completed and 15 failed runs across five GPU labels. These measurements never enter Blender or performance-per-cost counts.
 - **Performance per cost** compares licensed tests you explicitly associate with local products. No generated scores or fallback exchange rates enter this view. It is empty until there are imported tests and comparable prices.
 
 ## Public sample and provenance
@@ -39,6 +41,34 @@ python3 scripts/blender_sample.py --check-later /path/to/opendata-latest.zip
 The first check exercises synthetic records offline. The second regenerates the complete sample and compares it with the committed file. For a later daily ZIP, the third command reapplies the original date cutoff and checks every selected row. A later ZIP may have revisions or removals. This check cannot establish the original ZIP digest. All three commands leave the committed sample untouched.
 
 To prepare a reviewed update, run `python3 scripts/blender_sample.py --write /path/to/newer.zip`. The tool streams the JSONL without unpacking it to disk, verifies the embedded license digest, bounds input to 128 MiB compressed and 2,400 MiB for the JSONL, and limits the final sample to 340,000 bytes. It rejects older or conflicting same-day snapshots. Review the new edition and its coverage, update this document and the pinned values in [the web test](../apps/web/test/benchmarks.test.ts), rerun the exact check, then run `pnpm verify`. The application and CI do not fetch the ZIP.
+
+## Full Blender archive
+
+On January 1, 2027 the publisher's robots rules disallowed automated access to `/snapshots/`. No download was attempted through this integration. PC Scout accepts only a local ZIP obtained with permission. A full ZIP was unavailable in the development workspace. The checked-in sample stays at 2,000 submissions and the number of new full-release Blender submissions actually imported here is **zero**. The earlier 202,203 eligible count describes the prior extraction. Reconciliation of the same ZIP could yield up to 200,203 additional submissions beyond the sample.
+
+Use Python 3.11+ with SQLite and a separate, new database path. Run from the project root.
+
+```sh
+python3 -B scripts/blender_release.py /absolute/path/opendata-latest.zip /absolute/path/blender-2027-01-01.sqlite
+PC_SCOUT_BLENDER_DB=/absolute/path/blender-2027-01-01.sqlite pnpm dev
+```
+
+1. The importer checks the ZIP layout, entry size caps, snapshot date, compression and license digest using the sample reader. Keep the ZIP and digest for your own provenance check. The digest alone cannot authenticate a local file. Use only trusted publications. The full release applies selection step 1 without the small sample's ranking or round-robin limits. A 600,000-line ceiling and 64 KiB line limit bound processing. Review upstream changes before increasing safety limits.
+2. Each eligible public ID is unique. Stored columns are ID, device label, version, platform, backend, UTC submission minute, summed score and all three named scene measurements in samples per minute. Account names, raw systems, serials, drivers and source payloads are excluded. Each 2,000-line transaction commits the counts with its rows. An interrupted import resumes on the same command with the same SHA-256. It re-inflates the committed prefix for CRC validation without reinserting it. A repeated eligible ID aborts publication, including across checkpoints. Use a new path for a different or corrected release.
+3. A final transaction materializes groups by reported device, Blender version, OS and backend before the completion marker. Replaying a complete file is a no-op. Keep the full database outside inventory backups. With the importer stopped, copy its separate SQLite file and verify by rerunning the command with the original ZIP. The server opens a completed release read-only. Restart with the chosen path after switching releases.
+4. `GET /api/benchmarks/blender` returns `available: false` when no file is configured and HTTP 503 for an unreadable or incomplete file. Optional `q` is a literal substring of device, version, OS or backend. `offset` paginates 30 groups at a time. Means use every eligible submission in a group. The total averages each submission's rounded three-scene score. Its range shows the minimum and maximum. Compare matched ID, device, OS, backend, version, submission minute and summed score to the shipped sample. Missing and changed sample rows are counted separately. Never add sample and archive totals together.
+
+Run the isolated fixture tests with `python3 -B -m unittest discover -s scripts -p 'test_blender*.py'`. Fixtures replace the license digest only within their own test processes and use temporary files. The parser has no network or license override option.
+
+### Isolated scale check
+
+On one shared Linux runner with temporary files on tmpfs, an isolated synthetic ZIP of 100,000 eligible three-scene fixtures (500 device labels, 200 runs each) imported in 11.38 seconds, about 8,784 submissions/s. The SQLite database occupied 17,182,720 bytes. The Python process peaked at 27,784 KiB RSS. An identical replay took 9 ms. With a freshly opened Fastify instance and the isolated database, the first in-process request including startup took 279 ms. The next 50 requests cycling 17 group pages had P50 1.08 ms and P95 8.66 ms. These synthetic timings exclude ZIP generation and HTTP transport. They provide no measurement of physical-disk durability, real archive throughput or production traffic. No fixture file contributes to the repository's coverage.
+
+## GPU timing references
+
+[Roan Weigert, Local AI Video GPU Benchmark (Nov 2026)](https://github.com/roangws/local-ai-video-gpu-benchmark). Reported experiments on November 27–28, 2026. The publisher's [data license](https://github.com/roangws/local-ai-video-gpu-benchmark/blob/a211df2922a8c94b77a738a9478c14108afcc0b0/LICENSE-DATA.md) covers these results under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retain credit, the license link and change notices. PC Scout converted the [numeric results CSV](https://github.com/roangws/local-ai-video-gpu-benchmark/blob/a211df2922a8c94b77a738a9478c14108afcc0b0/data/results.csv) to [JSON](../apps/web/src/data/video-gpu.json), preserved settings and source line numbers and parsed measurements as numbers. The CSV contains 70 distinct rows, 55 successes and 15 failures. Every row supplies minutes elapsed, peak GPU memory and peak system memory in GiB. Elapsed time includes loading, sampling, decoding and writing. Failed trials only establish time to failure. Do not infer the cause from the timing.
+
+Select a card and outcome to inspect these observations. Output dimensions and duration can differ from requested settings. Multiple trials with similar settings remain separate, without hardware matching or aggregation across workloads. No prompts, images, clips, scripts, costs or purchase recommendations are bundled. For exact reproduction, use the original committed CSV bytes with `python3 -B scripts/video_gpu_results.py /path/to/results.csv` and compare stdout with the checked-in JSON. The converter requires the pinned SHA-256, including the original CSV line endings.
 
 ## Import checked measurements or estimates
 
