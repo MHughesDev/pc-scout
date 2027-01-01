@@ -30,3 +30,35 @@ test('a retained-window omission suppresses unsupported gap claims and overlappi
   assert.equal(r.entries.find(([name]) => name === 'Blender · operator release')?.[1], '4,000');
   assert.equal(r.entries.find(([name]) => name === 'Blender · submissions')?.[1], '2,000');
 });
+
+test('model histories show capture dates, exclusions and potential overlap independently of catalog totals', async () => {
+  const r = await referenceRows(async url => {
+    if (url.startsWith('/api/market/catalog?')) return {
+      date:'2027-01-01', dates:['2027-01-01'], total:5, observations:5, excluded:0, ignored:0, omitted:0 };
+    if (url.startsWith('/api/market/histories?')) return { date:'2027-01-03', dates:['2027-01-03','2027-01-01'],
+      raw:23, groups:10, observations:15, discovery:2, conflicts:3, missingMethod:1, duplicates:2,
+      overlap:{possible:4, dates:['2027-01-01'], incomplete:false} };
+    throw Error();
+  });
+  const row = (label: string) => r.entries.find(([name]) => name === 'TechFuelHQ · ' + label);
+  assert.equal(row('daily asks')?.[1], '5');
+  assert.equal(row('model group prices')?.[1], '15');
+  assert.match(row('model group prices')?.[2] ?? '', /10 groups · 2 UTC days through 2027-01-03/);
+  assert.equal(row('excluded group records')?.[1], '8');
+  assert.match(row('excluded group records')?.[2] ?? '', /2 discovery only · 3 conflicts · 1 missing method · 2 repeats/);
+  assert.equal(row('possible catalog overlaps')?.[1], '4');
+  assert.match(row('possible catalog overlaps')?.[2] ?? '', /1 shared UTC day · .*identity unconfirmed/);
+  assert.deepEqual(r.holes,['TechFuelHQ model groups 2027-01-02']);
+});
+
+test('no shared catalog days leaves model overlap unmeasured', async () => {
+  const report = await referenceRows(async url => {
+    if (url.startsWith('/api/market/histories?')) return { date:'2027-01-01', dates:['2027-01-01'],
+      raw:1, groups:1, observations:1, discovery:0, conflicts:0, missingMethod:0, duplicates:0,
+      overlap:{possible:0, dates:[], incomplete:true} };
+    throw Error();
+  });
+  const row = report.entries.find(([name]) => name === 'TechFuelHQ · possible catalog overlaps');
+  assert.equal(row?.[1], undefined);
+  assert.equal(row?.[2], 'No shared dates to compare · partial catalog');
+});

@@ -15,6 +15,11 @@ type Components = { total: number; coverage: { cells: number; rows: number; fiel
 type Regional = { coverage: { observations: number; regionalObservations: number; titles: number; dates: string[] } };
 type StorageHistory = { identifiers?: { matched: number; identified: number; distinct: number };
   coverage: { observations: number; sellers: string[]; through: string; dates: string[] }; unavailable: boolean };
+type PriceHistories = {
+  date: string; dates: string[]; observations: number; groups: number; raw: number;
+  discovery: number; conflicts: number; missingMethod: number; duplicates: number;
+  overlap: { possible: number; dates: string[]; incomplete: boolean };
+};
 type Certifications = { total: number; publications: { records: number; cells: number; columns: number }[] };
 function keys(label: string, page?: HardwareKeys) {
   const c = page?.coverage;
@@ -30,7 +35,7 @@ export async function referenceRows(read: (url: string) => Promise<unknown>) {
     try { return await read(url) as T; }
     catch { missing.push(url.split('?')[0]!); return undefined; }
   };
-  const [market, catalog, regional, spec, storage, lots, sample, parts, auctions, pci, usb, hdd, identity, extra, video, drives, displays] = await Promise.all([
+  const [market, catalog, regional, spec, storage, lots, sample, parts, auctions, pci, usb, hdd, identity, extra, video, drives, displays, histories] = await Promise.all([
     get<MarketPage>('/api/market?offset=100000'), get<CatalogPage>('/api/market/catalog?offset=100000'),
     get<Regional>('/api/market/regional?offset=100000'), get<Certifications>('/api/specifications?offset=70000'),
     get<StorageHistory>('/api/market/storage?offset=100000'),
@@ -45,14 +50,17 @@ export async function referenceRows(read: (url: string) => Promise<unknown>) {
     import('../data/video-gpu.json').then(m => m.default),
     get<DriveGroups>('/api/storage-models'),
     get<DisplayGroups>('/api/display-models'),
+    get<PriceHistories>('/api/market/histories?offset=200000'),
   ]);
   const m = market?.coverage, r = regional?.coverage;
+  const overlap = histories?.overlap;
   const priceDays = storage?.coverage, ids = storage?.identifiers;
   const disk = hdd?.coverage, smart = drives?.coverage, panel = displays?.coverage;
   const completed = video.rows.filter(r => r.status === 'ok').length;
   const holes = [...gaps(m?.ignored || m?.retention.omitted ? [] : m?.weeks.map(w => w.through) ?? [], 7).map(d => 'Pricify ' + d),
     ...gaps(disk?.dates ?? [], 1).map(d => 'HDDHunt ' + d),
     ...gaps(catalog?.omitted || catalog?.ignored ? [] : catalog?.dates ?? [], 1).map(d => 'TechFuelHQ ' + d),
+    ...gaps(histories?.dates ?? [], 1).map(d => 'TechFuelHQ model groups ' + d),
     ...gaps(priceDays?.dates ?? [], 1).map(d => '1TB.us ' + d)];
   const opening = (lots as { openings?: unknown[] }).openings;
   const cells = spec?.publications.reduce((n, p) => n + p.cells, 0);
@@ -70,6 +78,16 @@ export async function referenceRows(read: (url: string) => Promise<unknown>) {
       ' ambiguous · ' + num(identity.revisedProducts) + ' revised'],
     ['TechFuelHQ · daily asks', catalog && num(catalog.observations), catalog &&
       num(catalog.total) + ' on ' + catalog.date + ' · ' + num(catalog.excluded) + ' excluded that day'],
+    ['TechFuelHQ · model group prices', histories && num(histories.observations), histories &&
+      num(histories.groups) + ' groups · ' + num(histories.dates.length) + ' UTC days through ' + histories.date +
+      ' · items can vary within a group'],
+    ['TechFuelHQ · excluded group records', histories && num(histories.raw - histories.observations), histories &&
+      num(histories.raw) + ' raw · ' + num(histories.discovery) + ' discovery only · ' + num(histories.conflicts) +
+      ' conflicts · ' + num(histories.missingMethod) + ' missing method · ' + num(histories.duplicates) + ' repeats'],
+    ['TechFuelHQ · possible catalog overlaps', overlap?.dates.length ? num(overlap.possible) : undefined, overlap &&
+      (overlap.dates.length ? num(overlap.dates.length) + ' shared UTC ' + (overlap.dates.length === 1 ? 'day' : 'days') +
+        ' · same category and price, similar titles · identity unconfirmed' : 'No shared dates to compare') +
+      (overlap.incomplete ? ' · partial catalog' : '')],
     ['CostInflation · dated prices', r && num(r.observations), r && num(r.titles) + ' titles · ' +
       num(r.regionalObservations) + ' ZIP observations · through ' + r.dates.at(-1)],
     ['1TB.us · asking prices', priceDays && num(priceDays.observations), priceDays &&
@@ -100,5 +118,5 @@ export async function referenceRows(read: (url: string) => Promise<unknown>) {
       num(extra.comparison.changed) + ' changed' : extra ? 'No local release selected' : 'Unreadable release'],
     ['GPU workload · completed trials', num(completed), num(video.rows.length - completed) + ' failed trials kept separate'],
   ], omitted: (m?.retention.omitted ?? 0) + (catalog?.omitted ?? 0),
-    ignored: (m?.ignored ?? 0) + (catalog?.ignored ?? 0), incomplete: !!missing.length || !!catalog?.omitted || !!catalog?.ignored || !!m?.ignored || !!m?.retention.omitted, unavailable: catalog?.unavailable || storage?.unavailable };
+    ignored: (m?.ignored ?? 0) + (catalog?.ignored ?? 0), incomplete: !!missing.length || !!overlap?.incomplete || !!catalog?.omitted || !!catalog?.ignored || !!m?.ignored || !!m?.retention.omitted, unavailable: catalog?.unavailable || storage?.unavailable };
 }

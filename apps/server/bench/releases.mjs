@@ -31,7 +31,23 @@ try {
     const key = url.split('?')[0];
     const coverage = value.coverage ?? value;
     numbers[key] = Object.fromEntries(Object.entries(coverage).filter(([,v]) => typeof v === 'number'));
-    if (Array.isArray(coverage)) {
+    if (key === '/api/market/histories') {
+      const totals = ['raw', 'observations', 'groups', 'discovery', 'conflicts', 'missingMethod', 'duplicates'];
+      assert.equal(new Set(coverage.map(s => s.category)).size, coverage.length);
+      for (const field of totals) {
+        assert.equal(value[field], coverage.reduce((n,s) => n + s[field], 0), 'History ' + field);
+      }
+      for (const s of coverage) {
+        assert.equal(s.raw, s.observations + s.discovery + s.conflicts + s.missingMethod + s.duplicates);
+      }
+      assert.equal(value.total, value.observations);
+      assert.equal(value.dates[0], value.date);
+      assert.ok(value.overlap.possible <= value.observations);
+      assert.ok(value.overlap.dates.every(d => value.dates.includes(d)));
+      numbers[key] = { ...Object.fromEntries(totals.map(field => [field, value[field]])),
+        categories: coverage.length, dates: value.dates.length, from: value.dates.at(-1), through: value.date,
+        overlap: value.overlap, byCategory: Object.fromEntries(coverage.map(s => [s.category, s.observations])) };
+    } else if (Array.isArray(coverage)) {
       numbers[key] = { groups: coverage.length, references: value.total,
         populated: coverage.reduce((n,r) => n + r.populated, 0),
         cells: coverage.reduce((n,r) => n + r.cells, 0),
