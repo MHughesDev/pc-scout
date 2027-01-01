@@ -40,6 +40,11 @@ export function registerSavedSearches(
       cancel(req.params.id);
       return result;
     });
+    routes.post<{ Params: { id: string }; Querystring: { revision?: string } }>('/:id/pause', async (req, reply) => {
+      saved.pause(req.params.id, Number(req.query.revision));
+      cancel(req.params.id);
+      return reply.code(204).send();
+    });
     routes.delete<{ Params: { id: string }; Querystring: { revision?: string } }>('/:id', async (req, reply) => {
       saved.delete(req.params.id, Number(req.query.revision));
       cancel(req.params.id);

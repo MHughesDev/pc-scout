@@ -3,6 +3,7 @@ import Fastify from 'fastify';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { Ledger } from './inventory/ledger.js';
+import { CollectionWorker, scheduledEnabled } from './saved/worker.js';
 import { registerSavedSearches } from './saved/routes.js';
 import { registerInventory } from './inventory/routes.js';
 import { collectRun } from './inventory/collect.js';
@@ -20,9 +21,17 @@ const file = process.env.PC_SCOUT_DB || join(homedir(), '.pc-scout', 'inventory.
 const sources = defaultRegistry.enabled().filter(p => p.definition.hasLiveFetch).map(p => p.definition.id);
 const ledger = new Ledger(file, new Set(sources));
 let writeFailures = 0;
-app.addHook('onClose', async () => ledger.close());
+const worker = scheduledEnabled() && file !== ':memory:' ? new CollectionWorker(ledger.queue, {
+  onFailure: () => {
+    writeFailures++;
+    app.log.error('Scheduled collection interrupted. The worker will retry.');
+  },
+}) : undefined;
+app.addHook('onClose', async () => {
+  try { await worker?.stop(); } finally { ledger.close(); }
+});
 registerInventory(app, ledger);
-registerSavedSearches(app, ledger.saved, false);
+registerSavedSearches(app, ledger.saved, !!worker, id => worker?.cancelIfRevoked(id));
 
 if (mode === 'live') {
   void refreshRates();
@@ -116,5 +125,9 @@ app.get('/api/search/:id/stream', async (req, reply) => {
 
 const port = Number(process.env.PORT ?? 8787);
 app.listen({ port, host: process.env.PC_SCOUT_HOST ?? '127.0.0.1' }).then(() => {
+  worker?.start();
+  for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+    process.once(signal, () => { void app.close(); });
+  }
   app.log.info(`PC Scout server listening on :${port} (mode=${mode}, providers=${defaultRegistry.count()})`);
 });

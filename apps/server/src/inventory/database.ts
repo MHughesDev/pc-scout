@@ -150,6 +150,8 @@ const migrations = [
   savedSchema,
 ];
 
+export const INVENTORY_SCHEMA_VERSION = migrations.length;
+
 /** A migration and its version marker are committed together, even after an interrupted upgrade. */
 export function openDatabase(file: string): DatabaseSync {
   if (file !== ':memory:') mkdirSync(dirname(resolve(file)), { recursive: true, mode: 0o700 });

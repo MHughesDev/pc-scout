@@ -77,7 +77,9 @@ export class SavedSearches {
           INSERT INTO saved_searches(id, owner, revision, format, name, query, interval_min, enabled, next_ms, status)
           VALUES(?, 'local', 1, 1, ?, ?, ?, ?, ?, ?)
         `).run(id, data.name, data.query, data.intervalMinutes, Number(data.enabled), next, status);
-      } else {
+      } else if (db.prepare(`UPDATE saved_searches SET name = ?, revision = revision + 1
+        WHERE owner = 'local' AND id = ? AND revision = ? AND query = ? AND enabled = ? AND interval_min = ?`)
+        .run(data.name, id, data.revision, data.query, Number(data.enabled), data.intervalMinutes).changes === 0) {
         const changed = db.prepare(`
           UPDATE saved_searches SET revision = revision + 1, format = 1, name = ?, query = ?, interval_min = ?,
             enabled = ?, next_ms = ?, status = ?, token = NULL, lease_ms = NULL, window_ms = NULL
@@ -87,6 +89,18 @@ export class SavedSearches {
         db.prepare('DELETE FROM saved_sources WHERE search_id = ?').run(id);
       }
       return decode(db.prepare('SELECT * FROM saved_searches WHERE id = ?').get(id)!);
+    });
+  }
+
+  pause(id: string, revision: number) {
+    // Pausing must stay possible even if a provider has disappeared since the search was saved.
+    if (!Number.isSafeInteger(revision) || revision < 1) throw new InvalidSearch();
+    return transaction(this.db, () => {
+      const result = this.db.prepare(`UPDATE saved_searches SET enabled = 0, revision = revision + 1,
+        token = NULL, lease_ms = NULL, window_ms = NULL, next_ms = NULL, status = 'paused'
+        WHERE owner = 'local' AND id = ? AND revision = ?`).run(id, revision);
+      if (!result.changes) throw new SearchConflict('Search changed or deleted');
+      this.db.prepare('DELETE FROM saved_sources WHERE search_id = ?').run(id);
     });
   }
 

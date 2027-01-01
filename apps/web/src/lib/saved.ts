@@ -71,6 +71,12 @@ export async function writeSchedule(data: Schedule, previous?: SavedSearch) {
   });
 }
 
+export async function pauseSchedule(previous: SavedSearch) {
+  await request(`${base}/${encodeURIComponent(previous.id)}/pause?revision=${previous.revision}`, {
+    method: 'POST', headers: local,
+  });
+}
+
 export async function removeSchedule(previous: SavedSearch) {
   await request(`${base}/${encodeURIComponent(previous.id)}?revision=${previous.revision}`, {
     method: 'DELETE', headers: local,

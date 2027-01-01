@@ -1,3 +1,4 @@
+import { CollectionQueue } from '../saved/queue.js';
 import { SavedSearches } from '../saved/repository.js';
 import { nextId } from './local-ids.js';
 import { qualityReport } from './quality-report.js';
@@ -45,6 +46,7 @@ const PARSER_VERSION = 3;
 /** Single-writer, local inventory. Each completed or failed live search is one atomic unit. */
 export class Ledger {
   private readonly db: DatabaseSync;
+  readonly queue: CollectionQueue;
   readonly saved: SavedSearches;
   readonly catalog: ProductCatalog;
   private readonly sources: ReadonlySet<string>;
@@ -54,6 +56,7 @@ export class Ledger {
     private readonly freshness: FreshnessPolicy = parseFreshnessMinutes(process.env.PC_SCOUT_FRESHNESS_MINUTES),
   ) {
     this.db = openDatabase(file);
+    this.queue = new CollectionQueue(this.db, this);
     this.saved = new SavedSearches(this.db);
     this.sources = new Set(liveSources);
     this.catalog = new ProductCatalog(this.db);
@@ -61,10 +64,12 @@ export class Ledger {
 
   close(): void { this.db.close(); }
 
-  record(run: CollectionRun) {
+  record(run: CollectionRun, checkpoint?: () => void) {
     if (run.mode !== 'live') return { status: 'skipped' as const, observed: 0, rejected: 0 };
     const db = this.db;
     return transaction(db, () => {
+      // Fencing and the next checkpoint roll back if any inventory write fails.
+      checkpoint?.();
       const inserted = db.prepare(`
         INSERT INTO runs(id, started_ms, finished_ms, outcome, kind, parser_version)
         VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SearchQuery } from '@pc-scout/core';
 import { toSearchQuery, type DraftQuery } from '../lib/query.js';
 import {
-  availableSources, copyFilters, pageSize, readPage, removeSchedule, writeSchedule,
+  availableSources, copyFilters, pageSize, pauseSchedule, readPage, removeSchedule, writeSchedule,
   type SavedPage, type SavedSearch, type Source,
 } from '../lib/saved.js';
 import './saved-searches.css';
@@ -154,7 +154,8 @@ function Manager({ draft, close, onLoad }: { draft: DraftQuery; close: () => voi
             }}>Edit schedule</button>
             <button type="button" disabled={saving} onClick={() => {
               if (item.enabled || window.confirm('Allow recurring live collection from these sources?')) {
-                void save(() => writeSchedule({ ...item, enabled: !item.enabled }, item), item.enabled ? 'Paused.' : 'Enabled.');
+                void save(() => item.enabled ? pauseSchedule(item) : writeSchedule({ ...item, enabled: true }, item),
+                  item.enabled ? 'Paused.' : 'Enabled.');
               }
             }}>{item.enabled ? 'Pause' : 'Enable'}</button>
             <button type="button" disabled={saving} onClick={() => {
