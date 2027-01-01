@@ -6,7 +6,7 @@ import type {
 } from '../types/listing.js';
 import { cleanTitle } from '../parse/text.js';
 import { extractPcSpecs, extractPartSpecs } from '../parse/specs.js';
-import { addMoney, convert, parsePrice } from './money.js';
+import { addMoney, tryConvert, parsePrice } from './money.js';
 import { normalizeImages } from './images.js';
 import { normalizeSeller } from './seller.js';
 
@@ -66,7 +66,7 @@ function toMoney(
 ): Money | undefined {
   if (value === null || value === undefined) return undefined;
   if (typeof value === 'object' && 'amount' in value) {
-    return Number.isFinite(value.amount) ? { amount: value.amount, currency: value.currency || currency } : undefined;
+    return parsePrice(value.amount, value.currency || currency) ?? undefined;
   }
   return parsePrice(value, currency) ?? undefined;
 }
@@ -77,12 +77,13 @@ function toIso(value: string | number | Date | undefined): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
-function resolveCondition(raw: RawListing, opts: NormalizeOptions, title: string): Condition {
+function resolveCondition(raw: RawListing, opts: NormalizeOptions, title: string): Condition | undefined {
   const key = raw.conditionId !== undefined ? String(raw.conditionId) : undefined;
-  if (key && opts.conditionMap?.[key]) return opts.conditionMap[key]!;
-  if (raw.condition && opts.conditionMap?.[raw.condition]) return opts.conditionMap[raw.condition]!;
-  if (raw.condition && opts.conditionMap?.[raw.condition.toLowerCase()]) return opts.conditionMap[raw.condition.toLowerCase()]!;
-  return parseCondition(raw.condition) ?? parseCondition(title) ?? parseCondition(raw.description) ?? opts.fallbackCondition ?? 'used_good';
+  const map = opts.conditionMap;
+  for (const label of [key, raw.condition, raw.condition?.toLowerCase()]) {
+    if (map && label && Object.hasOwn(map, label)) return map[label];
+  }
+  return parseCondition(raw.condition) ?? parseCondition(title) ?? parseCondition(raw.description) ?? opts.fallbackCondition;
 }
 
 /**
@@ -92,24 +93,31 @@ function resolveCondition(raw: RawListing, opts: NormalizeOptions, title: string
  */
 export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listing | null {
   const title = (raw.title ?? '').trim();
-  if (!title || !raw.url || !raw.externalId) return null;
-
+  const externalId = String(raw.externalId ?? '').trim();
+  if (!title || !externalId || /^(undefined|null|nan)$/i.test(externalId)) return null;
+  try {
+    const url = new URL(raw.url);
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password) return null;
+  } catch { return null; }
   const defaultCurrency = raw.currency ?? opts.defaultCurrency ?? 'USD';
-  const price =
-    toMoney(raw.price, defaultCurrency) ??
-    toMoney(raw.auction?.currentBid, defaultCurrency) ??
-    toMoney(raw.auction?.buyItNow, defaultCurrency);
-  if (!price || !Number.isFinite(price.amount) || price.amount < 0) return null;
+  const listingType = raw.listingType ?? (raw.auction ? 'auction' : 'fixed');
+  const currentBid = toMoney(raw.auction?.currentBid, defaultCurrency);
+  const buyItNow = toMoney(raw.auction?.buyItNow, defaultCurrency);
+  const item = toMoney(raw.price, defaultCurrency);
+  const price = listingType === 'auction' ? currentBid ?? item : item ?? buyItNow;
+  if (!price || price.amount <= 0) return null;
 
-  const shippingCost = toMoney(raw.shippingCost, defaultCurrency);
+  const shippingCost = toMoney(raw.shippingCost, price.currency);
   const shipping: Shipping = {
-    free: raw.freeShipping ?? (shippingCost?.amount === 0),
+    // An explicit nonzero quote overrides a conflicting "free" hint.
+    free: shippingCost ? shippingCost.amount === 0 : raw.freeShipping === true && raw.shippingCost == null,
     cost: shippingCost,
     localPickupOnly: raw.localPickupOnly,
     shipsTo: raw.shipsTo,
   };
 
-  const condition = resolveCondition(raw, opts, title);
+  const evidence = resolveCondition(raw, opts, title);
+  const condition = evidence ?? 'used_good';
   const images: Image[] = normalizeImages(raw.images ?? []);
   const clean = cleanTitle(title);
 
@@ -119,18 +127,22 @@ export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listi
       : extractPartSpecs({ title, description: raw.description, structured: raw.structured, category: raw.category });
 
   const specs = extracted.specs as Specs;
-  const originalPrice = toMoney(raw.originalPrice, defaultCurrency);
-  const discountPct =
-    originalPrice && originalPrice.amount > price.amount
-      ? Math.round(((originalPrice.amount - price.amount) / originalPrice.amount) * 100)
-      : undefined;
+  const originalPrice = toMoney(raw.originalPrice, price.currency);
+  const comparable = originalPrice && tryConvert(originalPrice, price.currency);
+  const discountPct = listingType !== 'auction' && comparable && comparable.amount > price.amount
+    ? Math.round(((comparable.amount - price.amount) / comparable.amount) * 100)
+    : undefined;
 
-  const totalPrice = shipping.free || !shipping.cost ? price : addMoney(price, shipping.cost);
+  let totalPrice: Money | undefined;
+  if (!shipping.localPickupOnly) {
+    if (shipping.free) totalPrice = price;
+    else if (shippingCost && tryConvert(shippingCost, price.currency)) totalPrice = addMoney(price, shippingCost);
+  }
   const target = opts.targetCurrency;
 
   const listing: Listing = {
-    id: `${opts.provider.id}:${raw.externalId}`,
-    externalId: String(raw.externalId),
+    id: `${opts.provider.id}:${externalId}`,
+    externalId,
     provider: opts.provider,
     kind: opts.kind,
     url: raw.url,
@@ -139,21 +151,23 @@ export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listi
     description: raw.description?.slice(0, 2000),
     images,
     price,
-    priceConverted: target ? convert(price, target) : undefined,
+    priceConverted: target ? tryConvert(price, target) : undefined,
     originalPrice,
     discountPct,
     shipping,
     totalPrice,
+    totalPriceConverted: target && totalPrice ? tryConvert(totalPrice, target) : undefined,
+    conditionKnown: evidence !== undefined,
     condition,
     conditionRaw: raw.condition,
     quantity: raw.quantity,
-    listingType: raw.listingType ?? (raw.auction ? 'auction' : 'fixed'),
-    auction: raw.auction
+    listingType,
+    auction: listingType === 'auction' && raw.auction
       ? {
           bids: raw.auction.bids,
           endsAt: toIso(raw.auction.endsAt),
-          currentBid: toMoney(raw.auction.currentBid, defaultCurrency),
-          buyItNow: toMoney(raw.auction.buyItNow, defaultCurrency),
+          currentBid,
+          buyItNow,
         }
       : undefined,
     seller: normalizeSeller(raw.seller ?? {}) as Seller,

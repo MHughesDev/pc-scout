@@ -302,7 +302,11 @@ export interface Listing {
   originalPrice?: Money;
   discountPct?: number;
   shipping: Shipping;
+  /** Present only when shipping is known, excluding taxes and unreported fees. */
   totalPrice?: Money;
+  totalPriceConverted?: Money;
+  /** False when the condition code is only a compatibility fallback. */
+  conditionKnown?: boolean;
   condition: Condition;
   conditionRaw?: string;
   quantity?: number;
