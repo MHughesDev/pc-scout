@@ -10,6 +10,7 @@ import { openDatabase, transaction } from './database.js';
 import { observation } from './observation.js';
 import { report, type Comparison } from '../valuation/report.js';
 import { ValuationInputs } from '../valuation/inputs.js';
+import { BenchmarkLibrary } from '../benchmarks/library.js';
 import { ProductCatalog } from './catalog.js';
 
 export interface CollectionRun {
@@ -83,6 +84,7 @@ export class Ledger {
   readonly saved: SavedSearches;
   readonly catalog: ProductCatalog;
   readonly valuations: ValuationInputs;
+  readonly benchmarks: BenchmarkLibrary;
   private readonly sources: ReadonlySet<string>;
 
   constructor(
@@ -97,6 +99,7 @@ export class Ledger {
     this.sources = new Set(liveSources);
     this.catalog = new ProductCatalog(this.db);
     this.valuations = new ValuationInputs(this.db);
+    this.benchmarks = new BenchmarkLibrary(this.db);
   }
 
   close(): void { this.db.close(); }
