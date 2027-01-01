@@ -1,3 +1,5 @@
+import { liveLookupOptions, lookupJson } from './lookup-json.js';
+
 // Deliberately outside the listing pipeline. No exchange rates, logging or persistence.
 const origin = 'https://vantaspec.com';
 const buyHosts = new Set([
@@ -77,27 +79,6 @@ export function parseUKResults(data: unknown, now: number): UKResults {
   };
 }
 
-async function readResponse(response: Response): Promise<unknown> {
-  if (!response.ok || !response.body || !response.headers.get('content-type')?.startsWith('application/json')) {
-    throw new UKLookupError('VantaSpec did not return price data. Please try again later.');
-  }
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let bytes = 0;
-  let body = '';
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    bytes += value.byteLength;
-    if (bytes > 128 * 1024) {
-      await reader.cancel();
-      throw new UKLookupError('VantaSpec response too large. No prices shown.');
-    }
-    body += decoder.decode(value, { stream: true });
-  }
-  return JSON.parse(body + decoder.decode());
-}
-
 // The only cross-dialog state is a next-request time. Never queue or retry a lookup.
 export function createUKLookup(request = fetch, now = Date.now) {
   let nextAllowed = 0;
@@ -106,9 +87,7 @@ export function createUKLookup(request = fetch, now = Date.now) {
     if (consent !== true || q.length < 2 || q.length > 100 || !label(q)) {
       throw new UKLookupError('Enter a part name or number and confirm this lookup.');
     }
-    const options = {
-      method: 'GET', signal, cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
-    } satisfies RequestInit;
+    const options = liveLookupOptions(signal);
     signal.throwIfAborted();
     // Check the local mode first. The query never goes to the PC Scout server.
     const local = await request('/api/health', { ...options, mode: 'same-origin' });
@@ -133,7 +112,8 @@ export function createUKLookup(request = fetch, now = Date.now) {
       nextAllowed = Math.max(t + 60_000, Number.isFinite(resume) ? resume : 0);
       throw new UKLookupError('VantaSpec rate limit reached. Wait at least a minute and try again.');
     }
-    const data = await readResponse(response);
+    const data = await lookupJson(response, 128 * 1024,
+      () => new UKLookupError('VantaSpec did not return a supported response. No prices shown.'));
     signal.throwIfAborted();
     return parseUKResults(data, now());
   };

@@ -35,3 +35,14 @@
 .uk-dialog a:hover { text-decoration-thickness: 2px; }
 .uk-dialog [role="alert"] { font-weight: 600; }
 .uk-dialog [role="status"]:empty { margin: 0; }
+.us-dialog select {
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.us-dialog li > button { margin-top: 8px; font-size: 13px; }
+.us-stores { margin-top: 12px; padding-left: 14px; border-left: 3px solid var(--accent); }
+.us-stores p { margin: 0 0 6px; }
