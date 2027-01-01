@@ -1,13 +1,8 @@
 # PC Scout
 
-One search box. Every provider. Fully-assembled PCs (new, used, refurbished,
-or broken) and every part category, aggregated live across a free-first
-catalog of 100+ marketplaces, classifieds, refurbishers, retailers, and
-storefronts, normalized into one comparable schema, deduped across sources,
-and ranked — all streamed to the UI as it happens.
+PC Scout aims to compare complete computers and parts across retailers, marketplaces, classifieds and auction sites, including used and broken hardware. It currently ships as a search prototype with generated examples and a partially connected provider catalog.
 
-See [`docs/SPEC.md`](docs/SPEC.md) for the full design and
-[`docs/PROVIDERS.md`](docs/PROVIDERS.md) for the provider catalog.
+Start with the [master build plan](MASTER_BUILD_PLAN.md) for the implementation sequence and acceptance criteria. The [search specification](docs/SPEC.md) and [provider research](docs/PROVIDERS.md) include future work.
 
 ## Packages
 
@@ -41,10 +36,4 @@ pnpm doctor --provider=ebay-us      # probe one
 
 ## Status
 
-**v1 — Search** is complete and functional: PC and Parts search modes, the
-full facet schema from the spec, live multi-provider fan-out with a status
-rail, cross-provider dedupe, and grid/list results.
-
-**Benchmarks is v2** — not built. The data model already reserves
-`perfIndex` and a spec-signature key so it can attach later without
-touching the search schema.
+V1 search is in development. A provider registration does not establish live coverage. Check the source, time observed, cost components and listing format before using an offer. Known gaps and the planned V2 benchmarks are tracked in the [master build plan](MASTER_BUILD_PLAN.md).
