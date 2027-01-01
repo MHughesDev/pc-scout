@@ -28,7 +28,7 @@ export const marketplaceProviders = [
       id: 'mercadolibre-ar', name: 'MercadoLibre (Argentina)', tier: 'T1', cost: 'free_open',
       category: 'marketplace', regions: ['AR'], kinds: ['pc', 'part'],
       nativeFacets: ['q', 'priceMin', 'priceMax'], rateLimit: { rps: 3, burst: 6 },
-      notes: 'Fully open public REST API, no key required.',
+      notes: 'Argentina only. Adapter attempts an unauthenticated request. Availability and access are unverified.',
     },
     fixtureCount: 40,
     async fetch(ctx) {

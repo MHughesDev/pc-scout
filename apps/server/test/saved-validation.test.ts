@@ -50,3 +50,9 @@ test('reject malformed, unbounded, conflicting, mode-specific and secret-bearing
       { name: 'TypeError', message: 'Invalid saved search query' });
   }
 });
+
+test('a GSA schedule requires auction-compatible filters even when a key is absent', () => {
+  const gsa = { mode: 'pc', includeProviders: ['gsa-auctions'], listingTypes: ['auction'] };
+  assert.deepEqual(validateQuery(gsa), gsa);
+  assert.throws(() => validateQuery({ ...gsa, listingTypes: ['fixed'] }));
+});

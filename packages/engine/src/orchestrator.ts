@@ -3,7 +3,7 @@ import { setMaxListeners } from 'node:events';
 import type {
   Listing, ListingGroup, Provider, ProviderPlanEntry, ProviderResult, ResultRow, ProviderRunStatus, ProviderState, SearchEvent, SearchQuery, SearchStats,
 } from '@pc-scout/core';
-import { buildCohort, tryConvert, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
+import { offerCandidate, buildCohort, tryConvert, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
 import { defaultRegistry, providerReadiness, scoutMode, startProviderQuality, type ProviderRegistry } from '@pc-scout/providers';
 import { computeFacetCounts } from './facet-counts.js';
 
@@ -42,11 +42,11 @@ function planSources(registry: ProviderRegistry, query: SearchQuery) {
       continue;
     }
     try {
-      if (provider.supports(query)) {
+      const readiness = scoutMode() === 'live' ? providerReadiness(provider) : 'ready';
+      if (readiness === 'ready' && provider.supports(query)) {
         candidates.push(provider);
         continue;
       }
-      const readiness = scoutMode() === 'live' ? providerReadiness(provider) : 'ready';
       const state = readiness === 'needs_credentials' ? 'needs_credentials' : 'not_applicable';
       skipped.push(planEntry(provider, state, readiness === 'ready' ? 'query_scope' : readiness));
     } catch {
@@ -303,7 +303,11 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
 
   const liveHosts = new Set<string>();
   const withOffers = new Set<string>();
+  const asOf = Date.now();
+  let usableOffers = 0;
   for (const listing of allListings.values()) {
+    if (!offerCandidate(listing, asOf)) continue;
+    usableOffers++;
     withOffers.add(listing.provider.id);
     if (scoutMode() !== 'live') continue;
     try {
@@ -317,7 +321,7 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
     providersPlanned: planned.length,
     coverage: {
       registered: registry.count(), eligible, attempted, skipped,
-      usableOffers: allListings.size, providersWithOffers: withOffers.size, liveOfferHosts: liveHosts.size,
+      usableOffers, providersWithOffers: withOffers.size, liveOfferHosts: liveHosts.size,
     },
     providersSucceeded: [...statuses.values()].filter((s) => s.state === 'done').length,
     providersFailed: [...statuses.values()].filter((s) => !['done', 'queued'].includes(s.state)).length,

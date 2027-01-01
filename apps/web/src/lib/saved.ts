@@ -22,12 +22,15 @@ export interface SavedPage {
   workerEnabled: boolean;
 }
 
-export type Source = Pick<ProviderDefinition, 'id' | 'name' | 'cost' | 'enabled' | 'hasLiveFetch' | 'kinds' | 'categories'>
-  & { readiness: string };
+export type Source = Pick<ProviderDefinition, 'id' | 'name' | 'cost' | 'enabled' | 'hasLiveFetch' | 'kinds' | 'categories' | 'listingTypes'>
+  & { readiness: string; regions?: string[]; freeCredentials?: boolean };
 
 export function availableSources(sources: Source[], draft: DraftQuery): Source[] {
+  const { regions } = toSearchQuery(draft);
   return sources.filter(s => s.enabled && s.hasLiveFetch && ['free_open', 'free_key', 'free_quota'].includes(s.cost)
-    && s.kinds.includes(draft.mode)
+    && s.freeCredentials !== false && s.kinds.includes(draft.mode)
+    && (!regions?.length || !s.regions || s.regions.includes('*') || s.regions.some(region => regions.includes(region)))
+    && (!draft.listingTypes.length || !s.listingTypes?.length || s.listingTypes.some(t => draft.listingTypes.includes(t)))
     && (draft.mode !== 'part' || !draft.category || !s.categories?.length || s.categories.includes(draft.category)));
 }
 

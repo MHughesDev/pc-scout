@@ -8,6 +8,13 @@ export function unavailableOffer(offer: Pick<Listing, 'availability' | 'quantity
   return offer.quantity === 0 || offer.availability === 'unavailable' || offer.availability === 'removed';
 }
 
+/** A candidate can still lack a positive stock signal. This never verifies availability. */
+export function offerCandidate(offer: Pick<Listing, 'quantity' | 'availability' | 'endsAt' | 'endsOn' | 'listingType'>, now = Date.now()) {
+  if (unavailableOffer(offer) || offer.listingType === 'wanted') return false;
+  if (offer.endsAt) return Date.parse(offer.endsAt) > now;
+  return !offer.endsOn || (validEndDay(offer.endsOn) && !endDayPassed(offer.endsOn, now));
+}
+
 export type FreshnessPolicy = ReadonlyMap<string, number>;
 
 /** Comma-separated market=minutes overrides. Fail fast on invalid or ambiguous configuration. */

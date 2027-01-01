@@ -1,4 +1,4 @@
-import { normalizeMany, passesQuery, unavailableOffer, type ProviderResult } from '@pc-scout/core';
+import { normalizeMany, passesQuery, offerCandidate, type ProviderResult } from '@pc-scout/core';
 import { providerReadiness, scoutMode } from './define.js';
 import { retailKind, retailProfile, retailProvider, retailSnapshot } from './retail.js';
 import { retailAccess, type RetailRoute } from './retail-access.js';
@@ -70,7 +70,7 @@ export async function checkRetail(id: string, check: Check, term = 'DDR5', confi
     });
     const q = quality.snapshot(result);
     const rows = result.listings;
-    const usable = rows.filter(row => !unavailableOffer(row));
+    const usable = rows.filter(row => offerCandidate(row));
     const active = usable.filter(row => row.availability === 'active');
     const matches = usable.filter(row => passesQuery(row, { mode: 'part', q: term, category: 'memory' }));
     const outcome = !rows.length ? q.sourceRows && q.reasons.query_mismatch === q.sourceRows ? 'no_matches'

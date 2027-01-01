@@ -2,7 +2,7 @@ import type {
   Provider, ProviderDefinition, SearchContext, SearchQuery, ProviderResult, RawListing, ProviderProbe,
 } from '@pc-scout/core';
 import { countQuality, invalidLayout, rejectNormalization } from '../runtime/quality.js';
-import { knownCurrency, normalizeMany } from '@pc-scout/core';
+import { knownCurrency, normalizeMany, offerCandidate } from '@pc-scout/core';
 import { generateFixtureListings, simulateNetwork } from '../fixtures/generator.js';
 
 export type FixtureBehavior = 'normal' | 'slow' | 'flaky' | 'empty' | 'error' | 'needs_credentials';
@@ -26,11 +26,22 @@ export function scoutMode(): 'fixtures' | 'live' {
   return process.env.PC_SCOUT_MODE === 'live' ? 'live' : 'fixtures';
 }
 
+/** Return only documented setting names. A present setting can still fail a semantic check. */
+export function missingSettings({ definition }: Pick<Provider, 'definition'>) {
+  return definition.credentials?.env.filter(key => !process.env[key]?.trim()) ?? [];
+}
+
+export function needsCredentials(provider: Pick<Provider, 'definition'>): boolean {
+  if (missingSettings(provider).length) return true;
+  const validate = provider.definition.credentials?.configured;
+  return !!validate && !validate();
+}
+
 /** Live capability, independent of the active demo/live search mode. */
 export function providerReadiness({ definition }: Pick<Provider, 'definition'>): ProviderReadiness {
   if (!definition.enabled) return 'disabled';
   if (!definition.hasLiveFetch) return 'fixture_only';
-  if (definition.credentials?.env.some((k) => !process.env[k]?.trim())) return 'needs_credentials';
+  if (needsCredentials({ definition })) return 'needs_credentials';
   return 'ready';
 }
 
@@ -75,6 +86,8 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
     definition,
     supports(query: SearchQuery): boolean {
       if (!definition.enabled || (scoutMode() === 'live' && providerReadiness({ definition }) !== 'ready')) return false;
+      if (query.listingTypes?.length && definition.listingTypes?.length &&
+          !definition.listingTypes.some(t => query.listingTypes!.includes(t))) return false;
       if (opts.supports && !opts.supports(query)) return false;
       const kind = query.mode === 'pc' ? 'pc' : 'part';
       if (!definition.kinds.includes(kind)) return false;
@@ -147,7 +160,7 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
         const query: SearchQuery = definition.kinds.includes('pc')
           ? { mode: 'pc', limit: 10 } : { mode: 'part', limit: 10 };
         const raw = await opts.fetch({ query, signal, budgetMs: 8000, limit: 10, now: Date.now, log: () => {} });
-        const usable = normalize(raw, query, true).length;
+        const usable = normalize(raw, query, true).filter(row => offerCandidate(row)).length;
         return {
           tier, received: raw.length, usable, ok: usable > 0,
           state: usable > 0 ? 'usable' : raw.length ? 'rejected' : 'empty',

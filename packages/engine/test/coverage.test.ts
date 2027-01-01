@@ -162,3 +162,23 @@ test('Retry-After accepts seconds or dates and cancellation interrupts long retr
   }), { name: 'AbortError' });
   assert.equal(calls, 1);
 });
+
+test('a custom supports hook cannot override an invalid credential scope or use the only search slot', async () => {
+  const old = process.env.PC_SCOUT_MODE;
+  try {
+    process.env.PC_SCOUT_MODE = 'live';
+    let called = false;
+    const blocked = source('blocked', async () => { called = true; return { listings: [] }; });
+    blocked.definition.credentials = { env: [], configured: () => false, free: true, howTo: '' };
+    const allowed = source('allowed', async () => ({ listings: [] }));
+    const stats = await runSearch({
+      registry: new ProviderRegistry([blocked, allowed]), query: { mode: 'part', maxProviders: 1 }, onEvent: ignore,
+    });
+    assert.equal(called, false);
+    assert.equal(stats.byProvider[0]?.providerId, 'allowed');
+    assert.equal(stats.coverage?.skipped[0]?.reason, 'needs_credentials');
+  } finally {
+    if (old === undefined) delete process.env.PC_SCOUT_MODE;
+    else process.env.PC_SCOUT_MODE = old;
+  }
+});

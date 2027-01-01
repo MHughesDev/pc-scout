@@ -65,17 +65,21 @@ function toLot(r: RecordInput, query: SearchQuery): RawListing | undefined {
   };
 }
 
+function personalKey() {
+  const key = process.env.GSA_AUCTIONS_API_KEY?.trim();
+  return key && !/\s/.test(key) && key.toUpperCase() !== 'DEMO_KEY' ? key : undefined;
+}
+
 export const gsaAuctions = defineProvider({
   definition: {
     id, name: 'GSA Auctions', tier: 'T1', cost: 'free_key', category: 'surplus', rateLimit,
-    regions: ['US'], kinds: ['pc', 'part'], nativeFacets: [],
-    credentials: { env: ['GSA_AUCTIONS_API_KEY'], howTo: 'Use an approved free api.data.gov key. See docs/GSA.md.', free: true },
+    regions: ['US'], kinds: ['pc', 'part'], listingTypes: ['auction'], nativeFacets: [],
+    credentials: { configured: () => !!personalKey(), env: ['GSA_AUCTIONS_API_KEY'], howTo: 'Use an approved free api.data.gov key. See docs/GSA.md.', free: true },
     notes: 'One US federal surplus snapshot, filtered locally. Date-only closing evidence. Live status unverified.',
   },
-  supports: q => !q.listingTypes?.length || q.listingTypes.includes('auction'),
   async fetch(ctx) {
-    const key = process.env.GSA_AUCTIONS_API_KEY?.trim();
-    if (!key || key === 'DEMO_KEY') throw new Error('Personal GSA API key required');
+    const key = personalKey();
+    if (!key) throw Object.assign(new Error('Personal GSA API key required'), { code: 'needs_credentials' });
     const data = await providerFetchJson<{ results?: RecordInput[] }>(endpoint, {
       providerId: id, ...rateLimit, signal: ctx.signal, retries: 0,
       headers: { 'X-API-KEY': key, Accept: 'application/json' },

@@ -114,6 +114,7 @@ export function validateQuery(input: unknown): SearchQuery {
     if (!d?.enabled || !d.hasLiveFetch || !['free_open', 'free_key', 'free_quota'].includes(d.cost)
       || d.credentials?.free === false || !d.kinds.includes(query.mode)
       || (query.mode === 'part' && query.category && d.categories?.length && !d.categories.includes(query.category))
+      || (query.listingTypes?.length && d.listingTypes?.length && !d.listingTypes.some(t => query.listingTypes!.includes(t)))
       || (query.regions?.length && !d.regions.includes('*') && !d.regions.some(r => query.regions!.includes(r)))) invalid();
   }
   return structuredClone(query);

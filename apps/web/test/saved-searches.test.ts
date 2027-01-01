@@ -51,3 +51,14 @@ test('saved search reads, edits and deletes use local endpoints and revision che
   assert.deepEqual(create, { name: 'Kit', intervalMinutes: 60, enabled: false, query: saved.query });
   assert.deepEqual(JSON.parse(String(calls[2]!.init.body)), { ...create, enabled: true, revision: 3 });
 });
+
+test('save filters honor region, listing format and free access without requiring credentials on hand', () => {
+  const us: Source = {
+    id: 'auction', name: 'Auctions', cost: 'free_key', enabled: true, hasLiveFetch: true,
+    kinds: ['pc'], regions: ['US'], listingTypes: ['auction'], readiness: 'needs_credentials',
+  };
+  const draft = { ...DEFAULT_DRAFT, mode: 'pc' as const, pickupCountry: 'US', postalCode: '64843', radiusKm: 75 };
+  assert.deepEqual(availableSources([us, { ...us, freeCredentials: false }], draft), [us]);
+  assert.deepEqual(availableSources([us], { ...draft, pickupCountry: 'CA' }), []);
+  assert.deepEqual(availableSources([us], { ...draft, listingTypes: ['fixed'] }), []);
+});
