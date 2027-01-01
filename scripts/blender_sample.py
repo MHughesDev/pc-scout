@@ -1,6 +1,7 @@
 """Stream a locally downloaded Blender Open Data ZIP into a small public reference."""
 import argparse
 import collections
+from contextlib import contextmanager
 import datetime as dt
 import hashlib
 import json
@@ -130,10 +131,10 @@ def select(stream, cutoff, baseline, limit=MAX_ROWS):
     return [row for _, row in sorted(kept, reverse=True)], count, len(seen)
 
 
-def build(path, cutoff=None):
+@contextmanager
+def checked_stream(path, cutoff=None):
+    """Only an operator-supplied, bounded local ZIP with the reviewed CC0 license."""
     require(path.is_file() and 0 < path.stat().st_size <= MAX_ARCHIVE, "Invalid archive size")
-    baseline = set(BASELINE.read_text(encoding="ascii").splitlines())
-    require(len(baseline) == 90 and all(map(ID.fullmatch, baseline)), "Invalid baseline IDs")
     with path.open("rb") as raw:
         digest = hashlib.sha256()
         for block in iter(lambda: raw.read(1024 * 1024), b""):
@@ -155,8 +156,15 @@ def build(path, cutoff=None):
                         item.compress_type == zipfile.ZIP_DEFLATED, "Unexpected entry size or encoding")
             require(hashlib.sha256(archive.read("LICENSE.txt")).hexdigest() == LICENSE, "Review license change")
             with archive.open(name) as stream:
-                rows, count, eligible = select(stream, cutoff or date, baseline)
-    return {"source": SOURCE, "license": "CC0-1.0", "sha256": digest.hexdigest(), "file": name,
+                yield stream, digest.hexdigest(), name, date
+
+
+def build(path, cutoff=None):
+    baseline = set(BASELINE.read_text(encoding="ascii").splitlines())
+    require(len(baseline) == 90 and all(map(ID.fullmatch, baseline)), "Invalid baseline IDs")
+    with checked_stream(path, cutoff) as (stream, digest, name, date):
+        rows, count, eligible = select(stream, cutoff or date, baseline)
+    return {"source": SOURCE, "license": "CC0-1.0", "sha256": digest, "file": name,
             "date": date.date().isoformat(), "records": count, "eligible": eligible,
             "preserved": len(baseline), "rows": rows}
 

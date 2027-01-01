@@ -1,3 +1,4 @@
+import { BlenderArchive, VideoResults } from "./PublishedBenchmarks.js";
 import { useEffect, useMemo, useState } from 'react';
 import { observedAt, readInventory } from '../lib/inventory.js';
 import { blender, snapshotDate } from '../lib/blender.js';
@@ -157,5 +158,7 @@ export function Benchmarks() {
     <h1>Benchmarks</h1>
     <section><h2>Performance per cost</h2><Rankings /></section>
     <Reference />
+    <BlenderArchive />
+    <VideoResults />
   </main>;
 }
