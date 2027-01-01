@@ -11,6 +11,12 @@ Run `pnpm doctor` to inspect configuration offline. The default mode generates e
 
 In fixture mode the doctor reports ready sources as `unprobed`. In live mode it distinguishes `empty` (no adapter rows), `rejected` (normalization rejected every row), `failed` (request or parsing failed), and `usable` (one or more valid normalized offers). A sample request tests one path at one point in time. It cannot establish overall recall or marketplace reliability.
 
+## Retailer access and reproducibility
+
+The [PC-16 register](SOURCE_VERIFICATION.md) covers 59 retailer profiles. Operators must explicitly scope a no-cost route with permission for collection, comparison and history. A key alone does not enable a retailer. The former automatic Shopify guesses have been retired. No retail profile ships with live verification. The ordinary doctor labels a profile without an approved route as fixture-only. Inspect the precise access reason without sending requests with `pnpm --filter @pc-scout/server exec tsx src/retail-check.ts`.
+
+## Historical baseline
+
 At PC-01, the 129 regional, city, community and storefront registrations include 51 with network code, 76 demo-only and two disabled. The 51 consist of five eBay markets, MercadoLibre Argentina, Best Buy, 20 Craigslist city feeds, nine Reddit communities, four deal feeds and eleven potential Shopify storefronts. These are code counts. Many endpoints are still unverified and some may refuse access or yield no usable rows.
 
 ## Marketplace configuration and limits
@@ -40,7 +46,7 @@ The tables below are integration candidates and hypotheses, including prospectiv
 | eBay (US/GB/DE/AU/CA/FR/IT/ES) | T1 Browse API | `free_key` | Five registered regions use Browse, with other regions pending. Production keyset and permissions required. |
 | eBay Feed API | T0 bulk | `free_key` | Hourly/daily item feeds per category — poll once, serve locally. The "data warehouse" path. |
 | MercadoLibre (AR/MX/BR/CL/CO) | T1 public REST | `free_open` | `api.mercadolibre.com/sites/{site}/search` — open, generous, structured. |
-| AliExpress | T1 affiliate API | `free_key` | Open Platform app; free. |
+| AliExpress | T0 approved merchant file | separate license | No affiliate requests enabled. |
 | Allegro (PL) | T1 REST | `free_key` | Free OAuth app. |
 | TradeMe (NZ) | T1 REST | `free_key` | Free dev key. |
 | Tradera (SE) | T1 SOAP/REST | `free_key` | Free key. |
@@ -111,19 +117,15 @@ The tables below are integration candidates and hypotheses, including prospectiv
 
 | Provider | Rung | Cost | Notes |
 |---|---|---|---|
-| Best Buy | T1 Products API + T0 bulk archives | `free_key` | Free key; bulk JSON dumps available. |
-| Newegg | T2 backend JSON | `free_open` | |
-| Micro Center | T2 backend JSON | `free_open` | Per-store inventory — great for local pickup. |
-| B&H Photo | T2/T6 | `free_open` | |
-| Adorama | T6 JSON-LD | `free_open` | |
-| Walmart | T1 Walmart.io | `free_key` | Free tier. |
-| Woot | T1 public API | `free_key` | Free key. |
-| Antonline / Provantage / Connection / CDW / Insight | T6 JSON-LD | `free_open` | |
-| Canada Computers / Memory Express (CA) | T2/T6 | `free_open` | |
-| Scan / Overclockers UK / Ebuyer / CCL / Novatech (UK) | T2/T6 | `free_open` | |
-| Mindfactory / Alternate / Caseking / Computeruniverse (DE) | T2/T6 | `free_open` | |
-| Umart / PCCaseGear / Scorptec / MSY (AU) | T2/T6 | `free_open` | |
-| PC-Canada, Mwave, Centre Com | T4/T6 | `free_open` | |
+| Best Buy | T1 Products API | key + explicit rights | Standard short-lived caching does not cover historical ingestion. |
+| Woot | T1 Computers feed | key + explicit rights | Time-limited offers. No Prime or shipping assumptions. |
+| Amazon US, Newegg, Walmart, AliExpress, Alibaba, Temu | T0 merchant data | separate license | Require seller-scoped, fixed offers. Product URLs and regional currencies are constrained. |
+| Micro Center, B&H, Adorama, commercial suppliers and direct manufacturers | T0 or T6 | separate license | Feed or explicit same-origin sitemap and product paths. No private inventory endpoints. |
+| PC builders and independent stores | T0/T4/T6 | per-store permission | Use a confirmed merchant feed, Shopify product feed, Woo Store API or approved sitemap. |
+| Canada, UK, Germany, Australia | T0 | separate license | Regional feed profiles retain CAD, GBP, EUR and AUD. |
+
+Each row describes supported input formats. The [source register](SOURCE_VERIFICATION.md) lists activation conditions, coverage gaps, tests and references.
+
 
 ## 7. Price-comparison engines (breadth multipliers)
 
@@ -135,23 +137,9 @@ The tables below are integration candidates and hypotheses, including prospectiv
 | PCPartPicker | T7 | `free_open` | Rate-limited hard, polite crawl only. |
 | Google Shopping | — | `paid` (SerpAPI) | Disabled by default per free-first policy. |
 
-## 8. Storefront-platform multipliers (**the free reach engine**)
+## 8. Storefront platforms
 
-One adapter per platform, then stores are one-line catalog entries. All
-`free_open`, all structured, all zero-credential.
-
-| Platform | Endpoint | Typical use |
-|---|---|---|
-| **Shopify** | `/products.json?limit=250&page=N`, `/collections/{c}/products.json` | Boutique system builders, small parts shops, modding stores. Validate each store before activation. |
-| **WooCommerce Store API** | `/wp-json/wc/store/v1/products?search=` | Independent repair shops, regional retailers. |
-| **BigCommerce** | `/graphql` storefront token / `/api/storefront/products` | Mid-size retailers. |
-| **Magento 2** | `/rest/V1/products?searchCriteria=…` | Where open. |
-| **Algolia** | `/1/indexes/*/queries` with the site's public search key | Back Market, many retailers. Full facets for free. |
-| **Typesense / Meilisearch** | public search key | Smaller shops. |
-| **Sitemap + JSON-LD** | `/sitemap.xml` → PDP `application/ld+json` | Universal fallback for any shop with no API. |
-
-This is why the provider count scales: adding 30 more stores is 30 lines of
-config, not 30 adapters.
+The [retail profiles](../packages/providers/src/catalog/retail-profiles.ts) define exact destination candidates. Their route options describe parser support. Never infer permission or platform choice from the host. Configuration is server-side. Active web routes enforce robots checks, refuse redirects and stop on access failures. A public search key, a page containing JSON-LD or a reachable backend does not grant collection or storage rights. BigCommerce, Magento, Algolia and other unimplemented transports remain research candidates.
 
 ## 9. Server / enterprise / bulk-parts specialists
 

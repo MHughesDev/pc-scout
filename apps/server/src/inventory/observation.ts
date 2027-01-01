@@ -16,6 +16,12 @@ function offerUrl(input: string): string | undefined {
     url.hash = '';
     // Keep only public item selectors. Never persist tracking strings or signed URLs.
     for (const key of [...url.searchParams.keys()]) {
+      const values = url.searchParams.getAll(key);
+      if (values.length === 1 && (
+        (host === 'www.temu.com' || host === 'temu.com') && key === 'goods_id' && /^\d{1,32}$/.test(values[0]!) ||
+        /^attribute_(?:pa_)?(?:size|capacity|memory|color|colour|speed|storage|model|format|style)$/i.test(key)
+          && /^[\p{L}\p{N} ._+-]{1,80}$/u.test(values[0]!)
+      )) continue;
       if (!/^(id|item|itemid|sku|pid|product_id|variant|var)$/i.test(key)) url.searchParams.delete(key);
     }
     return url.href.length > 2048 ? undefined : url.href;
