@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { nextStep, sourceRows, type SourceRow } from '../src/lib/sources.js';
+import { ageLabel, matchAge, nextStep, sourceRows, type SourceRow } from '../src/lib/sources.js';
 
 const row: SourceRow = {
   id: 'shop', name: 'Store', regions: ['US'], category: 'retailer', state: 'ready',
@@ -23,4 +23,21 @@ test('configured, measured and matching sources are distinct, including after ac
   assert.match(nextStep(prior), /scope/);
   assert.match(nextStep({ ...prior, missing: ['SHOP_KEY'] }), /Missing settings/);
   assert.match(nextStep({ ...row, state: 'file_only' }), /authorized export/);
+});
+
+test('match freshness is independent of a more recent failure and uses the report clock', () => {
+  const day = 86_400_000;
+  const activity = { attempts: 2, requests: 2, failures: 1, matches: 1, observed: 1, partial: 0, cacheHits: 0,
+    cached: 0, empty: 0, lastAttemptMs: day, lastNetworkMatchMs: 10, lastOutcome: 'timeout' as const,
+    lastCached: false, lastPartial: false };
+  const rows = [{ ...row, activity }];
+  assert.equal(matchAge(activity, day + 9), 'recent');
+  assert.equal(matchAge(activity, day + 10), 'stale');
+  assert.equal(ageLabel(10, day + 9), '23 h ago');
+  assert.equal(ageLabel(10, day + 10), '1 d ago');
+  assert.equal(ageLabel(day, day + 10), 'under 1 min ago');
+  assert.deepEqual(sourceRows(rows, '', 'ready', '', 'stale', day + 10), rows);
+  assert.deepEqual(sourceRows(rows, '', 'ready', '', 'recent', day + 10), []);
+  assert.deepEqual(sourceRows(rows, '', 'ready', '', 'miss', day + 9), rows);
+  assert.deepEqual(sourceRows(rows, '', 'ready', '', 'missing', day + 10), []);
 });
