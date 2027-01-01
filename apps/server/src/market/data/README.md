@@ -1,0 +1,7 @@
+# Pricify US hardware prices
+
+Copyright (c) 2026 Pricify (pricify.ai). [Pricify (pricify.ai)](https://pricify.ai) publishes the [original open dataset](https://github.com/pricify-ai/pc-hardware-prices/tree/9da85f23a3f9847f5141842992456ae1d9aedae0) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No endorsement is implied.
+
+PC Scout adapts the published 2026-W41 through W52 JSON releases into compact weekly files. It selects product fields, maps the names of the lowest-priced stores to local indexes, converts daily lows to integer US cents, and stores the published retailer median in USD (which may include half cents). It removes repeated GPU product-weeks from overlapping feeds after checking the identifiers and daily figures. The retailer label is the outlet with the day's lowest reported price. This file contains no purchase link, customer records or live inventory.
+
+Rows are ordered as product ID, category, name, manufacturer, part number, UPC or EAN, feed index, product reference URL, closing median in USD and seven daily points. Each Monday-to-Sunday point is a tuple of low in cents, store index and retailer count. A null low can indicate missing data even with positive stock. See [methodology](https://github.com/pricify-ai/pc-hardware-prices/blob/9da85f23a3f9847f5141842992456ae1d9aedae0/METHODOLOGY.md). The selected popular products and coverage change across weeks. These are retailer asks, excluding third-party marketplace sellers.
