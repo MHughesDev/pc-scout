@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import Fastify from 'fastify';
+import { registerMarket } from '../src/market/index.js';
+
+test('market histories report potential overlap, group changes and capture-specific results without network access', async t => {
+  const app = Fastify();
+  registerMarket(app,null);
+  t.after(() => app.close());
+  const read = (query:string) => app.inject('/api/market/histories?' + query);
+  const all = (await read('')).json();
+  assert.equal(all.total,2005);
+  assert.equal(all.items.length,25);
+  assert.deepEqual(all.overlap,{possible:15,dates:['2027-01-01'],incomplete:false});
+  assert.equal(all.coverage.reduce((n: number, row: { raw:number }) => n + row.raw, 0),2719);
+  const latest = (await read('date=latest')).json();
+  assert.equal(latest.total,91);
+  assert.deepEqual(latest.items, all.items);
+  assert.equal((await read('q=2x16GB&category=ram')).json().total,342);
+  const items = (await read('category=gpu&group=geforce-rtx-5080-16gb')).json().items;
+  assert.ok(new Set(items.map((x:{title:string}) => x.title)).size>1);
+  assert.equal(items[0].overlap,true);
+  assert.ok(!('item' in items[0]) && !('stock' in items[0]));
+  assert.notDeepEqual((await read('offset=25')).json().items,all.items);
+  assert.equal((await read('category=ssd&date=2026-11-26')).json().total,0);
+  assert.equal((await read('q=SNV2S')).json().total,0);
+  assert.equal((await read('category=oled&date=latest')).json().total,20);
+  assert.equal((await read('offset=-1')).statusCode,400);
+  assert.equal((await read('category=unrecognized')).statusCode,400);
+  assert.equal((await read('group=unscoped')).statusCode,400);
+});
