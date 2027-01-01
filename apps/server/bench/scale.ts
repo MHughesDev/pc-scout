@@ -11,7 +11,9 @@ import { Ledger, type CollectionRun } from '../src/inventory/ledger.js';
 // 500 distinct listings per commit. Revisit each cohort ten times, then
 // introduce a new cohort so both history depth and working set are exercised.
 const batch = 500;
-const start = Date.UTC(2026, 0, 1);
+// A deterministic event date is useful for ordinary rehearsals. Align the
+// optional full health exercise with write time to exercise both timelines.
+const start = process.env.PC_SCOUT_BENCH_WINDOW === '1' ? Date.now() - 2 * 86_400_000 : Date.UTC(2026, 0, 1);
 const sources = new Set(Array.from({ length: 5 }, (_, i) => 'synthetic-' + i));
 const templates = [...sources].map(id => normalizeListing({
   title: 'DDR5 32GB (2x16GB) desktop memory', category: 'memory',
@@ -80,7 +82,9 @@ async function measure(file: string, target: number) {
     // Optional because the CI comparison also runs this file against the pre-dashboard ledger.
     if (process.env.PC_SCOUT_BENCH_HEALTH === '1' && 'measure' in reopened) {
       const begun = performance.now();
-      const health = await reopened.measure(start + 86_400_000 * 10);
+      const realistic = process.env.PC_SCOUT_BENCH_WINDOW === '1';
+      const health = await reopened.measure(realistic ? Date.now() : start + 86_400_000 * 10);
+      if (realistic) assert.equal(health.days.reduce((n, row) => n + row.saved, 0), target);
       assert.equal(health.observations, target);
       assert.equal(health.listings, target / 10);
       assert.equal(health.fields.find(f => f.category === 'memory')!.listings, target / 10);
@@ -100,6 +104,33 @@ async function measure(file: string, target: number) {
       missingTitleMs: read(() => reopened.inventory({ q: 'no such model' })),
       summaryMs: read(() => reopened.summary()),
     }));
+    if (process.env.PC_SCOUT_BENCH_COMPARE === '1') {
+      // Pair reads on exactly the same rows and connection. The independent
+      // writer modifies only this disposable database after ingestion timings.
+      const connection = new DatabaseSync(file);
+      const snapshot = new DatabaseSync(file, { readOnly: true });
+      try {
+        const select = () => reopened.inventory({ q: 'no such model' });
+        const plan = () => connection.prepare(`EXPLAIN QUERY PLAN SELECT o.latest FROM offers o
+          WHERE instr(o.title_lower, lower(?)) > 0 ORDER BY last_ms DESC, id DESC LIMIT 31`)
+          .all('no such model').map(row => row.detail);
+        const probe = () => ({ plan: plan(), missMs: read(select), pageMs: read(next) });
+        connection.exec('BEGIN IMMEDIATE; DROP INDEX offers_seen; CREATE INDEX offers_seen ON offers(last_ms DESC, id DESC); COMMIT');
+        const oldIndex = probe();
+        const migrationMs = elapsed(() => connection.exec(`BEGIN IMMEDIATE; DROP INDEX offers_seen;
+          CREATE INDEX offers_seen ON offers(last_ms DESC, id DESC, title_lower); COMMIT`));
+        const newIndex = probe();
+        const count = snapshot.prepare('SELECT count(*) AS n FROM observations');
+        snapshot.exec('BEGIN');
+        assert.equal(count.get()!.n, target);
+        const writeBehindReaderMs = elapsed(() => assert.equal(reopened.record(makeRun(target / batch)).observed, batch));
+        assert.equal(count.get()!.n, target);
+        snapshot.exec('COMMIT');
+        assert.equal(count.get()!.n, target + batch);
+        console.log(JSON.stringify({ target, oldIndex, newIndex, migrationMs, writeBehindReaderMs,
+          bytesPerObservation: bytes / target, postCommitRows: target + batch }));
+      } finally { snapshot.close(); connection.close(); }
+    }
   } finally { reopened.close(); }
 
   const db = new DatabaseSync(file);
