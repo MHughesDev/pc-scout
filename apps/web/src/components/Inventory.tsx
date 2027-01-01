@@ -8,6 +8,7 @@ import { PriceReference } from './PriceReference.js';
 import { Valuation } from './Valuation.js';
 import { SourceQuality } from './SourceQuality.js';
 import { AuctionArchive } from './AuctionArchive.js';
+import { AuctionStatistics } from './AuctionStatistics.js';
 import './inventory.css';
 
 function Totals({ refresh }: { refresh: number }) {
@@ -160,6 +161,7 @@ export function Inventory() {
       </div>
       <SourceQuality />
       <AuctionArchive />
+      <AuctionStatistics />
       <form className="inv-filter" onReset={() => reload('')} onSubmit={event => {
         event.preventDefault();
         const params = new URLSearchParams();

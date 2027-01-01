@@ -1,0 +1,1423 @@
+{
+  "attribution": "BidProwl · US government surplus price index and tracked items · filtered and reformatted by PC Scout",
+  "published": "https://bidprowl.com/research",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "captured": "2027-01-01",
+  "units": "USD cents",
+  "electronics": {
+    "url": "https://bidprowl.com/research/datasets/price-index.csv",
+    "sha256": "46f01a306e2f0a9cdfa440e99cee84f40e10d7d90b15c946d1485e0a5ea6f5ac",
+    "rows": 2018,
+    "excluded": 1864,
+    "cells": [
+      {
+        "state": "AK",
+        "month": "2026-10",
+        "count": 260,
+        "p25": 100,
+        "median": 1575,
+        "p75": 5850
+      },
+      {
+        "state": "AK",
+        "month": "2026-11",
+        "count": 190,
+        "p25": 100,
+        "median": 1125,
+        "p75": 7200
+      },
+      {
+        "state": "AK",
+        "month": "2026-12",
+        "count": 56,
+        "p25": 1000,
+        "median": 3300,
+        "p75": 10000
+      },
+      {
+        "state": "AL",
+        "month": "2026-10",
+        "count": 395,
+        "p25": 1000,
+        "median": 2500,
+        "p75": 10200
+      },
+      {
+        "state": "AL",
+        "month": "2026-11",
+        "count": 309,
+        "p25": 100,
+        "median": 3200,
+        "p75": 6800
+      },
+      {
+        "state": "AL",
+        "month": "2026-12",
+        "count": 162,
+        "p25": 100,
+        "median": 100,
+        "p75": 2500
+      },
+      {
+        "state": "AR",
+        "month": "2026-10",
+        "count": 96,
+        "p25": 3075,
+        "median": 7400,
+        "p75": 21000
+      },
+      {
+        "state": "AR",
+        "month": "2026-11",
+        "count": 134,
+        "p25": 1000,
+        "median": 2775,
+        "p75": 21750
+      },
+      {
+        "state": "AR",
+        "month": "2026-12",
+        "count": 25,
+        "p25": 2000,
+        "median": 5000,
+        "p75": 11800
+      },
+      {
+        "state": "AZ",
+        "month": "2026-10",
+        "count": 674,
+        "p25": 1250,
+        "median": 5999,
+        "p75": 18126
+      },
+      {
+        "state": "AZ",
+        "month": "2026-11",
+        "count": 682,
+        "p25": 1150,
+        "median": 5000,
+        "p75": 12250
+      },
+      {
+        "state": "AZ",
+        "month": "2026-12",
+        "count": 516,
+        "p25": 1450,
+        "median": 5000,
+        "p75": 17312
+      },
+      {
+        "state": "CA",
+        "month": "2026-10",
+        "count": 1318,
+        "p25": 1000,
+        "median": 3100,
+        "p75": 10250
+      },
+      {
+        "state": "CA",
+        "month": "2026-11",
+        "count": 1158,
+        "p25": 1250,
+        "median": 5500,
+        "p75": 20000
+      },
+      {
+        "state": "CA",
+        "month": "2026-12",
+        "count": 720,
+        "p25": 1000,
+        "median": 5450,
+        "p75": 21000
+      },
+      {
+        "state": "CO",
+        "month": "2026-10",
+        "count": 306,
+        "p25": 4100,
+        "median": 9100,
+        "p75": 20545
+      },
+      {
+        "state": "CO",
+        "month": "2026-11",
+        "count": 405,
+        "p25": 4500,
+        "median": 12250,
+        "p75": 60100
+      },
+      {
+        "state": "CO",
+        "month": "2026-12",
+        "count": 298,
+        "p25": 4825,
+        "median": 8500,
+        "p75": 30950
+      },
+      {
+        "state": "CT",
+        "month": "2026-10",
+        "count": 55,
+        "p25": 100,
+        "median": 1050,
+        "p75": 5550
+      },
+      {
+        "state": "CT",
+        "month": "2026-11",
+        "count": 44,
+        "p25": 100,
+        "median": 750,
+        "p75": 20062
+      },
+      {
+        "state": "CT",
+        "month": "2026-12",
+        "count": 42,
+        "p25": 525,
+        "median": 2575,
+        "p75": 18338
+      },
+      {
+        "state": "DC",
+        "month": "2026-10",
+        "count": 188,
+        "p25": 5200,
+        "median": 27750,
+        "p75": 81375
+      },
+      {
+        "state": "DC",
+        "month": "2026-11",
+        "count": 97,
+        "p25": 5800,
+        "median": 22000,
+        "p75": 77500
+      },
+      {
+        "state": "DC",
+        "month": "2026-12",
+        "count": 25,
+        "p25": 2500,
+        "median": 5000,
+        "p75": 26000
+      },
+      {
+        "state": "DE",
+        "month": "2026-10",
+        "count": 9,
+        "p25": 1800,
+        "median": 7200,
+        "p75": 35600
+      },
+      {
+        "state": "DE",
+        "month": "2026-12",
+        "count": 7,
+        "p25": 63750,
+        "median": 702000,
+        "p75": 961000
+      },
+      {
+        "state": "FL",
+        "month": "2026-10",
+        "count": 515,
+        "p25": 2500,
+        "median": 6000,
+        "p75": 17500
+      },
+      {
+        "state": "FL",
+        "month": "2026-11",
+        "count": 517,
+        "p25": 2500,
+        "median": 6400,
+        "p75": 16000
+      },
+      {
+        "state": "FL",
+        "month": "2026-12",
+        "count": 240,
+        "p25": 2500,
+        "median": 6600,
+        "p75": 16613
+      },
+      {
+        "state": "GA",
+        "month": "2026-10",
+        "count": 249,
+        "p25": 3500,
+        "median": 8000,
+        "p75": 35500
+      },
+      {
+        "state": "GA",
+        "month": "2026-11",
+        "count": 173,
+        "p25": 2700,
+        "median": 6500,
+        "p75": 27500
+      },
+      {
+        "state": "GA",
+        "month": "2026-12",
+        "count": 127,
+        "p25": 3000,
+        "median": 5200,
+        "p75": 25000
+      },
+      {
+        "state": "IA",
+        "month": "2026-10",
+        "count": 412,
+        "p25": 1588,
+        "median": 6200,
+        "p75": 15625
+      },
+      {
+        "state": "IA",
+        "month": "2026-11",
+        "count": 350,
+        "p25": 1202,
+        "median": 5000,
+        "p75": 13075
+      },
+      {
+        "state": "IA",
+        "month": "2026-12",
+        "count": 144,
+        "p25": 2438,
+        "median": 6437,
+        "p75": 18550
+      },
+      {
+        "state": "ID",
+        "month": "2026-10",
+        "count": 8,
+        "p25": 15125,
+        "median": 42500,
+        "p75": 49725
+      },
+      {
+        "state": "ID",
+        "month": "2026-11",
+        "count": 10,
+        "p25": 5125,
+        "median": 12000,
+        "p75": 47750
+      },
+      {
+        "state": "ID",
+        "month": "2026-12",
+        "count": 154,
+        "p25": 2500,
+        "median": 7500,
+        "p75": 10212
+      },
+      {
+        "state": "IL",
+        "month": "2026-10",
+        "count": 77,
+        "p25": 2000,
+        "median": 5100,
+        "p75": 41100
+      },
+      {
+        "state": "IL",
+        "month": "2026-11",
+        "count": 49,
+        "p25": 9700,
+        "median": 15000,
+        "p75": 27000
+      },
+      {
+        "state": "IL",
+        "month": "2026-12",
+        "count": 282,
+        "p25": 106,
+        "median": 600,
+        "p75": 3200
+      },
+      {
+        "state": "IN",
+        "month": "2026-10",
+        "count": 353,
+        "p25": 1500,
+        "median": 4700,
+        "p75": 15800
+      },
+      {
+        "state": "IN",
+        "month": "2026-11",
+        "count": 226,
+        "p25": 1725,
+        "median": 6000,
+        "p75": 12000
+      },
+      {
+        "state": "IN",
+        "month": "2026-12",
+        "count": 261,
+        "p25": 550,
+        "median": 1600,
+        "p75": 3500
+      },
+      {
+        "state": "KS",
+        "month": "2026-10",
+        "count": 76,
+        "p25": 5500,
+        "median": 25250,
+        "p75": 68500
+      },
+      {
+        "state": "KS",
+        "month": "2026-11",
+        "count": 67,
+        "p25": 3200,
+        "median": 16000,
+        "p75": 75000
+      },
+      {
+        "state": "KS",
+        "month": "2026-12",
+        "count": 46,
+        "p25": 2500,
+        "median": 13750,
+        "p75": 36875
+      },
+      {
+        "state": "KY",
+        "month": "2026-10",
+        "count": 158,
+        "p25": 525,
+        "median": 1900,
+        "p75": 10000
+      },
+      {
+        "state": "KY",
+        "month": "2026-11",
+        "count": 182,
+        "p25": 2500,
+        "median": 10275,
+        "p75": 30931
+      },
+      {
+        "state": "KY",
+        "month": "2026-12",
+        "count": 148,
+        "p25": 500,
+        "median": 775,
+        "p75": 4700
+      },
+      {
+        "state": "LA",
+        "month": "2026-10",
+        "count": 102,
+        "p25": 4500,
+        "median": 12250,
+        "p75": 20875
+      },
+      {
+        "state": "LA",
+        "month": "2026-11",
+        "count": 92,
+        "p25": 2175,
+        "median": 10250,
+        "p75": 32375
+      },
+      {
+        "state": "LA",
+        "month": "2026-12",
+        "count": 31,
+        "p25": 1000,
+        "median": 5200,
+        "p75": 30000
+      },
+      {
+        "state": "MA",
+        "month": "2026-10",
+        "count": 26,
+        "p25": 8050,
+        "median": 19750,
+        "p75": 50750
+      },
+      {
+        "state": "MA",
+        "month": "2026-11",
+        "count": 34,
+        "p25": 2125,
+        "median": 27000,
+        "p75": 51875
+      },
+      {
+        "state": "MA",
+        "month": "2026-12",
+        "count": 35,
+        "p25": 8000,
+        "median": 8700,
+        "p75": 20250
+      },
+      {
+        "state": "MD",
+        "month": "2026-10",
+        "count": 385,
+        "p25": 2500,
+        "median": 8800,
+        "p75": 36700
+      },
+      {
+        "state": "MD",
+        "month": "2026-11",
+        "count": 259,
+        "p25": 2500,
+        "median": 14100,
+        "p75": 94750
+      },
+      {
+        "state": "MD",
+        "month": "2026-12",
+        "count": 68,
+        "p25": 1000,
+        "median": 3050,
+        "p75": 18638
+      },
+      {
+        "state": "ME",
+        "month": "2026-10",
+        "count": 4,
+        "p25": 4400,
+        "median": 24400,
+        "p75": 352825
+      },
+      {
+        "state": "ME",
+        "month": "2026-11",
+        "count": 12,
+        "p25": 1700,
+        "median": 18500,
+        "p75": 183250
+      },
+      {
+        "state": "ME",
+        "month": "2026-12",
+        "count": 4,
+        "p25": 7675,
+        "median": 23750,
+        "p75": 47974
+      },
+      {
+        "state": "MI",
+        "month": "2026-10",
+        "count": 216,
+        "p25": 1075,
+        "median": 9200,
+        "p75": 22000
+      },
+      {
+        "state": "MI",
+        "month": "2026-11",
+        "count": 240,
+        "p25": 1800,
+        "median": 8000,
+        "p75": 15138
+      },
+      {
+        "state": "MI",
+        "month": "2026-12",
+        "count": 125,
+        "p25": 1200,
+        "median": 6200,
+        "p75": 37500
+      },
+      {
+        "state": "MN",
+        "month": "2026-10",
+        "count": 78,
+        "p25": 1238,
+        "median": 5000,
+        "p75": 23875
+      },
+      {
+        "state": "MN",
+        "month": "2026-11",
+        "count": 117,
+        "p25": 1000,
+        "median": 3250,
+        "p75": 15000
+      },
+      {
+        "state": "MN",
+        "month": "2026-12",
+        "count": 109,
+        "p25": 2000,
+        "median": 5000,
+        "p75": 10250
+      },
+      {
+        "state": "MO",
+        "month": "2026-10",
+        "count": 259,
+        "p25": 600,
+        "median": 2700,
+        "p75": 15800
+      },
+      {
+        "state": "MO",
+        "month": "2026-11",
+        "count": 238,
+        "p25": 600,
+        "median": 1900,
+        "p75": 8000
+      },
+      {
+        "state": "MO",
+        "month": "2026-12",
+        "count": 433,
+        "p25": 400,
+        "median": 1000,
+        "p75": 2550
+      },
+      {
+        "state": "MO",
+        "month": "2027-01",
+        "count": 5,
+        "p25": 4200,
+        "median": 5200,
+        "p75": 5400
+      },
+      {
+        "state": "MS",
+        "month": "2026-10",
+        "count": 27,
+        "p25": 2950,
+        "median": 16000,
+        "p75": 42500
+      },
+      {
+        "state": "MS",
+        "month": "2026-11",
+        "count": 19,
+        "p25": 8100,
+        "median": 37100,
+        "p75": 426250
+      },
+      {
+        "state": "MS",
+        "month": "2026-12",
+        "count": 18,
+        "p25": 1550,
+        "median": 9500,
+        "p75": 267500
+      },
+      {
+        "state": "MT",
+        "month": "2026-10",
+        "count": 148,
+        "p25": 1000,
+        "median": 1750,
+        "p75": 2500
+      },
+      {
+        "state": "MT",
+        "month": "2026-11",
+        "count": 122,
+        "p25": 1500,
+        "median": 2000,
+        "p75": 4000
+      },
+      {
+        "state": "MT",
+        "month": "2026-12",
+        "count": 104,
+        "p25": 1125,
+        "median": 2500,
+        "p75": 3000
+      },
+      {
+        "state": "NC",
+        "month": "2026-10",
+        "count": 177,
+        "p25": 1700,
+        "median": 7700,
+        "p75": 25000
+      },
+      {
+        "state": "NC",
+        "month": "2026-11",
+        "count": 88,
+        "p25": 2500,
+        "median": 9500,
+        "p75": 16400
+      },
+      {
+        "state": "NC",
+        "month": "2026-12",
+        "count": 73,
+        "p25": 1200,
+        "median": 3700,
+        "p75": 10000
+      },
+      {
+        "state": "ND",
+        "month": "2026-10",
+        "count": 87,
+        "p25": 500,
+        "median": 1250,
+        "p75": 5900
+      },
+      {
+        "state": "ND",
+        "month": "2026-11",
+        "count": 31,
+        "p25": 1734,
+        "median": 8100,
+        "p75": 126500
+      },
+      {
+        "state": "ND",
+        "month": "2026-12",
+        "count": 24,
+        "p25": 2500,
+        "median": 2500,
+        "p75": 5000
+      },
+      {
+        "state": "NE",
+        "month": "2026-10",
+        "count": 151,
+        "p25": 550,
+        "median": 2600,
+        "p75": 12550
+      },
+      {
+        "state": "NE",
+        "month": "2026-11",
+        "count": 202,
+        "p25": 1050,
+        "median": 3200,
+        "p75": 14987
+      },
+      {
+        "state": "NE",
+        "month": "2026-12",
+        "count": 123,
+        "p25": 1050,
+        "median": 4300,
+        "p75": 10600
+      },
+      {
+        "state": "NH",
+        "month": "2026-11",
+        "count": 38,
+        "p25": 500,
+        "median": 500,
+        "p75": 700
+      },
+      {
+        "state": "NH",
+        "month": "2026-12",
+        "count": 3,
+        "p25": 3900,
+        "median": 4600,
+        "p75": 7300
+      },
+      {
+        "state": "NJ",
+        "month": "2026-10",
+        "count": 148,
+        "p25": 5800,
+        "median": 13000,
+        "p75": 62500
+      },
+      {
+        "state": "NJ",
+        "month": "2026-11",
+        "count": 495,
+        "p25": 9600,
+        "median": 11350,
+        "p75": 40000
+      },
+      {
+        "state": "NJ",
+        "month": "2026-12",
+        "count": 576,
+        "p25": 10000,
+        "median": 10000,
+        "p75": 40000
+      },
+      {
+        "state": "NM",
+        "month": "2026-10",
+        "count": 118,
+        "p25": 2050,
+        "median": 5000,
+        "p75": 9150
+      },
+      {
+        "state": "NM",
+        "month": "2026-11",
+        "count": 93,
+        "p25": 1000,
+        "median": 2700,
+        "p75": 5855
+      },
+      {
+        "state": "NM",
+        "month": "2026-12",
+        "count": 50,
+        "p25": 550,
+        "median": 1302,
+        "p75": 5675
+      },
+      {
+        "state": "NV",
+        "month": "2026-10",
+        "count": 120,
+        "p25": 2000,
+        "median": 3000,
+        "p75": 20250
+      },
+      {
+        "state": "NV",
+        "month": "2026-11",
+        "count": 101,
+        "p25": 3400,
+        "median": 17250,
+        "p75": 40000
+      },
+      {
+        "state": "NV",
+        "month": "2026-12",
+        "count": 40,
+        "p25": 3475,
+        "median": 6600,
+        "p75": 20000
+      },
+      {
+        "state": "NY",
+        "month": "2026-10",
+        "count": 204,
+        "p25": 1950,
+        "median": 5100,
+        "p75": 23000
+      },
+      {
+        "state": "NY",
+        "month": "2026-11",
+        "count": 174,
+        "p25": 2425,
+        "median": 4875,
+        "p75": 15188
+      },
+      {
+        "state": "NY",
+        "month": "2026-12",
+        "count": 117,
+        "p25": 2800,
+        "median": 7200,
+        "p75": 27000
+      },
+      {
+        "state": "OH",
+        "month": "2026-10",
+        "count": 492,
+        "p25": 1200,
+        "median": 5300,
+        "p75": 19474
+      },
+      {
+        "state": "OH",
+        "month": "2026-11",
+        "count": 440,
+        "p25": 1975,
+        "median": 6350,
+        "p75": 24250
+      },
+      {
+        "state": "OH",
+        "month": "2026-12",
+        "count": 298,
+        "p25": 1000,
+        "median": 3300,
+        "p75": 10275
+      },
+      {
+        "state": "OK",
+        "month": "2026-10",
+        "count": 231,
+        "p25": 1000,
+        "median": 3000,
+        "p75": 10940
+      },
+      {
+        "state": "OK",
+        "month": "2026-11",
+        "count": 216,
+        "p25": 700,
+        "median": 2500,
+        "p75": 10575
+      },
+      {
+        "state": "OK",
+        "month": "2026-12",
+        "count": 265,
+        "p25": 1000,
+        "median": 1000,
+        "p75": 1550
+      },
+      {
+        "state": "OR",
+        "month": "2026-10",
+        "count": 333,
+        "p25": 1600,
+        "median": 4500,
+        "p75": 9600
+      },
+      {
+        "state": "OR",
+        "month": "2026-11",
+        "count": 253,
+        "p25": 1700,
+        "median": 4000,
+        "p75": 17500
+      },
+      {
+        "state": "OR",
+        "month": "2026-12",
+        "count": 99,
+        "p25": 3000,
+        "median": 5200,
+        "p75": 14752
+      },
+      {
+        "state": "PA",
+        "month": "2026-10",
+        "count": 235,
+        "p25": 3250,
+        "median": 47000,
+        "p75": 171900
+      },
+      {
+        "state": "PA",
+        "month": "2026-11",
+        "count": 144,
+        "p25": 3500,
+        "median": 10000,
+        "p75": 22750
+      },
+      {
+        "state": "PA",
+        "month": "2026-12",
+        "count": 108,
+        "p25": 3600,
+        "median": 14800,
+        "p75": 39250
+      },
+      {
+        "state": "PR",
+        "month": "2026-10",
+        "count": 16,
+        "p25": 4375,
+        "median": 6250,
+        "p75": 13875
+      },
+      {
+        "state": "PR",
+        "month": "2026-11",
+        "count": 18,
+        "p25": 5625,
+        "median": 10500,
+        "p75": 173775
+      },
+      {
+        "state": "PR",
+        "month": "2026-12",
+        "count": 14,
+        "p25": 2500,
+        "median": 4700,
+        "p75": 7500
+      },
+      {
+        "state": "RI",
+        "month": "2026-10",
+        "count": 12,
+        "p25": 8025,
+        "median": 9350,
+        "p75": 18900
+      },
+      {
+        "state": "RI",
+        "month": "2026-11",
+        "count": 5,
+        "p25": 16500,
+        "median": 20000,
+        "p75": 45000
+      },
+      {
+        "state": "SC",
+        "month": "2026-10",
+        "count": 177,
+        "p25": 2500,
+        "median": 16000,
+        "p75": 53600
+      },
+      {
+        "state": "SC",
+        "month": "2026-11",
+        "count": 94,
+        "p25": 1425,
+        "median": 6300,
+        "p75": 18375
+      },
+      {
+        "state": "SC",
+        "month": "2026-12",
+        "count": 59,
+        "p25": 650,
+        "median": 2000,
+        "p75": 10000
+      },
+      {
+        "state": "SD",
+        "month": "2026-10",
+        "count": 57,
+        "p25": 250,
+        "median": 500,
+        "p75": 2250
+      },
+      {
+        "state": "SD",
+        "month": "2026-11",
+        "count": 5,
+        "p25": 3700,
+        "median": 5000,
+        "p75": 10000
+      },
+      {
+        "state": "SD",
+        "month": "2026-12",
+        "count": 149,
+        "p25": 1750,
+        "median": 3250,
+        "p75": 9500
+      },
+      {
+        "state": "TN",
+        "month": "2026-10",
+        "count": 658,
+        "p25": 2700,
+        "median": 9000,
+        "p75": 15000
+      },
+      {
+        "state": "TN",
+        "month": "2026-11",
+        "count": 554,
+        "p25": 4200,
+        "median": 10151,
+        "p75": 16000
+      },
+      {
+        "state": "TN",
+        "month": "2026-12",
+        "count": 149,
+        "p25": 2700,
+        "median": 10000,
+        "p75": 21500
+      },
+      {
+        "state": "TX",
+        "month": "2026-10",
+        "count": 1919,
+        "p25": 125,
+        "median": 1050,
+        "p75": 5100
+      },
+      {
+        "state": "TX",
+        "month": "2026-11",
+        "count": 1048,
+        "p25": 1000,
+        "median": 3700,
+        "p75": 15100
+      },
+      {
+        "state": "TX",
+        "month": "2026-12",
+        "count": 1723,
+        "p25": 500,
+        "median": 1650,
+        "p75": 8700
+      },
+      {
+        "state": "UT",
+        "month": "2026-10",
+        "count": 307,
+        "p25": 775,
+        "median": 2600,
+        "p75": 14150
+      },
+      {
+        "state": "UT",
+        "month": "2026-11",
+        "count": 331,
+        "p25": 800,
+        "median": 2500,
+        "p75": 12125
+      },
+      {
+        "state": "UT",
+        "month": "2026-12",
+        "count": 172,
+        "p25": 1100,
+        "median": 4550,
+        "p75": 11275
+      },
+      {
+        "state": "VA",
+        "month": "2026-10",
+        "count": 303,
+        "p25": 1200,
+        "median": 5200,
+        "p75": 21000
+      },
+      {
+        "state": "VA",
+        "month": "2026-11",
+        "count": 352,
+        "p25": 1700,
+        "median": 8150,
+        "p75": 21000
+      },
+      {
+        "state": "VA",
+        "month": "2026-12",
+        "count": 269,
+        "p25": 1200,
+        "median": 7700,
+        "p75": 25500
+      },
+      {
+        "state": "VT",
+        "month": "2026-12",
+        "count": 4,
+        "p25": 9250,
+        "median": 29950,
+        "p75": 80175
+      },
+      {
+        "state": "WA",
+        "month": "2026-10",
+        "count": 568,
+        "p25": 2188,
+        "median": 5200,
+        "p75": 19125
+      },
+      {
+        "state": "WA",
+        "month": "2026-11",
+        "count": 611,
+        "p25": 2850,
+        "median": 7500,
+        "p75": 19452
+      },
+      {
+        "state": "WA",
+        "month": "2026-12",
+        "count": 424,
+        "p25": 2450,
+        "median": 5000,
+        "p75": 15000
+      },
+      {
+        "state": "WA",
+        "month": "2027-01",
+        "count": 13,
+        "p25": 1500,
+        "median": 4000,
+        "p75": 11200
+      },
+      {
+        "state": "WI",
+        "month": "2026-10",
+        "count": 439,
+        "p25": 700,
+        "median": 2372,
+        "p75": 6500
+      },
+      {
+        "state": "WI",
+        "month": "2026-11",
+        "count": 350,
+        "p25": 600,
+        "median": 2600,
+        "p75": 7500
+      },
+      {
+        "state": "WI",
+        "month": "2026-12",
+        "count": 397,
+        "p25": 700,
+        "median": 2500,
+        "p75": 8500
+      },
+      {
+        "state": "WV",
+        "month": "2026-10",
+        "count": 49,
+        "p25": 625,
+        "median": 1850,
+        "p75": 4850
+      },
+      {
+        "state": "WV",
+        "month": "2026-11",
+        "count": 17,
+        "p25": 3000,
+        "median": 5500,
+        "p75": 55100
+      },
+      {
+        "state": "WV",
+        "month": "2026-12",
+        "count": 9,
+        "p25": 2000,
+        "median": 2500,
+        "p75": 3500
+      },
+      {
+        "state": "WY",
+        "month": "2026-10",
+        "count": 38,
+        "p25": 2000,
+        "median": 9900,
+        "p75": 49725
+      },
+      {
+        "state": "WY",
+        "month": "2026-11",
+        "count": 44,
+        "p25": 500,
+        "median": 2075,
+        "p75": 5150
+      },
+      {
+        "state": "WY",
+        "month": "2026-12",
+        "count": 39,
+        "p25": 650,
+        "median": 1500,
+        "p75": 6382
+      },
+      {
+        "state": null,
+        "month": "2026-10",
+        "count": 1891,
+        "p25": 400,
+        "median": 1602,
+        "p75": 5200
+      },
+      {
+        "state": null,
+        "month": "2026-11",
+        "count": 2026,
+        "p25": 1000,
+        "median": 3270,
+        "p75": 7401
+      },
+      {
+        "state": null,
+        "month": "2026-12",
+        "count": 2115,
+        "p25": 1000,
+        "median": 3400,
+        "p75": 8300
+      },
+      {
+        "state": null,
+        "month": "2027-01",
+        "count": 41,
+        "p25": 2400,
+        "median": 4200,
+        "p75": 7900
+      }
+    ]
+  },
+  "families": {
+    "url": "https://bidprowl.com/research/datasets/sold-items.csv",
+    "sha256": "ecf08f753c883368b22fbaf895e7385fa0b48a89dde63449f5a5bc03e40b1035",
+    "rows": 345,
+    "excluded": 321,
+    "cells": [
+      {
+        "item": "chromebook",
+        "month": "2026-10",
+        "count": 87,
+        "median": 18200,
+        "average": 297684
+      },
+      {
+        "item": "chromebook",
+        "month": "2026-11",
+        "count": 81,
+        "median": 36200,
+        "average": 203046
+      },
+      {
+        "item": "chromebook",
+        "month": "2026-12",
+        "count": 63,
+        "median": 800,
+        "average": 127006
+      },
+      {
+        "item": "cisco-equipment",
+        "month": "2026-10",
+        "count": 157,
+        "median": 7200,
+        "average": 156557
+      },
+      {
+        "item": "cisco-equipment",
+        "month": "2026-11",
+        "count": 187,
+        "median": 3800,
+        "average": 178922
+      },
+      {
+        "item": "cisco-equipment",
+        "month": "2026-12",
+        "count": 115,
+        "median": 8598,
+        "average": 299781
+      },
+      {
+        "item": "computer-monitor",
+        "month": "2026-10",
+        "count": 650,
+        "median": 4200,
+        "average": 60918
+      },
+      {
+        "item": "computer-monitor",
+        "month": "2026-11",
+        "count": 474,
+        "median": 4300,
+        "average": 82208
+      },
+      {
+        "item": "computer-monitor",
+        "month": "2026-12",
+        "count": 372,
+        "median": 2800,
+        "average": 85237
+      },
+      {
+        "item": "computer-server",
+        "month": "2026-10",
+        "count": 209,
+        "median": 25000,
+        "average": 223901
+      },
+      {
+        "item": "computer-server",
+        "month": "2026-11",
+        "count": 138,
+        "median": 5000,
+        "average": 41901
+      },
+      {
+        "item": "computer-server",
+        "month": "2026-12",
+        "count": 48,
+        "median": 4400,
+        "average": 12902
+      },
+      {
+        "item": "dell-latitude",
+        "month": "2026-10",
+        "count": 460,
+        "median": 15150,
+        "average": 135179
+      },
+      {
+        "item": "dell-latitude",
+        "month": "2026-11",
+        "count": 285,
+        "median": 12350,
+        "average": 168475
+      },
+      {
+        "item": "dell-latitude",
+        "month": "2026-12",
+        "count": 225,
+        "median": 9000,
+        "average": 38094
+      },
+      {
+        "item": "dell-optiplex",
+        "month": "2026-10",
+        "count": 464,
+        "median": 11100,
+        "average": 40449
+      },
+      {
+        "item": "dell-optiplex",
+        "month": "2026-11",
+        "count": 324,
+        "median": 12450,
+        "average": 48009
+      },
+      {
+        "item": "dell-optiplex",
+        "month": "2026-12",
+        "count": 70,
+        "median": 10000,
+        "average": 38149
+      },
+      {
+        "item": "hp-laptop",
+        "month": "2026-10",
+        "count": 228,
+        "median": 19250,
+        "average": 267388
+      },
+      {
+        "item": "hp-laptop",
+        "month": "2026-11",
+        "count": 114,
+        "median": 20100,
+        "average": 115048
+      },
+      {
+        "item": "hp-laptop",
+        "month": "2026-12",
+        "count": 146,
+        "median": 6500,
+        "average": 94351
+      },
+      {
+        "item": "macbook",
+        "month": "2026-10",
+        "count": 212,
+        "median": 15950,
+        "average": 40933
+      },
+      {
+        "item": "macbook",
+        "month": "2026-11",
+        "count": 201,
+        "median": 20000,
+        "average": 88513
+      },
+      {
+        "item": "macbook",
+        "month": "2026-12",
+        "count": 69,
+        "median": 14300,
+        "average": 21053
+      }
+    ]
+  }
+}
