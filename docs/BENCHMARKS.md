@@ -2,8 +2,43 @@
 
 The **Benchmarks** tab offers two separate views.
 
-- **Blender Open Data** lets you search a local snapshot of 90 linked public submissions for 17 CPU and GPU labels by version, device, OS or compute backend. The [publisher's data archive](https://opendata.blender.org/download/) identifies the dataset as CC0. Each row retains the submission URL, reported device, version, OS, backend, UTC time and score. These are selected individual observations, not population statistics. The exact scene set and catalog SKU are unconfirmed, so these reference scores never enter cost rankings. No user handles or raw machine payloads are stored.
+- **Blender Open Data** searches 2,000 linked public submissions by reported device, Blender version, OS or compute backend. The app loads the sample when this tab opens and shows 40 rows at a time. Select a device name to inspect its public submission. The score sums [Cycles samples per minute](https://opendata.blender.org/about/#benchmark-score) across Monster, Junkshop and Classroom, rounded to two decimals. Hardware configuration, software and submission conditions can vary even for the same label. Product SKUs remain unconfirmed, so these observations stay outside the cost rankings.
 - **Performance per cost** compares licensed tests you explicitly associate with local products. No generated scores or fallback exchange rates enter this view. It is empty until there are imported tests and comparable prices.
+
+## Public sample and provenance
+
+On January 1, 2027 the [Blender Open Data download](https://opendata.blender.org/download/) published a [CC0](https://creativecommons.org/publicdomain/zero/1.0/) daily ZIP. The archive contained 443,067 records. Of those, 202,203 met the selection rules below. PC Scout selected 2,000 submissions made between November 26, 2023 and December 31, 2026 UTC. All 90 previously linked submissions retained their IDs, devices, platforms, versions, scores and UTC minutes. The [sample](../apps/web/src/data/blender-sample.json) includes 11 Blender versions and 1,235 distinct device labels. A reported label may have aliases.
+
+| Compute backend | Submissions |
+| --- | ---: |
+| CPU | 1,455 |
+| GPU (OptiX) | 348 |
+| GPU (HIP) | 120 |
+| GPU (CUDA) | 42 |
+| GPU (oneAPI) | 26 |
+| GPU (Metal) | 9 |
+
+The sample spans 944 CPU labels, 291 GPU labels, 1,102 Windows runs, 803 Linux runs and 95 macOS runs. These counts describe a curated sample. Do not infer market share, average performance, price, availability or product compatibility from this selection.
+
+### Selection
+
+1. Use version 4 submission records from 2023 onward, submitted before the UTC snapshot date. Require all three named scenes exactly once, with positive finite measurements, one consistent compute device and backend, the same OS and Blender 4.x or 5.x version. CPU tests require one reported socket. Keep only recognized device families, OS labels and backends. Remove trademark markers, clock suffixes and the LTS display suffix for search. Duplicate eligible submission IDs stop the import.
+2. Preserve the [90 earlier IDs](../scripts/blender-baseline.txt) only when they still qualify. If an ID is missing or no longer qualifies, stop for review. For remaining runs group by device label, backend and OS. Take the latest run per Blender version and keep up to three of the most recent versions in each group.
+3. Fill the sample with the newest of each group first, then second and third choices if needed. Order each round by descending submission time with ID as a deterministic tie-breaker. Scores have no effect on selection. Keep only the public ID, device label, version, OS, backend, UTC minute and rounded score. Never copy raw machine payloads or account information into the application.
+
+### Reproduction
+
+The optional [extractor](../scripts/blender_sample.py) uses Python 3.11 or newer and the standard library. Download the [official ZIP](https://opendata.blender.org/snapshots/opendata-latest.zip) separately and keep it outside the repository. This URL rotates daily. For the exact check use the January 1 ZIP containing `opendata-2027-01-01-000000+0000.jsonl`. It was 104,258,844 bytes with SHA-256 `f5766e9d30b2cdbb8b2f6ac552cde909a330785b2f41f79f1f3045f233d3aad0`. Keep the archive locally if exact reproduction will be needed later.
+
+```sh
+python3 -B scripts/test_blender_sample.py
+python3 scripts/blender_sample.py --check /path/to/blender-20270101.zip
+python3 scripts/blender_sample.py --check-later /path/to/opendata-latest.zip
+```
+
+The first check exercises synthetic records offline. The second regenerates the complete sample and compares it with the committed file. For a later daily ZIP, the third command reapplies the original date cutoff and checks every selected row. A later ZIP may have revisions or removals. This check cannot establish the original ZIP digest. All three commands leave the committed sample untouched.
+
+To prepare a reviewed update, run `python3 scripts/blender_sample.py --write /path/to/newer.zip`. The tool streams the JSONL without unpacking it to disk, verifies the embedded license digest, bounds input to 128 MiB compressed and 2,400 MiB for the JSONL, and limits the final sample to 340,000 bytes. It rejects older or conflicting same-day snapshots. Review the new edition and its coverage, update this document and the pinned values in [the web test](../apps/web/test/benchmarks.test.ts), rerun the exact check, then run `pnpm verify`. The application and CI do not fetch the ZIP.
 
 ## Import checked measurements or estimates
 
