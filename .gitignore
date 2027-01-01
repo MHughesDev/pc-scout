@@ -8,3 +8,10 @@ dist/
 .pc-scout-cache/
 coverage/
 .DS_Store
+
+# Local PC Scout inventory, journals and backups
+.pc-scout/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
