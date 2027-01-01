@@ -21,6 +21,7 @@ const sources = defaultRegistry.enabled().filter(p => p.definition.hasLiveFetch)
 const ledger = new Ledger(file, new Set(sources));
 let writeFailures = 0;
 const worker = scheduledEnabled() && file !== ':memory:' ? new CollectionWorker(ledger.queue, {
+  readFx: now => ledger.valuations.liveFx(now),
   onFailure: () => {
     writeFailures++;
     app.log.error('Scheduled collection interrupted. The worker will retry.');

@@ -1,5 +1,5 @@
 import { Sources } from './components/Sources.js';
-import { readInventory } from './lib/inventory.js';
+import { observedAt, readInventory } from './lib/inventory.js';
 import { Market } from './components/Market.js';
 import { Benchmarks } from './components/Benchmarks.js';
 import { useEffect, useState } from 'react';
@@ -53,9 +53,20 @@ export default function App() {
             <StatusRail providers={state.providers} statusById={state.providerStatus} progress={state.progress} totalKept={state.progress.totalKept} />
           )}
           {state.status === 'error' && <div className="error-banner" role="alert">Search failed: {state.error}</div>}
+          {state.mode === 'live' && state.stats?.fxAsOf !== undefined && (
+            <p className="exchange-note">{state.stats.fxAsOf === null
+              ? 'No recent exchange rates. Price limits and sorting can compare only the requested currency.'
+              : 'Approximate currency conversions use rates published ' + observedAt(state.stats.fxAsOf) + '.'}</p>
+          )}
           <ResultsView state={state} />
         </main>
       </div>
+      {(view === 'inventory' || view === 'benchmarks' || (view === 'search' && (state.mode ?? mode) === 'live')) && (
+        <footer className="exchange-credit">
+          <a href="https://www.exchangerate-api.com" rel="noreferrer" target="_blank">Rates By Exchange Rate API</a>
+          {' · '}Currency estimates are for comparison only.
+        </footer>
+      )}
     </div>
   );
 }

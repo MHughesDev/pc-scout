@@ -13,6 +13,8 @@ export interface ProviderPlanEntry {
 }
 
 export interface SearchStats {
+  /** UTC publication used by a live search. Null means native amounts only. */
+  fxAsOf?: number | null;
   durationMs: number;
   providersPlanned: number;
   coverage?: {

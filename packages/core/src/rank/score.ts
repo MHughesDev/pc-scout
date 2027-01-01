@@ -46,33 +46,34 @@ function trust(listing: Listing): number {
 }
 
 export interface Cohort {
-  /** spec signature -> sorted USD total prices, for median/percentile lookup. */
+  /** Spec signature to sorted delivered amounts in one comparison currency. */
+  currency: string;
   prices: Map<string, number[]>;
 }
 
-export function buildCohort(listings: Listing[]): Cohort {
+export function buildCohort(listings: Listing[], currency = 'USD'): Cohort {
   const map = new Map<string, number[]>();
   const seen = new Set<string>();
   for (const l of listings) {
     const sig = specSignature(l);
-    const usd = comparableUsd(l);
-    if (!sig || usd === undefined) continue;
+    const amount = comparableAmount(l, currency);
+    if (!sig || amount === undefined) continue;
     const key = JSON.stringify([sig, canonicalUrl(l.url), l.seller.name?.toLowerCase()]);
     if (seen.has(key) || seen.has(l.id)) continue;
     seen.add(key);
     seen.add(l.id);
-    (map.get(sig) ?? map.set(sig, []).get(sig)!).push(usd);
+    (map.get(sig) ?? map.set(sig, []).get(sig)!).push(amount);
   }
   for (const arr of map.values()) arr.sort((a, b) => a - b);
-  return { prices: map };
+  return { prices: map, currency };
 }
 
-function comparableUsd(l: Listing): number | undefined {
+function comparableAmount(l: Listing, currency: string): number | undefined {
   if (l.listingType !== 'fixed' || !l.totalPrice || l.conditionKnown === false ||
       l.isLot || l.buyerPremium || l.buyerPremiumPercent || l.damageNotes ||
       l.flags.includes('bundle') || l.flags.includes('lot') || l.quantity === 0) return undefined;
-  const usd = tryConvert(l.totalPrice, 'USD')?.amount;
-  return usd !== undefined && usd > 0 ? usd : undefined;
+  const amount = tryConvert(l.totalPrice, currency)?.amount;
+  return amount !== undefined && amount > 0 ? amount : undefined;
 }
 
 /** A stable comparison key, independent of seller identity. Keep every
@@ -110,9 +111,9 @@ function value(listing: Listing, cohort: Cohort): { score: number; deltaPct?: nu
   if (!bucket || bucket.length < 3) return { score: 0.5 };
   const m = median(bucket);
   if (m <= 0) return { score: 0.5 };
-  const usd = comparableUsd(listing);
-  if (usd === undefined) return { score: 0.5 };
-  const deltaPct = Math.round(((m - usd) / m) * 100); // positive = cheaper than median
+  const amount = comparableAmount(listing, cohort.currency);
+  if (amount === undefined) return { score: 0.5 };
+  const deltaPct = Math.round(((m - amount) / m) * 100); // positive = cheaper than median
   const score = Math.max(0, Math.min(1, 0.5 + deltaPct / 100));
   return { score, deltaPct };
 }
@@ -142,7 +143,7 @@ export function scoreListings(listings: Listing[], query: SearchQuery, cohort: C
   }
 }
 
-export function sortListings(listings: Listing[], sort: SearchQuery['sort'] = 'relevance'): Listing[] {
+export function sortListings(listings: Listing[], sort: SearchQuery['sort'] = 'relevance', currency = 'USD'): Listing[] {
   const arr = [...listings];
   switch (sort) {
     case 'price_asc':
@@ -153,7 +154,7 @@ export function sortListings(listings: Listing[], sort: SearchQuery['sort'] = 'r
         // A bulk or fee-bearing price cannot win a unit-price comparison.
         const cost = l.isLot || l.flags.includes('lot') || l.buyerPremium?.amount || l.buyerPremiumPercent
           ? undefined : sort === 'total_price_asc' ? l.totalPrice : l.price;
-        return [l, cost && tryConvert(cost, 'USD')?.amount] as const;
+        return [l, cost && tryConvert(cost, currency)?.amount] as const;
       }));
       return arr.sort((a, b) => {
         const pa = prices.get(a), pb = prices.get(b);

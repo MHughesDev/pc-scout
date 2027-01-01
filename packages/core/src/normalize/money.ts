@@ -3,9 +3,8 @@ import type { Money } from '../types/listing.js';
 /**
  * Currency handling.
  *
- * Rates are a static fallback so the system is never blocked on a network
- * call; the server refreshes them from a free public endpoint on boot and
- * injects the result with `setRates`. All rates are expressed per 1 USD.
+ * Example rates are used by demos only. A live search pins one dated table
+ * through the engine, with USD alone when no publication is usable.
  */
 let RATES: Record<string, number> = {
   USD: 1, EUR: 0.92, GBP: 0.79, CAD: 1.36, AUD: 1.52, NZD: 1.64, JPY: 151,
@@ -48,8 +47,16 @@ export function setRates(rates: Record<string, number>): void {
   RATES = { ...next, USD: 1 };
 }
 
-export function getRates(): Readonly<Record<string, number>> {
-  return { ...RATES };
+type Rates = Readonly<Record<string, number>>;
+let searchRates: () => Rates | undefined = () => undefined;
+
+/** The server supplies an async-context reader. Core stays usable in a browser. */
+export function useSearchRates(reader: () => Rates | undefined) {
+  searchRates = reader;
+}
+
+export function getRates(): Rates {
+  return { ...(searchRates() ?? RATES) };
 }
 
 export function knownCurrency(code: string): boolean {
@@ -61,8 +68,9 @@ export function tryConvert(money: Money, to: string): Money | undefined {
   const from = money.currency.toUpperCase();
   const target = to.toUpperCase();
   if (from === target) return moneyOf(money.amount, target);
-  const fromRate = RATES[from];
-  const toRate = RATES[target];
+  const rates = searchRates() ?? RATES;
+  const fromRate = rates[from];
+  const toRate = rates[target];
   if (!fromRate || !toRate) return undefined;
   return moneyOf((money.amount / fromRate) * toRate, target);
 }

@@ -88,7 +88,8 @@ export function registerSearch(
       session.push(output);
     };
     const controller = new AbortController();
-    const job = run({ searchId, query, budgetMs: query.budgetMs, onEvent: deliver, signal: controller.signal })
+    const job = run({ searchId, query, budgetMs: query.budgetMs, onEvent: deliver, signal: controller.signal,
+      readFx: now => ledger.valuations.liveFx(now) })
       .catch(() => deliver({ type: 'search.error', message: 'Search failed', fatal: true }))
       .finally(() => jobs.delete(controller));
     jobs.set(controller, job);

@@ -1,13 +1,22 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { setMaxListeners } from 'node:events';
 import type {
   Listing, ListingGroup, Provider, ProviderPlanEntry, ProviderResult, ResultRow, ProviderRunStatus, ProviderState, SearchEvent, SearchQuery, SearchStats,
 } from '@pc-scout/core';
-import { offerCandidate, buildCohort, tryConvert, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
+import { useSearchRates, offerCandidate, buildCohort, tryConvert, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
 import { defaultRegistry, providerReadiness, scoutMode, startProviderQuality, type ProviderRegistry } from '@pc-scout/providers';
 import { computeFacetCounts } from './facet-counts.js';
 
+export type ReadFx = (now: number) => { rates: Record<string, number>; asOf: number; maxAgeMs: number } | null;
+
+const exchange = new AsyncLocalStorage<Readonly<Record<string, number>>>();
+const nativeOnly = Object.freeze({ USD: 1 });
+useSearchRates(() => exchange.getStore() ?? (scoutMode() === 'live' ? nativeOnly : undefined));
+
 export interface RunSearchOptions {
+  /** Trusted local evidence, outside the user-supplied query. */
+  readFx?: ReadFx;
   /** Use the caller's durable run ID when one exists. */
   searchId?: string;
   query: SearchQuery;
@@ -98,9 +107,23 @@ function classifyError(err: unknown): ProviderState {
  * they land so the UI can start rendering within a few hundred milliseconds.
  */
 export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
+  const startedAt = Date.now();
+  if (scoutMode() !== 'live') return execute(opts, startedAt);
+  // All providers and the final ranking use the same publication even if
+  // a concurrent refresh succeeds during this search.
+  let snapshot;
+  try { snapshot = opts.readFx?.(startedAt); }
+  catch { /* Failure to read a quote must not prevent native price collection. */ }
+  const usable = snapshot && Number.isSafeInteger(snapshot.asOf) && snapshot.asOf > 0 &&
+    snapshot.asOf <= startedAt && startedAt - snapshot.asOf <= snapshot.maxAgeMs && snapshot.rates.USD === 1
+    ? snapshot : null;
+  const rates = usable ? Object.freeze({ ...usable.rates }) : nativeOnly;
+  return exchange.run(rates, () => execute(opts, startedAt, usable?.asOf ?? null));
+}
+
+async function execute(opts: RunSearchOptions, startedAt: number, fxAsOf?: number | null): Promise<SearchStats> {
   const searchId = opts.searchId ?? randomUUID();
   const registry = opts.registry ?? defaultRegistry;
-  const startedAt = Date.now();
   const budgetMs = count(opts.budgetMs ?? opts.query.budgetMs, DEFAULT_BUDGET_MS, 120_000);
   const deadline = startedAt + budgetMs;
   const workers = Math.max(1, count(opts.maxConcurrent, MAX_WORKERS, MAX_WORKERS));
@@ -258,9 +281,10 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
       emitStatus(id);
     }
   }
-  const cohort = buildCohort(filtered);
+  const currency = opts.query.currency ?? 'USD';
+  const cohort = buildCohort(filtered, currency);
   scoreListings(filtered, opts.query, cohort);
-  const sorted = sortListings(filtered, opts.query.sort);
+  const sorted = sortListings(filtered, opts.query.sort, currency);
   const groups = opts.query.groupDuplicates === false ? [] : dedupeListings(sorted).groups;
   const bySource = new Map<string, ListingGroup>();
   for (const group of groups) {
@@ -289,15 +313,15 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
   const prices = filtered.flatMap((l) => {
     const amount = opts.query.includeShippingInPrice ? l.totalPrice : l.price;
     if (!amount) return [];
-    const usd = tryConvert(amount, 'USD');
-    return usd && Number.isFinite(usd.amount) ? [usd.amount] : [];
+    const converted = tryConvert(amount, currency);
+    return converted && Number.isFinite(converted.amount) ? [converted.amount] : [];
   }).sort((a, b) => a - b);
   const middle = Math.floor(prices.length / 2);
   const priceStats = prices.length
     ? {
         min: prices[0]!,
         median: (prices[middle]! + prices[Math.floor((prices.length - 1) / 2)]!) / 2,
-        max: prices.at(-1)!, currency: 'USD',
+        max: prices.at(-1)!, currency,
       }
     : undefined;
 
@@ -317,6 +341,7 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
   }
 
   const stats: SearchStats = {
+    ...(fxAsOf === undefined ? {} : { fxAsOf }),
     durationMs: Date.now() - startedAt,
     providersPlanned: planned.length,
     coverage: {
