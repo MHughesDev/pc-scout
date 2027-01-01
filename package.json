@@ -12,6 +12,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm --filter @pc-scout/server exec node ../../scripts/test.mjs",
+    "bench:scale": "pnpm --filter @pc-scout/server exec tsx bench/scale.ts",
     "verify": "pnpm typecheck && pnpm test && pnpm build",
     "doctor": "pnpm --filter @pc-scout/server doctor"
   },

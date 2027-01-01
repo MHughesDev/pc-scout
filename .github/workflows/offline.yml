@@ -39,3 +39,5 @@ jobs:
           pnpm install --frozen-lockfile
       - name: Typecheck, test offline (including migrations and recovery), and build
         run: pnpm verify
+      - name: Exercise synthetic SQLite scale and check query plans
+        run: pnpm bench:scale 1000000
