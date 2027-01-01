@@ -1,3 +1,4 @@
+import { invalidLayout, rejectRow } from '../runtime/quality.js';
 import { defineProvider } from './define.js';
 import { getJson } from '../transports/rest-json.js';
 import type { RawListing } from '@pc-scout/core';
@@ -23,12 +24,15 @@ export const retailerProviders = [
         `https://api.bestbuy.com/v1/products((search=${encodeURIComponent(terms)}))?${params}`,
         { providerId: 'bestbuy', rateLimit: { rps: 3, burst: 6 }, signal: ctx.signal },
       );
-      if (!Array.isArray(data.products)) throw new Error('Invalid Best Buy response');
+      if (!Array.isArray(data?.products)) invalidLayout('Invalid Best Buy response');
       const items: RawListing[] = [];
       for (const p of data.products) {
         const sku = offerId(p?.sku);
         const price = decimal(p?.salePrice);
-        if (!sku || !price || typeof p.url !== 'string' || typeof p.name !== 'string') continue;
+        if (!sku) { rejectRow('missing_id'); continue; }
+        if (!price) { rejectRow('missing_price'); continue; }
+        if (typeof p.url !== 'string') { rejectRow('invalid_link'); continue; }
+        if (typeof p.name !== 'string') { rejectRow('parse_drift'); continue; }
         const brand = typeof p.manufacturer === 'string' ? p.manufacturer : undefined;
         const mpn = offerId(p.modelNumber);
         const upc = offerId(p.upc);

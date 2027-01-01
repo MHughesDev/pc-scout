@@ -1,3 +1,4 @@
+import { countQuality, invalidLayout } from './quality.js';
 import { bucketFor } from './rate-limiter.js';
 import { breakerFor } from './circuit-breaker.js';
 import { globalCache } from './cache.js';
@@ -46,7 +47,10 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
   const cacheKey = `${opts.providerId}:${url}`;
   if (cacheable) {
     const cached = globalCache.get<{ status: number; text: string }>(cacheKey);
-    if (cached) return { ...cached, headers: new Headers() };
+    if (cached) {
+      countQuality('cacheHits');
+      return { ...cached, headers: new Headers() };
+    }
   }
 
   if (opts.checkRobots) {
@@ -70,6 +74,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
       let res: Response;
       let text = '';
       try {
+        countQuality('requests');
         res = await fetch(url, {
           method: opts.method ?? 'GET',
           body: opts.body,
@@ -121,7 +126,11 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
 
 export async function providerFetchJson<T>(url: string, opts: FetchOptions): Promise<T> {
   const { text } = await providerFetch(url, opts);
-  return JSON.parse(text) as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    invalidLayout('Invalid JSON response', 'parse_drift');
+  }
 }
 
 /** RFC 9110 Retry-After is either delay seconds or an HTTP date. */

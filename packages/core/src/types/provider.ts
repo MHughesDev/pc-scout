@@ -85,7 +85,36 @@ export interface NormalizationCounts {
   truncated?: boolean;
 }
 
+/** Closed vocabulary. Never include provider text, request URLs or payloads here. */
+export const QUALITY_REASONS = [
+  'missing_id', 'invalid_link', 'missing_price', 'invalid_currency', 'unsupported_layout',
+  'parse_drift', 'not_offer', 'query_mismatch', 'normalization_failed',
+] as const;
+export type QualityReason = (typeof QUALITY_REASONS)[number];
+
+export interface ProviderQuality {
+  /** Actual HTTP attempts including retries, robots and shared token issuance by the initiator. */
+  requests: number;
+  /** Reused HTTP responses and robots policies. */
+  cacheHits: number;
+  /** Observed candidates = extractionRejected + duplicates + capped + rawReceived. */
+  sourceRows: number;
+  extractionRejected: number;
+  /** Repeated source identities removed before normalization, separate from result grouping. */
+  duplicates: number;
+  /** Observed rows beyond the limit. Never estimate the size of unrequested pages. */
+  capped: number;
+  /** Subset of fetched offers with explicit zero stock, retained for history. */
+  unavailable: number;
+  /** Unparseable or unsupported responses, independent of row counts. */
+  layoutErrors: number;
+  /** One code per extraction rejection, normalization rejection or layout error. */
+  reasons: Partial<Record<QualityReason, number>>;
+}
+
 export interface ProviderRunStatus extends NormalizationCounts {
+  /** Present on terminal statuses for attempted live providers only. */
+  quality?: ProviderQuality;
   providerId: string;
   name: string;
   tier: AccessTier;

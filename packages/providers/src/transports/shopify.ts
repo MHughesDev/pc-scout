@@ -1,3 +1,4 @@
+import { invalidLayout, rejectRow } from '../runtime/quality.js';
 import type { RawListing, RateLimitConfig } from '@pc-scout/core';
 import { providerFetchJson } from '../runtime/http.js';
 import { decimal, offerId, stablePageKey } from './offer-fields.js';
@@ -44,20 +45,26 @@ export async function fetchShopifyProducts(opts: ShopifySearchOpts): Promise<{
   const data = await providerFetchJson<{ products: ShopifyProduct[] }>(url, {
     providerId: opts.providerId, rps: opts.rateLimit.rps, burst: opts.rateLimit.burst, signal: opts.signal,
   });
-  if (!Array.isArray(data?.products)) throw new Error('Invalid Shopify catalog response');
+  if (!Array.isArray(data?.products)) invalidLayout('Invalid Shopify catalog response');
   const terms = opts.query?.trim().toLowerCase().split(/\s+/).filter(Boolean) ?? [];
   const items: RawListing[] = [];
   for (const p of data.products) {
     const product = offerId(p?.id);
-    if (!product || typeof p?.title !== 'string' || !p.title.trim() || !p.handle || !Array.isArray(p.variants)) continue;
+    // One candidate per variant. A missing variant collection counts as one unusable parent.
+    const count = Array.isArray(p?.variants) && p.variants.length ? p.variants.length : 1;
+    if (!product) { rejectRow('missing_id', count); continue; }
+    if (typeof p.title !== 'string' || !p.title.trim()) { rejectRow('parse_drift', count); continue; }
+    if (typeof p.handle !== 'string' || !p.handle.trim()) { rejectRow('invalid_link', count); continue; }
+    if (!Array.isArray(p.variants) || !p.variants.length) { rejectRow('unsupported_layout'); continue; }
     for (const v of p.variants) {
       const variant = offerId(v?.id);
       const price = decimal(v?.price);
-      if (!variant || !price) continue;
+      if (!variant) { rejectRow('missing_id'); continue; }
+      if (!price) { rejectRow('missing_price'); continue; }
       const label = typeof v.title === 'string' ? v.title.trim() : '';
       const title = label && !/^default title$/i.test(label) ? p.title + ' · ' + label : p.title;
       const key = [title, p.vendor, p.product_type, v.sku].join(' ').toLowerCase();
-      if (!terms.every((term) => key.includes(term))) continue;
+      if (!terms.every((term) => key.includes(term))) { rejectRow('query_mismatch'); continue; }
       const image = v.featured_image?.src;
       const barcode = typeof v.barcode === 'string' && /^(?:\d{8}|\d{12,14})$/.test(v.barcode) ? v.barcode : undefined;
       const sku = typeof v.sku === 'string' ? v.sku.trim() || undefined : undefined;

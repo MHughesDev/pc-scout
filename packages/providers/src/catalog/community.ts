@@ -1,3 +1,4 @@
+import { invalidLayout, rejectRow } from '../runtime/quality.js';
 import { defineProvider } from './define.js';
 import { getJson } from '../transports/rest-json.js';
 import type { RawListing } from '@pc-scout/core';
@@ -26,19 +27,20 @@ function communityListing(post: Post, community: Community): RawListing | undefi
   const title = typeof post.title === 'string' ? post.title.trim() : '';
   const body = typeof post.selftext === 'string' ? post.selftext.trim() : '';
   const text = title + '\n' + body;
-  if (!title || post.removed_by_category || post.stickied || closedOrAmbiguous.test(text)
-    || closedOrAmbiguous.test(String(post.link_flair_text ?? '')) || /^\[(deleted|removed)\]$/i.test(body)) return;
-  if (typeof post.id !== 'string' || !/^[a-z\d]+$/i.test(post.id)
-    || typeof post.permalink !== 'string' || !/^\/r\/[a-z\d_]+\/comments\//i.test(post.permalink)) return;
+  if (!title) return rejectRow('parse_drift');
+  if (post.removed_by_category || post.stickied || closedOrAmbiguous.test(text)
+    || closedOrAmbiguous.test(String(post.link_flair_text ?? '')) || /^\[(deleted|removed)\]$/i.test(body)) return rejectRow('not_offer');
+  if (typeof post.id !== 'string' || !/^[a-z\d]+$/i.test(post.id)) return rejectRow('missing_id');
+  if (typeof post.permalink !== 'string' || !/^\/r\/[a-z\d_]+\/comments\//i.test(post.permalink)) return rejectRow('invalid_link');
   const deals = /buildapcsales|bapcsalescanada/i.test(community.sub);
   const have = title.match(/\[h\]\s*(.+?)\s*\[w\]\s*(.+)$/i);
   if (have) {
     // A buyer offering cash in exchange for a GPU is not a GPU seller.
-    if (cash.test(have[1]!) || !/[a-z]/i.test(have[1]!)) return;
-    if (!cash.test(have[2]!) && !/[$£€]|\b(?:usd|cad|gbp|eur|aud)\b/i.test(have[2]!)) return;
-  } else if (/\[w\]/i.test(title) || (!deals && !/\[(fs|wts)\]|\bfor sale\b/i.test(title))) return;
+    if (cash.test(have[1]!) || !/[a-z]/i.test(have[1]!)) return rejectRow('not_offer');
+    if (!cash.test(have[2]!) && !/[$£€]|\b(?:usd|cad|gbp|eur|aud)\b/i.test(have[2]!)) return rejectRow('not_offer');
+  } else if (/\[w\]/i.test(title) || (!deals && !/\[(fs|wts)\]|\bfor sale\b/i.test(title))) return rejectRow('not_offer');
   const price = askingPrice(text, community.region);
-  if (!price) return;
+  if (!price) return rejectRow('missing_price');
   const included = /\b(?:free shipping|shipping included|shipped)\b/i.test(text)
     && !/(?:\+|plus|buyer pays|excludes?)\s*(?:the\s*)?shipping\b/i.test(text);
   return {
@@ -73,10 +75,11 @@ export const communityProviders = HARDWARE_SUBS.map((s) =>
       const data = await getJson<{ data?: { children?: Array<{ data?: Post }> } }>(
         url, { providerId: s.id, rateLimit: { rps: 1, burst: 3 }, signal: ctx.signal },
       );
-      const children = data.data?.children;
-      if (!Array.isArray(children)) throw new Error('Invalid community listing response');
+      const children = data?.data?.children;
+      if (!Array.isArray(children)) invalidLayout('Invalid community listing response');
       return children.flatMap((post) => {
-        const listing = post?.data && communityListing(post.data, s);
+        if (!post?.data) { rejectRow('unsupported_layout'); return []; }
+        const listing = communityListing(post.data, s);
         return listing ? [listing] : [];
       });
     },

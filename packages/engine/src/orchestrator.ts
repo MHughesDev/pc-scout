@@ -4,7 +4,7 @@ import type {
   Listing, ListingGroup, Provider, ProviderPlanEntry, ProviderResult, ResultRow, ProviderRunStatus, ProviderState, SearchEvent, SearchQuery, SearchStats,
 } from '@pc-scout/core';
 import { buildCohort, tryConvert, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
-import { defaultRegistry, providerReadiness, scoutMode, type ProviderRegistry } from '@pc-scout/providers';
+import { defaultRegistry, providerReadiness, scoutMode, startProviderQuality, type ProviderRegistry } from '@pc-scout/providers';
 import { computeFacetCounts } from './facet-counts.js';
 
 export interface RunSearchOptions {
@@ -163,8 +163,9 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
     attempted += 1;
     emitStatus(id);
 
+    const quality = scoutMode() === 'live' ? startProviderQuality() : undefined;
     try {
-      const result = await boundedSearch(providerController.signal, () => provider.search({
+      const search = () => provider.search({
         query: opts.query,
         signal: providerController.signal,
         budgetMs: remaining,
@@ -179,8 +180,10 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
           status.elapsedMs = Date.now() - startedAtP;
           emitStatus(id);
         },
-      }));
+      });
+      const result = await boundedSearch(providerController.signal, () => quality ? quality.run(search) : search());
 
+      if (quality) status.quality = quality.snapshot(result);
       status.fetched = result.listings.length;
       status.rawReceived = result.rawReceived;
       status.rejected = result.rejected;
@@ -207,6 +210,7 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
       if (result.listings.length) opts.onEvent({ type: 'results.batch', providerId: id, listings: result.listings, matchedIds });
     } catch (err) {
       status.state = providerController.signal.aborted ? 'timeout' : classifyError(err);
+      if (quality) status.quality = quality.snapshot();
       status.fetched = 0;
       if (status.pages > 0) status.truncated = true;
       // A provider error may contain credential-bearing URLs. Expose only the classification.

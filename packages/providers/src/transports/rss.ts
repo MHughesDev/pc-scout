@@ -1,3 +1,4 @@
+import { invalidLayout, rejectRow } from '../runtime/quality.js';
 import { XMLParser } from 'fast-xml-parser';
 import type { RawListing, RateLimitConfig } from '@pc-scout/core';
 import { askingPrice } from './asking-price.js';
@@ -14,15 +15,23 @@ export async function fetchRssItems(opts: {
     providerId: opts.providerId, rps: opts.rateLimit.rps, burst: opts.rateLimit.burst,
     checkRobots: true, signal: opts.signal, cacheTtlMs: 10 * 60_000,
   });
-  const doc = parser.parse(text);
+  let doc;
+  try {
+    doc = parser.parse(text, true);
+  } catch {
+    invalidLayout('Invalid feed XML', 'parse_drift');
+  }
+  if (doc?.rss?.channel == null && doc?.feed == null) invalidLayout('Unsupported feed layout');
   const channelItems = doc?.rss?.channel?.item;
   const atomEntries = doc?.feed?.entry;
-  const rawItems: unknown[] = Array.isArray(channelItems) ? channelItems : channelItems ? [channelItems]
-    : Array.isArray(atomEntries) ? atomEntries : atomEntries ? [atomEntries] : [];
+  const entries = channelItems ?? atomEntries;
+  const rawItems: unknown[] = Array.isArray(entries) ? entries : entries == null ? [] : [entries];
 
   return rawItems.flatMap((raw) => {
     const row = rssItemToListing(raw as Record<string, unknown>, opts.region, opts.classified);
-    return row && matchesQuery(row, opts.query) ? [row] : [];
+    if (!row) return [];
+    if (!matchesQuery(row, opts.query)) { rejectRow('query_mismatch'); return []; }
+    return [row];
   });
 }
 
@@ -52,12 +61,15 @@ function outbound(value: unknown): string | undefined {
 export function rssItemToListing(item: Record<string, unknown>, region = '*', classified = false): RawListing | null {
   const title = text(item?.title);
   const link = outbound(item?.link);
-  if (!title || !link) return null;
+  if (!title || !link) {
+    rejectRow(!title ? 'parse_drift' : 'invalid_link');
+    return null;
+  }
   const description = text(item.description) ?? text(item['content:encoded']) ?? text(item.summary);
   const guid = text(item.guid) ?? text(item.id) ?? link;
   const pubDate = text(item.pubDate) ?? text(item.published) ?? text(item.updated);
   const price = askingPrice(title, region);
-  if (!price) return null;
+  if (!price) { rejectRow('missing_price'); return null; }
   return {
     externalId: hashId(guid), url: link, title,
     description: description?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),

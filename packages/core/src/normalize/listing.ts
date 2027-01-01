@@ -189,15 +189,21 @@ export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listi
 }
 
 /** Convenience for adapters: normalize a page of raw items, dropping rejects. */
-export function normalizeMany(items: RawListing[], opts: NormalizeOptions): Listing[] {
+export function normalizeMany(
+  items: RawListing[], opts: NormalizeOptions, onReject?: (row: RawListing, malformed: boolean) => void,
+): Listing[] {
   const out: Listing[] = [];
   for (const item of items) {
+    let listing: Listing | null;
     try {
-      const listing = normalizeListing(item, opts);
-      if (listing) out.push(listing);
+      listing = normalizeListing(item, opts);
     } catch {
       // A single malformed item must never take down a provider's whole page.
+      onReject?.(item, true);
+      continue;
     }
+    if (listing) out.push(listing);
+    else onReject?.(item, false);
   }
   return out;
 }

@@ -1,3 +1,4 @@
+import { countQuality, invalidLayout } from './quality.js';
 import type { RawListing, SearchContext } from '@pc-scout/core';
 
 export interface NumberedPage {
@@ -25,7 +26,7 @@ export async function collectPages(
       ctx.signal.throwIfAborted();
       if (ctx.now() >= deadline) throw new DOMException('Deadline', 'AbortError');
       result = await read(page, pageSize);
-      if (!Array.isArray(result?.items)) throw new Error('Invalid page');
+      if (!Array.isArray(result?.items)) invalidLayout('Invalid page');
     } catch (error) {
       if (!rows.size) throw error;
       partial(page - 1);
@@ -35,16 +36,19 @@ export async function collectPages(
     const ids = result.items.map((item) => item.externalId);
     const signature = result.cursorKey || (ids.length ? JSON.stringify(ids.slice().sort()) : undefined);
     if (signature && seen.has(signature)) {
+      countQuality('duplicates', result.items.length);
       partial(page);
       break;
     }
     if (signature) seen.add(signature);
-    for (const item of result.items) {
+    for (const [index, item] of result.items.entries()) {
       if (rows.size === limit) {
+        countQuality('capped', result.items.length - index);
         partial(page);
         break;
       }
-      if (!rows.has(item.externalId)) rows.set(item.externalId, item);
+      if (rows.has(item.externalId)) countQuality('duplicates');
+      else rows.set(item.externalId, item);
     }
     ctx.progress?.({ phase: 'fetching', fetched: rows.size, pages: page });
     if (!result.hasMore) break;

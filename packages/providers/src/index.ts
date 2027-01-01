@@ -1,4 +1,5 @@
 export * from './runtime/http.js';
+export { startProviderQuality } from './runtime/quality.js';
 export * from './runtime/rate-limiter.js';
 export * from './runtime/circuit-breaker.js';
 export * from './runtime/cache.js';

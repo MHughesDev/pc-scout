@@ -1,3 +1,4 @@
+import { countQuality } from './quality.js';
 import { globalCache } from './cache.js';
 
 /** Minimal robots.txt disallow-rule checker, cached per host for a session. */
@@ -6,8 +7,12 @@ interface Rules { disallow: string[]; crawlDelayMs?: number }
 async function fetchRobots(origin: string): Promise<Rules> {
   const cacheKey = `robots:${origin}`;
   const cached = globalCache.get<Rules>(cacheKey);
-  if (cached) return cached;
+  if (cached) {
+    countQuality('cacheHits');
+    return cached;
+  }
   try {
+    countQuality('requests');
     const res = await fetch(`${origin}/robots.txt`, { signal: AbortSignal.timeout(5000) });
     if (!res.ok) return { disallow: [] };
     const text = await res.text();
