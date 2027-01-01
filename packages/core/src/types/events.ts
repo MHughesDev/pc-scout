@@ -15,6 +15,17 @@ export interface ProviderPlanEntry {
 export interface SearchStats {
   durationMs: number;
   providersPlanned: number;
+  coverage?: {
+    registered: number;
+    eligible: number;
+    attempted: number;
+    /** Independent normalized provider IDs before display filters. */
+    usableOffers: number;
+    providersWithOffers: number;
+    /** Distinct outbound offer hostnames, never simulated domains. */
+    liveOfferHosts: number;
+    skipped: ProviderPlanEntry[];
+  };
   providersSucceeded: number;
   providersFailed: number;
   totalFetched: number;

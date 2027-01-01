@@ -80,10 +80,21 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
       if (!definition.enabled) return { listings: [] };
       const live = scoutMode() === 'live';
       let raw: RawListing[];
+      let pages = 1;
+      let truncated = false;
+      const limit = Math.max(0, Math.floor(ctx.limit));
+      if (!limit) return { listings: [], pages: 0, truncated: true, rawReceived: 0, rejected: 0 };
       if (live) {
         const state = providerReadiness({ definition });
         if (state !== 'ready' || !opts.fetch) throw Object.assign(new Error(state), { code: state });
-        raw = await opts.fetch(ctx);
+        raw = await opts.fetch({
+          ...ctx,
+          progress: (update) => {
+            if (update.pages !== undefined) pages = update.pages;
+            if (update.phase === 'partial') truncated = true;
+            ctx.progress?.(update);
+          },
+        });
       } else {
         const behavior = opts.fixtureBehavior ?? 'normal';
         if (behavior === 'needs_credentials') throw Object.assign(new Error('needs_credentials'), { code: 'needs_credentials' });
@@ -102,7 +113,14 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
       }
 
       ctx.progress?.({ phase: 'parsing' });
-      return { listings: normalize(raw, ctx.query, live), pages: 1 };
+      const input = raw.slice(0, limit);
+      const listings = normalize(input, ctx.query, live);
+      return {
+        listings, pages,
+        rawReceived: input.length,
+        rejected: input.length - listings.length,
+        truncated: truncated || ctx.signal.aborted || raw.length > limit,
+      };
     },
 
     async probe(signal: AbortSignal): Promise<ProviderProbe> {

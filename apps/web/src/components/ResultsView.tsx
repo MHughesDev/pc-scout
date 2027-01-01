@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Coverage } from './Coverage.js';
 import { ListingCard } from './ListingCard.js';
 import type { SearchState } from '../lib/search-state.js';
 import { visibleRows } from '../lib/search-state.js';
@@ -14,10 +15,11 @@ export function ResultsView({ state }: { state: SearchState }) {
       : !state.providers.length ? 'No eligible sources. Check provider availability and credentials.'
       : !state.stats?.providersSucceeded ? 'All selected sources failed. Inspect the source status above.'
       : 'No matching offers. Try different filters or check source availability.';
-    return <div className="empty-state" role="status">{message}</div>;
+    return <><Coverage state={state} /><div className="empty-state" role="status">{message}</div></>;
   }
   return (
     <div className="results-view">
+      <Coverage state={state} />
       <div className="results-toolbar">
         <div className="view-toggle">
           {(['grid', 'list'] as const).map((key) => (

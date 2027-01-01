@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import { setMaxListeners } from 'node:events';
 import type {
-  Listing, ListingGroup, Provider, ResultRow, ProviderRunStatus, ProviderState, SearchEvent, SearchQuery, SearchStats,
+  Listing, ListingGroup, Provider, ProviderPlanEntry, ProviderResult, ResultRow, ProviderRunStatus, ProviderState, SearchEvent, SearchQuery, SearchStats,
 } from '@pc-scout/core';
-import { buildCohort, convert, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
-import { defaultRegistry, type ProviderRegistry } from '@pc-scout/providers';
+import { buildCohort, tryConvert, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
+import { defaultRegistry, providerReadiness, scoutMode, type ProviderRegistry } from '@pc-scout/providers';
 import { computeFacetCounts } from './facet-counts.js';
 
 export interface RunSearchOptions {
@@ -14,13 +15,68 @@ export interface RunSearchOptions {
   signal?: AbortSignal;
   /** Wall clock budget for the whole search. Individual providers get a share of this. */
   budgetMs?: number;
-  /** Max providers fanned out to, after ranking by expected tier/latency. */
+  /** Simultaneous in-flight adapters. Does not truncate the candidate list. */
   maxConcurrent?: number;
   onEvent: (event: SearchEvent) => void;
 }
 
 const DEFAULT_BUDGET_MS = 25_000;
-const DEFAULT_CONCURRENCY = 24;
+const MAX_WORKERS = 16;
+
+function count(value: number | undefined, fallback: number, maximum: number): number {
+  return value === undefined || !Number.isFinite(value)
+    ? fallback : Math.max(0, Math.min(maximum, Math.floor(value)));
+}
+
+function planEntry(p: Provider, state: ProviderState, reason?: string): ProviderPlanEntry {
+  const { id, name, tier, cost, regions } = p.definition;
+  return { providerId: id, name, tier, cost, regions, state, reason };
+}
+
+function planSources(registry: ProviderRegistry, query: SearchQuery) {
+  const candidates: Provider[] = [];
+  const skipped: ProviderPlanEntry[] = [];
+  for (const provider of registry.all()) {
+    if (!provider.definition.enabled) {
+      skipped.push(planEntry(provider, 'disabled', 'disabled'));
+      continue;
+    }
+    try {
+      if (provider.supports(query)) {
+        candidates.push(provider);
+        continue;
+      }
+      const readiness = scoutMode() === 'live' ? providerReadiness(provider) : 'ready';
+      const state = readiness === 'needs_credentials' ? 'needs_credentials' : 'not_applicable';
+      skipped.push(planEntry(provider, state, readiness === 'ready' ? 'query_scope' : readiness));
+    } catch {
+      skipped.push(planEntry(provider, 'skipped', 'eligibility_error'));
+    }
+  }
+  candidates.sort((a, b) => TIER_ORDER.indexOf(a.definition.tier) - TIER_ORDER.indexOf(b.definition.tier));
+  const cap = count(query.maxProviders, candidates.length, candidates.length);
+  for (const provider of candidates.slice(cap)) skipped.push(planEntry(provider, 'skipped', 'provider_limit'));
+  return { planned: candidates.slice(0, cap), eligible: candidates.length, skipped };
+}
+
+/** Allow an abort-aware adapter one turn to return completed pages. A hung
+ * adapter cannot monopolize a worker after the shared deadline. */
+async function boundedSearch(signal: AbortSignal, run: () => Promise<ProviderResult>): Promise<ProviderResult> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const aborted = () => new DOMException('Search deadline', 'AbortError');
+  if (signal.aborted) throw aborted();
+  let expire!: () => void;
+  const cutoff = new Promise<never>((_, reject) => {
+    expire = () => { timer = setTimeout(() => reject(aborted()), 0); };
+    signal.addEventListener('abort', expire, { once: true });
+  });
+  try {
+    return await Promise.race([run(), cutoff]);
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', expire);
+  }
+}
 
 /** Providers are scheduled best-tier-first so the fastest, cleanest data lands first. */
 const TIER_ORDER = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8'];
@@ -44,25 +100,19 @@ function classifyError(err: unknown): ProviderState {
 export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
   const searchId = opts.searchId ?? randomUUID();
   const registry = opts.registry ?? defaultRegistry;
-  const budgetMs = opts.budgetMs ?? opts.query.budgetMs ?? DEFAULT_BUDGET_MS;
-  const maxConcurrent = opts.maxConcurrent ?? opts.query.maxProviders ?? DEFAULT_CONCURRENCY;
   const startedAt = Date.now();
-
-  const candidates = registry.enabled().filter((p) => p.supports(opts.query));
-  const planned = candidates
-    .sort((a, b) => TIER_ORDER.indexOf(a.definition.tier) - TIER_ORDER.indexOf(b.definition.tier))
-    .slice(0, maxConcurrent);
+  const budgetMs = count(opts.budgetMs ?? opts.query.budgetMs, DEFAULT_BUDGET_MS, 120_000);
+  const deadline = startedAt + budgetMs;
+  const workers = Math.max(1, count(opts.maxConcurrent, MAX_WORKERS, MAX_WORKERS));
+  const { planned, eligible, skipped } = planSources(registry, opts.query);
 
   opts.onEvent({
     type: 'search.started',
     searchId,
-    mode: process.env.PC_SCOUT_MODE === 'live' ? 'live' : 'fixtures',
+    mode: scoutMode(),
     query: opts.query,
     startedAt: new Date(startedAt).toISOString(),
-    providers: planned.map((p) => ({
-      providerId: p.definition.id, name: p.definition.name, tier: p.definition.tier,
-      cost: p.definition.cost, regions: p.definition.regions, state: 'queued',
-    })),
+    providers: planned.map((p) => planEntry(p, 'queued')),
   });
 
   const statuses = new Map<string, ProviderRunStatus>();
@@ -75,9 +125,13 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
 
   const allListings = new Map<string, Listing>();
   const controller = new AbortController();
-  opts.signal?.addEventListener('abort', () => controller.abort(), { once: true });
-  const globalDeadline = setTimeout(() => controller.abort(), budgetMs + 2000);
+  const abort = () => controller.abort();
+  setMaxListeners(workers + 1, controller.signal);
+  if (opts.signal?.aborted) abort();
+  else opts.signal?.addEventListener('abort', abort, { once: true });
+  const globalDeadline = setTimeout(abort, Math.max(0, deadline - Date.now()));
 
+  let attempted = 0;
   let done = 0;
   let totalFetched = 0;
   let totalKept = 0;
@@ -91,33 +145,47 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
   async function runOne(provider: Provider): Promise<void> {
     const id = provider.definition.id;
     const status = statuses.get(id)!;
+    const startedAtP = Date.now();
+    const remaining = deadline - startedAtP;
+    if (controller.signal.aborted || remaining <= 0) {
+      status.state = 'timeout';
+      status.error = 'Deadline or cancellation before start';
+      status.elapsedMs = startedAtP - startedAt;
+      emitStatus(id);
+      done += 1;
+      emitProgress();
+      return;
+    }
     const providerController = new AbortController();
     const onAbort = () => providerController.abort();
     controller.signal.addEventListener('abort', onAbort, { once: true });
-    const providerTimeout = setTimeout(() => providerController.abort(), budgetMs);
-    const startedAtP = Date.now();
-
     status.state = 'fetching';
+    attempted += 1;
     emitStatus(id);
 
     try {
-      const result = await provider.search({
+      const result = await boundedSearch(providerController.signal, () => provider.search({
         query: opts.query,
         signal: providerController.signal,
-        budgetMs,
-        limit: opts.query.perProviderLimit ?? opts.query.limit ?? 100,
+        budgetMs: remaining,
+        limit: count(opts.query.perProviderLimit, 100, 500),
         now: () => Date.now(),
         log: () => {},
         progress: (p) => {
-          if (p.phase) status.phase = p.phase;
+          if (providerController.signal.aborted || status.state !== 'fetching') return;
+          if (p.phase && ['fetching', 'parsing', 'partial'].includes(p.phase)) status.phase = p.phase;
           if (p.fetched !== undefined) status.fetched = p.fetched;
           if (p.pages !== undefined) status.pages = p.pages;
           status.elapsedMs = Date.now() - startedAtP;
           emitStatus(id);
         },
-      });
+      }));
 
       status.fetched = result.listings.length;
+      status.rawReceived = result.rawReceived;
+      status.rejected = result.rejected;
+      status.truncated = result.truncated || providerController.signal.aborted;
+      if (status.truncated) status.phase = 'partial';
       // Feed raw observations to storage unchanged. Never mutate an emitted
       // batch while scoring or grouping later. Page overlaps share an ID.
       const fresh: Listing[] = [];
@@ -129,20 +197,23 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
       }
       const matchedIds = filterListings(fresh, opts.query).map((l) => l.id);
       status.kept = matchedIds.length;
+      status.postFiltered = fresh.length - matchedIds.length;
       status.pages = result.pages ?? 1;
       status.elapsedMs = Date.now() - startedAtP;
-      status.state = 'done';
+      status.state = providerController.signal.aborted ? 'timeout' : 'done';
       totalFetched += result.listings.length;
       totalKept += status.kept;
       emitStatus(id);
       if (result.listings.length) opts.onEvent({ type: 'results.batch', providerId: id, listings: result.listings, matchedIds });
     } catch (err) {
-      status.state = classifyError(err);
-      status.error = err instanceof Error ? err.message : String(err);
+      status.state = providerController.signal.aborted ? 'timeout' : classifyError(err);
+      status.fetched = 0;
+      if (status.pages > 0) status.truncated = true;
+      // A provider error may contain credential-bearing URLs. Expose only the classification.
+      status.error = status.state === 'error' ? 'Provider request failed' : status.state;
       status.elapsedMs = Date.now() - startedAtP;
       emitStatus(id);
     } finally {
-      clearTimeout(providerTimeout);
       controller.signal.removeEventListener('abort', onAbort);
       done += 1;
       emitProgress();
@@ -151,7 +222,6 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
 
   // Bounded concurrency: don't open more sockets than the pool allows even
   // though every provider is "fired at once" conceptually.
-  const POOL = 16;
   let cursor = 0;
   async function worker(): Promise<void> {
     for (;;) {
@@ -160,8 +230,12 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
       await runOne(planned[idx]!);
     }
   }
-  await Promise.all(Array.from({ length: Math.min(POOL, planned.length) }, worker));
-  clearTimeout(globalDeadline);
+  try {
+    await Promise.all(Array.from({ length: Math.min(workers, planned.length) }, worker));
+  } finally {
+    clearTimeout(globalDeadline);
+    opts.signal?.removeEventListener('abort', abort);
+  }
 
   // Recheck time-sensitive predicates at completion. Results include each
   // provider-scoped identity at most once even when grouping is disabled.
@@ -175,6 +249,7 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
   for (const [id, status] of statuses) {
     const kept = counts.get(id) ?? 0;
     if (status.kept !== kept) {
+      status.postFiltered = (status.postFiltered ?? 0) + status.kept - kept;
       status.kept = kept;
       emitStatus(id);
     }
@@ -210,8 +285,8 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
   const prices = filtered.flatMap((l) => {
     const amount = opts.query.includeShippingInPrice ? l.totalPrice : l.price;
     if (!amount) return [];
-    const usd = convert(amount, 'USD');
-    return usd.currency === 'USD' && Number.isFinite(usd.amount) ? [usd.amount] : [];
+    const usd = tryConvert(amount, 'USD');
+    return usd && Number.isFinite(usd.amount) ? [usd.amount] : [];
   }).sort((a, b) => a - b);
   const middle = Math.floor(prices.length / 2);
   const priceStats = prices.length
@@ -222,9 +297,24 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
       }
     : undefined;
 
+  const liveHosts = new Set<string>();
+  const withOffers = new Set<string>();
+  for (const listing of allListings.values()) {
+    withOffers.add(listing.provider.id);
+    if (scoutMode() !== 'live') continue;
+    try {
+      const url = new URL(listing.url);
+      if (url.protocol === 'https:' || url.protocol === 'http:') liveHosts.add(url.hostname);
+    } catch { /* Do not infer a host from a malformed provider link. */ }
+  }
+
   const stats: SearchStats = {
     durationMs: Date.now() - startedAt,
     providersPlanned: planned.length,
+    coverage: {
+      registered: registry.count(), eligible, attempted, skipped,
+      usableOffers: allListings.size, providersWithOffers: withOffers.size, liveOfferHosts: liveHosts.size,
+    },
     providersSucceeded: [...statuses.values()].filter((s) => s.state === 'done').length,
     providersFailed: [...statuses.values()].filter((s) => !['done', 'queued'].includes(s.state)).length,
     totalFetched,

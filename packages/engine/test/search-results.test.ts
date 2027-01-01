@@ -53,6 +53,7 @@ test('previews respect price cap, raw observations survive, final rows replace p
   const a = offer('A', 150), b = offer('B', 390);
   const { events, stats, late } = await replay({ mode: 'part', priceMax: 200 }, provider('one', [a, b]));
   const batch = events.find((e) => e.type === 'results.batch')!;
+  assert.ok(batch.type === 'results.batch');
   assert.deepEqual(batch.listings.map((l) => l.price.amount), [150, 390]);
   assert.deepEqual(batch.matchedIds, [a.id]);
   assert.deepEqual(late.rows.map((l) => l.id), [a.id]);
@@ -70,6 +71,7 @@ test('previews respect price cap, raw observations survive, final rows replace p
 test('empty snapshots clear previews and no eligible providers is a valid empty search', async () => {
   const { events } = await replay({ mode: 'part', priceMax: 10 }, provider('one', [offer('A', 150)]));
   const empty = events.find((e) => e.type === 'results.snapshot')!;
+  assert.ok(empty.type === 'results.snapshot');
   assert.deepEqual(empty.rows, []);
   assert.deepEqual(reduceSearch({ ...initialSearch, status: 'running', rows: [offer('B', 1)] }, empty).rows, []);
   assert.equal((await replay({ mode: 'part' })).late.rows.length, 0);
