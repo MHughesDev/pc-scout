@@ -3,32 +3,13 @@ import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { packWeek } from './release.mjs';
+import { packWeek, weekOf } from './release.mjs';
+import { publication, sites } from './publication.mjs';
 
-const source = 'pricify-ai/pc-hardware-prices';
-const feeds = ['cpu', 'hdd', 'psu', 'rams', 'rtx', 'ssd', 'vga', 'ecc', 'motherboards', 'pccase'];
+const updateLimit = 26;
 const bundle = fileURLToPath(new URL('./data/', import.meta.url));
 const directory = () => process.env.PC_SCOUT_MARKET_DIR || join(homedir(), '.pc-scout', 'market');
 const isWeek = /^\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])$/;
-const sites = week => week < '2026-W46' ? feeds.slice(0,7) : feeds;
-
-async function json(url, request, signal, max = 1_000_000) {
-  const response = await request(url, {
-    signal, redirect: 'error', headers: { Accept: 'application/json', 'User-Agent': 'PC-Scout-open-history' },
-  });
-  if (!response.ok || !response.body) {
-    await response.body?.cancel();
-    throw new Error('Price publication unavailable (' + response.status + ')');
-  }
-  const chunks = [];
-  let bytes = 0;
-  for await (const chunk of response.body) {
-    bytes += chunk.length;
-    if (bytes > max) throw new Error('Publication exceeds budget');
-    chunks.push(chunk);
-  }
-  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
-}
 
 function checked(documents, revision) {
   const result = packWeek(documents, revision);
@@ -49,19 +30,42 @@ function checkRecency(candidate, current) {
 
 /** Explicit CLI only. No user queries, credentials, redirects or arbitrary hosts. */
 export async function refreshWeek({ week, revision, folder = directory(), request = fetch } = {}) {
-  if (week !== undefined && (!isWeek.test(week) || week < '2026-W41')) throw new Error('Expected YYYY-Www');
-  const signal = AbortSignal.timeout(60_000);
-  const ref = revision ?? (await json('https://api.github.com/repos/' + source + '/git/ref/heads/main',
-    request, signal, 100_000)).object?.sha;
-  if (typeof ref !== 'string' || !/^[a-f0-9]{40}$/.test(ref)) throw new Error('Invalid price source revision');
-  const prefix = week ? 'data/' + week.replace('-', '/') : 'latest';
-  const documents = [];
-  for (const name of sites(week ?? '9999-W52')) {
-    const doc = await json('https://raw.githubusercontent.com/' + source + '/' + ref + '/' +
-      prefix + '/json/' + name + '.live.json', request, signal);
-    if (doc.site !== name + '.live' || (week && doc.week !== week)) throw new Error('Price source mismatch');
-    documents.push(doc);
+  if (week !== undefined && (typeof week !== 'string' || !isWeek.test(week) || week < '2026-W41')) throw new Error('Expected YYYY-Www');
+  const repo = await publication(revision, request, AbortSignal.timeout(60_000));
+  return install(repo, await repo.manifest(week), folder);
+}
+
+// Reconstruct the work list from the validated local files. Each completed week
+// is its own checkpoint if a later download fails or the process is stopped.
+export async function catchUp({ revision, folder = directory(), request = fetch } = {}) {
+  const repo = await publication(revision, request, AbortSignal.timeout(120_000));
+  const latest = await repo.manifest();
+  const existing = new Map(loadWeeks(folder).weeks.map(w => [w.week, w]));
+  const due = [];
+  for (let offset = 0; offset < updateLimit; offset++) {
+    const week = weekOf(Date.parse(latest.from) - offset * 7 * 86_400_000);
+    if (week < '2026-W41') break;
+    const local = existing.get(week);
+    if (!local || (offset === 0 && local.feeds.some(f => Date.parse(f.generated) < Date.parse(latest.generated)))) {
+      due.push(week);
+    }
   }
+  const installed = [];
+  for (const week of due.slice(0, 3)) {
+    try {
+      const manifest = week === latest.week ? latest : await repo.manifest(week);
+      installed.push(await install(repo, manifest, folder));
+    } catch (cause) {
+      throw new Error('Could not install ' + week + '. Completed weeks kept: ' +
+        (installed.map(w => w.week).join(', ') || 'none'), { cause });
+    }
+  }
+  return { revision: repo.revision, latest: latest.week, installed, remaining: due.slice(installed.length) };
+}
+
+async function install(repo, manifest, folder) {
+  const ref = repo.revision;
+  const documents = await repo.download(manifest);
   const result = checked(documents, ref);
   // Keep full upstream releases so customized or damaged inputs are revalidated
   // on reload exactly as they are on first installation.
@@ -77,7 +81,8 @@ export async function refreshWeek({ week, revision, folder = directory(), reques
   } finally {
     if (existsSync(stage)) unlinkSync(stage);
   }
-  return { week: result.week, revision: ref, products: result.rows.length, through: result.to };
+  return { week: result.week, revision: ref, products: result.rows.length, through: result.to,
+    observations: result.rows.reduce((n, row) => n + row[9].filter(d => d[0] !== null).length, 0) };
 }
 
 export function loadWeeks(folder = directory()) {
@@ -89,12 +94,12 @@ export function loadWeeks(folder = directory()) {
   let ignored = 0;
   if (folder && existsSync(folder)) {
     const files = readdirSync(folder).filter(f => f.endsWith('.json') && isWeek.test(f.slice(0,-5))).sort();
-    for (const file of files.slice(-26)) {
+    for (const file of files.slice(-updateLimit)) {
       try {
         const path = join(folder, file);
         if (statSync(path).size > 5_000_000) throw new Error('Oversized file');
         const { documents, revision } = JSON.parse(readFileSync(path, 'utf8'));
-        if (!Array.isArray(documents) || documents.length > feeds.length) throw new Error('Invalid release');
+        if (!Array.isArray(documents) || documents.length > sites(file).length) throw new Error('Invalid release');
         const week = checked(documents, revision);
         if (file !== week.week + '.json') throw new Error('Mismatched week');
         checkRecency(week, releases.get(week.week));

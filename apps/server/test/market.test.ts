@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -68,17 +69,11 @@ test('query a real kit by MPN, inspect dates, exclude unknown closings and sort 
 
 const revision = 'a'.repeat(40);
 function mockRequest(issue = ''): typeof fetch {
-  return async (input, init) => {
-    const url = new URL(String(input));
-    assert.equal(url.origin, 'https://raw.githubusercontent.com');
-    assert.equal(init?.redirect, 'error');
-    assert.match(url.pathname, new RegExp('^/pricify-ai/pc-hardware-prices/' + revision + '/latest/json/'));
-    const site = url.pathname.split('/').at(-1)!.slice(0, -5);
-    const index = ['cpu', 'hdd', 'psu', 'rams', 'rtx', 'ssd', 'vga', 'ecc', 'motherboards', 'pccase'].indexOf(site.split('.')[0]!);
+  const documents = ['cpu', 'hdd', 'psu', 'rams', 'rtx', 'ssd', 'vga', 'ecc', 'motherboards', 'pccase'].map((name, index) => {
+    const site = name + '.live';
     const bad = index === 9;
-    if (bad && issue === 'down') return new Response(null, { status: 503 });
     const dates = Array.from({ length: 7 }, (_, i) => '2026-12-' + (21 + i));
-    return Response.json({
+    return {
       dataset: 'Pricify weekly PC hardware prices', license: bad && issue === 'license' ? 'unspecified' : 'CC BY 4.0',
       attribution: 'Pricify (pricify.ai)', currency: 'USD', timezone: 'America/New_York',
       site, week: '2026-W52', generated: issue === 'early' ? '2026-12-28T04:59:59Z' :
@@ -90,7 +85,28 @@ function mockRequest(issue = ''): typeof fetch {
         typical_price_end: 22.055, week_close: 20, prev_week_close: bad && issue === 'baseline' ? -1 : null,
         daily: dates.map(date => ({ date, low: bad && issue === 'amount' ? 0 : 20, low_store: 'Test', retailers_in_stock: 1 })),
       }],
-    });
+    };
+  });
+  const { dataset, from, to, generated, week, license, attribution } = documents[0]!;
+  const manifest = {
+    dataset, from, to, generated, week, license, attribution,
+    files: { json: Object.fromEntries(documents.map(d => [d.site, 'json/' + d.site + '.json'])) },
+    sites: Object.fromEntries(documents.map(d => [d.site, { products: d.products.length }])),
+    sha256: Object.fromEntries(documents.map(d => ['json/' + d.site + '.json',
+      createHash('sha256').update(JSON.stringify(d)).digest('hex')])),
+  };
+  return async (input, init) => {
+    const url = new URL(String(input));
+    assert.equal(url.origin, 'https://raw.githubusercontent.com');
+    assert.equal(init?.redirect, 'error');
+    assert.equal(init?.credentials, 'omit');
+    const root = '/pricify-ai/pc-hardware-prices/' + revision + '/';
+    if (url.pathname === root + 'latest/manifest.json') return Response.json(manifest);
+    assert.ok(url.pathname.startsWith(root + 'data/2026/W52/json/'));
+    const site = url.pathname.split('/').at(-1)!.slice(0, -5);
+    if (site === 'pccase.live' && issue === 'down') return new Response(null, { status: 503 });
+    if (site === 'pccase.live' && issue === 'corrupt') return Response.json({ products: [] });
+    return Response.json(documents.find(d => d.site === site));
   };
 }
 
@@ -104,7 +120,7 @@ test('one pin for all feeds, repeat-safe update and recovery from invalid local 
   assert.equal(latest.total, 10);
   const path = join(folder, '2026-W52.json');
   const saved = readFileSync(path);
-  for (const issue of ['license', 'url', 'amount', 'down', 'stale', 'early', 'baseline']) {
+  for (const issue of ['license', 'url', 'amount', 'down', 'stale', 'early', 'baseline', 'corrupt']) {
     await assert.rejects(sync(issue));
     assert.deepEqual(readFileSync(path), saved);
   }

@@ -1,3 +1,11 @@
+export function weekOf(monday) {
+  const day = 86_400_000;
+  const thursday = new Date(monday + 3 * day);
+  const year = thursday.getUTCFullYear();
+  const number = Math.ceil(((thursday.getTime() - Date.UTC(year, 0, 1)) / day + 1) / 7);
+  return year + '-W' + String(number).padStart(2, '0');
+}
+
 // The same compiler builds the initial snapshot and all subsequent updates.
 export function packWeek(documents, revision, asOf = Date.now()) {
   const categories = {
@@ -13,9 +21,7 @@ export function packWeek(documents, revision, asOf = Date.now()) {
   check(first && /^\d{4}-\d\d-\d\d$/.test(first.from) && Number.isFinite(Date.parse(first.from)) &&
     new Date(first.from).getUTCDay() === 1 && date(0) === first.from && date(6) === first.to &&
     Date.parse(first.to) < asOf, 'week dates');
-  const year = date(3).slice(0, 4);
-  const week = Math.ceil(((Date.parse(date(3)) - Date.parse(year + '-01-01')) / 86400000 + 1) / 7);
-  check(first.week === year + '-W' + String(week).padStart(2, '0'), 'ISO week');
+  check(first.week === weekOf(Date.parse(first.from)), 'ISO week');
   const eastern = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
   });
