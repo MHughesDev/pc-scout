@@ -36,7 +36,7 @@ function key(fields: unknown[]): string {
 function evidence(l: Listing) {
   const url = destination(l.url);
   const title = l.title.trim().replace(/\s+/g, ' ').toLowerCase();
-  if (!title || !url || !specific(url) || l.flags.some(f => f === 'lot' || f === 'bundle')) return;
+  if (!title || !url || !specific(url) || l.isLot || l.flags.some(f => f === 'lot' || f === 'bundle')) return;
   const ids = l.identifiers;
   const codes = [ids?.gtin, ids?.upc, ids?.ean].filter(v => v !== undefined)
     .map(v => typeof v === 'string' ? canonicalGtin(v) : undefined);
@@ -57,7 +57,8 @@ function evidence(l: Listing) {
     && !shipping.localPickupOnly && (!cost || (cost.currency === l.price.currency &&
       Number.isFinite(cost.amount) && cost.amount >= 0 && (cost.amount === 0) === shipping.free));
   const offer = eligible ? key([product, seller, l.seller.type, profile?.href, l.provider.region, l.location,
-    l.condition, l.conditionRaw, l.endsAt, l.quantity, l.price.currency,
+    l.condition, l.conditionRaw, l.endsAt, l.endsOn, l.quantity, l.buyerPremium, l.buyerPremiumPercent, l.pickupAvailable,
+    l.pickupTerms, l.warrantyTerms, l.damageNotes, l.price.currency,
     shipping.free ? 'free' : cost ?? 'unknown', shipping.shipsTo, shipping.etaDays]) : undefined;
   return { url: url.href, gtin, product, offer, profile };
 }

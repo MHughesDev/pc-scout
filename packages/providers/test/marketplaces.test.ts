@@ -22,11 +22,15 @@ async function offline(mock: (url: URL, headers: Headers) => Response, scenario:
     process.env.PC_SCOUT_MODE = 'live';
     process.env.EBAY_CLIENT_ID = 'demo-id';
     process.env.EBAY_CLIENT_SECRET = 'demo-secret';
+    process.env.REDDIT_OAUTH_TOKEN = 'mock-token';
+    process.env.REDDIT_USER_AGENT = 'test:pcscout:0.1 (by /u/example)';
+    process.env.REDDIT_APPROVED_HARDWARESWAP = 'history-and-deletions-managed';
     globalThis.fetch = async (input, init) => mock(new URL(String(input)), new Headers(init?.headers));
     await scenario();
   } finally {
     globalThis.fetch = original;
-    for (const key of ['PC_SCOUT_MODE', 'EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET']) {
+    for (const key of ['PC_SCOUT_MODE', 'EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET',
+      'REDDIT_OAUTH_TOKEN', 'REDDIT_USER_AGENT', 'REDDIT_APPROVED_HARDWARESWAP']) {
       if (previous[key] === undefined) delete process.env[key];
       else process.env[key] = previous[key];
     }
@@ -114,8 +118,11 @@ test('community price parser rejects ambiguous currencies, totals, historical pr
 
 test('only a priced community sale survives query mapping and normalization', async () => {
   const seller = { title: '[US-MO] [H] 32GB DDR5 2x16GB [W] PayPal', selftext: 'Asking $210 shipped.' };
-  await offline((url) => {
-    assert.equal(url.hostname, 'www.reddit.com');
+  await offline((url, headers) => {
+    assert.equal(url.hostname, 'oauth.reddit.com');
+    assert.equal(url.pathname, '/r/hardwareswap/search');
+    assert.equal(headers.get('authorization'), 'Bearer mock-token');
+    assert.equal(headers.get('user-agent'), 'test:pcscout:0.1 (by /u/example)');
     assert.equal(url.searchParams.get('q'), 'DDR5 2x16');
     const rows = [
       seller, { ...seller, selftext: 'DM for details' }, { ...seller, selftext: '$30 or $40' },
@@ -136,5 +143,7 @@ test('only a priced community sale survives query mapping and normalization', as
     assert.equal(item?.listingType, 'classified');
     assert.equal(item?.shipping.free, true);
     assert.equal(item?.seller.name, undefined);
+    assert.deepEqual(item?.location, { country: 'US', region: 'MO' });
+    assert.equal(item?.availability, undefined);
   });
 });

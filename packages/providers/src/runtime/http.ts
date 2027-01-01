@@ -46,7 +46,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
   // A scheduled observation must come from a fresh response.
   const cacheable = !guarded() && (!opts.method || opts.method === 'GET')
     && ![...new URL(url).searchParams.keys()].some((k) => /^(api_?key|access_token|token)$/i.test(k))
-    && !Object.keys(opts.headers ?? {}).some((k) => k.toLowerCase() === 'authorization');
+    && !Object.keys(opts.headers ?? {}).some((k) => /^(authorization|x-api-key)$/i.test(k));
   const cacheKey = `${opts.providerId}:${url}`;
   if (cacheable) {
     const cached = globalCache.get<{ status: number; text: string }>(cacheKey);
@@ -79,6 +79,8 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
       try {
         res = await transportFetch(url, {
           method: opts.method ?? 'GET',
+          // Authenticated requests must never forward credentials to a different URL.
+          redirect: cacheable ? 'follow' : 'error',
           body: opts.body,
           headers: { 'User-Agent': DEFAULT_UA, Accept: 'application/json, text/html, */*', ...opts.headers },
           signal: controller.signal,

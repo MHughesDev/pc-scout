@@ -1,9 +1,10 @@
-import { invalidLayout, rejectRow } from '../runtime/quality.js';
+import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
 import { defineProvider } from './define.js';
-import { getJson } from '../transports/rest-json.js';
-import type { RawListing } from '@pc-scout/core';
-import { askingPrice, closedOrAmbiguous } from '../transports/asking-price.js';
-export { askingPrice };
+import { providerFetch, ProviderHttpError } from '../runtime/http.js';
+import { askingTerms, postEvidence, postLocation } from './community-evidence.js';
+import type { RawListing, SearchContext } from '@pc-scout/core';
+import { closedOrAmbiguous } from '../transports/asking-price.js';
+export { askingPrice } from '../transports/asking-price.js';
 
 /** Reddit hardware-swap communities. Titles carry [USA-CA] [H] item [W] payment flair. */
 const HARDWARE_SUBS = [
@@ -26,12 +27,16 @@ const cash = /\b(?:paypal|cash|venmo|zelle|money|bank transfer|local cash|etrans
 function communityListing(post: Post, community: Community): RawListing | undefined {
   const title = typeof post.title === 'string' ? post.title.trim() : '';
   const body = typeof post.selftext === 'string' ? post.selftext.trim() : '';
+  if (title.length > 512 || body.length > 40_000) return rejectRow('parse_drift');
   const text = title + '\n' + body;
   if (!title) return rejectRow('parse_drift');
-  if (post.removed_by_category || post.stickied || closedOrAmbiguous.test(text)
+  if (post.removed_by_category || post.stickied || post.archived || post.locked || post.author === '[deleted]'
+    || closedOrAmbiguous.test(text) || /\b(?:no longer available|unavailable|on hold|reserved|withdrawn|price drop from)\b/i.test(text)
     || closedOrAmbiguous.test(String(post.link_flair_text ?? '')) || /^\[(deleted|removed)\]$/i.test(body)) return rejectRow('not_offer');
   if (typeof post.id !== 'string' || !/^[a-z\d]+$/i.test(post.id)) return rejectRow('missing_id');
-  if (typeof post.permalink !== 'string' || !/^\/r\/[a-z\d_]+\/comments\//i.test(post.permalink)) return rejectRow('invalid_link');
+  const path = '/r/' + community.sub + '/comments/' + post.id + '/';
+  if (typeof post.permalink !== 'string' || !post.permalink.toLowerCase().startsWith(path.toLowerCase())
+    || post.subreddit != null && String(post.subreddit).toLowerCase() !== community.sub.toLowerCase()) return rejectRow('invalid_link');
   const deals = /buildapcsales|bapcsalescanada/i.test(community.sub);
   const have = title.match(/\[h\]\s*(.+?)\s*\[w\]\s*(.+)$/i);
   if (have) {
@@ -39,49 +44,97 @@ function communityListing(post: Post, community: Community): RawListing | undefi
     if (cash.test(have[1]!) || !/[a-z]/i.test(have[1]!)) return rejectRow('not_offer');
     if (!cash.test(have[2]!) && !/[$£€]|\b(?:usd|cad|gbp|eur|aud)\b/i.test(have[2]!)) return rejectRow('not_offer');
   } else if (/\[w\]/i.test(title) || (!deals && !/\[(fs|wts)\]|\bfor sale\b/i.test(title))) return rejectRow('not_offer');
-  const price = askingPrice(text, community.region);
-  if (!price) return rejectRow('missing_price');
-  const included = /\b(?:free shipping|shipping included|shipped)\b/i.test(text)
-    && !/(?:\+|plus|buyer pays|excludes?)\s*(?:the\s*)?shipping\b/i.test(text);
+  const location = deals ? undefined : postLocation(title);
+  const unknownTag = !deals && !location && /^(?:\[(?:FS|WTS)\]\s*)?\[(?!FS\]|WTS\])[a-z]{2,3}(?:[- ][a-z]{2,3})?\]/i.test(title);
+  const terms = askingTerms(text, location?.country ?? (unknownTag ? '*' : community.region));
+  if (!terms) return rejectRow('missing_price');
   return {
-    externalId: post.id, url: 'https://www.reddit.com' + post.permalink,
+    externalId: post.id, url: 'https://www.reddit.com' + path,
     title, listingType: deals ? 'fixed' : 'classified',
-    images: typeof post.thumbnail === 'string' && /^https?:\/\//i.test(post.thumbnail) ? [post.thumbnail] : [],
-    price, currency: price.currency, freeShipping: included || undefined,
-    localPickupOnly: /\blocal (?:pickup )?only\b/i.test(text) || undefined,
-    seller: deals ? { type: 'unknown' } : { type: 'private' },
-    postedAt: typeof post.created_utc === 'number' ? post.created_utc : undefined,
+    ...terms, ...postEvidence(text), location,
+    seller: { type: 'unknown' },
+    availability: /^(?:still )?available$/i.test(String(post.link_flair_text ?? '').trim()) ? 'active' : undefined,
+    postedAt: typeof post.created_utc === 'number' && post.created_utc > 0 ? post.created_utc : undefined,
   };
+}
+
+const rateLimit = { rps: 1, burst: 1 };
+const approvalKey = (community: Community) => 'REDDIT_APPROVED_' + community.sub.toUpperCase();
+let resetAt = 0;
+
+async function fetchCommunity(ctx: SearchContext, community: Community): Promise<RawListing[]> {
+  const agent = process.env.REDDIT_USER_AGENT?.trim();
+  const token = process.env.REDDIT_OAUTH_TOKEN?.trim();
+  if (process.env[approvalKey(community)] !== 'history-and-deletions-managed'
+    || !agent || !/^[\w.-]+:[\w.-]+:[\w.-]+ \(by \/u\/[\w-]+\)$/.test(agent)
+    || !token || /\s/.test(token)) {
+    throw Object.assign(new Error('Community access not configured'), { code: 'needs_credentials' });
+  }
+
+  const q = ctx.query.q?.trim() || (ctx.query.mode === 'part' && ctx.query.category?.replaceAll('_', ' ')) || 'computer';
+  const params = new URLSearchParams({ raw_json: '1', q, restrict_sr: '1', sort: 'new', type: 'link' });
+  const rows = new Map<string, RawListing>();
+  const seen = new Set<string>();
+  const deadline = ctx.now() + ctx.budgetMs;
+  for (let page = 1; page <= 5 && rows.size < ctx.limit; page++) {
+    params.set('limit', String(Math.min(ctx.limit - rows.size, 100)));
+    const url = 'https://oauth.reddit.com/r/' + community.sub + '/search?' + params;
+    try {
+      ctx.signal.throwIfAborted();
+      if (ctx.now() >= deadline) throw new DOMException('Page budget exhausted', 'AbortError');
+      if (Date.now() < resetAt) throw new ProviderHttpError('Reddit quota exhausted', 429);
+      const { text, headers } = await providerFetch(url, {
+        providerId: community.id, ...rateLimit, signal: ctx.signal, retries: 0,
+        headers: { Authorization: 'Bearer ' + token, 'User-Agent': agent, Accept: 'application/json' },
+      });
+      if (headers.has('x-ratelimit-remaining') && Number(headers.get('x-ratelimit-remaining')) < 1) {
+        const wait = Number(headers.get('x-ratelimit-reset'));
+        resetAt = Date.now() + (Number.isFinite(wait) && wait > 0 ? wait : 600) * 1000;
+      }
+      let data;
+      try { data = JSON.parse(text)?.data; }
+      catch { invalidLayout('Invalid community JSON', 'parse_drift'); }
+      if (!Array.isArray(data?.children)) invalidLayout('Invalid community listing response');
+      for (const child of data.children) {
+        if (!child?.data || typeof child.data !== 'object') { rejectRow('unsupported_layout'); continue; }
+        const row = communityListing(child.data, community);
+        if (!row) continue;
+        if (rows.has(row.externalId)) countQuality('duplicates');
+        else if (rows.size >= ctx.limit) countQuality('capped');
+        else rows.set(row.externalId, row);
+      }
+      ctx.progress?.({ pages: page, fetched: rows.size });
+      const cursor = data.after;
+      if (!cursor) break;
+      if (typeof cursor !== 'string' || !/^t3_[a-z0-9]{1,20}$/.test(cursor)
+        || seen.has(cursor) || page === 5 || rows.size >= ctx.limit) {
+        ctx.progress?.({ phase: 'partial', pages: page });
+        break;
+      }
+      seen.add(cursor);
+      params.set('after', cursor);
+    } catch (error) {
+      if (error instanceof ProviderHttpError && error.status === 429 && Date.now() >= resetAt) resetAt = Date.now() + 600_000;
+      if (!rows.size) throw error;
+      ctx.progress?.({ phase: 'partial', pages: page - 1 });
+      break;
+    }
+  }
+  return [...rows.values()];
 }
 
 export const communityProviders = HARDWARE_SUBS.map((s) =>
   defineProvider({
     definition: {
-      id: s.id, name: s.name, tier: 'T1', cost: 'free_open', category: 'community',
-      regions: [s.region], kinds: ['pc', 'part'], nativeFacets: ['q'],
-      rateLimit: { rps: 1, burst: 3 },
-      notes: 'Explicit public asking prices only. Community access requires separate verification.',
+      id: s.id, name: s.name, tier: 'T1', cost: 'free_quota', category: 'community',
+      regions: [s.region], kinds: ['pc', 'part'], nativeFacets: ['q'], rateLimit,
+      credentials: {
+        env: ['REDDIT_OAUTH_TOKEN', 'REDDIT_USER_AGENT', approvalKey(s)], free: true,
+        howTo: 'Approved free OAuth access only. Requires community scope, permitted history and independent deletion handling. See docs/CLASSIFIEDS.md.',
+      },
+      notes: 'English sale markers and explicit asking prices. Feed availability and post language unverified.',
     },
     fixtureCount: 20,
-    async fetch(ctx) {
-      const term = ctx.query.q?.trim() || (ctx.query.mode === 'part' ? ctx.query.category?.replaceAll('_', ' ') : '');
-      const params = new URLSearchParams({ limit: String(Math.min(ctx.limit, 100)), raw_json: '1' });
-      if (term) {
-        params.set('q', term);
-        params.set('restrict_sr', '1');
-        params.set('sort', 'new');
-      }
-      const url = `https://www.reddit.com/r/${s.sub}/${term ? 'search' : 'new'}.json?${params}`;
-      const data = await getJson<{ data?: { children?: Array<{ data?: Post }> } }>(
-        url, { providerId: s.id, rateLimit: { rps: 1, burst: 3 }, signal: ctx.signal },
-      );
-      const children = data?.data?.children;
-      if (!Array.isArray(children)) invalidLayout('Invalid community listing response');
-      return children.flatMap((post) => {
-        if (!post?.data) { rejectRow('unsupported_layout'); return []; }
-        const listing = communityListing(post.data, s);
-        return listing ? [listing] : [];
-      });
-    },
+    fetch: (ctx) => fetchCommunity(ctx, s),
   }),
 );

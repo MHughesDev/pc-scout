@@ -6,11 +6,22 @@ import type { RawListing } from '@pc-scout/core';
 import { ebayMarket } from './ebay.js';
 
 export const marketplaceProviders = [
-  ebayMarket('ebay-us', 'eBay (US)', 'US'),
-  ebayMarket('ebay-gb', 'eBay (UK)', 'GB'),
-  ebayMarket('ebay-de', 'eBay (Germany)', 'DE'),
-  ebayMarket('ebay-au', 'eBay (Australia)', 'AU'),
-  ebayMarket('ebay-ca', 'eBay (Canada)', 'CA'),
+  ebayMarket('ebay-us', 'eBay (US)', 'US', 'en-US'),
+  ebayMarket('ebay-gb', 'eBay (UK)', 'GB', 'en-GB'),
+  ebayMarket('ebay-de', 'eBay (Germany)', 'DE', 'de-DE'),
+  ebayMarket('ebay-au', 'eBay (Australia)', 'AU', 'en-AU'),
+  ebayMarket('ebay-ca', 'eBay (Canada)', 'CA', 'en-CA'),
+  ebayMarket('ebay-at', 'eBay (Austria)', 'AT', 'de-AT'),
+  ebayMarket('ebay-be', 'eBay (Belgium)', 'BE', 'nl-BE'),
+  ebayMarket('ebay-ch', 'eBay (Switzerland)', 'CH', 'de-CH'),
+  ebayMarket('ebay-es', 'eBay (Spain)', 'ES', 'es-ES'),
+  ebayMarket('ebay-fr', 'eBay (France)', 'FR', 'fr-FR'),
+  ebayMarket('ebay-hk', 'eBay (Hong Kong)', 'HK', 'zh-HK'),
+  ebayMarket('ebay-ie', 'eBay (Ireland)', 'IE', 'en-IE'),
+  ebayMarket('ebay-it', 'eBay (Italy)', 'IT', 'it-IT'),
+  ebayMarket('ebay-nl', 'eBay (Netherlands)', 'NL', 'nl-NL'),
+  ebayMarket('ebay-pl', 'eBay (Poland)', 'PL', 'pl-PL'),
+  ebayMarket('ebay-sg', 'eBay (Singapore)', 'SG', 'en-US'),
 
   defineProvider({
     definition: {

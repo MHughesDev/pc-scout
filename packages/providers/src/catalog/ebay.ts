@@ -1,3 +1,4 @@
+import { CONDITIONS, expandConditionGroups, knownCurrency } from '@pc-scout/core';
 import type { Condition, Money, RawListing, SearchContext, SearchQuery } from '@pc-scout/core';
 import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
 import { defineProvider } from './define.js';
@@ -16,6 +17,8 @@ const rateLimit = { rps: 4, burst: 10 };
 interface Amount {
   value?: string;
   currency?: string;
+  convertedFromCurrency?: string;
+  convertedFromValue?: string;
 }
 
 interface Summary {
@@ -28,16 +31,33 @@ interface Summary {
   conditionId?: string;
   condition?: string;
   price?: Amount;
+  priceDisplayCondition?: string;
   marketingPrice?: { originalPrice?: Amount };
   currentBidPrice?: Amount;
   bidCount?: number;
   buyingOptions?: string[];
   itemCreationDate?: string;
   itemEndDate?: string;
-  itemLocation?: { country?: string; postalCode?: string };
-  seller?: { username?: string; feedbackPercentage?: string };
+  itemLocation?: { country?: string; postalCode?: string; stateOrProvince?: string; city?: string };
+  distanceFromPickupLocation?: { value?: string; unitOfMeasure?: string };
+  seller?: { username?: string; feedbackPercentage?: string; sellerAccountType?: string };
   shippingOptions?: Array<{ shippingCost?: Amount }>;
-  pickupOptions?: unknown[];
+  pickupOptions?: Array<{ pickupLocationType?: string }>;
+}
+
+// getItem adds seller-provided aspects and per-delivery inventory to a summary.
+interface Detail extends Summary {
+  lotSize?: number;
+  reservePriceMet?: boolean;
+  mpn?: string;
+  gtin?: string;
+  conditionDescription?: string;
+  localizedAspects?: Array<{ name?: string; value?: string }>;
+  estimatedAvailabilities?: Array<{
+    estimatedAvailabilityStatus?: string;
+    estimatedAvailableQuantity?: number;
+    deliveryOptions?: string[];
+  }>;
 }
 
 interface Page {
@@ -47,75 +67,212 @@ interface Page {
 }
 
 function money(value?: Amount): Money | undefined {
-  if (!value || !/^[A-Z]{3}$/.test(value.currency ?? '') || !/^\d+(?:\.\d+)?$/.test(value.value ?? '')) return undefined;
-  const amount = Number(value.value);
+  if (!value) return undefined;
+  // A cross-border search can return a localized quote. Prefer the actual
+  // listing amount, never pair a source value with the display currency.
+  const source = value.convertedFromCurrency != null || value.convertedFromValue != null;
+  const currency = source ? value.convertedFromCurrency : value.currency;
+  const raw = source ? value.convertedFromValue : value.value;
+  if (typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency) || !knownCurrency(currency)
+    || typeof raw !== 'string' || !/^\d+(?:\.\d+)?$/.test(raw)) return undefined;
+  const amount = Number(raw);
   if (!Number.isFinite(amount) || amount > Number.MAX_SAFE_INTEGER / 100) return undefined;
-  return { amount, currency: value.currency! };
+  return { amount, currency };
+}
+
+function count(n?: number) {
+  return n !== undefined && Number.isSafeInteger(n) && n >= 0 ? n : undefined;
+}
+
+function field(value: unknown, limit = 100) {
+  return typeof value === 'string' ? value.trim().slice(0, limit) || undefined : undefined;
+}
+
+function utc(value: unknown) {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(value)) return undefined;
+  const time = Date.parse(value);
+  // Date.parse alone silently rolls e.g. February 31 into March.
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 19) === value.slice(0, 19) ? value : undefined;
+}
+
+function locationOf(item: Summary) {
+  const place = item.itemLocation;
+  const distance = item.distanceFromPickupLocation;
+  const unit = distance?.unitOfMeasure;
+  const n = typeof distance?.value === 'string' && /^\d+(?:\.\d+)?$/.test(distance.value) ? Number(distance.value) : NaN;
+  const distanceKm = !Number.isFinite(n) ? undefined : unit === 'km' ? n : unit === 'mi' ? n * 1.609344 : undefined;
+  if (!place && distanceKm === undefined) return undefined;
+  return {
+    country: field(place?.country), city: field(place?.city), region: field(place?.stateOrProvince),
+    postalCode: field(place?.postalCode), distanceKm,
+  };
+}
+
+function pickupTerms(item: Summary) {
+  if (!Array.isArray(item.pickupOptions)) return undefined;
+  const types = item.pickupOptions.map(option => option?.pickupLocationType);
+  if (types.includes('ARRANGED_LOCATION')) return 'Seller-arranged local pickup available';
+  if (types.includes('STORE')) return 'In-store pickup available';
+  return undefined;
 }
 
 function toListing(item: Summary): RawListing | undefined {
   if (typeof item?.itemId !== 'string' || !item.itemId.trim()) return rejectRow('missing_id');
   if (typeof item.itemWebUrl !== 'string' || !item.itemWebUrl) return rejectRow('invalid_link');
   if (typeof item.title !== 'string' || !item.title.trim()) return rejectRow('parse_drift');
+  // Exclude any price subject to cart or checkout display restrictions.
+  if (item.priceDisplayCondition) return rejectRow('not_offer');
+  if (item.itemEndDate != null && !utc(item.itemEndDate)) return rejectRow('parse_drift');
   const options = Array.isArray(item.buyingOptions) ? item.buyingOptions : [];
-  const auction = options.includes('AUCTION') || !!item.currentBidPrice;
+  const bids = count(item.bidCount);
+  const auction = options.includes('AUCTION') || !!item.currentBidPrice || (bids ?? 0) > 0;
   const currentBid = money(item.currentBidPrice);
   const listed = money(item.price);
   const price = currentBid ?? listed;
   if (!price || (item.currentBidPrice && !currentBid)) {
     const amount = item.currentBidPrice ?? item.price;
-    return rejectRow(amount && !/^[A-Z]{3}$/.test(amount.currency ?? '') ? 'invalid_currency' : 'missing_price');
+    const code = amount?.convertedFromCurrency ?? amount?.currency;
+    return rejectRow(amount && (typeof code !== 'string' || !knownCurrency(code)) ? 'invalid_currency' : 'missing_price');
   }
   const shipping = (Array.isArray(item.shippingOptions) ? item.shippingOptions : []).map((o) => money(o?.shippingCost))
     .filter((v): v is Money => v?.currency === price.currency)
     .sort((a, b) => a.amount - b.amount)[0];
   const type = auction ? 'auction' : options.includes('CLASSIFIED_AD') ? 'classified'
     : options.includes('BEST_OFFER') ? 'best_offer' : 'fixed';
+  const account = item.seller?.sellerAccountType;
+  const percent = item.seller?.feedbackPercentage;
+  const rating = typeof percent === 'string' && /^\d+(?:\.\d+)?$/.test(percent) && Number(percent) <= 100
+    ? Number(percent) : undefined;
 
   return {
     externalId: item.itemId, url: item.itemWebUrl, title: item.title,
-    description: item.shortDescription,
+    description: field(item.shortDescription, 2000),
     images: [item.image?.imageUrl, ...(Array.isArray(item.additionalImages) ? item.additionalImages : []).map((img) => img?.imageUrl)],
     price, currency: price.currency, originalPrice: money(item.marketingPrice?.originalPrice),
-    listingType: type, postedAt: item.itemCreationDate, endsAt: item.itemEndDate,
+    listingType: type, postedAt: utc(item.itemCreationDate), endsAt: item.itemEndDate,
     auction: auction ? {
-      bids: item.bidCount, endsAt: item.itemEndDate, currentBid,
-      buyItNow: options.includes('FIXED_PRICE') ? listed : undefined,
+      bids, endsAt: item.itemEndDate, currentBid: bids === 0 ? undefined : currentBid,
+      openingBid: bids === 0 ? currentBid : undefined,
+      buyItNow: options.includes('FIXED_PRICE') && listed?.currency === price.currency ? listed : undefined,
     } : undefined,
-    conditionId: item.conditionId, condition: item.condition,
+    conditionId: field(item.conditionId), condition: field(item.condition),
     shippingCost: shipping, freeShipping: shipping ? shipping.amount === 0 : undefined,
-    localPickupOnly: item.pickupOptions?.length && !item.shippingOptions?.length ? true : undefined,
-    location: item.itemLocation ? { country: item.itemLocation.country, postalCode: item.itemLocation.postalCode } : undefined,
+    // A missing shipping quote does not prove pickup is mandatory.
+    pickupTerms: pickupTerms(item), pickupAvailable: pickupTerms(item) ? true : undefined,
+    location: locationOf(item),
     seller: {
-      name: item.seller?.username, ratingRaw: item.seller?.feedbackPercentage,
+      name: field(item.seller?.username), ratingRaw: rating,
+      type: account === 'BUSINESS' ? 'business' : account === 'INDIVIDUAL' ? 'private' : undefined,
       // eBay's net feedback score is not a count of reviews.
       ratingScale: 'percent',
     },
   };
 }
 
-function paramsFor(query: SearchQuery, limit: number) {
-  const terms = query.q?.trim() || (query.mode === 'part' ? query.category?.replaceAll('_', ' ') : '') || 'computer';
-  const params = new URLSearchParams({ q: terms, limit: String(limit) });
+function addDetails(row: RawListing, detail: Detail) {
+  if (detail?.itemId !== row.externalId) invalidLayout('Unexpected eBay detail identity', 'parse_drift');
+  const size = count(detail.lotSize);
+  if (size !== undefined && size > 1) {
+    row.lotSize = size;
+    row.isLot = true;
+  }
+  const gtin = field(detail.gtin);
+  const mpn = field(detail.mpn);
+  row.identifiers = {
+    gtin: gtin && /^(?:\d{8}|\d{12,14})$/.test(gtin) ? gtin : undefined,
+    mpn: mpn && !/^(?:does not apply|unknown|n\/?a|none)$/i.test(mpn) ? mpn : undefined,
+  };
+  const aspects = Array.isArray(detail.localizedAspects) ? detail.localizedAspects : [];
+  const warranty = aspects.find(a => /^(?:manufacturer warranty|seller warranty|warranty)$/i.test(field(a?.name) ?? ''));
+  if (warranty && field(warranty.value)) row.warrantyTerms = field(warranty.name) + ' ' + field(warranty.value);
+  row.damageNotes = field(detail.conditionDescription, 240);
+  const end = utc(detail.itemEndDate);
+  if (end) {
+    row.endsAt = end;
+    if (row.auction) row.auction.endsAt = end;
+  }
+  if (row.auction) {
+    if (typeof detail.reservePriceMet === 'boolean') row.auction.reserveMet = detail.reservePriceMet;
+    const latest = money(detail.currentBidPrice);
+    if (latest && latest.amount > 0 && latest.currency === row.currency) {
+      row.price = latest;
+      row.auction.bids = count(detail.bidCount);
+      row.auction.currentBid = row.auction.bids === 0 ? undefined : latest;
+      row.auction.openingBid = row.auction.bids === 0 ? latest : undefined;
+    }
+    if (Array.isArray(detail.buyingOptions) && !detail.buyingOptions.includes('FIXED_PRICE')) row.auction.buyItNow = undefined;
+  }
+  const stocks = detail.estimatedAvailabilities;
+  if (!Array.isArray(stocks) || !stocks.length) return;
+  const available = stocks.filter(s => ['IN_STOCK', 'LIMITED_STOCK'].includes(s?.estimatedAvailabilityStatus ?? ''));
+  if (stocks.every(s => s?.estimatedAvailabilityStatus === 'OUT_OF_STOCK')) {
+    row.availability = 'unavailable';
+    return;
+  }
+  // Estimated quantities can overlap across delivery options. Do not sum.
+  if (stocks.length === 1) row.quantity = count(stocks[0]?.estimatedAvailableQuantity);
+  if (!available.length || row.quantity === 0) return;
+  row.availability = 'active';
+  const local = ['SELLER_ARRANGED_LOCAL_PICKUP', 'IN_STORE_PICKUP'];
+  if (available.some(s => Array.isArray(s.deliveryOptions) && s.deliveryOptions.some(o => local.includes(o)))) {
+    row.pickupAvailable = true;
+    row.pickupTerms ??= 'Local pickup available';
+  }
+  if (stocks.every(s => s?.estimatedAvailabilityStatus === 'OUT_OF_STOCK'
+    || (Array.isArray(s?.deliveryOptions) && s.deliveryOptions.length && s.deliveryOptions.every(o => local.includes(o))))) {
+    row.localPickupOnly = true;
+    row.shippingCost = row.freeShipping = undefined;
+    row.pickupTerms = 'Local pickup only';
+  }
+}
+
+function paramsFor(query: SearchQuery, limit: number, region: string, now: number) {
+  const category = query.mode === 'part' ? query.category : undefined;
+  const fallback = category === 'memory' ? 'RAM' : category === 'storage' ? '(SSD,HDD,NVMe)'
+    : category?.replaceAll('_', ' ') || 'computer';
+  const terms = query.q?.trim() || fallback;
+  const params = new URLSearchParams({ q: terms, limit: String(limit), fieldgroups: 'EXTENDED' });
   const options = { fixed: 'FIXED_PRICE', auction: 'AUCTION', best_offer: 'BEST_OFFER', classified: 'CLASSIFIED_AD' };
   const formats = Object.entries(options)
     .filter(([key]) => !query.listingTypes?.length || query.listingTypes.some((t) => t === key))
     .map(([, value]) => value);
   // Browse defaults to fixed-price listings only. Include auctions explicitly.
-  if (formats.length) params.set('filter', 'buyingOptions:{' + formats.join('|') + '}');
+  const filters: string[] = [];
+  if (formats.length) filters.push('buyingOptions:{' + formats.join('|') + '}');
+  const requested = query.conditions?.length ? query.conditions : expandConditionGroups(query.conditionGroups ?? []);
+  if (requested.length && !CONDITIONS.every(c => requested.includes(c))) {
+    const codes = Object.keys(conditions).filter(id => requested.includes(conditions[id]!));
+    if (codes.length) filters.push('conditionIds:{' + codes.join('|') + '}');
+  }
+  if (query.endingWithinHours !== undefined && query.endingWithinHours > 0) {
+    const end = new Date(now + query.endingWithinHours * 3_600_000);
+    if (Number.isFinite(end.getTime())) filters.push('itemEndDate:[..' + end.toISOString() + ']');
+  }
+
+  // Do not send the searcher's postal code across unrelated marketplaces.
+  const postal = query.postalCode?.trim();
+  const country = query.countries?.length === 1 ? query.countries[0]
+    : query.regions?.length === 1 ? query.regions[0] : undefined;
+  if (country === region && postal && /^[a-z0-9][a-z0-9 -]{0,11}$/i.test(postal)
+    && query.radiusKm !== undefined && query.radiusKm > 0 && Number.isFinite(query.radiusKm)) {
+    filters.push('deliveryOptions:{SELLER_ARRANGED_LOCAL_PICKUP}', 'pickupCountry:' + country,
+      'pickupPostalCode:' + postal, 'pickupRadius:' + Math.ceil(query.radiusKm), 'pickupRadiusUnit:km');
+    if (query.sort === 'distance') params.set('sort', 'distance');
+  }
+  if (filters.length) params.set('filter', filters.join(','));
   if (query.sort === 'ending_soonest') params.set('sort', 'endingSoonest');
   if (query.sort === 'newest') params.set('sort', 'newlyListed');
   return params;
 }
 
-async function fetchPage(providerId: string, region: string, params: URLSearchParams, signal: AbortSignal) {
+async function browse<T>(providerId: string, region: string, locale: string, path: string, signal: AbortSignal) {
   const read = (token: string) => {
     signal.throwIfAborted();
-    return getJson<Page>('https://api.ebay.com/buy/browse/v1/item_summary/search?' + params, {
+    return getJson<T>('https://api.ebay.com/buy/browse/v1/' + path, {
       providerId, rateLimit, signal,
       headers: {
         Authorization: 'Bearer ' + token, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_' + region,
-        'Accept-Language': region === 'DE' ? 'de-DE' : 'en-' + region,
+        'Accept-Language': locale,
       },
     });
   };
@@ -129,10 +286,10 @@ async function fetchPage(providerId: string, region: string, params: URLSearchPa
   }
 }
 
-async function fetchEbay(id: string, region: string, ctx: SearchContext) {
+async function fetchEbay(id: string, region: string, locale: string, ctx: SearchContext) {
   const max = Math.min(Math.max(Math.floor(ctx.limit), 0), 1000);
   const size = Math.min(max, 200);
-  const params = paramsFor(ctx.query, size);
+  const params = paramsFor(ctx.query, size, region, ctx.now());
   const rows = new Map<string, RawListing>();
   const deadline = ctx.now() + ctx.budgetMs;
   for (let page = 0; page < 5 && rows.size < max; page++) {
@@ -142,7 +299,7 @@ async function fetchEbay(id: string, region: string, ctx: SearchContext) {
     try {
       ctx.signal.throwIfAborted();
       if (ctx.now() >= deadline) throw new DOMException('Page budget exhausted', 'AbortError');
-      data = await fetchPage(id, region, params, ctx.signal);
+      data = await browse<Page>(id, region, locale, 'item_summary/search?' + params, ctx.signal);
       if (!Array.isArray(data?.itemSummaries) && !(data?.total === 0 && data.itemSummaries === undefined)) {
         invalidLayout('Invalid eBay Browse response');
       }
@@ -172,21 +329,47 @@ async function fetchEbay(id: string, region: string, ctx: SearchContext) {
       break;
     }
   }
+  // Details cost additional Browse quota. Only enrich when explicitly enabled,
+  // after deduplication, with the original deadline and trusted ID-derived URLs.
+  const limit = Number(process.env.EBAY_DETAIL_LIMIT);
+  if (Number.isInteger(limit) && limit > 0 && limit <= 5) {
+    let used = 0;
+    for (const [key, row] of rows) {
+      if (used === limit || ctx.signal.aborted || ctx.now() >= deadline) break;
+      if (!/^v1\|\d{1,20}\|\d{1,20}$/.test(key)) continue;
+      used++;
+      try {
+        const detail = await browse<Detail>(id, region, locale, 'item/' + encodeURIComponent(key), ctx.signal);
+        if (detail?.priceDisplayCondition) {
+          rows.delete(key);
+          rejectRow('not_offer');
+        } else addDetails(row, detail);
+      } catch {
+        // A failed detail request is neither proof of sale nor zero stock.
+        ctx.progress?.({ phase: 'partial', fetched: rows.size });
+        break;
+      }
+    }
+  }
   return [...rows.values()];
 }
 
-export function ebayMarket(id: string, name: string, region: string) {
+export function ebayMarket(id: string, name: string, region: string, locale: string) {
   return defineProvider({
     definition: {
       id, name, tier: 'T1', cost: 'free_key', category: 'marketplace', regions: [region],
-      kinds: ['pc', 'part'], nativeFacets: ['q', 'listingTypes'], rateLimit,
+      kinds: ['pc', 'part'], nativeFacets: ['q', 'listingTypes', 'conditions', 'conditionGroups', 'endingWithinHours'], rateLimit,
       credentials: {
         env: ['EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET'], howTo: 'Configure an eBay production keyset with Browse access', free: true,
       },
-      notes: 'Regional Browse search. Shipping estimates depend on available delivery details.',
+      notes: 'Regional Browse search requires approval. Detail requests are off by default.',
     },
     conditionMap: conditions,
     fixtureCount: 60,
-    fetch: (ctx) => fetchEbay(id, region, ctx),
+    fetch(ctx) {
+      // Canada and Belgium have two locales, but each is one offer namespace.
+      const french = (region === 'CA' || region === 'BE') && process.env['EBAY_' + region + '_LANGUAGE'] === 'fr-' + region;
+      return fetchEbay(id, region, french ? 'fr-' + region : locale, ctx);
+    },
   });
 }

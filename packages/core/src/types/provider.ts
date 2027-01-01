@@ -15,7 +15,7 @@ export type AccessTier =
   | 'T8'; // headless browser
 
 /** Free-first policy — see docs/SPEC.md §2.2. */
-export type CostTier = 'free_open' | 'free_key' | 'free_quota' | 'paid';
+export type CostTier = 'free_open' | 'free_key' | 'free_quota' | 'paid' | 'restricted';
 
 export type ProviderCategory =
   | 'marketplace' | 'auction' | 'classifieds' | 'retailer' | 'refurbisher'

@@ -1,8 +1,9 @@
 import { defineProvider } from './define.js';
-import { fetchRssItems } from '../transports/rss.js';
 
-/** Craigslist RSS across cities — one adapter, N free providers. */
+/** City directory only. Site existence does not establish syndication rights. */
 const CRAIGSLIST_CITIES: Array<[string, string]> = [
+  ['joplin', 'Joplin, MO'], ['springfield', 'Springfield, MO'], ['fayar', 'Fayetteville, AR'],
+  ['fortsmith', 'Fort Smith, AR'], ['tulsa', 'Tulsa, OK'], ['kansascity', 'Kansas City, MO'],
   ['sfbay', 'San Francisco Bay Area'], ['losangeles', 'Los Angeles'], ['newyork', 'New York'],
   ['chicago', 'Chicago'], ['seattle', 'Seattle'], ['austin', 'Austin'], ['boston', 'Boston'],
   ['denver', 'Denver'], ['miami', 'Miami'], ['atlanta', 'Atlanta'], ['dallas', 'Dallas'],
@@ -12,19 +13,14 @@ const CRAIGSLIST_CITIES: Array<[string, string]> = [
 ];
 
 function craigslistCity(subdomain: string, cityName: string) {
+  const canadian = subdomain === 'toronto' || subdomain === 'vancouver';
   return defineProvider({
     definition: {
-      id: `craigslist-${subdomain}`, name: `Craigslist (${cityName})`, tier: 'T5', cost: 'free_open',
-      category: 'classifieds', regions: [subdomain === 'toronto' || subdomain === 'vancouver' ? 'CA' : 'US'],
-      kinds: ['pc', 'part'], nativeFacets: ['q'], rateLimit: { rps: 1, burst: 2 },
-      notes: 'Candidate RSS feed. Current availability requires verification.',
-    },
-    fixtureCount: 18,
-    async fetch(ctx) {
-      const cat = ctx.query.mode === 'pc' ? 'sya' : 'sss';
-      const query = ctx.query.q?.trim() || (ctx.query.mode === 'part' ? ctx.query.category?.replaceAll('_', ' ') : '') || 'computer';
-      const url = `https://${subdomain}.craigslist.org/search/${cat}?format=rss&query=${encodeURIComponent(query)}`;
-      return fetchRssItems({ url, region: ['toronto', 'vancouver'].includes(subdomain) ? 'CA' : 'US', classified: true, providerId: `craigslist-${subdomain}`, rateLimit: { rps: 1, burst: 2 }, signal: ctx.signal });
+      id: `craigslist-${subdomain}`, name: `Craigslist (${cityName})`, tier: 'T5', cost: 'restricted',
+      category: 'classifieds', regions: [canadian ? 'CA' : 'US'], kinds: ['pc', 'part'],
+      nativeFacets: [], rateLimit: { rps: 1, burst: 1 }, enabled: false,
+      disabledReason: 'Restricted. Craigslist requires a separate license for this use. No approved feed.',
+      notes: 'City directory only. No automated search or RSS polling. See docs/CLASSIFIEDS.md.',
     },
   });
 }
@@ -58,8 +54,8 @@ export const classifiedsProviders = [
     defineProvider({
       definition: {
         id: p.id, name: p.name, tier: 'T2', cost: 'free_open', category: 'classifieds',
-        regions: [p.region], kinds: ['pc', 'part'], nativeFacets: ['q', 'priceMin', 'priceMax'],
-        rateLimit: { rps: 1, burst: 3 }, notes: 'Backend JSON endpoint the site\'s own search UI calls.',
+        regions: [p.region], kinds: ['pc', 'part'], nativeFacets: [],
+        rateLimit: { rps: 1, burst: 3 }, notes: 'Demo only. No verified access, feed, language or native filters.',
       },
       fixtureCount: 22,
     }),

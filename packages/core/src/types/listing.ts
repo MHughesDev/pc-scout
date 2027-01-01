@@ -59,6 +59,7 @@ export interface AuctionInfo {
   endsAt?: string;
   reserveMet?: boolean;
   currentBid?: Money;
+  openingBid?: Money;
   buyItNow?: Money;
 }
 
@@ -289,7 +290,23 @@ export interface Score {
   valueDeltaPct?: number;
 }
 
-export interface Listing {
+/** Terms apply to the entire offer. Stock quantity and kit layout are independent. */
+export interface OfferTerms {
+  isLot?: boolean;
+  lotSize?: number;
+  lotSizeSource?: 'structured' | 'title';
+  buyerPremiumPercent?: number;
+  /** Absolute premium in the original currency. Never add this twice if a rate is also quoted. */
+  buyerPremium?: Money;
+  pickupAvailable?: boolean;
+  pickupTerms?: string;
+  warrantyTerms?: string;
+  damageNotes?: string;
+  /** Last published UTC calendar day when no exact time is available. */
+  endsOn?: string;
+}
+
+export interface Listing extends OfferTerms {
   id: string;
   externalId: string;
   provider: ProviderRef;
