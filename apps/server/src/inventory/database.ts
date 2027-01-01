@@ -161,6 +161,12 @@ const migrations = [
   `,
   alertsSchema,
   metricsSchema,
+  `
+  -- Inspect the cached title in time order before looking up the offer and
+  -- joining evidence. Keep provider-scoped and per-offer timeline keys small.
+  DROP INDEX offers_seen;
+  CREATE INDEX offers_seen ON offers(last_ms DESC, id DESC, title_lower);
+  `,
 ];
 
 export const INVENTORY_SCHEMA_VERSION = migrations.length;
