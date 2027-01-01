@@ -95,8 +95,15 @@ function publications(root: string, market?: string) {
   collect(root, 'market/storage', 'published', /^(?:ids-)?[0-9-]+\.(?:gz\.b64|json)$/);
   collect(root, 'market/catalog', 'published', /^[0-9-]+\.csv$/);
   collect(root, 'energy/data', 'published', /^(?:manifest\.json|[a-z0-9-]+\.br)$/, true);
-  for (const group of ['techapi','techfuel','pci']) {
+  for (const group of ['techapi','techfuel','pci','usb']) {
     collect(root, 'components/data/' + group, 'published', /^(?:manifest\.json|LICENSE\.(?:md|txt)|[0-9]+\.(?:jsonl|ids))$/);
+  }
+  collect(root, 'market/hddhunt', 'published', /^(?:index-data\.json|LICENSE\.md)$/);
+  collect(root, 'energy/display-data', 'published', /^(?:manifest\.json|[0-9]+\.jsonl)$/);
+  collect(root, 'storage-models/data', 'published', /^(?:manifest\.json|(?:HDD|SSD|NVMe)\.jsonl)$/);
+  if (root === bundle) {
+    const web = fileURLToPath(new URL('../../../web/src/data/', import.meta.url));
+    collect(web, '', 'published/web', /^(?:bidprowl-statistics|blender-sample|gsa-archive|video-gpu)\.json$/);
   }
   if (market) {
     directory(market);
