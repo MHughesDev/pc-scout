@@ -122,3 +122,40 @@ export function serialize({ lots, ...summary }) {
   return JSON.stringify(summary, null, 2).slice(0, -2) + ',\n  "lots": [\n    ' +
     lots.map(row => JSON.stringify(row)).join(',\n    ') + '\n  ]\n}\n';
 }
+
+/** A cumulative publication may grow. An edit to a previously shipped bid,
+ * including a changed ID or destination, needs an explicit evidence review. */
+export function compareEditions(previous, candidate) {
+  function index(edition) {
+    check(validDay(edition?.generated) && /^[0-9a-f]{40}$/.test(edition.revision) &&
+      Number.isSafeInteger(edition.sourceRows) && Array.isArray(edition.lots) &&
+      edition.lots.length > 0 && edition.lots.length <= limit, 'Invalid edition');
+    const excluded = ['other', 'noBid', 'date', 'invalid'].map(key => edition.excluded?.[key]);
+    check(excluded.every(n => Number.isSafeInteger(n) && n >= 0) &&
+      edition.lots.length + excluded.reduce((a, b) => a + b, 0) === edition.sourceRows, 'Unreconciled edition');
+    const ids = new Map();
+    const pages = new Set();
+    for (const lot of edition.lots) {
+      check(lot.id && lot.page && !ids.has(lot.id) && !pages.has(lot.page), 'Ambiguous lot identity');
+      ids.set(lot.id, lot);
+      pages.add(lot.page);
+    }
+    return ids;
+  }
+  const prior = index(previous);
+  const next = index(candidate);
+  const fields = ['page', 'title', 'group', 'state', 'ended', 'usd', 'bids'];
+  let missing = 0, changed = 0, added = 0;
+  for (const [id, old] of prior) {
+    const row = next.get(id);
+    if (!row) missing++;
+    else if (fields.some(field => row[field] !== old[field])) changed++;
+  }
+  for (const id of next.keys()) if (!prior.has(id)) added++;
+  const unchanged = prior.size - missing - changed;
+  const replay = serialize(previous) === serialize(candidate);
+  const canReplace = !replay && candidate.generated > previous.generated &&
+    candidate.revision !== previous.revision && candidate.sourceRows >= previous.sourceRows &&
+    !missing && !changed;
+  return { added, unchanged, changed, missing, replay, canReplace };
+}

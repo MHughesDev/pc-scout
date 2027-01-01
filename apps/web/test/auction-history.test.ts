@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildArchive, columns, serialize } from '../../../scripts/auction-archive.mjs';
+import { buildArchive, columns, compareEditions, serialize } from '../../../scripts/auction-archive.mjs';
 import {
   defaultBidFilters, lotUrl, matchingLots, sourceUrl, type AuctionArchiveData,
 } from '../src/lib/auction-history.js';
@@ -98,4 +98,24 @@ test('lot search combines region, title, group and ceiling without changing the 
   assert.deepEqual(matchingLots(lots, { ...filter, group: 'Desktops' }), []);
   assert.deepEqual(matchingLots(lots, { ...filter, query: 'gsa-test-1' }).map(l => l.page), ['1']);
   assert.deepEqual(matchingLots(lots, defaultBidFilters).map(l => l.page), ['1', '2', '3', '4']);
+});
+
+test('a new edition accounts for every prior identity, link and reported bid before promotion', () => {
+  const before = parse([row(1), row(2)]);
+  const after = { ...parse([row(3), row(2), row(1)]), generated: '2026-09-01', revision: 'b'.repeat(40) };
+  assert.deepEqual(compareEditions(before, after),
+    { added: 1, unchanged: 2, missing: 0, changed: 0, replay: false, canReplace: true });
+  assert.equal(compareEditions(before, before).replay, true);
+  assert.equal(compareEditions(after, before).canReplace, false);
+  assert.equal(compareEditions(before, { ...after, generated: before.generated }).canReplace, false);
+  assert.equal(compareEditions(before, { ...after, revision: before.revision }).canReplace, false);
+  const edited = { ...after, lots: [{ ...after.lots[0], usd: 1 }, ...after.lots.slice(1)] };
+  assert.equal(compareEditions(before, edited).changed, 1);
+  assert.equal(compareEditions(before, edited).canReplace, false);
+  const removed = { ...after, ...parse([row(2), row(3), row(4)]), generated: after.generated, revision: after.revision };
+  assert.equal(compareEditions(before, removed).missing, 1);
+  assert.equal(compareEditions(before, removed).canReplace, false);
+  assert.throws(() => compareEditions({ ...before, sourceRows: 7 }, after), /Unreconciled/);
+  assert.throws(() => compareEditions(before, { ...after, lots: [after.lots[0], ...after.lots.slice(0, 2)] }),
+    /Ambiguous lot identity/);
 });
