@@ -259,6 +259,15 @@ Depends on PC-16 and the persistent inventory.
 
 Accept when an authorized file survives restart and a repeated import cannot create duplicate observations or a verified live result.
 
+### PC-25 · Test first launch through the browser
+Depends on PC-11 and PC-19 through PC-22.
+
+1. Start the built site and local API using a temporary browser profile, bundled data and a disposable database.
+2. Exercise a dated memory kit, source diagnostics, auction lots, benchmarks, a paused search and alert persistence in Chrome.
+3. Run the checks in Linux CI and document local reproduction without adding a browser requirement for unit tests.
+
+Accept when the production bundle displays real archived evidence and saves a local alert rule without scheduling collection, contacting merchants or writing user data.
+
 ## Release checks
 
 For a realistic first release, run a saved DDR5 2×16 GB desktop memory search, a whole PC search with a discrete GPU and mixed drives, and a damaged-machine auction search. Verify source links, regional prices, module counts, shipping, deadline, duplicate grouping, retained history and stale behavior. Reconcile the final UI with the engine and the observation ledger. Publish actual coverage, latency, missing-field rates and exclusions alongside the release. Keep unverified endpoints out of claims about working live coverage.

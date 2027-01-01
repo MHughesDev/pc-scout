@@ -14,7 +14,8 @@
     "test": "pnpm --filter @pc-scout/server exec node ../../scripts/test.mjs",
     "bench:events": "pnpm --filter @pc-scout/server exec node --expose-gc --import tsx bench/events.ts",
     "bench:scale": "pnpm --filter @pc-scout/server exec tsx bench/scale.ts",
-    "verify": "pnpm typecheck && pnpm test && pnpm build",
+    "verify": "pnpm typecheck && pnpm test && pnpm build && node apps/web/scripts/browser-smoke.mjs",
+    "smoke:web": "pnpm build && node apps/web/scripts/browser-smoke.mjs --run",
     "market:refresh": "node scripts/market-refresh.mjs",
     "doctor": "pnpm --filter @pc-scout/server doctor"
   },

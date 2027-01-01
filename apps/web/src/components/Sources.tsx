@@ -20,7 +20,9 @@ function Source({ row }: { row: SourceRow }) {
       </>}
       {a && <p>{a.attempts} attempts · {a.requests} requests · {a.cacheHits} cache hits · {a.observed} observations stored · {a.partial} partial · {a.failures} failed</p>}
       <p><code>{row.id}</code> · <a target="_blank" rel="noreferrer"
-          href={'https://github.com/MHughesDev/pc-scout/blob/Main/docs/' + row.guide + '.md'}>Setup and limitations ↗</a></p>
+          href={'https://github.com/MHughesDev/pc-scout/blob/Main/docs/' + row.guide + '.md'}>Setup and limitations ↗</a>
+        {retail?.routes.includes('merchant') && <> · <a target="_blank" rel="noreferrer"
+          href="https://github.com/MHughesDev/pc-scout/blob/Main/docs/RETAIL_FILES.md">Import a licensed file ↗</a></>}</p>
     </div>
   </details>;
 }
