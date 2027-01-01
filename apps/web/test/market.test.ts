@@ -17,3 +17,14 @@ test('the chart leaves real gaps and preserves flat series', () => {
   assert.deepEqual(segments([2, 3, null, 1]).map(line => line.length), [2, 1]);
   assert.deepEqual(segments([15, 15])[0]!.map(p => p.y), [14, 14]);
 });
+
+import { releaseLabel } from '../src/lib/market.js';
+test('market update status keeps the last successful check distinct from a later failure', () => {
+  assert.equal(releaseLabel({ state: 'off' }), '');
+  const failed = releaseLabel({ state: 'failed', attempted: 2000, succeeded: 1000,
+    installed: 1, remaining: 2, failures: 1, next: 5000 });
+  assert.match(failed, /check failed/);
+  assert.match(failed, /2 weeks pending/);
+  assert.match(failed, /Last successful check/);
+  assert.match(failed, /Next check/);
+});

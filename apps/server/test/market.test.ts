@@ -226,3 +226,101 @@ test('invalid weeks do not evict good prices and older files retain overwrite pr
   await assert.rejects(refreshWeek({ folder, revision, week, request: mockRequest('', week, monday) }),
     /Older price publication/);
 });
+
+import { automaticEnabled, AutomaticMarket } from '../src/market/automatic.js';
+import { scheduleStore } from '../src/market/schedule.js';
+
+test('automatic market checks are independently gated and fixture requests create no files or traffic', async t => {
+  assert.equal(automaticEnabled({ PC_SCOUT_MODE: 'fixtures', PC_SCOUT_MARKET_AUTO: '1' }), false);
+  assert.equal(automaticEnabled({ PC_SCOUT_MODE: 'live', PC_SCOUT_SCHEDULED: '1' }), false);
+  assert.equal(automaticEnabled({ PC_SCOUT_MODE: 'live', PC_SCOUT_MARKET_AUTO: '1' }), true);
+  const dir = mkdtempSync(join(tmpdir(), 'pc-market-off-'));
+  const folder = join(dir, 'absent');
+  const network = t.mock.method(globalThis, 'fetch', async () => { throw Error('no outbound calls'); });
+  const app = Fastify();
+  t.after(async () => { await app.close(); rmSync(dir, { recursive: true, force: true }); });
+  registerMarket(app, folder);
+  const response = (await app.inject('/api/market')).json();
+  assert.deepEqual(response.updates, { state: 'off' });
+  assert.equal(statSync(folder, { throwIfNoEntry: false }), undefined);
+  assert.equal(network.mock.callCount(), 0);
+});
+
+test('two servers share one automatic check, reload a release and honor the next check after restart', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'pc-market-auto-'));
+  const app = Fastify();
+  const hour = 3_600_000;
+  let now = Date.parse('2027-01-10T12:00:00Z');
+  t.mock.method(Date, 'now', () => now);
+  registerMarket(app, folder);
+  const page = async () => (await app.inject('/api/market')).json();
+  assert.equal((await page()).coverage.through, '2026-12-27');
+  const week = futureWeek(0);
+  const data = mockRequest('', week.week, week.monday);
+  let calls = 0, offline = false;
+  const request: typeof fetch = async (input, init) => {
+    calls++;
+    if (offline) throw new Error('private response text');
+    if (String(input).startsWith('https://api.github.com/')) return Response.json({ object: { sha: revision } });
+    return data(input, init);
+  };
+  const open = () => new AutomaticMarket(scheduleStore(folder), folder, request);
+  let first = open();
+  const second = open();
+  t.after(async () => {
+    await first.close(); await second.close(); await app.close();
+    rmSync(folder, { force: true, recursive: true });
+  });
+  await Promise.all([first.tick(), first.tick(), second.tick()]);
+  assert.equal(calls, 12);
+  assert.equal(second.status().state, 'updated');
+  assert.equal(second.status().installed, 1);
+  assert.equal((await page()).coverage.through, '2027-01-03');
+  await first.close();
+  first = open();
+  await first.tick();
+  assert.equal(calls, 12);
+  const good = first.status().succeeded;
+  now += 24 * hour;
+  offline = true;
+  await first.tick();
+  assert.equal(second.status().state, 'failed');
+  assert.equal(second.status().next, now + hour);
+  assert.equal(second.status().succeeded, good);
+  assert.equal((await page()).coverage.through, '2027-01-03');
+  assert.doesNotMatch(JSON.stringify(second.status()), /private|https:|sqlite/);
+  now += hour;
+  await second.tick();
+  assert.equal(first.status().next, now + 2 * hour);
+  now += 2 * hour;
+  offline = false;
+  await first.tick();
+  assert.equal(second.status().state, 'current');
+  assert.equal(second.status().failures, 0);
+});
+
+test('shutdown interrupts downloads and a stale process cannot advance a reclaimed release schedule', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'pc-market-stop-'));
+  t.after(() => rmSync(folder, { force: true, recursive: true }));
+  let now = 10_000_000;
+  const request: typeof fetch = async (url, init) => new Promise((_, reject) =>
+    init!.signal!.addEventListener('abort', () => reject(new Error('aborted')), { once: true }));
+  const worker = new AutomaticMarket(scheduleStore(folder), folder, request, () => now);
+  const pending = worker.tick();
+  await worker.close();
+  await pending;
+  const reopened = scheduleStore(folder);
+  try {
+    assert.equal(reopened.read(now).state, 'interrupted');
+    assert.equal(reopened.claim(now), false);
+    now += 3_600_000;
+    assert.equal(reopened.claim(now), true);
+    reopened.progress(now, 1, 5);
+    assert.equal(reopened.read(now + 301_000).state, 'interrupted');
+    assert.equal(reopened.read(now + 301_000).remaining, 5);
+    assert.equal(reopened.claim(now + 3_600_000), true);
+    reopened.finish(now, now + 3_600_000, 'success', 0);
+    assert.equal(reopened.read(now + 3_600_000).state, 'running');
+    assert.throws(() => reopened.progress(now, 2, 4), /Superseded/);
+  } finally { reopened.close(); }
+});
