@@ -36,3 +36,11 @@ pnpm --filter @pc-scout/server exec node --import tsx src/energy/pack.ts /absolu
 ```
 
 The builder checks license, schema, identity, limits and the response's out-of-date flag. It rejects an empty table or one hitting the row ceiling. It records Last-Modified, HTTP Date and the local collection time separately. None proves current availability. Metadata's cached column counts can lag the JSON data. Use actual rows. Review additions, removals, schema drift and chronology before replacing the bundle through a reviewed PR, updating tests and keeping older releases in Git. There is no background refresh or cache-derived verification.
+
+## Find models and assess identifiers
+
+Open **Specifications** to search for a brand, model, certification ID, processor or display type. Select a table for per-field counts and percentages. Expand a record to inspect source values, dates, scope and code warnings. Only public EPA metadata is linked. Inspect publisher-provided URLs as plain text.
+
+`GET /api/specifications` returns up to 15 records in fixed dataset and certification ID order, with the full matching count. Supply `dataset` (one table ID), `q` (up to 120 characters, all terms required), `us=true` (United States explicitly listed), `gtin` (exact, check-digit validated) or `offset` (0–70,000). Each returned field key maps to a label, type and populated count through its dataset ID. With a selected dataset, its full coverage remains available even when the query has no hits. The server validates and indexes the seven compressed files once on first use, retaining the index until restart. A broken release returns 503.
+
+The UPC column is populated in 3,792 records. Splitting only at semicolons and applying PC Scout's normal GTIN validation leaves 3,543 records with valid codes. There are 21,164 distinct valid codes, including 807 shared across records. 1,165 records contain multiple valid codes. The 389 rejected tokens remain in original source evidence only. An exact code search for `884116464679` returns three records. Restricting the search to one record still shows the conflict. These metrics describe syntax and collisions, without an independently labeled SKU accuracy claim.

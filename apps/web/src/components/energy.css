@@ -1,0 +1,17 @@
+.epa summary { padding: 14px 10px; cursor: pointer; overflow-wrap: anywhere; line-height: 1.5; }
+.epa summary:hover, .epa details[open] { background: var(--panel); }
+.epa-record { border-bottom: 1px solid var(--border); }
+.epa-record small { display: block; margin: 3px 0 0 17px; color: var(--text-dim); font-size: 13px; }
+.epa-flag { display: inline-block; margin-left: 17px; color: var(--accent); font-size: 12px; }
+.epa-record > div, .epa-fields > div { padding: 0 16px; max-height: 460px; overflow: auto; }
+.epa dl > div { display: grid; grid-template-columns: 42% 1fr; gap: 12px; padding: 8px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.epa dt { color: var(--text-dim); }
+.epa dd { margin: 0; white-space: pre-wrap; }
+.epa-fields { margin-bottom: 14px; border: 1px solid var(--border); border-radius: 7px; }
+.epa-fields p { padding: 0 16px 8px; }
+.epa table { border-collapse: collapse; width: 100%; }
+.epa th, .epa td { padding: 7px; text-align: right; border-bottom: 1px solid var(--border); }
+.epa th { background: var(--panel-2); position: sticky; top: 0; }
+.epa th:first-child, .epa td:first-child { text-align: left; }
+@media (min-width: 721px) { .market-controls.epa-controls { grid-template-columns: 1.5fr 1.4fr 1fr .8fr; } }
+@media (max-width: 550px) { .epa dl > div, .market-controls.epa-controls { grid-template-columns: minmax(0,1fr); } }
