@@ -1,3 +1,5 @@
+import { Specifications } from './components/Specifications.js';
+import './components/energy.css';
 import { Sources } from './components/Sources.js';
 import { observedAt, readInventory } from './lib/inventory.js';
 import { Market } from './components/Market.js';
@@ -11,7 +13,7 @@ import { useSearch } from './hooks/useSearch.js';
 
 const Benchmarks = lazy(() => import('./components/Benchmarks.js').then(module => ({ default: module.Benchmarks })));
 
-const tabs = [['market', 'Market'], ['search', 'Search'], ['inventory', 'Inventory'], ['benchmarks', 'Benchmarks'], ['sources', 'Sources']] as const;
+const tabs = [['market', 'Market'], ['search', 'Search'], ['inventory', 'Inventory'], ['specifications', 'Specifications'], ['benchmarks', 'Benchmarks'], ['sources', 'Sources']] as const;
 
 export default function App() {
   const [view, setView] = useState<(typeof tabs)[number][0]>('market');
@@ -39,6 +41,7 @@ export default function App() {
       </header>
       {view === 'sources' && <Sources open={setView} />}
       {view === 'market' && <Market />}
+      {view === 'specifications' && <Specifications />}
       {view === 'inventory' && <Inventory />}
       {view === 'benchmarks' && <Suspense fallback={<p role="status">Loading benchmark sample…</p>}>
         <Benchmarks />
