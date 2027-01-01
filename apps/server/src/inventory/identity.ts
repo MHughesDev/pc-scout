@@ -39,7 +39,8 @@ export function identityOf(s: Snapshot) {
   if (reliableMpn && manufacturer && ownBrand) keys.push(JSON.stringify(['mpn', manufacturer, mpn]));
 
   const model = label(spec.kind === 'part' ? spec.model : spec.modelLine);
-  const revision = s.title.match(/\brev(?:ision)?[.:\s-]+([a-z0-9]+(?:\.[a-z0-9]+)*)\b/i)?.[1]?.toUpperCase();
+  const attributes = spec.kind === 'part' ? spec.attributes : undefined;
+  const revision = label(attributes?.['motherboard.revision'] ?? attributes?.['product.revision']) ?? s.title.match(/\brev(?:ision)?[.:\s-]+([a-z0-9]+(?:\.[a-z0-9]+)*)\b/i)?.[1]?.toUpperCase();
   const pack = s.title.match(/\b(?:pack|lot)\s+of\s+(\d{1,4})\b/i)?.[1] ??
     s.title.match(/\b(\d{1,4})[ -]pack\b/i)?.[1];
   const mem = spec.memory;
@@ -49,6 +50,9 @@ export function identityOf(s: Snapshot) {
     cpu: spec.cpu?.model, gpu: spec.gpu?.modelId, vram: spec.gpu?.vramGB,
     ramType: mem?.type, capacity: mem?.totalGB, modules: mem?.modules, moduleGB: mem?.moduleGB,
     ramSpeed: mem?.speedMTs, ramForm: mem?.formFactor, cas: mem?.cas, ecc: mem?.ecc,
+    rank: mem?.rank, profile: mem?.profile, voltageV: mem?.voltageV, timings: attributes?.['memory.timings'],
+    driveForm: attributes?.['storage.formFactor'], driveProtocol: attributes?.['storage.protocol'],
+    boardModel: attributes?.['motherboard.model'], vramType: attributes?.['gpu.vramType'],
     registered: mem?.registered, driveGB: spec.kind === 'pc' ? spec.storageTotalGB : spec.storage?.capacityGB,
     driveMedia: spec.kind === 'part' ? spec.storage?.media : undefined, watts: spec.psu?.watts,
   };

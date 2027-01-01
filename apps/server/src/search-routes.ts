@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { CONDITION_GROUPS, DEFAULT_QUERY, type SearchQuery } from '@pc-scout/core';
+import { CONDITION_GROUPS, DEFAULT_QUERY, validAttributeFilters, type SearchQuery } from '@pc-scout/core';
 import { runSearch } from '@pc-scout/engine';
 import { defaultRegistry } from '@pc-scout/providers';
 import { collectRun } from './inventory/collect.js';
@@ -24,19 +24,21 @@ const listFilters = new Set([
 /** Bound work before scheduling any providers. Hardware-specific predicates stay in core. */
 function parseSearch(body: unknown): SearchQuery | undefined {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return;
+  const query = { ...DEFAULT_QUERY, ...body } as SearchQuery;
   const entries = Object.entries(body);
   if (entries.length > 256) return;
   const text = (v: unknown) => typeof v === 'string' && v.length <= 300;
   for (const [key, value] of entries) {
     if (key.length > 64) return;
-    if (textFilters.has(key)) {
+    if (key === 'attributeFilters') {
+      if (query.mode !== 'part' || !validAttributeFilters(query.category, value)) return;
+    } else if (textFilters.has(key)) {
       if (!text(value)) return;
     } else if (listFilters.has(key) || key === 'radiatorSizeMm' || key === 'fanSizeMm') {
       if (!Array.isArray(value) || value.length > 256 || !value.every(listFilters.has(key) ? text : Number.isFinite)) return;
       if (key === 'conditionGroups' && !value.every(v => Object.hasOwn(CONDITION_GROUPS, v))) return;
     } else if (typeof value !== 'boolean' && !Number.isFinite(value)) return;
   }
-  const query = { ...DEFAULT_QUERY, ...body } as SearchQuery;
   if (!['pc', 'part'].includes(query.mode)) return;
   const bounded = (n: number | undefined, fallback: number, max: number) =>
     Number.isSafeInteger(n) && n! > 0 ? Math.min(n!, max) : fallback;

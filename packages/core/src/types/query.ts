@@ -1,3 +1,4 @@
+import type { AttributeFilters } from '../hardware/filters.js';
 import type { Condition, ConditionGroup } from '../taxonomy/condition.js';
 import type { ListingKind, PartCategory, SystemType } from '../taxonomy/categories.js';
 import type {
@@ -127,6 +128,7 @@ export interface PcQuery extends CommonQuery {
 export interface PartQuery extends CommonQuery {
   mode: 'part';
   category?: PartCategory;
+  attributeFilters?: AttributeFilters;
   brands?: string[];
   mpn?: string;
 

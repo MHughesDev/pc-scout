@@ -1,3 +1,4 @@
+import type { HardwareAttributes } from '../hardware/attributes.js';
 import type { Condition } from '../taxonomy/condition.js';
 import type { ListingKind, PartCategory, SystemType } from '../taxonomy/categories.js';
 import type {
@@ -113,11 +114,23 @@ export interface MemorySpec {
   moduleGB?: number;
   ecc?: boolean;
   registered?: boolean;
+  profile?: string;
+  xmp?: boolean;
+  expo?: boolean;
+  voltageV?: number;
+  rank?: string;
+  onDieEcc?: boolean;
+  deviceWidth?: number;
+  pins?: number;
+  heightMm?: number;
 }
 
 export interface StorageSpec {
   capacityGB: number;
   media?: StorageMedia;
+  solidState?: boolean;
+  protocol?: string;
+  m2Key?: string;
   formFactor?: StorageFormFactor;
   interface?: string;
   nand?: string;
@@ -247,6 +260,9 @@ export interface PcSpecs {
 
 /** Specs for a component or peripheral. */
 export interface PartSpecs {
+  attributes?: HardwareAttributes;
+  attributeVersion?: string;
+  attributeConflicts?: string[];
   kind: 'part';
   category?: PartCategory;
   brand?: string;

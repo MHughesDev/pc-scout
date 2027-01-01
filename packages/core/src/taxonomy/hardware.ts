@@ -3,13 +3,13 @@
 export const MEMORY_TYPES = ['DDR5', 'DDR4', 'DDR3', 'DDR2', 'DDR', 'LPDDR5X', 'LPDDR5', 'LPDDR4X', 'LPDDR4', 'HBM'] as const;
 export type MemoryType = (typeof MEMORY_TYPES)[number];
 
-export const MEMORY_FORM_FACTORS = ['DIMM', 'SODIMM', 'RDIMM', 'LRDIMM', 'UDIMM', 'CAMM2'] as const;
+export const MEMORY_FORM_FACTORS = ['DIMM', 'SODIMM', 'RDIMM', 'LRDIMM', 'UDIMM', 'CAMM2', 'CUDIMM', 'CSODIMM', 'MRDIMM', 'LPCAMM2'] as const;
 export type MemoryFormFactor = (typeof MEMORY_FORM_FACTORS)[number];
 
 export const STORAGE_MEDIA = ['nvme', 'ssd_sata', 'hdd', 'sas', 'optane', 'emmc', 'hybrid'] as const;
 export type StorageMedia = (typeof STORAGE_MEDIA)[number];
 
-export const STORAGE_FORM_FACTORS = ['M.2 2280', 'M.2 2230', 'M.2 2242', 'M.2 22110', '2.5"', '3.5"', 'U.2', 'U.3', 'mSATA', 'PCIe AIC'] as const;
+export const STORAGE_FORM_FACTORS = ['M.2 2280', 'M.2 2230', 'M.2 2242', 'M.2 2260', 'M.2 22110', 'M.2 25110', 'E1.S', 'E1.L', 'E3.S', 'E3.L', '2.5"', '3.5"', 'U.2', 'U.3', 'mSATA', 'PCIe AIC'] as const;
 export type StorageFormFactor = (typeof STORAGE_FORM_FACTORS)[number];
 
 export const STORAGE_INTERFACES = ['PCIe 5.0 x4', 'PCIe 4.0 x4', 'PCIe 3.0 x4', 'SATA III', 'SAS 12Gb/s', 'SAS 6Gb/s', 'USB'] as const;
