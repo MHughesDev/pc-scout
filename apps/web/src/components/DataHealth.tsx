@@ -152,7 +152,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
               <td>{scope ?? 'Unavailable'}</td></tr>)}</tbody></table></div>
             {reference.missing.length > 0 && <p role="status">Some releases could not be measured. Missing counts are shown as dashes.</p>}
             <small>Gaps between loaded weekly and daily editions · {reference.holes.join(', ') || (reference.incomplete ? 'Incomplete check' : 'None detected')}.
-              {' '}{reference.ignored} ignored files · {reference.omitted} omitted.{reference.unavailable && ' Catalog refresh unavailable.'}</small>
+              {' '}{reference.ignored} ignored files · {reference.omitted} omitted.{reference.incomplete && ' Some periods could not be checked.'}{reference.unavailable && ' Catalog refresh unavailable.'}</small>
           </> : <p>{publicError ? 'Public archive could not be read. Try refreshing.' : 'Waiting for local publications…'}</p>}
         </section>
         <div className="dh-grid"><Pairs title="Latest availability" rows={Object.entries(h.lifecycle)} />

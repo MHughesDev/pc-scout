@@ -8,9 +8,10 @@ type DriveIndex = { coverage: { cells: number; dates: string[]; medians: number;
 type ExtraBlender = { available: false } | { available: true; release: { eligible: number; published: string };
   comparison: { shared: number; changed: number } };
 type DriveGroups = { coverage: { raw: number; groups: number; evidence: number; conflictRows: number } };
-type DisplayGroups = { coverage: { raw: number; codes: number; groups: number; evidence: number; disputed: number } };
+type DisplayGroups = { coverage: { raw: number; codes: number; groups: number; evidence: number; disputed: number;
+  diagonal: number; resolution: number } };
 
-type Components = { total: number; coverage: { cells: number; populated: number }[] };
+type Components = { total: number; coverage: { cells: number; rows: number; fields: unknown[]; populated: number }[] };
 type Regional = { coverage: { observations: number; regionalObservations: number; titles: number; dates: string[] } };
 type StorageHistory = { identifiers?: { matched: number; identified: number; distinct: number };
   coverage: { observations: number; sellers: string[]; through: string; dates: string[] }; unavailable: boolean };
@@ -49,13 +50,15 @@ export async function referenceRows(read: (url: string) => Promise<unknown>) {
   const priceDays = storage?.coverage, ids = storage?.identifiers;
   const disk = hdd?.coverage, smart = drives?.coverage, panel = displays?.coverage;
   const completed = video.rows.filter(r => r.status === 'ok').length;
-  const holes = [...gaps(m?.weeks.map(w => w.through) ?? [], 7).map(d => 'Pricify ' + d),
+  const holes = [...gaps(m?.ignored || m?.retention.omitted ? [] : m?.weeks.map(w => w.through) ?? [], 7).map(d => 'Pricify ' + d),
     ...gaps(disk?.dates ?? [], 1).map(d => 'HDDHunt ' + d),
     ...gaps(catalog?.omitted || catalog?.ignored ? [] : catalog?.dates ?? [], 1).map(d => 'TechFuelHQ ' + d),
     ...gaps(priceDays?.dates ?? [], 1).map(d => '1TB.us ' + d)];
   const opening = (lots as { openings?: unknown[] }).openings;
   const cells = spec?.publications.reduce((n, p) => n + p.cells, 0);
   const possible = spec?.publications.reduce((n, p) => n + p.columns * p.records, 0);
+  const technical = parts?.coverage.reduce((n, p) => n + p.cells, 0);
+  const technicalSlots = parts?.coverage.reduce((n, p) => n + p.rows * p.fields.length, 0);
   const expected = m?.weeks.reduce((n, w) => n + w.products * 7, 0);
   return { missing: missing.sort(), holes, entries: [
     ['Pricify · US daily lows', m && num(m.observations), m && num(m.products) + ' IDs · ' + num(m.stores.length) +
@@ -79,12 +82,14 @@ export async function referenceRows(read: (url: string) => Promise<unknown>) {
       rate(cells!, possible!) + ' of cells populated, including metadata'],
     ['Component references', parts && num(parts.total), parts &&
       num(parts.coverage.reduce((n, p) => n + p.populated, 0)) + ' with technical data · ' +
-      num(parts.coverage.reduce((n, p) => n + p.cells, 0)) + ' populated fields'],
+      num(technical!) + ' populated fields · ' + rate(technical!, technicalSlots!) + ' of group fields'],
     keys('PCI', pci), keys('USB', usb),
     ['Storage · reported model groups', smart && num(smart.groups), smart && num(smart.evidence) + ' source reports · ' +
       num(smart.raw) + ' raw rows · ' + num(smart.conflictRows) + ' conflicting rows withheld'],
     ['Displays · reported groups', panel && num(panel.groups), panel && num(panel.evidence) + ' reports · ' +
       num(panel.codes) + ' codes · ' + num(panel.disputed) + ' with varying specifications'],
+    ['Displays · resolution reported', panel && num(panel.resolution), panel &&
+      rate(panel.resolution, panel.evidence) + ' of accepted reports · diagonal reported in ' + rate(panel.diagonal, panel.evidence)],
     ['BidProwl · aggregate cells', num(auctions.electronics.cells.length + auctions.families.cells.length),
       'Published summaries only · captured ' + auctions.captured],
     ['GovAuctions · bids', num(lots.lots.length), 'Whole lots · edition ' + lots.generated],
@@ -95,5 +100,5 @@ export async function referenceRows(read: (url: string) => Promise<unknown>) {
       num(extra.comparison.changed) + ' changed' : extra ? 'No local release selected' : 'Unreadable release'],
     ['GPU workload · completed trials', num(completed), num(video.rows.length - completed) + ' failed trials kept separate'],
   ], omitted: (m?.retention.omitted ?? 0) + (catalog?.omitted ?? 0),
-    ignored: (m?.ignored ?? 0) + (catalog?.ignored ?? 0), incomplete: !!missing.length || !!catalog?.omitted || !!catalog?.ignored || !!m?.ignored, unavailable: catalog?.unavailable || storage?.unavailable };
+    ignored: (m?.ignored ?? 0) + (catalog?.ignored ?? 0), incomplete: !!missing.length || !!catalog?.omitted || !!catalog?.ignored || !!m?.ignored || !!m?.retention.omitted, unavailable: catalog?.unavailable || storage?.unavailable };
 }

@@ -60,6 +60,12 @@ try {
   assert.equal(drive.raw, drive.duplicates + drive.excluded + drive.evidence + drive.conflictRows);
   const regional = numbers['/api/market/regional'];
   assert.equal(regional.sourceRows, regional.regionalObservations + regional.duplicates);
+  const display = numbers['/api/display-models'];
+  assert.ok(display.codes <= display.groups && display.groups <= display.evidence && display.evidence <= display.raw);
+  assert.ok(display.resolution <= display.evidence && display.diagonal <= display.evidence);
+  const storage = numbers['/api/market/storage'];
+  assert.equal(storage.count, storage.observations + storage.duplicates + storage.inconsistent + storage.ambiguous);
+  assert.ok(storage.itemKeys.distinct <= storage.itemKeys.identified && storage.itemKeys.identified <= storage.itemKeys.matched);
   for (const source of ['pci','usb']) {
     const c = numbers['/api/specifications/' + source];
     assert.equal(c.keys, c.matched + c.unknown + c.ambiguous + c.malformed);
