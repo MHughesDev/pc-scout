@@ -31,7 +31,11 @@ export function transportFetch(url: string, init: RequestInit): Promise<Response
     catch { throw new RequestDenied('Scheduled request denied'); }
   }
   countQuality('requests');
-  return fetch(url, guard ? { ...init, redirect: 'manual' } : init);
+  countQuality('successfulRequests', 0);
+  return fetch(url, guard ? { ...init, redirect: 'manual' } : init).then(response => {
+    if (response.ok) countQuality('successfulRequests');
+    return response;
+  });
 }
 
 /** RFC 9110 Retry-After is either delay seconds or an HTTP date. */

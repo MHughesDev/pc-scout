@@ -83,3 +83,6 @@ Open **Sources**, select **Configured** under **Access**, then **Latest run did 
 The latest attempt has one primary reason. Separate partial and cache flags preserve overlaps, including interrupted runs with a cached page. Seven-day failed counts use the provider's terminal state, as in Source quality. An overall failed search can disqualify a provider result even when the provider finished successfully. Cache hit counts measure responses and cached run counts measure attempts. These columns can overlap and should not be added.
 
 The offline regression suite uses generated attempts in temporary SQLite databases, including 20,001 measurements for overflow and a timeout after a match followed by restart and removal of credentials. It exercises the 24-hour, seven-day and 30-day boundaries without contacting providers.
+
+
+See [Data health](DATA_HEALTH.md#durable-operational-measures) for instrumented transport outcomes, scheduled attempts, stored row rates, source-scoped sellers and daily storage. A completed provider run and a successful HTTP response have different denominators.

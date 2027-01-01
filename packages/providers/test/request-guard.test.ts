@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ebayMarket } from '../src/catalog/ebay.js';
 import { providerFetch } from '../src/runtime/http.js';
 import { startProviderQuality } from '../src/runtime/quality.js';
-import { RequestDenied, withRequestGuard } from '../src/runtime/request-guard.js';
+import { transportFetch, RequestDenied, withRequestGuard } from '../src/runtime/request-guard.js';
 
 const options = { providerId: 'guard-test', rps: 10 };
 const deny = () => { throw new Error('private database error'); };
@@ -219,4 +219,26 @@ test('upstream reuse and cache restrictions cannot populate the shared response 
     const second = await read();
     assert.notEqual(first.text, second.text);
   }
+});
+
+test('HTTP success is per transport attempt and distinct from cache, denial or usable rows', async t => {
+  const q = startProviderQuality();
+  let call = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++call === 1) throw new Error('unreachable');
+    return new Response(null, { status: call === 2 ? 429 : 204 });
+  });
+  const send = () => transportFetch('https://guard-status.invalid/', {});
+  await q.run(async () => {
+    assert.throws(() => withRequestGuard(deny, send), RequestDenied);
+    assert.equal(q.snapshot().successfulRequests, undefined);
+    await assert.rejects(send(), /unreachable/);
+    assert.equal(q.snapshot().successfulRequests, 0);
+    await send();
+    const first = q.snapshot();
+    await send();
+    assert.equal(first.successfulRequests, 0);
+  });
+  assert.equal(q.snapshot().successfulRequests, 1);
+  assert.equal(q.snapshot().requests, 3);
 });

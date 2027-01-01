@@ -5,6 +5,7 @@ import type { DatabaseSync } from 'node:sqlite';
  * Unmeasured attempts are never silently converted into zero-row reads.
  * Every value is copied explicitly. Never serialize a provider-supplied object. */
 export function qualityWriter(db: DatabaseSync) {
+  const wire = db.prepare('INSERT INTO http_outcomes(run_id,provider,ok) VALUES(?,?,?)');
   const insert = db.prepare(`
     INSERT INTO provider_quality(
       run_id, provider, requests, cache_hits, source_rows, extraction_rejected, duplicates, capped,
@@ -30,6 +31,9 @@ export function qualityWriter(db: DatabaseSync) {
       explained += n;
     }
     const requests = count(q.requests);
+    const measured = !invalid && q.successfulRequests !== undefined &&
+      Number.isSafeInteger(q.successfulRequests) && q.successfulRequests >= 0 && q.successfulRequests <= requests;
+    if (q.successfulRequests !== undefined && !measured) invalid = true;
     const cacheHits = count(q.cacheHits);
     const source = count(q.sourceRows);
     const excluded = count(q.extractionRejected);
@@ -51,5 +55,6 @@ export function qualityWriter(db: DatabaseSync) {
     insert.run(runId, status.providerId, requests, cacheHits, source, excluded, duplicates, capped,
       input, rejected, unavailable, filtered, kept, layouts, Number(!!status.truncated),
       Number(inconsistent), JSON.stringify(reasons));
+    if (measured && requests) wire.run(runId, status.providerId, q.successfulRequests!);
   };
 }

@@ -121,6 +121,9 @@ export async function check() {
     all('.dh-tabs button').find(b => b.textContent === 'Provider matrix').click();
     (await find('.dh-matrix input[type=checkbox]')).click();
     await until('registered source matrix', () => all('.dh-matrix tbody tr').length >= 178);
+    await until('no invented request measurements', () => one('.dh').textContent.includes('— of 0 instrumented attempts'));
+    all('.dh-tabs button').find(b => b.textContent === 'Collection').click();
+    await until('no invented growth', () => one('.dh').textContent.includes('Two sampled days needed'));
     await done('passed');
   } catch (error) {
     await done(error.message);

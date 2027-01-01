@@ -13,6 +13,10 @@ export interface ProviderHealth {
   partial: number;
   requests: number;
   networkMatches: number;
+  measuredRequests: number;
+  successfulRequests: number | null;
+  uniqueSellers: number | null;
+  sellerListings: number;
   rows: number;
   rejected: number;
   duplicates: number;
@@ -40,12 +44,21 @@ export interface DataHealth {
   decisions: [string, number][];
   formats: [string, number][];
   providers: ProviderHealth[];
-  days: { date: string; products: number; observations: number; imported: number }[];
+  days: { date: string; products: number; saved: number; observations: number; imported: number }[];
   pastHour: number;
   pastDay: number;
   jobs: Record<string, number>;
   databaseBytes: number;
   freeBytes: number;
-  uniqueSellers: null;
-  successfulRequests: null;
+  uniqueSellers: number | null;
+  sellerListings: number;
+  directStores: number;
+  successfulRequests: number | null;
+  measuredRequests: number;
+  savedHour: number;
+  savedDay: number;
+  scheduled: Record<string, number>;
+  due: number;
+  overdueMs: number | null;
+  storage: { ms: number; bytes: number }[];
 }

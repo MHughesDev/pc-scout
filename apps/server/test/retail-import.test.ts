@@ -128,3 +128,26 @@ test('persists every eligible row beyond the preview limit and replays independe
   try { assert.equal(ledger.summary().observations, 501); }
   finally { ledger.close(); }
 });
+
+test('merchant groups use scoped IDs, suppress seller payloads and disappear on deletion', async t => {
+  const { run, file, database } = setup(t);
+  run();
+  const table = 'id\ttitle\tlink\tprice\tseller_id\n';
+  const row = 'pc01\tGaming PC RTX 4060 32GB DDR5\thttps://www.newegg.ca/p/N82E10000000\t800 CAD\t';
+  const options = { source: 'newegg-ca', host: 'www.newegg.ca', region: 'CA', currency: 'CAD', kind: 'pc' };
+  writeFileSync(file, table + row + 'inside1\n' + row + 'inside2\n' + row.replace('pc01', 'pc02') + 'inside2\n');
+  run(options);
+  const db = new Ledger(database, new Set());
+  t.after(() => db.close());
+  const h = await db.measure();
+  assert.deepEqual([h.sellerListings, h.uniqueSellers, h.directStores], [4, 3, 1]);
+  assert.doesNotMatch(JSON.stringify(h), /inside[12]/);
+  assert.equal(h.savedDay, 0);
+  const { forgetOffer } = await import('../src/inventory/maintenance.js');
+  const edits = new DatabaseSync(database);
+  edits.exec('PRAGMA foreign_keys=ON');
+  forgetOffer(edits, 2, 2, () => {});
+  edits.close();
+  const next = await db.measure();
+  assert.deepEqual([next.sellerListings, next.uniqueSellers], [3, 2]);
+});
