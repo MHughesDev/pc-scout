@@ -3,7 +3,7 @@ import { breakerFor } from './circuit-breaker.js';
 import { globalCache } from './cache.js';
 import { robotsAllows, type RobotsPolicy } from './robots.js';
 
-const DEFAULT_UA = 'PCScoutBot/0.1 (+https://pc-scout.example/bot; contact: bot@pc-scout.example)';
+const DEFAULT_UA = 'PCScoutBot/0.1 (+https://github.com/MHughesDev/pc-scout)';
 
 export class ProviderHttpError extends Error {
   constructor(message: string, public status?: number, public retryable = false) { super(message); }
@@ -31,14 +31,19 @@ export interface FetchOptions {
  * response caching. Adapters never call `fetch` directly.
  */
 export async function providerFetch(url: string, opts: FetchOptions): Promise<{ status: number; text: string; headers: Headers }> {
+  opts.signal?.throwIfAborted();
   const breaker = breakerFor(opts.providerId);
   if (breaker.isOpen()) throw new ProviderHttpError('circuit open', undefined, false);
 
   const host = new URL(url).host;
   const bucket = bucketFor(host, opts.rps, opts.burst);
 
-  const cacheKey = `${opts.method ?? 'GET'}:${url}:${opts.body ?? ''}`;
-  if (!opts.method || opts.method === 'GET') {
+  // Authenticated responses depend on credentials and marketplace headers.
+  // Never share them across callers, regions or consecutive auction checks.
+  const cacheable = (!opts.method || opts.method === 'GET')
+    && !Object.keys(opts.headers ?? {}).some((k) => k.toLowerCase() === 'authorization');
+  const cacheKey = `${opts.providerId}:${url}`;
+  if (cacheable) {
     const cached = globalCache.get<{ status: number; text: string }>(cacheKey);
     if (cached) return { ...cached, headers: new Headers() };
   }
@@ -54,6 +59,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       await bucket.acquire(opts.signal);
+      opts.signal?.throwIfAborted();
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), opts.timeoutMs ?? 10_000);
       const onParentAbort = () => controller.abort();
@@ -90,7 +96,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
 
       const text = await res.text();
       breaker.recordSuccess();
-      if (!opts.method || opts.method === 'GET') globalCache.set(cacheKey, { status: res.status, text }, opts.cacheTtlMs);
+      if (cacheable) globalCache.set(cacheKey, { status: res.status, text }, opts.cacheTtlMs);
       return { status: res.status, text, headers: res.headers };
     } catch (err) {
       lastErr = err;
