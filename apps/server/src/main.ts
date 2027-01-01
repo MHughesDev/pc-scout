@@ -11,6 +11,7 @@ import { registerSearch } from './search-routes.js';
 import { capabilityCounts, registerSources } from './sources.js';
 import { registerMarket } from './market/index.js';
 import { registerEnergy } from './energy/routes.js';
+import { registerComponents } from './components/routes.js';
 import { refreshRates } from './fx.js';
 
 // Serve the SPA through the same-origin Vite proxy. Inventory is local to this installation.
@@ -53,6 +54,7 @@ app.get('/api/facets', async (req) => {
 
 registerMarket(app);
 registerEnergy(app);
+registerComponents(app);
 registerSearch(app, ledger, mode, () => { writeFailures++; });
 
 const port = Number(process.env.PORT ?? 8787);

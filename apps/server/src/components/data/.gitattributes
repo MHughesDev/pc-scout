@@ -1,0 +1,2 @@
+# Release checksums use LF on every platform.
+*.jsonl text eol=lf

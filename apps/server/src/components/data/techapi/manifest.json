@@ -1,0 +1,148 @@
+{
+  "credit": "Data from TechAPI",
+  "url": "https://github.com/GetTechAPI/TechAPI",
+  "license": "CC BY-SA 4.0",
+  "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "commit": "f0e2f7b929b072947b2dbc60798a2178ab6bba63",
+  "committed": "2026-12-21T06:56:02+09:00",
+  "groups": [
+    "cpu",
+    "gpu",
+    "chipset",
+    "socket",
+    "standard",
+    "soc",
+    "laptop",
+    "monitor"
+  ],
+  "chunks": [
+    {
+      "sha256": "9205a7b90b655f09f609fc60045504a608e0faa88001f0273cd4d5001a84e066",
+      "records": 777
+    },
+    {
+      "sha256": "ccae80903ea3e216c17cde99895b4fcb98273a8e883fa9e671a9d6a961c61b11",
+      "records": 646
+    },
+    {
+      "sha256": "9777ed045ca60b99733d3eaeee4edcb80ead21c840b7c2a52f02d3f35d4bfd49",
+      "records": 541
+    },
+    {
+      "sha256": "66e01df51aeed9a620b88b62703761f0b4d729c8a2e40dbec7723a1bc6629399",
+      "records": 485
+    },
+    {
+      "sha256": "cdc928a5bb6268dddad4442919e8dd9cc27a953c00a9b19f2c7eda27f9c6b254",
+      "records": 556
+    },
+    {
+      "sha256": "787850d2807685c46a5e83e8fb8a7ca0acae6f4576dbde0c4f456fe474dcfafd",
+      "records": 647
+    },
+    {
+      "sha256": "f2f3f9e3e954be02c21db1462621ef83f00bc058d9ba0613b1cdb46f93eb1748",
+      "records": 516
+    },
+    {
+      "sha256": "d28fe873c65afb6405289b0a352102508a428c0554c1e9ab7c1c8c6b45e5d995",
+      "records": 460
+    },
+    {
+      "sha256": "83803ac465d0cc788e6a4c52982919f1ed9bf704c1c9115e45d39bcb4c0998b7",
+      "records": 490
+    },
+    {
+      "sha256": "a2eee27f2c0fe4b73a0ce035da1635f28329c9779b7e5a909b5e08e6e75a39cf",
+      "records": 493
+    },
+    {
+      "sha256": "592ea7022e74004736537d216a17a441ffe0e465f75bfb426301beb3cbcdafb8",
+      "records": 468
+    },
+    {
+      "sha256": "62ab552c3e5fb85837cfa319df82e56e5c489426caa22b63946aa1638eabec26",
+      "records": 471
+    },
+    {
+      "sha256": "a715b68f6825863bb74320d8325845e33eba51effdaa48cdab347ca3a23cef0d",
+      "records": 619
+    },
+    {
+      "sha256": "3ba8c54d69b42c15504f5b86267549c48bff7d4ac96bd89067f7fd733fd0ef56",
+      "records": 506
+    },
+    {
+      "sha256": "807ca1975bfd15cb6a0a5bc255010b3e8a201e02da664f53c03f19980539a171",
+      "records": 474
+    },
+    {
+      "sha256": "5a699a69852892548e2f2863da5d294895840192bd06fbdbc1cfd4d62f3a897f",
+      "records": 557
+    },
+    {
+      "sha256": "41366446be66e49c3f7be4f91aea06523d05c19db944aa79a6848514f5878647",
+      "records": 481
+    },
+    {
+      "sha256": "c7b35ca496ae02815494ef05d4914924ca013b5d9648e39945fd46133871115c",
+      "records": 437
+    },
+    {
+      "sha256": "2536b2b5e9b688b82c127287404e6fce66403f8d7989a42f115c0e325c8166d9",
+      "records": 443
+    },
+    {
+      "sha256": "86f768b77cab46993d7564931be23a4211b4392ff43029fc89a9b4e2a3c2ff7f",
+      "records": 477
+    },
+    {
+      "sha256": "531639bd4c08136444c4823d6251f95470b238249e685a94090ba59e4bd42718",
+      "records": 501
+    },
+    {
+      "sha256": "61be525ad802d81027518d1192d479a75607bbc321663966b7bee139f8686b9e",
+      "records": 447
+    },
+    {
+      "sha256": "34332529e9e57543646597b5f08832131865ff4ae92bae3e08dbf907679b3be7",
+      "records": 416
+    },
+    {
+      "sha256": "2736d5c82eb3f22e669ffae282dfa9a3802509d3aeb288e72498c8f1a25a9ea7",
+      "records": 527
+    },
+    {
+      "sha256": "2c24641e1f69ffd4645122617941a3438ec81da300d5bb5c779528b7666ec0ed",
+      "records": 539
+    },
+    {
+      "sha256": "aced704dcfca667a2d0c3dec7915954f82e707c6b2c7540ed7ae8871009f6bc2",
+      "records": 616
+    },
+    {
+      "sha256": "d48755e171300f5fedfa35f1bb75b76831f57931237f679ca260eb78ebec8abf",
+      "records": 826
+    },
+    {
+      "sha256": "10eb7e8c218ec2f1daccd022ae61d07a6e4c8013c0030ca92486fa14daf95e44",
+      "records": 908
+    },
+    {
+      "sha256": "5cf97ce2eae5cfa98c778d3dc748f3b2f78c994f7981806818aa6a9df6eda4a9",
+      "records": 946
+    },
+    {
+      "sha256": "ff701c88b6ee735a8d3818fb8aa891a65e2bffe8d2b4a1c7d98d0abab97d8ec2",
+      "records": 846
+    },
+    {
+      "sha256": "1325cb5de726eb6e380f1fe19cce55b8c4eb1b3dfc392ae0eae4d0652fd0d040",
+      "records": 688
+    },
+    {
+      "sha256": "c295f2930df9e0fc80a40e391fee21807de5e091703771078566a50e87c946b3",
+      "records": 622
+    }
+  ]
+}
