@@ -1,3 +1,4 @@
+import { AlertsInbox, AlertSettings } from './Alerts.js';
 import { useEffect, useRef, useState } from 'react';
 import type { SearchQuery } from '@pc-scout/core';
 import { toSearchQuery, type DraftQuery } from '../lib/query.js';
@@ -13,7 +14,7 @@ export function SavedSearches({ draft, onLoad }: { draft: DraftQuery; onLoad: (d
   const [open, setOpen] = useState(false);
   return <>
     <button type="button" className="saved-launch" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-      Saved searches & schedules
+      Saved searches & alerts
     </button>
     {open && <Manager draft={draft} close={() => setOpen(false)} onLoad={onLoad} />}
   </>;
@@ -98,6 +99,7 @@ function Manager({ draft, close, onLoad }: { draft: DraftQuery; close: () => voi
       {page && !page.workerEnabled && <p className="demo-banner">
         The background worker is off. Enabled searches will start when the server allows live collection.
       </p>}
+      <AlertsInbox key={revision} />
       <fieldset disabled={saving || !page}>
         <form key={editing?.id ?? `new-${revision}`} onSubmit={submit} className="saved-form">
           <h3>{editing ? 'Edit schedule' : 'Save current filters'}</h3>
@@ -159,10 +161,11 @@ function Manager({ draft, close, onLoad }: { draft: DraftQuery; close: () => voi
               }
             }}>{item.enabled ? 'Pause' : 'Enable'}</button>
             <button type="button" disabled={saving} onClick={() => {
-              if (window.confirm(`Delete “${item.name}” and stop its schedule?`)) void save(() => removeSchedule(item), 'Deleted.');
+              if (window.confirm(`Delete “${item.name}” and remove its schedule and local alerts?`)) void save(() => removeSchedule(item), 'Deleted.');
             }}>Delete</button>
           </div>
           <small>{copy ? 'Manual searches use all applicable sources.' : 'These filters require the API.'}</small>
+          <AlertSettings key={item.revision} search={item} />
         </article>;
       })}
       {page && page.total > pageSize && <div className="saved-row">

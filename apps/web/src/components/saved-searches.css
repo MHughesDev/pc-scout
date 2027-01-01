@@ -43,3 +43,9 @@
   border-radius: 6px;
 }
 .saved-sources label { padding: 3px 0; color: var(--text); }
+
+.local-alerts { margin: 10px 0; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+.local-alerts summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.local-alerts .saved-form { display: grid; margin-top: 10px; gap: 8px; padding: 8px 0; }
+.local-alerts input { max-width: 100%; }
+.local-alerts article { margin-top: 8px; }

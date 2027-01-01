@@ -1,0 +1,157 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { test, type TestContext } from 'node:test';
+import { normalizeListing, type RawListing } from '@pc-scout/core';
+import { defaultRule, type AlertRule } from '../src/alerts/rules.js';
+import { backupInventory, restoreInventory } from '../src/inventory/backup.js';
+import { Ledger, type CollectionRun } from '../src/inventory/ledger.js';
+import { forgetOffer } from '../src/inventory/maintenance.js';
+
+const at = Date.UTC(2026, 0, 1, 23);
+const minute = 60_000;
+const interval = 15 * minute;
+const provider = 'ebay-us';
+const sources = new Set([provider]);
+const input = {
+  name: 'Memory', enabled: true, intervalMinutes: 15,
+  query: { mode: 'part', category: 'memory', currency: 'USD', includeProviders: [provider] },
+};
+function setup(db: Ledger, changes: Partial<AlertRule> = {}) {
+  const { id } = db.saved.save(input, undefined, at, () => 0);
+  const settings = db.alerts.settings(id);
+  assert.equal(settings.rule.enabled, false);
+  db.alerts.configure(id, { ...settings, rule: { ...defaultRule, enabled: true, ...changes } }, at);
+  return id;
+}
+
+function fixture(t: TestContext) {
+  const dir = mkdtempSync(join(tmpdir(), 'pc-scout-alert-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return join(dir, 'inventory.sqlite');
+}
+
+function collect(db: Ledger, slot: number, rows: Partial<RawListing>[], matches = true, cached = false) {
+  const now = at + slot * interval;
+  const job = db.queue.claim(now)!;
+  assert.ok(job);
+  const listings = rows.map((patch, i) => {
+    const row = normalizeListing({
+      externalId: 'offer-' + i, title: '32GB DDR5', price: 190, currency: 'USD',
+      condition: 'new', availability: 'active', url: 'https://store.merchant.org/kit', ...patch,
+    }, { provider: { id: provider, tier: 'T1', name: 'Store', region: 'US' }, kind: 'part' })!;
+    return { ...row, fetchedAt: new Date(now).toISOString() };
+  });
+  const matched = new Set(matches ? listings.map(l => l.id) : []);
+  const run: CollectionRun = {
+    id: job.runId, kind: 'part', mode: 'live', startedMs: now, finishedMs: now, outcome: 'completed',
+    batches: new Map([[provider, listings]]),
+    providers: [{
+      providerId: provider, name: 'Store', tier: 'T1', cost: 'free_open', state: 'done',
+      fetched: rows.length, kept: matched.size, postFiltered: rows.length - matched.size,
+      elapsedMs: 1, pages: 1, rawReceived: rows.length, rejected: 0,
+      quality: { requests: 1, cacheHits: Number(cached), sourceRows: rows.length, extractionRejected: 0,
+        duplicates: 0, capped: 0, unavailable: 0, layoutErrors: 0, reasons: {} },
+    }],
+  };
+  db.queue.finish(job, run, 0, () => 0, matched);
+  return { run, job, matched };
+}
+
+test('matches survive restart, retries are idempotent, expiration and delayed stock returns stay distinct', t => {
+  const path = fixture(t);
+  const db = new Ledger(path, sources);
+  try {
+    setup(db);
+    const { run, job, matched } = collect(db, 0, [{}, { externalId: 'offer-0' }]);
+    assert.throws(() => db.queue.finish(job, run, 0, () => 0, matched), /Lease lost/);
+    assert.equal(db.record(run).status, 'replay');
+    assert.equal(db.alerts.page(undefined, at - 1).items.length, 0);
+    const first = db.alerts.page(undefined, at).items;
+    assert.equal(first.length, 1);
+    assert.equal(first[0]?.change.kind, 'new');
+    db.alerts.markRead(first[0]!.id, at);
+    db.alerts.markRead(first[0]!.id, at + 1);
+    assert.equal(db.alerts.page(undefined, at + interval).items[0]?.evidence, 'expired_window');
+  } finally { db.close(); }
+  const reopened = new Ledger(path, sources);
+  try {
+    collect(reopened, 1, [{ price: 160 }]);
+    collect(reopened, 2, [{ price: 140 }]); // cooldown
+    collect(reopened, 3, [{ price: 110 }], true, true); // mixed cache
+    collect(reopened, 4, [{ availability: 'removed' }], false);
+    collect(reopened, 5, []); // no matching rows cannot itself signal restock
+    collect(reopened, 6, [{ price: 100 }]);
+    const events = reopened.alerts.page(undefined, at + interval * 6).items;
+    assert.deepEqual(events.map(x => x.change.kind), ['restock', 'drop', 'new']);
+    assert.equal(events.at(-1)!.read, true);
+    assert.equal(events[1]!.change.prior, 190);
+    assert.equal(events[1]!.superseded, true);
+  } finally { reopened.close(); }
+});
+
+test('rollback of an inbox write also rolls back checkpoint and samples', t => {
+  const path = fixture(t);
+  const db = new Ledger(path, sources);
+  const sql = new DatabaseSync(path);
+  try {
+    setup(db);
+    sql.exec(`CREATE TRIGGER stop_alert BEFORE INSERT ON alert_events
+      BEGIN SELECT RAISE(ABORT, 'stop'); END`);
+    assert.throws(() => collect(db, 0, [{}]), /stop/);
+    assert.equal(db.summary().offers, 0);
+    assert.equal(db.saved.list().items[0]!.lastRunMs, null);
+    sql.exec('DROP TRIGGER stop_alert');
+    collect(db, 1, [{}]); // expired lease recovered
+    assert.equal(db.alerts.page(undefined, at + interval).items.length, 1);
+  } finally { sql.close(); db.close(); }
+});
+
+test('a later withdrawal cancels a future auction reminder even after bids change', t => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  setup(db, { newOffers: false, deadlineMinutes: 15, cooldownMinutes: 0 });
+  const endsAt = new Date(at + 60 * minute).toISOString();
+  const rows = (bid: number) => [{ externalId: 'keep', auction: { currentBid: bid, endsAt } },
+    { externalId: 'cancel', auction: { currentBid: bid, endsAt } }];
+  collect(db, 0, rows(110));
+  collect(db, 1, rows(130));
+  collect(db, 2, [{ ...rows(130)[1], availability: 'removed' }], false);
+  assert.equal(db.alerts.page(undefined, at + 44 * minute).items.length, 0);
+  const items = db.alerts.page(undefined, at + 45 * minute).items;
+  assert.equal(items.length, 1);
+  assert.equal(items[0]!.change.kind, 'deadline');
+  assert.equal(items[0]!.change.deadline, Date.parse(endsAt));
+  assert.equal(items[0]!.superseded, true);
+});
+
+test('quiet hours, search consent and deletion are enforced across backups and pagination', t => {
+  const path = fixture(t);
+  const db = new Ledger(path, sources);
+  const copy = path + '.copy';
+  const recovered = path + '.recovered';
+  let id: string;
+  try {
+    id = setup(db, { quietStart: 1320, quietEnd: 60 });
+    collect(db, 0, Array.from({ length: 31 }, () => ({})));
+    assert.deepEqual(db.alerts.page(undefined, at).items, []);
+    assert.equal(backupInventory(path, copy).counts.alert_events, 31);
+  } finally { db.close(); }
+  restoreInventory(copy, recovered);
+  const book = new Ledger(recovered, sources);
+  const sql = new DatabaseSync(recovered);
+  try {
+    const now = at + 2 * 60 * minute;
+    const page = book.alerts.page(undefined, now);
+    assert.equal(page.items.length, 30);
+    assert.equal(book.alerts.page(page.next!, now).items.length, 1);
+    assert.throws(() => book.alerts.page('bad', now));
+    forgetOffer(sql, 1, 1, () => {});
+    assert.equal(book.alerts.page(undefined, now).next, null);
+    book.saved.delete(id, 1);
+    assert.deepEqual(book.alerts.page(undefined, now).items, []);
+    assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(), []);
+  } finally { sql.close(); book.close(); }
+});
