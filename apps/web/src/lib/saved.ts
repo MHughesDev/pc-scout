@@ -34,7 +34,10 @@ export function availableSources(sources: Source[], draft: DraftQuery): Source[]
 /** Do not silently drop API-only constraints when copying a search into the form. */
 export function copyFilters(query: SearchQuery): DraftQuery | undefined {
   const { includeProviders, ...fields } = query;
-  const draft = { ...DEFAULT_DRAFT, ...fields };
+  const pickupCountry = query.regions?.length === 1 && query.countries?.length === 1 &&
+    query.regions[0] === query.countries[0] ? query.regions[0] : undefined;
+  const defined = Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
+  const draft = { ...DEFAULT_DRAFT, ...defined, pickupCountry };
   const form = toSearchQuery(draft);
   for (const [key, value] of Object.entries(fields)) {
     if (JSON.stringify(Reflect.get(form, key)) !== JSON.stringify(value)) return undefined;
