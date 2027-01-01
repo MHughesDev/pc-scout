@@ -139,6 +139,15 @@ function Manager({ draft, close, onLoad }: { draft: DraftQuery; close: () => voi
         <h3>On this server {page && `(${page.total})`}</h3>
         <button type="button" disabled={saving} onClick={() => { setEditing(undefined); refresh(v => v + 1); }}>Refresh</button>
       </div>
+      {page?.schedules && page.total > 0 && <section aria-label="Scheduled collection">
+        <p>{page.schedules.due} due · {page.schedules.leased} running · {page.schedules.waiting} waiting for next interval
+          {' · '}{page.schedules.delayed} delayed by a retry or request limit</p>
+        {page.schedules.pageCheckpoints > 0 && <p>{page.schedules.pageCheckpoints} saved page checkpoints</p>}
+        {!!(page.schedules.invalid || page.schedules.partial || page.schedules.failed) && <p>
+          {page.schedules.invalid} invalid · {page.schedules.partial} partial · {page.schedules.failed} failed.
+          Check saved filters, source access and collection quality before retrying.
+        </p>}
+      </section>}
       {page?.total === 0 && <p>No saved searches yet.</p>}
       {page?.items.map(item => {
         const copy = copyFilters(item.query);

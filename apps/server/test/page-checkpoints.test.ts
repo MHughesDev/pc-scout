@@ -58,7 +58,7 @@ function source(t: TestContext) {
       assert.equal(await worker.tick(), true);
       assert.equal(await worker.tick(), false);
       time.value += delta;
-      return { ...ledger.summary(), status: ledger.saved.list().items[0]!.status };
+      return { ...ledger.summary(), queue: ledger.queue.summary(time.value), status: ledger.saved.list().items[0]!.status };
     } finally { ledger.close(); }
   };
   const next = () => db.prepare('SELECT next_page FROM scheduled_pages_v1').get()?.next_page;
@@ -67,7 +67,9 @@ function source(t: TestContext) {
 
 test('authorized sorted pages resume after restart, cached tails cannot advance, and final pages wrap', async t => {
   const f = source(t);
-  assert.equal((await f.step()).status, 'partial');
+  const first = await f.step();
+  assert.equal(first.status, 'partial');
+  assert.equal(first.queue.pageCheckpoints, 1);
   assert.equal(f.next(), 2);
   f.feed.cache = true;
   assert.equal((await f.step()).observations, 1);

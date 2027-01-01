@@ -20,6 +20,10 @@ export interface SavedPage {
   items: SavedSearch[];
   total: number;
   workerEnabled: boolean;
+  schedules?: {
+    due: number; leased: number; waiting: number; delayed: number;
+    invalid: number; partial: number; failed: number; pageCheckpoints: number;
+  };
 }
 
 export type Source = Pick<ProviderDefinition, 'id' | 'name' | 'cost' | 'enabled' | 'hasLiveFetch' | 'kinds' | 'categories' | 'listingTypes' | 'unsupportedFilters' | 'requiresKeyword'>

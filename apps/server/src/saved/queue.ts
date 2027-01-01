@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { FreshnessPolicy, SearchQuery } from '@pc-scout/core';
 import { transaction } from '../inventory/database.js';
 import type { Ledger, CollectionRun } from '../inventory/ledger.js';
+import { scheduleSummary } from './summary.js';
 import { pageSchema, resumePage, savePage } from './pages.js';
 import { dueSearches, dueSource, prioritySchema, rememberPriority } from './priority.js';
 import { validateQuery } from './validation.js';
@@ -38,21 +39,8 @@ export class CollectionQueue {
     transaction(db, () => db.exec(prioritySchema + pageSchema));
   }
 
-  /** Point-in-time schedule counts across workers. No identifiers or filters. */
   summary(now: number) {
-    return this.db.prepare(`
-      SELECT count(*) FILTER (WHERE enabled = 1) AS enabled,
-        count(*) FILTER (WHERE enabled = 1 AND next_ms <= ?
-          AND (lease_ms IS NULL OR lease_ms <= ?)) AS due,
-        count(*) FILTER (WHERE lease_ms > ?) AS leased,
-        count(*) FILTER (WHERE status = 'paused') AS paused,
-        count(*) FILTER (WHERE status = 'invalid') AS invalid,
-        count(*) FILTER (WHERE status = 'deferred') AS deferred,
-        count(*) FILTER (WHERE status = 'retrying') AS retrying,
-        count(*) FILTER (WHERE status = 'partial') AS partial,
-        count(*) FILTER (WHERE status = 'failed') AS failed
-      FROM saved_searches WHERE owner = 'local'
-    `).get(now, now, now)!;
+    return scheduleSummary(this.db, now);
   }
 
   claim(now: number): Job | undefined {

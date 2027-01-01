@@ -47,6 +47,9 @@ test('local management requires explicit consent, rejects stale edits and never 
   const list = await app.inject({ url: url + '?limit=1&offset=0', headers: { ...headers, origin: 'http://localhost:5173' } });
   assert.equal(list.headers['cache-control'], 'no-store');
   assert.equal(list.json().workerEnabled, false);
+  assert.equal(list.json().schedules.enabled, 1);
+  assert.equal(list.json().schedules.delayed, 0);
+  assert.equal(list.json().schedules.pageCheckpoints, 0);
   assert.equal(list.json().total, 1);
   assert.deepEqual(list.json().items[0].query, search.query);
   assert.equal((await app.inject({ method: 'DELETE', url: target + '?revision=1', headers })).statusCode, 409);

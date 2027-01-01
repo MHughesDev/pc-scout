@@ -25,6 +25,29 @@ Keep the worker off while reviewing restored databases. A backup contains opt-in
 
 Start with conservative limits. Set `PC_SCOUT_REQUESTS_PER_HOUR` (default 240) and `PC_SCOUT_SOURCE_PER_HOUR` (default 30) to integers from 1 to 10,000. Use the same values for all workers on one file. Each check counts reservations across all those workers in the trailing hour, globally and by provider ID. These limits apply to scheduled collection. Interactive searches and the existing exchange-rate refresh are separate. Provider rate limiting, eligibility, robots checks and circuit breakers still apply. A configured free tier is not proof of permission or of remaining quota.
 
+## Due order and source priorities
+
+Saved intervals remain the earliest permitted start times. Priorities reorder eligible searches and their due provider checkpoints. They cannot wake a search early, lift a quota, shorten a retry or change provider scope. Each wire attempt still needs a shared reservation.
+
+1. Queries waiting 15 minutes or more take priority. A reservation deferral preserves its original wait across windows, allowing quieter searches to compete when capacity returns.
+2. Otherwise, an auction closing within an hour gets priority, nearest first. Only exact future deadlines from matched, measured reads qualify. Removed or unavailable offers cannot establish a deadline.
+3. A newly observed comparable change in asking price, current bid, buy-now price or explicit stock state earns priority for up to a day. A subsequent complete unchanged read clears that boost. The first observation cannot establish a change.
+4. Expired provider freshness targets come next, ordered by overdue time up to an hour. Configure `PC_SCOUT_FRESHNESS_MINUTES` as described in [lifecycle settings](LIFECYCLE.md). Each target comes from the policy active when the provider was measured. Other work proceeds by due time, then local identifier.
+
+Priority hints belong to this schedule and provider. They contain timestamps only. A paused or replaced schedule loses the hints. Network failure, a cache hit and a partial response cannot establish new evidence. A missed window cannot reconstruct prices that the application never observed.
+
+Refresh **Saved searches & alerts** to inspect the counts across all local workers. The CLI reports the same snapshot under `schedules`. `due` means eligible for a claim, `leased` means held by a worker, `waiting` means awaiting the next ordinary interval, and `delayed` means waiting for a retry or deferred window. `pageCheckpoints` counts unexpired saved offsets, regardless of whether a worker is running. A due job can still be deferred when it checks shared request limits.
+
+### Optional Best Buy page continuation
+
+Best Buy requires an approved developer key, a current [retailer route grant](SOURCE_VERIFICATION.md) and additional rights for comparison and historical retention. A standard developer key alone is insufficient. No live Best Buy evidence was obtained in this release. The tests use mocked API responses in temporary databases.
+
+For authorized schedules only, set `PC_SCOUT_BESTBUY_BACKFILL=1` on every worker to rotate through the existing five-page window in SKU order. The default starts at page one. This can increase coverage for searches whose per-source limit or wire budget repeatedly stops at earlier pages. Earlier results will be revisited less often. Interactive searches are unchanged.
+
+- A continuation requires a confirmed current page and total page count. Only complete leading pages advance the offset. The next scheduled window can revisit the first incompletely consumed page. Source data can move between reads, so this cannot prove exhaustiveness.
+- The checkpoint commits with the retained observations and never stores an API key or URL. Cached attempts and malformed pages cannot advance it. Resumed slices remain partial even on the last page and cannot verify current stock.
+- Page five or the final page resets the next pass to page one. An offset older than 24 hours is ignored. Pausing, replacing filters, changing the interval or deleting a schedule clears its offset.
+
 ## Collect without the web server
 
 Use the server once to create or upgrade Inventory, review restored schedules and explicitly enable the searches you want. Leave the server worker off if you only want the operating system to run collection. The dialog's worker indicator describes the server process only.
@@ -76,7 +99,7 @@ Send `x-pc-scout: local` on all requests and `Content-Type: application/json` fo
 
 | Method and path | Behavior |
 | --- | --- |
-| `GET /api/saved-searches?limit=50&offset=0` | Newest first, 1–100 per page, up to 1,000 saved searches. Returns items, total and workerEnabled. |
+| `GET /api/saved-searches?limit=50&offset=0` | Newest first, 1–100 per page, up to 1,000 saved searches. Returns items, total, workerEnabled and aggregate schedules. |
 | `POST /api/saved-searches` | Create using the body below. Returns the record with ID and revision. |
 | `PUT /api/saved-searches/:id` | Replace with the same shape plus the current numeric revision. |
 | `POST /api/saved-searches/:id/pause?revision=1` | Revoke collection even if a provider has been withdrawn. No body. |
@@ -102,5 +125,7 @@ Send `x-pc-scout: local` on all requests and `Content-Type: application/json` fo
 The server validates format 1 filters against the search model and installed adapter definitions. Conflicting source selectors are rejected. Duplicate enabled filters (including reordered sets) and stale edits return HTTP 409. Invalid payloads return 400. Back up before upgrading. Schema version 6 adds saved searches, provider checkpoints, request reservations and cooldowns. The CLI checks the current migration count.
 
 ## Offline verification
+
+A synthetic scheduling rehearsal used an isolated in-memory database with 1,000 enabled, immediately due single-provider searches, no prior measurements and no network activity. Fifty calls to `queue.claim`, releasing each lease between calls, took 7.15 ms median, 17.54 ms P95 and 83.46 ms maximum on this shared test host (nearest ranks). These timings cover local scheduling only. No synthetic products, listings or prices entered coverage measurements.
 
 Run `pnpm verify` with Node 22.13+ and the repository-pinned pnpm. The suite uses temporary SQLite files, controlled clocks, mocked HTTP and generated examples. It exercises the real search engine and inventory path without contacting a seller. It does not establish live source coverage.

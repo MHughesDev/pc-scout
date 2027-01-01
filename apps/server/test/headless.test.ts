@@ -172,10 +172,14 @@ test('the job limit leaves work due and hourly reservations survive independent 
   assert.equal(first.reason, 'limit');
   assert.equal(first.claimed, 1);
   assert.equal(first.schedules.due, 1);
+  assert.equal(first.schedules.waiting, 1);
+  assert.equal(first.schedules.delayed, 0);
   const second = await f.run();
   assert.equal(second.work.deferred, 1);
   assert.equal(second.work.observations, 0);
   assert.equal(second.schedules.deferred, 1);
+  assert.equal(second.schedules.delayed, 1);
+  assert.equal(second.schedules.waiting, 1);
   assert.equal(second.schedules.due, 0);
   assert.equal(f.calls.length, 1);
 });
