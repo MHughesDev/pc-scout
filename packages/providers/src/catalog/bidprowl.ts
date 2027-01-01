@@ -80,6 +80,9 @@ function lot(input: unknown, ctx: SearchContext): RawListing | undefined {
 
 export const bidProwl = defineProvider({
   definition: {
+    // The developer page advertises a free tool, but the current robots
+    // policy excludes its path. Keep historical IDs, never plan the request.
+    enabled: false, disabledReason: 'BidProwl excludes /api/ in robots.txt. Awaiting explicit resolution. See docs/BIDPROWL.md.',
     id: bidProwlId, name: 'BidProwl (US surplus)', tier: 'T1', cost: 'free_open', category: 'surplus',
     homepage: 'https://bidprowl.com', regions: ['US'], currency: 'USD', kinds: ['pc', 'part'],
     listingTypes: ['auction'], requiresKeyword: true, nativeFacets: ['q'], rateLimit: bidProwlRate,

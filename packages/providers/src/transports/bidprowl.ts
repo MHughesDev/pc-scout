@@ -44,7 +44,7 @@ export async function bidProwlPage(ctx: SearchContext): Promise<unknown[]> {
   const limit = Math.min(50, Math.floor(ctx.limit));
   if (limit < 1 || !Number.isSafeInteger(limit)) throw new Error('Invalid BidProwl page size');
   const { text, headers } = await providerFetch(endpoint, {
-    providerId: bidProwlId, ...bidProwlRate, method: 'POST', strictOrigin: true,
+    providerId: bidProwlId, ...bidProwlRate, method: 'POST', strictOrigin: true, checkRobots: true,
     signal: ctx.signal, retries: 0,
     headers: {
       'Content-Type': 'application/json', Accept: 'application/json, text/event-stream',

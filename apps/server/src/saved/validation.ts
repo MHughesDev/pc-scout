@@ -114,8 +114,8 @@ export function validateQuery(input: unknown, context: 'save' | 'restore' = 'sav
     // An installed retailer can lose its grant between checkpoints or on restart.
     // Preserve the explicit list. The worker rechecks readiness before every fetch.
     const gatedRetail = context === 'restore' && retailProfiles.some(p => p.id === id);
-    // Old watches may include retired RSS endpoints alongside still-authorized providers.
-    const retired = context === 'restore' && retiredDeals.some(([source]) => source === id);
+    // Old watches may include retired endpoints alongside still-authorized providers.
+    const retired = context === 'restore' && (id === 'bidprowl' || retiredDeals.some(([source]) => source === id));
     if (!d || (!retired && (!d.enabled || (!d.hasLiveFetch && !gatedRetail))) || !['free_open', 'free_key', 'free_quota'].includes(d.cost)
       || d.credentials?.free === false || !d.kinds.includes(query.mode)
       || (query.mode === 'part' && query.category && d.categories?.length && !d.categories.includes(query.category))

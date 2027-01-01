@@ -19,7 +19,7 @@ See the [secondary market register](SECONDARY.md) for file-only coverage, suppor
 
 ## Measured acquisition routes · January 1, 2027
 
-Check the [access audit](ACQUISITION.md) before enabling a schedule. The two free live adapters available on a clean install are [BidProwl](BIDPROWL.md) for US electronics auctions and OzBargain Computing for recent Australian fixed-price posts. They serve different filters and markets. For a reproducible terminal check, use `pnpm --silent sources:check --json`. The bare `pnpm doctor` command may invoke pnpm's own package manager diagnostic.
+Check the [access audit](ACQUISITION.md) before enabling a schedule. The only unconfigured keyless route eligible for a check is OzBargain Computing, subject to personal, noncommercial use. [BidProwl](BIDPROWL.md) is disabled pending an access clarification. For a reproducible terminal check, use `pnpm --silent sources:check --json`. The bare `pnpm doctor` command may invoke pnpm's own package manager diagnostic.
 
 ## Retailer access and reproducibility
 

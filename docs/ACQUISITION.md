@@ -6,12 +6,22 @@ A clean server starts in demo mode. For an authorized personal check, set `PC_SC
 
 | Need | Live search settings | Limit |
 |---|---|---|
-| US surplus | Select [BidProwl](BIDPROWL.md), Auction, US and a specific hardware keyword. Clear **Exclude bulk lots**. | Whole-lot bids with deadlines. One page. No asking prices inferred from opening bids. |
+| US surplus | Use [GSA Auctions](GSA.md) only with an approved key. [BidProwl](BIDPROWL.md) collection is suspended. | Whole-lot bids only. Never infer settlement or per-unit prices. |
 | Australian advertisements | Select OzBargain Computing, AU and Fixed. Use AUD. Choose PCs or a part category and optionally search title terms. | Recent community posts with uncertain stock. Prices may have changed. Check the linked post before relying on the offer. |
 | Dated US component prices | **Market → Newegg catalog** and [daily refresh](DAILY_CATALOG.md) for the licensed TechFuelHQ publication. | Dated asking prices. No merchant access, stock verification or delivered totals. |
 | US and UK retail | Use an explicitly approved [retailer route](SOURCE_VERIFICATION.md) for the scope and retention required. Individual [US](US_LOOKUP.md) and [UK](UK_LOOKUP.md) lookups have their own terms. | Zero reviewed direct retailer integrations on this installation. A price displayed in an external lookup does not enter history. |
 
-On January 1, 2027 the clean configuration after PC-27 and PC-31 had 178 registrations. Two could be attempted without settings, 27 needed credentials or scope, 59 needed retail grants, 22 accepted files only, 34 offered examples only and 34 were disabled. The keyless results are samples, not guarantees.
+### PC-50 access review · January 1, 2027
+
+The offline doctor measured **178 registrations**, with one unprobed keyless route (OzBargain, personal use only), 27 requiring settings, 59 requiring grants, 22 file-only, 34 example-only and 35 disabled. No US collector in this registry had an approved and verified network path here. Earlier BidProwl reads do not authorize continued access. Licensed publications are tracked separately.
+
+| Route | Evidence and remaining action | Potential gain |
+|---|---|---|
+| [eBay Browse](https://www.developer.ebay.com/api-docs/buy/static/buy-requirements.html) | No approved production client ID or secret. Confirm comparison and historical retention rights before deployment. The [existing adapter](PROVIDERS.md) bounds pagination and opt-in detail calls per region. | Sixteen supported regions. Eligible variants and stock unknown without production results. |
+| [GSA Auctions](https://gsa.github.io/auctions_api/basics) | No approved API key. One feed operation, no alternate pagination or private fallback. | US federal equipment lots with positive high bids. Exact eligible count unknown. |
+| [Mouser Search](https://my.mouser.com/en/apihome/) | Requires an approved MyMouser key and permission for retention. Up to 50 results per call, 30 calls per minute and 1,000 daily. Preserve minimum orders and price breaks separately. | Distributor MPNs, quantity prices and availability. PC hardware subset unknown. |
+| [DigiKey Product Information](https://developer.digikey.com/product-details/product-information) | Private access, no grant. The cited plan lists 1,000 requests per day and 120 per minute. Verify the assigned plan, market, storage and comparison rights. | Components, traceability and product-change evidence. No verified row estimate. |
+| Regional retailers | No grant supplied for any configured [profile](SOURCE_VERIFICATION.md). Each host, region, currency, route, path and expiry requires approval. | Approved feeds could identify seller-specific variants. Path or SKU overlap must be measured first. |
 
 ## Verify a source
 

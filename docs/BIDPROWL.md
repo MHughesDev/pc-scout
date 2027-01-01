@@ -1,36 +1,18 @@
-# PC-27 · US surplus electronics bids
+# US surplus electronics bids · acquisition suspended
 
-Use **Search** in live mode. Enter a hardware keyword such as `PowerEdge R815` for PCs or `RTX` for graphics cards. Choose **Auction**, clear **Exclude bulk lots** and leave nearby pickup off. An exact closing-hour filter works. For recurring checks, explicitly select **BidProwl (US surplus)** in [saved searches](SCHEDULED.md), choose a conservative interval such as daily and enable collection only for specific parts you want to watch.
+**PC-50 access review, January 1, 2027.** The [terms](https://bidprowl.com/terms) and [developer page](https://bidprowl.com/developers) describe an API exception and a keyless MCP search tool for applications. The [robots policy](https://bidprowl.com/robots.txt) separately disallows `/api/` for the wildcard agent. Its explicit OpenAPI file allowance does not include the search endpoint at `/api/v1/mcp`. PC Scout treats this as unresolved for automated collection. It made no search request in this review.
 
-The server sends the keyword to [BidProwl](https://bidprowl.com/developers). Keep private information out of keywords. This free route needs no key or account. It requires `PC_SCOUT_MODE=live` and a 2–100 character search phrase with at least two letters or numbers. Empty queries, disallowed punctuation, fixed prices, excluded lots, image requirements, posted-age limits and radius or pickup-only restrictions skip the source before a request.
+The provider remains registered to read historical inventory and older watches. The planner, new schedules and doctor cannot initiate requests. The transport also requires a positive robots check if reactivated. No environment switch enables the source. Reassess only after the publisher resolves the path policy and authorizes the intended request volume and retention. Any future use must maintain link attribution, respect Retry-After and avoid mirroring or redistributing the underlying catalog. A free key quota does not set an anonymous budget.
 
-## What a price means
+## Reading earlier evidence
 
 The price and any bid count refer to a whole lot. A positive reported USD current bid and positive bid count are both mandatory. Every result must have an active status, a future UTC close, a unique listing ID, a US state or territory, a BidProwl link and a hardware title matching the search terms. The adapter skips per-unit bids, starting asks without bids, future starts, conflicting currencies and ambiguous dates. Where present, a plausible opening bid or buy-now amount stays separate. Neither supplies the current bid.
 
 The exact item count is shown when explicitly reported. The normalizer can also label a count inferred from the title. Neither determines stock. The listing can contain mixed equipment. Check the linked auction for the manifest, current deadline, reserve, condition, premiums, tax, pickup and shipping. Source status can lag the auctioneer. Titles alone can miss relevant items and misclassify accessories. No auctioneer page, private data, photo or contact details are fetched. No bid is placed.
 
-## Access and limits
+## Historical measurements
 
-Only the [published free search tool](https://bidprowl.com/developers) is used. The [API reference](https://bidprowl.com/developers/reference) defines USD cent units. Each search makes one [stateless MCP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) POST to `https://bidprowl.com/api/v1/mcp` calling `search_listings` for page 1 of electronics. At most 50 rows, one request per second per process, no retries, redirects, shared price cache or follow-up detail reads. The HTTP runtime limits response size and duration. A reported total beyond the received rows marks a partial search. Never treat missing lots as sold.
-
-The [usage terms](https://bidprowl.com/terms) permit applications using the documented API within its limits and require attribution to each listing under the developer rules. Use the link supplied with each result. Keep local watches narrow. Do not mirror, redistribute or rebuild a competing index. The advertised free key quota does not establish an anonymous allowance. Respect any service cooldown and review limits before enabling recurring requests. This adapter cannot use paid operations or a personal key. Direct access to underlying marketplaces remains separate and subject to their own restrictions.
-
-## Reproduce a single check
-
-A targeted doctor probe searches ten PowerEdge candidates without saving anything. It can fail or return no active bids as auctions close.
-
-```sh
-PC_SCOUT_MODE=live pnpm sources:check --provider=bidprowl
-```
-
-To reproduce the retained search, use a disposable local database and a live server. Submit the following body once to `POST /api/search` on loopback, observe its result stream, then inspect **Inventory** filtered to `bidprowl`. Restart with the same database and check the history. No other source is selected by this body.
-
-```json
-{"mode":"pc","q":"PowerEdge R815","includeProviders":["bidprowl"],"listingTypes":["auction"],"excludeLots":false,"perProviderLimit":50}
-```
-
-## Measured checks
+The following PC-27 checks establish previous technical behavior only. They do not verify permission for recurring access or present availability. The subsequent standalone rehearsal described in [Scheduled collection](SCHEDULED.md) repeated one of these queries.
 
 On January 1, 2027, four targeted checks of the PC-27.2 adapter ran through the real search engine, collection handler and a separate temporary SQLite ledger for each query. Each used a single uncached request and one page. The count retained equals the count matched and read back after closing and reopening each ledger. The measurements describe that sample only.
 
