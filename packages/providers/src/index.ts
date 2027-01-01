@@ -1,3 +1,4 @@
+export { littleBirdTrial } from './catalog/little-bird.js';
 export * from './runtime/http.js';
 export { withRequestGuard, type ScheduledPage } from './runtime/request-guard.js';
 export { startProviderQuality } from './runtime/quality.js';

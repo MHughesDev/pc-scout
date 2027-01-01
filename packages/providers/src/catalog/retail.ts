@@ -1,3 +1,4 @@
+import { collectLittleBird } from '../transports/little-bird.js';
 import { detectSystemType, offerCandidate, type Provider, type RawListing, type SearchContext } from '@pc-scout/core';
 import { defineProvider, providerReadiness, scoutMode } from './define.js';
 import { productHosts, retailAccess, type RetailProfile, type RetailGrant } from './retail-access.js';
@@ -82,6 +83,7 @@ async function collect(profile: RetailProfile, grant: RetailGrant, ctx: SearchCo
   const url = 'https://' + grant.host + (grant.path ?? '');
   switch (grant.route) {
     case 'api':
+      if (id === 'littlebird-au') return collectLittleBird(scoped);
       if (id === 'bestbuy') return collectBestBuy(scoped);
       if (id === 'woot') return collectWoot(scoped);
       throw new Error('Unknown retail API');
@@ -124,8 +126,12 @@ export function retailProvider(id: string, config = process.env.PC_SCOUT_RETAIL_
     definition: {
       id, name: profile.name, category: profile.group, tier: tiers[grant?.route ?? profile.routes[0]!],
       cost: key ? 'free_key' : 'free_open', regions: [profile.region], currency: profile.currency,
-      kinds: ['pc', 'part'], nativeFacets: id === 'bestbuy' || grant?.route === 'woo' ? ['q'] : [],
-      rateLimit, homepage: 'https://' + profile.domain + '/',
+      kinds: id === 'littlebird-au' ? ['part'] : ['pc', 'part'],
+      ...(id === 'littlebird-au' && { requiresKeyword: true, listingTypes: ['fixed' as const],
+        categories: ['storage', 'external_storage', 'keyboard', 'mouse', 'monitor', 'networking',
+          'webcam', 'headset', 'microphone', 'speakers'] as import('@pc-scout/core').PartCategory[] }),
+      nativeFacets: id === 'littlebird-au' || id === 'bestbuy' || grant?.route === 'woo' ? ['q'] : [],
+      rateLimit: id === 'littlebird-au' ? { rps: 0.75, burst: 1 } : rateLimit, homepage: 'https://' + profile.domain + '/',
       credentials: key ? { env: [key], howTo: 'Request an approved developer key and data retention rights.', free: true } : undefined,
       notes: 'Retail access ' + access.state + '. Routes: ' + profile.routes.join(', ') + '. Live validation is separate.',
     },
@@ -147,7 +153,7 @@ export function retailProvider(id: string, config = process.env.PC_SCOUT_RETAIL_
     if (scoutMode() !== 'live') return { ok: false, tier, state: 'unprobed' };
     try {
       const result = await provider.search({
-        query: { mode: 'part', q: 'DDR5' }, limit: 10, budgetMs: 8000, signal, now: Date.now, log: () => {},
+        query: { mode: 'part', q: id === 'littlebird-au' ? 'WS-27379' : 'DDR5' }, limit: 10, budgetMs: 8000, signal, now: Date.now, log: () => {},
       });
       const received = result.rawReceived ?? result.listings.length;
       const usable = result.listings.filter(row => offerCandidate(row)).length;
