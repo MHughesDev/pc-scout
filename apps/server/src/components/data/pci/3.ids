@@ -1,0 +1,4892 @@
+	0261  GDT 7529RN/7629RN
+	02ff  GDT MAXRP
+	0300  GDT NEWRX
+	0301  GDT NEWRX2
+111a  Efficient Networks, Inc
+	0000  155P-MF1 (FPGA)
+	0002  155P-MF1 (ASIC)
+	0003  ENI-25P ATM
+		111a 0000  ENI-25p Miniport ATM Adapter
+	0005  SpeedStream (LANAI)
+		111a 0001  ENI-3010 ATM
+		111a 0009  ENI-3060 ADSL (VPI=0)
+		111a 0101  ENI-3010 ATM
+		111a 0109  ENI-3060CO ADSL (VPI=0)
+		111a 0809  ENI-3060 ADSL (VPI=0 or 8)
+		111a 0909  ENI-3060CO ADSL (VPI=0 or 8)
+		111a 0a09  ENI-3060 ADSL (VPI=<0..15>)
+	0007  SpeedStream ADSL
+		111a 1001  ENI-3061 ADSL [ASIC]
+	1020  SpeedStream PCI 10/100 Network Card
+	1203  SpeedStream 1023 Wireless PCI Adapter
+111b  Teledyne Electronic Systems
+111c  Tricord Systems Inc.
+	0001  Powerbis Bridge
+
+111d  Microsemi / PMC / IDT
+	0001  IDT77201/77211 155Mbps ATM SAR Controller [NICStAR]
+	0003  IDT77222/77252 155Mbps ATM MICRO ABR SAR Controller
+	0004  IDT77V252 155Mbps ATM MICRO ABR SAR Controller
+	0005  IDT77V222 155Mbps ATM MICRO ABR SAR Controller
+	8018  PES12N3A 12-lane 3-Port PCI Express Switch
+	801c  PES24N3A PCI Express Switch
+	8028  PES4T4 PCI Express Switch
+	802b  PES8T5A PCI Express Switch
+	802c  PES16T4 PCI Express Switch
+	802d  PES16T7 PCI Express Switch
+	802e  PES24T6 PCI Express Switch
+	802f  PES32T8 PCI Express Switch
+	8032  PES48T12 PCI Express Switch
+	8034  PES16/22/34H16 PCI Express Switch
+	8035  PES32H8 PCI Express Switch
+	8036  PES48H12 PCI Express Switch
+	8037  PES64H16 PCI Express Switch
+	8039  PES3T3 PCI Express Switch
+	803a  PES4T4 PCI Express Switch
+	803c  PES5T5 PCI Express Switch
+	803d  PES6T5 PCI Express Switch
+	8048  PES8NT2 PCI Express Switch
+	8049  PES8NT2 PCI Express Switch
+	804a  PES8NT2 PCI Express Internal NTB
+	804b  PES8NT2 PCI Express External NTB
+	804c  PES16NT2 PCI Express Switch
+	804d  PES16NT2 PCI Express Switch
+	804e  PES16NT2 PCI Express Internal NTB
+	804f  PES16NT2 PCI Express External NTB
+	8058  PES12NT3 PCI Express Switch
+	8059  PES12NT3 PCI Express Switch
+	805a  PES12NT3 PCI Express Internal NTB
+	805b  PES12NT3 PCI Express External NTB
+	805c  PES24NT3 PCI Express Switch
+	805d  PES24NT3 PCI Express Switch
+	805e  PES24NT3 PCI Express Internal NTB
+	805f  PES24NT3 PCI Express External NTB
+	8060  PES16T4G2 PCI Express Gen2 Switch
+	8061  PES12T3G2 PCI Express Gen2 Switch
+	8068  PES6T6G2 PCI Express Gen2 Switch
+	806a  PES24T3G2 PCI Express Gen2 Switch
+		14c1 000c  10G-PCIE2-8B2
+	806c  PES16T4A/4T4G2 PCI Express Gen2 Switch
+	806e  PES24T6G2 PCI Express Gen2 Switch
+	806f  HIO524G2 PCI Express Gen2 Switch
+	8077  89HPES64H16G2 64-Lane 16-Port PCIe Gen2 System Interconnect Switch
+	8088  PES32NT8BG2 PCI Express Switch
+		1093 752f  PXIe-8383mc Device
+		1093 7543  PXIe-8383mc System Host
+		1093 755c  PXIe-8364
+		1093 755d  PXIe-8374
+		1093 75ff  PXIe-8383mc DMA
+		1093 7600  PXIe-8383mc DMA
+		1093 7602  PXIe-8384
+
+	808a  89HPES32NT24BG2 PCI Express Switch
+
+	808c  89HPES32NT24AG2 PCI Express Switch
+	808e  PES24NT24G2 PCI Express Switch
+	808f  89HPES32NT8AG2 32-Lane 8-Port PCIe Gen2 System Interconnect Switch with Non-Transparent Bridging
+	8090  89HPES16NT16G2 16-Lane 16-Port PCIe Gen2 System Interconnect Switch
+	8092  89HPES12NT12G2 12-Lane 12-Port PCIe Gen2 System Interconnect Switch
+	80cf  F32P08xG3 [PCIe boot mode]
+	80d2  F32P08xG3 NVMe controller
+111e  Eldec
+111f  Precision Digital Images
+	4a47  Precision MX Video engine interface
+	5243  Frame capture bus interface
+
+1120  Dell EMC
+	2306  Unity Fibre Channel Controller
+	2501  Unity Ethernet Controller
+	2505  Unity Fibre Channel Controller
+1121  Zilog
+1122  Multi-tech Systems, Inc.
+1123  Excellent Design, Inc.
+1124  Leutron Vision AG
+	2581  Picport Monochrome
+1125  Eurocore
+1126  Vigra
+1127  FORE Systems Inc
+	0200  ForeRunner PCA-200 ATM
+	0210  PCA-200PC
+	0250  ATM
+	0300  ForeRunner PCA-200EPC ATM
+	0310  ATM
+	0400  ForeRunnerHE ATM Adapter
+		1127 0400  ForeRunnerHE ATM
+1129  Firmworks
+112a  Hermes Electronics Company, Ltd.
+
+112b  Heidelberger Druckmaschinen AG
+	0001  SCU5
+112c  Zenith Data Systems
+112d  Ravicad
+112e  Infomedia Microelectronics Inc.
+112f  Dalsa Inc.
+	0000  MVC IC-PCI
+	0001  MVC IM-PCI Video frame grabber/processor
+	0004  PCDig Digital Image Capture
+	0008  PC-CamLink PCI framegrabber
+1130  Computervision
+
+1131  NXP Semiconductors
+	1561  USB 1.1 Host Controller
+		1775 c200  C2K onboard USB 1.1 host controller
+	1562  USB 2.0 Host Controller
+		1775 c200  C2K onboard USB 2.0 host controller
+	3400  SmartPCI56(UCB1500) 56K Modem
+	5400  TriMedia TM1000/1100
+		12ca 0000  BlueICE
+	5402  TriMedia TM1300
+		1244 0f00  Fritz!Card DSL
+		15eb 1300  DT1300
+		15eb 1302  DT1302
+		15eb 1304  DT1304
+		15eb 1305  DT1305
+		15eb 1306  PMCDT1306
+		15eb 1308  DT1308
+		15eb 1331  DT1301 with SAA7121
+		15eb 1337  DT1301 with SAA7127
+		15eb 2d3d  X3D
+		15eb 7022  PTM1300
+	5405  TriMedia TM1500
+		1136 0005  LCP-1500
+	5406  TriMedia TM1700
+	540b  PNX1005 Media Processor
+		1131 0020  PNXLite PCI Demo Board
+	7130  SAA7130 Video Broadcast Decoder
+		0000 4016  Behold TV 401
+		0000 4051  Behold TV 405 FM
+		0000 5051  Behold TV 505 RDS
+		0000 505b  Behold TV 505 RDS
+		102b 48d0  Matrox CronosPlus
+		1048 226b  ELSA EX-VISION 300TV
+		107d 6655  WinFast DTV1000S
+		1131 0000  SAA7130-based TV tuner card
+		1131 2001  10MOONS PCI TV CAPTURE CARD
+		1131 2005  Techcom (India) TV Tuner Card (SSD-TV-670)
+		1458 9006  GT-PS700 DVB-S tuner
+		1461 050c  Nagase Sangyo TransGear 3000TV
+		1461 10ff  AVerMedia DVD EZMaker
+		1461 2108  AverMedia AverTV/305
+		1461 2115  AverMedia AverTV Studio 305
+		153b 1152  Terratec Cinergy 200 TV
+		185b c100  Compro VideoMate TV PVR/FM
+		185b c901  Videomate DVB-T200
+		5168 0138  LifeView FlyVIDEO2000
+		5ace 5010  Behold TV 501
+		5ace 5050  Behold TV 505 FM
+	7133  SAA7131/SAA7133/SAA7135 Video Broadcast Decoder
+		0000 4091  Beholder BeholdTV 409 FM
+		0000 5071  Behold TV 507 RDS
+		0000 507b  Behold TV 507 RDS
+		0000 5201  Behold TV Columbus
+		0070 6701  WinTV HVR-1110
+		1019 4cb5  Elitegroup ECS TVP3XP FM1236 Tuner Card (NTSC,FM)
+		1043 0210  FlyTV mini Asus Digimatrix
+		1043 4843  TV-FM 7133
+		1043 4845  TV-FM 7135
+		1043 4862  P7131 Dual
+		1043 4876  My Cinema-P7131 Hybrid
+		1131 0000  SAA713x-based TV tuner card
+		1131 2001  Proteus Pro [philips reference design]
+		1131 2018  Tiger reference design
+		1131 4ee9  MonsterTV Mobile
+		1131 7133  Pinnacle PCTV 301i
+		11bd 002b  PCTV Stereo
+		11bd 002e  PCTV 110i (saa7133)
+		12ab 0800  PURPLE TV
+		13c2 2804  Technotrend Budget T-3000 Hybrid
+		1421 0335  Instant TV DVB-T Cardbus
+		1421 1370  Instant TV (saa7135)
+		1435 7330  VFG7330
+		1435 7350  VFG7350
+		1458 9001  GC-PTV-TAF Hybrid TV card
+		1458 9002  GT-PTV-TAF-RH DVB-T/Analog TV/FM tuner
+		1458 9003  GT-PTV-AF-RH Analog TV/FM tuner
+		1458 9004  GT-P8000 DVB-T/Analog TV/FM tuner
+		1458 9005  GT-P6000 Analog TV/FM tuner
+		1458 9008  GT-P5100 Analog TV tuner
+		1461 1044  AVerTVHD MCE A180
+		1461 4836  M10D Hybrid DVBT
+		1461 861e  M105 PAL/SECAM/NTSC/FM Tuner
+		1461 a14b  AVerTV Studio 509
+		1461 a836  M115 DVB-T, PAL/SECAM/NTSC Tuner
+		1461 f01d  DVB-T Super 007
+		1461 f31f  Avermedia AVerTV GO 007 FM
+		1461 f936  Hybrid+FM PCI (rev A16D)
+		1462 6231  TV@nywhere Plus
+		1489 0214  LifeView FlyTV Platinum FM
+		14c0 1212  LifeView FlyTV Platinum Mini2
+		153b 1160  Cinergy 250 PCI TV
+		153b 1162  Terratec Cinergy 400 mobile
+		17de 7256  PlusTV All In One PI610 card
+		17de 7350  ATSC 110 Digital / Analog HDTV Tuner
+		17de 7352  ATSC 115 Digital / Analog HDTV Tuner
+		185b c100  VideoMate TV
+		185b c900  VideoMate T750
+		5168 0306  LifeView FlyDVB-T DUO
+		5168 0319  LifeView FlyDVB Trio
+		5168 0502  LifeView FlyDVB-T Duo CardBus
+		5168 0520  LifeView FlyDVB Trio CardBus
+		5168 1502  LifeView FlyTV CardBus
+		5168 2502  LifeView FlyDVB-T CardBus
+		5168 2520  LifeView FlyDVB-S Duo CardBus
+		5168 3502  LifeView FlyDVB-T Hybrid CardBus
+		5168 3520  LifeView FlyDVB Trio N CardBus
+		5ace 5030  Behold TV 503 FM
+		5ace 5090  Behold TV 509 FM
+		5ace 6090  Behold TV 609 FM
+		5ace 6091  Behold TV 609 FM
+		5ace 6092  Behold TV 609 RDS
+		5ace 6093  Behold TV 609 RDS
+		5ace 6190  Behold TV M6
+		5ace 6191  Behold TV M63
+		5ace 6193  Behold TV M6 Extra
+		5ace 6290  Behold TV H6
+		5ace 7090  Behold TV A7
+		5ace 7150  Behold TV H75
+		5ace 7151  Behold TV H75
+		5ace 7190  Behold TV H7
+		5ace 7191  Behold TV H7
+		5ace 7290  Behold TV T7
+		5ace 7591  Behold TV X7
+		5ace 7595  Behold TV X7
+	7134  SAA7134/SAA7135HL Video Broadcast Decoder
+		0000 4036  Behold TV 403
+		0000 4037  Behold TV 403 FM
+		0000 4071  Behold TV 407 FM
+		1019 4cb4  Elitegroup ECS TVP3XP FM1216 Tuner Card(PAL-BG,FM)
+		1043 0210  Digimatrix TV
+		1043 4840  TV-FM 7134
+		1043 4842  TV-FM 7134
+		1131 0000  SAA713x-based TV tuner card
+		1131 2004  EUROPA V3 reference design
+		1131 4e85  SKNet Monster TV
+		1131 6752  EMPRESS
+		11bd 002b  PCTV Stereo
+		11bd 002d  PCTV 300i DVB-T + PAL
+		1461 2c00  AverTV Hybrid+FM PCI
+		1461 9715  AVerTV Studio 307
+		1461 a70a  Avermedia AVerTV 307
+		1461 a70b  AverMedia M156 / Medion 2819
+		1461 d6ee  Cardbus TV/Radio (E500)
+		1471 b7e9  AVerTV Cardbus plus
+		153b 1142  Terratec Cinergy 400 TV
+		153b 1143  Terratec Cinergy 600 TV
+		153b 1158  Terratec Cinergy 600 TV MK3
+		1540 9524  ProVideo PV952
+		16be 0003  Medion 7134
+		185b c200  Compro VideoMate Gold+ Pal
+		185b c900  Videomate DVB-T300
+		1894 a006  KNC One TV-Station DVR
+		1894 fe01  KNC One TV-Station RDS / Typhoon TV Tuner RDS
+		5168 0138  FLY TV PRIME 34FM
+		5168 0300  FlyDVB-S
+		5ace 5070  Behold TV 507 FM
+		5ace 6070  Behold TV 607 FM
+		5ace 6071  Behold TV 607 FM
+		5ace 6072  Behold TV 607 RDS
+		5ace 6073  Behold TV 607 RDS
+	7145  SAA7145
+	7146  SAA7146
+		110a 0000  Fujitsu/Siemens DVB-C card rev1.5
+		110a ffff  Fujitsu/Siemens DVB-C card rev1.5
+		1124 2581  Leutron Vision PicPort
+		1131 4f56  KNC1 DVB-S Budget
+		1131 4f60  Fujitsu-Siemens Activy DVB-S Budget Rev AL
+		1131 4f61  Activy DVB-S Budget Rev GR
+		1131 5f61  Activy DVB-T Budget
+		114b 2003  DVRaptor Video Edit/Capture Card
+		1159 0040  MuTech M-Vision 500 (MV-500 rev. E)
+		1159 0050  MuTech M-Vision 500 (MV-500 rev. F)
+		11bd 0006  DV500 Overlay
+		11bd 000a  DV500 Overlay
+		11bd 000f  DV500 Overlay
+		13c2 0000  Siemens/Technotrend/Hauppauge DVB card rev1.3 or rev1.5
+		13c2 0001  Technotrend/Hauppauge DVB card rev1.3 or rev1.6
+		13c2 0002  Technotrend/Hauppauge DVB card rev2.1
+		13c2 0003  Technotrend/Hauppauge DVB card rev2.1
+		13c2 0004  Technotrend/Hauppauge DVB card rev2.1
+		13c2 0006  Technotrend/Hauppauge DVB card rev1.3 or rev1.6
+		13c2 0008  Technotrend/Hauppauge DVB-T
+		13c2 000a  Octal/Technotrend DVB-C for iTV
+		13c2 000e  Technotrend/Hauppauge DVB card rev2.3
+		13c2 1003  Technotrend-Budget/Hauppauge WinTV-NOVA-S DVB card
+		13c2 1004  Technotrend-Budget/Hauppauge WinTV-NOVA-C DVB card
+		13c2 1005  Technotrend-Budget/Hauppauge WinTV-NOVA-T DVB card
+		13c2 100c  Technotrend-Budget/Hauppauge WinTV-NOVA-CI DVB card
+		13c2 100f  Technotrend-Budget/Hauppauge WinTV-NOVA-CI DVB card
+		13c2 1010  DVB C-1500
+		13c2 1011  Technotrend-Budget/Hauppauge WinTV-NOVA-T DVB card
+		13c2 1012  DVB T-1500
+		13c2 1013  SATELCO Multimedia DVB
+		13c2 1016  WinTV-NOVA-SE DVB card
+		13c2 1018  DVB S-1401
+		13c2 1019  S2-3200
+		13c2 1102  Technotrend/Hauppauge DVB card rev2.1
+		153b 1155  Cinergy 1200 DVB-S
+		153b 1156  Cinergy 1200 DVB-C
+		153b 1157  Cinergy 1200 DVB-T
+		153b 1176  Cinergy 1200 DVB-C (MK3)
+		1894 0020  KNC One DVB-C V1.0
+		1894 0023  TV-Station DVB-C plus
+		1894 0054  TV-Station DVB-S
+	7160  SAA7160
+		1458 9009  E8000 DVB-T/Analog TV/FM tuner
+		1461 1455  AVerTV Hybrid Speedy PCI-E (H788)
+	7162  SAA7162
+		11bd 0101  Pinnacle PCTV 7010iX TV Card
+	7164  SAA7164
+		0070 8800  WinTV HVR-2250
+		0070 8810  WinTV HVR-2250
+		0070 8851  WinTV HVR-2250
+		0070 8853  WinTV HVR-2250
+		0070 8880  WinTV HVR-2250
+		0070 8891  WinTV HVR-2250
+		0070 88a0  WinTV HVR-2250
+		0070 88a1  WinTV HVR-2250
+		0070 8900  WinTV HVR-2200
+		0070 8901  WinTV HVR-2200
+		0070 8940  WinTV HVR-2200 (submodel 89619)
+		0070 8951  WinTV HVR-2200
+		0070 8953  WinTV HVR-2200
+		0070 8980  WinTV HVR-2200
+		0070 8991  WinTV HVR-2200
+		0070 8993  WinTV HVR-2200
+		0070 89a0  WinTV HVR-2200
+		0070 89a1  WinTV HVR-2200
+		0070 f120  WinTV HVR-2205
+		0070 f123  WinTV HVR-2215
+	7231  SAA7231
+		5ace 8000  Behold TV H8
+		5ace 8001  Behold TV H8
+		5ace 8050  Behold TV H85
+		5ace 8051  Behold TV H85
+		5ace 8100  Behold TV A8
+		5ace 8101  Behold TV A8
+		5ace 8150  Behold TV A85
+		5ace 8151  Behold TV A85
+		5ace 8201  Behold TV T8
+	9730  SAA9730 Integrated Multimedia and Peripheral Controller
+		1131 0000  Integrated Multimedia and Peripheral Controller
+	e001  i.MX9 PCIe root complex event collector
+	e002  i.MX9 PCIe root complex event collector (MSI/-X capable)
+	e100  i.MX9 ethernet controller (ENETC) rev 1
+	e101  i.MX9 ethernet controller (ENETC) rev 2
+	e110  i.MX9 switch management port (ENETC rev 2)
+	e111  i.MX9 TSN ethernet switch management port
+	e200  i.MX9 central DMA
+	ee00  i.MX9 ethernet MDIO controller rev 2
+	ee01  i.MX9 ethernet MDIO controller rev 1
+	ee02  i.MX9 IEEE 1588/1722 controller
+	eef0  i.MX9 TSN ethernet switch
+	eef2  i.MX9 ethernet switch config and control
+	ef00  i.MX9 ethernet controller virtual function
+1132  Mitel Corp.
+1133  Dialogic Corporation
+	7701  Eiconcard C90
+	7711  Eiconcard C91
+	7901  EiconCard S90
+	7902  EiconCard S90
+	7911  EiconCard S91
+	7912  EiconCard S91
+	7921  Eiconcard S92
+	7941  EiconCard S94
+	7942  EiconCard S94
+	7943  EiconCard S94
+	7944  EiconCard S94
+	7945  Eiconcard S94
+	7948  Eiconcard S94 64bit/66MHz
+	9711  Eiconcard S91 V2
+	9911  Eiconcard S91 V2
+	9941  Eiconcard S94 V2
+	9a41  Eiconcard S94 PCIe
+	b921  EiconCard P92
+	b922  EiconCard P92
+	b923  EiconCard P92
+	e001  Diva Pro 2.0 S/T
+	e002  Diva 2.0 S/T PCI
+	e003  Diva Pro 2.0 U
+	e004  Diva 2.0 U PCI
+	e005  Diva 2.01 S/T PCI
+	e006  Diva CT S/T PCI
+	e007  Diva CT U PCI
+	e008  Diva CT Lite S/T PCI
+	e009  Diva CT Lite U PCI
+	e00a  Diva ISDN+V.90 PCI
+	e00b  Diva ISDN PCI 2.02
+	e00c  Diva 2.02 PCI U
+	e00d  Diva Pro 3.0 PCI
+	e00e  Diva ISDN+CT S/T PCI Rev 2
+	e010  Diva Server BRI-2M PCI
+		110a 0021  Fujitsu Siemens ISDN S0
+	e011  Diva Server BRI S/T Rev 2
+	e012  Diva Server 4BRI-8M PCI
+	e013  4BRI
+		1133 1300  Diva V-4BRI-8 PCI v2
+		1133 e013  Diva 4BRI-8 PCI v2
+	e014  Diva Server PRI-30M PCI
+	e015  Diva PRI PCI v2
+	e016  Diva Server Voice 4BRI PCI
+	e017  Diva Server Voice 4BRI Rev 2
+		1133 e017  Diva Server Voice 4BRI-8M 2.0 PCI
+	e018  BRI
+		1133 1800  Diva V-BRI-2 PCI v2
+		1133 e018  Diva BRI-2 PCI v2
+	e019  Diva Server Voice PRI Rev 2
+		1133 e019  Diva Server Voice PRI 2.0 PCI
+	e01a  Diva BRI-2FX PCI v2
+	e01b  Diva Server Voice BRI-2M 2.0 PCI
+		1133 e01b  Diva Server Voice BRI-2M 2.0 PCI
+	e01c  PRI
+		1133 1c01  Diva PRI/E1/T1-8 PCI v3
+		1133 1c02  Diva PRI/T1-24 PCI(e) v3
+		1133 1c03  Diva PRI/E1-30 PCI(e) v3
+		1133 1c04  Diva PRI/E1/T1-CTI PCI(e) v3
+		1133 1c05  Diva V-PRI/T1-24 PCI(e) v3
+		1133 1c06  Diva V-PRI/E1-30 PCI(e) v3
+		1133 1c07  Diva Server PRI/E1/T1-8 Cornet NQ
+		1133 1c08  Diva Server PRI/T1-24 Cornet NQ
+		1133 1c09  Diva Server PRI/E1-30 Cornet NQ
+		1133 1c0a  Diva Server PRI/E1/T1 Cornet NQ
+		1133 1c0b  Diva Server V-PRI/T1-24 Cornet NQ
+		1133 1c0c  Diva Server V-PRI/E1-30 Cornet NQ
+	e01e  2PRI
+		1133 1e01  Diva 2PRI/E1/T1-60 PCI v1
+		1133 e01e  Diva V-2PRI/E1/T1-60 PCI v1
+	e020  4PRI
+		1133 2001  Diva 4PRI/E1/T1-120 PCI v1
+		1133 e020  Diva V-4PRI/E1/T1-120 PCI v1
+	e022  Analog-2
+		1133 2200  Diva V-Analog-2 PCI v1
+		1133 e022  Diva Analog-2 PCI v1
+	e024  Analog-4
+		1133 2400  Diva V-Analog-4 PCI v1
+		1133 e024  Diva Analog-4 PCI v1
+	e028  Analog-8
+		1133 2800  Diva V-Analog-8 PCI v1
+		1133 e028  Diva Analog-8 PCI v1
+	e02a  Diva IPM-300 PCI v1
+	e02c  Diva IPM-600 PCI v1
+	e02e  4BRI
+		1133 2e01  Diva V-4BRI-8 PCIe v2
+		1133 e02e  Diva 4BRI-8 PCIe v2
+	e032  BRI
+		1133 3201  Diva V-BRI-2 PCIe v2
+		1133 e032  Diva BRI-2 PCIe v2
+	e034  Diva BRI-CTI PCI v2
+1134  Mercury Computer Systems
+	0001  Raceway Bridge
+	0002  Dual PCI to RapidIO Bridge
+	000b  POET Serial RapidIO Bridge
+	000d  POET PSDMS Device
+1135  FUJIFILM Business Innovation Corp.
+	0001  Printer controller
+1136  Momentum Data Systems
+	0002  PCI-JTAG
+1137  Cisco Systems Inc
+	0023  VIC 81 PCIe Upstream Port
+	0040  VIC PCIe Upstream Port
+		1137 004f  VIC 1280 Dual 40Gb Mezzanine
+		1137 0084  VIC 1240 Dual 40Gb MLOM
+		1137 0085  VIC 1225 Dual 10Gb SFP+ PCIe
+		1137 00cd  VIC 1285 Dual 40Gb QSFP+ PCIe
+		1137 00ce  VIC 1225T Dual 10GBaseT PCIe
+		1137 012a  VIC M4308 Dual 40Gb
+		1137 012c  VIC 1340 Dual 40Gb MLOM
+		1137 012e  VIC 1227 Dual 10Gb SFP+ PCIe
+		1137 0137  VIC 1380 Dual 40Gb Mezzanine
+		1137 014d  VIC 1385 Dual 40Gb PCIe
+	0041  VIC PCIe Downstream Port
+	0042  VIC Management Controller
+		1137 0047  VIC P81E PCIe Management Controller
+		1137 0085  VIC 1225 PCIe Management Controller
+		1137 00cd  VIC 1285 PCIe Management Controller
+		1137 00ce  VIC 1225T PCIe Management Controller
+		1137 012e  VIC 1227 PCIe Management Controller
+		1137 014d  VIC 1385 PCIe Management Controller
+		1137 0217  VIC 1455 PCIe Management Controller
+		1137 0218  VIC 1457 PCIe Management Controller
+	0043  VIC Ethernet NIC
+		1137 0047  VIC P81E PCIe Ethernet NIC
+		1137 0048  VIC M81KR Mezzanine Ethernet NIC
+		1137 004f  VIC 1280 Mezzanine Ethernet NIC
+		1137 0084  VIC 1240 MLOM Ethernet NIC
+		1137 0085  VIC 1225 PCIe Ethernet NIC
+		1137 00cd  VIC 1285 PCIe Ethernet NIC
+		1137 00ce  VIC 1225T PCIe Ethernet NIC
+		1137 012a  VIC M4308 Ethernet NIC
+		1137 012c  VIC 1340 MLOM Ethernet NIC
+		1137 012e  VIC 1227 PCIe Ethernet NIC
+		1137 0137  VIC 1380 Mezzanine Ethernet NIC
+		1137 014d  VIC 1385 PCIe Ethernet NIC
+		1137 015d  VIC 1387 MLOM Ethernet NIC
+		1137 0215  VIC 1440 Mezzanine Ethernet NIC
+		1137 0216  VIC 1480 MLOM Ethernet NIC
+		1137 0217  VIC 1455 PCIe Ethernet NIC
+		1137 0218  VIC 1457 MLOM Ethernet NIC
+		1137 0219  VIC 1485 PCIe Ethernet NIC
+		1137 021a  VIC 1487 MLOM Ethernet NIC
+		1137 024a  VIC 1495 PCIe Ethernet NIC
+		1137 024b  VIC 1497 MLOM Ethernet NIC
+		1137 02af  VIC 1467 MLOM Ethernet NIC
+		1137 02b0  VIC 1477 MLOM Ethernet NIC
+		1137 02cf  VIC 14425 MLOM Ethernet NIC
+		1137 02d0  VIC 14825 Mezzanine Ethernet NIC
+		1137 02db  VIC 15231 MLOM Ethernet NIC
+		1137 02dc  VIC 15411 MLOM Ethernet NIC
+		1137 02dd  VIC 15428 MLOM Ethernet NIC
+		1137 02de  VIC 15420 MLOM Ethernet NIC
+		1137 02df  VIC 15230 MLOM Ethernet NIC
+		1137 02e0  VIC 15427 MLOM Ethernet NIC
+		1137 02e1  VIC 15422 Mezzanine Ethernet NIC
+		1137 02e4  VIC 15235 PCIe Ethernet NIC
+		1137 02e8  VIC 15238 MLOM Ethernet NIC
+		1137 02f2  VIC 15425 PCIe Ethernet NIC
+		1137 02f3  VIC 15237 MLOM Ethernet NIC
+	0044  VIC Ethernet NIC Dynamic
+		1137 0047  VIC P81E PCIe Ethernet NIC Dynamic
+		1137 0048  VIC M81KR Mezzanine Ethernet NIC Dynamic
+		1137 004f  VIC 1280 Mezzanine Ethernet NIC Dynamic
+		1137 0084  VIC 1240 MLOM Ethernet NIC Dynamic
+		1137 0085  VIC 1225 PCIe Ethernet NIC Dynamic
+		1137 00cd  VIC 1285 PCIe Ethernet NIC Dynamic
+		1137 00ce  VIC 1225T PCIe Ethernet NIC Dynamic
+		1137 012a  VIC M4308 Ethernet NIC Dynamic
+		1137 012c  VIC 1340 MLOM Ethernet NIC Dynamic
+		1137 012e  VIC 1227 PCIe Ethernet NIC Dynamic
+		1137 0137  VIC 1380 Mezzanine Ethernet NIC Dynamic
+		1137 014d  VIC 1385 PCIe Ethernet NIC Dynamic
+	0045  VIC FCoE HBA
+		1137 0047  VIC P81E PCIe FCoE HBA
+		1137 0048  VIC M81KR Mezzanine FCoE HBA
+		1137 004f  VIC 1280 Mezzanine FCoE HBA
+		1137 0084  VIC 1240 MLOM FCoE HBA
+		1137 0085  VIC 1225 PCIe FCoE HBA
+		1137 00cd  VIC 1285 PCIe FCoE HBA
+		1137 00ce  VIC 1225T PCIe FCoE HBA
+		1137 012a  VIC M4308 FCoE HBA
+		1137 012c  VIC 1340 MLOM FCoE HBA
+		1137 012e  VIC 1227 PCIe FCoE HBA
+		1137 0137  VIC 1380 Mezzanine FCoE HBA
+		1137 014d  VIC 1385 PCIe FCoE HBA
+	0046  VIC SCSI Controller
+		1137 012a  VIC M4308 SCSI Controller
+	004e  VIC 82 PCIe Upstream Port
+	0071  VIC SR-IOV VF
+	007a  VIC 1300 PCIe Upstream Port
+		1137 012a  VIC M4308 Dual 40Gb
+		1137 012c  VIC 1340 Dual 40Gb MLOM
+		1137 0137  VIC 1380 Dual 40Gb Mezzanine
+		1137 014d  VIC 1385 Dual 40Gb PCIe
+	00cf  VIC Userspace NIC
+		1137 004f  VIC 1280 Mezzanine Userspace NIC
+		1137 0084  VIC 1240 MLOM Userspace NIC
+		1137 0085  VIC 1225 PCIe Userspace NIC
+		1137 00cd  VIC 1285 PCIe Userspace NIC
+		1137 00ce  VIC 1225T PCIe Userspace NIC
+		1137 012a  VIC M4308 Userspace NIC
+		1137 012c  VIC 1340 MLOM Userspace NIC
+		1137 012e  VIC 1227 PCIe Userspace NIC
+		1137 0137  VIC 1380 Mezzanine Userspace NIC
+	023e  1GigE I350 LOM
+	02b7  VIC SR-IOV Ethernet VF
+1138  Ziatech Corporation
+	8905  8905 [STD 32 Bridge]
+1139  Dynamic Pictures, Inc
+	0001  VGA Compatible 3D Graphics
+113a  FWB Inc
+113b  Network Computing Devices
+113c  Cyclone Microsystems, Inc.
+	0000  PCI-9060 i960 Bridge
+	0001  PCI-SDK [PCI i960 Evaluation Platform]
+	0911  PCI-911 [i960Jx-based Intelligent I/O Controller]
+	0912  PCI-912 [i960CF-based Intelligent I/O Controller]
+	0913  PCI-913
+	0914  PCI-914 [I/O Controller w/ secondary PCI bus]
+113d  Leading Edge Products Inc
+113e  Sanyo Electric Co - Computer Engineering Dept
+113f  Equinox Systems, Inc.
+	0808  SST-64P Adapter
+	1010  SST-128P Adapter
+	80c0  SST-16P DB Adapter
+	80c4  SST-16P RJ Adapter
+	80c8  SST-16P Adapter
+	8888  SST-4P Adapter
+	9090  SST-8P Adapter
+1140  Intervoice Inc
+1141  Crest Microsystem Inc
+1142  Alliance Semiconductor Corporation
+	3210  AP6410
+	6422  ProVideo 6422
+	6424  ProVideo 6424
+	6425  ProMotion AT25
+	643d  ProMotion AT3D
+1143  NetPower, Inc
+1144  Cincinnati Milacron
+	0001  Noservo controller
+1145  Workbit Corporation
+	8007  NinjaSCSI-32 Workbit
+	f007  NinjaSCSI-32 KME
+	f010  NinjaSCSI-32 Workbit
+	f012  NinjaSCSI-32 Logitec
+	f013  NinjaSCSI-32 Logitec
+	f015  NinjaSCSI-32 Melco
+	f020  NinjaSCSI-32 Sony PCGA-DVD51
+	f021  NinjaPATA-32 Delkin Cardbus UDMA
+	f024  NinjaPATA-32 Delkin Cardbus UDMA
+	f103  NinjaPATA-32 Delkin Cardbus UDMA
+1146  Force Computers
+1147  Interface Corp
+
+1148  SysKonnect
+	4000  FDDI Adapter
+		0e11 b03b  Netelligent 100 FDDI DAS Fibre SC
+		0e11 b03c  Netelligent 100 FDDI SAS Fibre SC
+		0e11 b03d  Netelligent 100 FDDI DAS UTP
+		0e11 b03e  Netelligent 100 FDDI SAS UTP
+		0e11 b03f  Netelligent 100 FDDI SAS Fibre MIC
+		1148 5521  FDDI SK-5521 (SK-NET FDDI-UP)
+		1148 5522  FDDI SK-5522 (SK-NET FDDI-UP DAS)
+		1148 5541  FDDI SK-5541 (SK-NET FDDI-FP)
+		1148 5543  FDDI SK-5543 (SK-NET FDDI-LP)
+		1148 5544  FDDI SK-5544 (SK-NET FDDI-LP DAS)
+		1148 5821  FDDI SK-5821 (SK-NET FDDI-UP64)
+		1148 5822  FDDI SK-5822 (SK-NET FDDI-UP64 DAS)
+		1148 5841  FDDI SK-5841 (SK-NET FDDI-FP64)
+		1148 5843  FDDI SK-5843 (SK-NET FDDI-LP64)
+		1148 5844  FDDI SK-5844 (SK-NET FDDI-LP64 DAS)
+	4200  Token Ring adapter
+	4300  SK-9872 Gigabit Ethernet Server Adapter (SK-NET GE-ZX dual link)
+		1148 9821  SK-9821 Gigabit Ethernet Server Adapter (SK-NET GE-T)
+		1148 9822  SK-9822 Gigabit Ethernet Server Adapter (SK-NET GE-T dual link)
+		1148 9841  SK-9841 Gigabit Ethernet Server Adapter (SK-NET GE-LX)
+		1148 9842  SK-9842 Gigabit Ethernet Server Adapter (SK-NET GE-LX dual link)
+		1148 9843  SK-9843 Gigabit Ethernet Server Adapter (SK-NET GE-SX)
+		1148 9844  SK-9844 Gigabit Ethernet Server Adapter (SK-NET GE-SX dual link)
+		1148 9861  SK-9861 Gigabit Ethernet Server Adapter (SK-NET GE-SX Volition)
+		1148 9862  SK-9862 Gigabit Ethernet Server Adapter (SK-NET GE-SX Volition dual link)
+		1148 9871  SK-9871 Gigabit Ethernet Server Adapter (SK-NET GE-ZX)
+		1148 9872  SK-9872 Gigabit Ethernet Server Adapter (SK-NET GE-ZX dual link)
+		1259 2970  AT-2970SX Gigabit Ethernet Adapter
+		1259 2971  AT-2970LX Gigabit Ethernet Adapter
+		1259 2972  AT-2970TX Gigabit Ethernet Adapter
+		1259 2973  AT-2971SX Gigabit Ethernet Adapter
+		1259 2974  AT-2971T Gigabit Ethernet Adapter
+		1259 2975  AT-2970SX/2SC Gigabit Ethernet Adapter
+		1259 2976  AT-2970LX/2SC Gigabit Ethernet Adapter
+		1259 2977  AT-2970TX/2TX Gigabit Ethernet Adapter
+	4320  SK-98xx V2.0 Gigabit Ethernet Adapter [Marvell 88E8001]
+		1148 0121  Marvell RDK-8001 Adapter
+		1148 0221  Marvell RDK-8002 Adapter
+		1148 0321  Marvell RDK-8003 Adapter
+		1148 0421  Marvell RDK-8004 Adapter
+		1148 0621  Marvell RDK-8006 Adapter
+		1148 0721  Marvell RDK-8007 Adapter
+		1148 0821  Marvell RDK-8008 Adapter
+		1148 0921  Marvell RDK-8009 Adapter
+		1148 1121  Marvell RDK-8011 Adapter
+		1148 1221  Marvell RDK-8012 Adapter
+		1148 3221  SK-9521 V2.0 10/100/1000Base-T Adapter
+		1148 5021  SK-9821 V2.0 Gigabit Ethernet 10/100/1000Base-T Adapter
+		1148 5041  SK-9841 V2.0 Gigabit Ethernet 1000Base-LX Adapter
+		1148 5043  SK-9843 V2.0 Gigabit Ethernet 1000Base-SX Adapter
+		1148 5051  SK-9851 V2.0 Gigabit Ethernet 1000Base-SX Adapter
+		1148 5061  SK-9861 V2.0 Gigabit Ethernet 1000Base-SX Adapter
+		1148 5071  SK-9871 V2.0 Gigabit Ethernet 1000Base-ZX Adapter
+		1148 9521  SK-9521 10/100/1000Base-T Adapter
+		1259 2916  AT-2916T
+	4400  SK-9Dxx Gigabit Ethernet Adapter
+	4500  SK-9Mxx Gigabit Ethernet Adapter
+	9000  SK-9Sxx Gigabit Ethernet Server Adapter PCI-X [Marvell 88E8022]
+		1148 2100  SK-9S21 10/100/1000Base-T Server Adapter, PCI-X, Copper RJ-45
+		1148 2200  SK-9S22 10/100/1000Base-T Dual Port Server Adapter, PCI-X, 2 Copper RJ-45
+		1148 2210  SK-9P22 10/100/1000 Base-T Dual Port PMC card
+		1148 2220  TPMC-GBE-CO
+		1148 8100  SK-9S81 1000Base-SX Server Adapter,PCI-X, Fiber SX/LC
+		1148 8200  SK-9S82 1000Base-SX Dual Port Server Adapter, PCI-X, 2 Fiber SX/LC
+		1148 8210  SK-9P82 1000 Base-SX Dual Port PMC card
+		1148 8220  TPMC-GBE-FI
+		1148 9100  SK-9S91 1000Base-LX Server Adapter,PCI-X, Fiber LX/LC
+		1148 9200  SK-9S92 1000Base-LX Dual Port Server Adapter, PCI-X, 2 Fiber LX/LC
+		1259 2973  AT-2971SX v2 Gigabit Adapter
+		1259 2974  AT-2971T v2 Gigabit Adapter
+		1259 2978  AT-2971LX Gigabit Adapter
+	9843  [Fujitsu] Gigabit Ethernet
+	9e00  SK-9E21D 10/100/1000Base-T Adapter, Copper RJ-45
+		1148 2100  SK-9E21 Server Adapter
+		1148 21d0  SK-9E21D 10/100/1000Base-T Adapter
+		1148 2200  SK-9E22 Server Adapter
+		1148 8100  SK-9E81 Server Adapter
+		1148 8200  SK-9E82 Server Adapter
+		1148 9100  SK-9E91 Server Adapter
+		1148 9200  SK-9E92 Server Adapter
+	9e01  SK-9E21M 10/100/1000Base-T Adapter
+1149  Win System Corporation
+114a  VMIC
+	5565  GE-IP PCI5565,PMC5565 Reflective Memory Node
+	5579  VMIPCI-5579 (Reflective Memory Card)
+	5587  VMIPCI-5587 (Reflective Memory Card)
+	6504  VMIC PCI 7755 FPGA
+	7587  VMIVME-7587
+114b  Canopus Co., Ltd
+114c  Annabooks
+114d  IC Corporation
+114e  Nikon Systems Inc
+114f  Digi International
+	0002  AccelePort EPC
+	0003  RightSwitch SE-6
+	0004  AccelePort Xem
+	0005  AccelePort Xr
+	0006  AccelePort Xr,C/X
+	0009  AccelePort Xr/J
+	000a  AccelePort EPC/J
+	000c  DataFirePRIme T1 (1-port)
+	000d  SyncPort 2-Port (x.25/FR)
+	0011  AccelePort 8r EIA-232 (IBM)
+	0012  AccelePort 8r EIA-422
+	0013  AccelePort Xr
+	0014  AccelePort 8r EIA-422
+	0015  AccelePort Xem
+	0016  AccelePort EPC/X
+	0017  AccelePort C/X
+	001a  DataFirePRIme E1 (1-port)
+	001b  AccelePort C/X (IBM)
+	001c  AccelePort Xr (SAIP)
+	001d  DataFire RAS T1/E1/PRI
+		114f 0050  DataFire RAS E1 Adapter
+		114f 0051  DataFire RAS Dual E1 Adapter
+		114f 0052  DataFire RAS T1 Adapter
+		114f 0053  DataFire RAS Dual T1 Adapter
+	0023  AccelePort RAS
+	0024  DataFire RAS B4 ST/U
+		114f 0030  DataFire RAS BRI U Adapter
+		114f 0031  DataFire RAS BRI S/T Adapter
+	0026  AccelePort 4r 920
+	0027  AccelePort Xr 920
+	0028  ClassicBoard 4
+	0029  ClassicBoard 8
+	0034  AccelePort 2r 920
+	0035  DataFire DSP T1/E1/PRI cPCI
+	0040  AccelePort Xp
+		114f 0042  AccelePort 2p PCI
+		114f 0043  AccelePort 4p PCI
+		114f 0044  AccelePort 8p PCI
+		114f 0045  AccelePort 16p PCI
+		114f 004e  AccelePort 32p PCI
+	0042  AccelePort 2p
+	0043  AccelePort 4p
+	0044  AccelePort 8p
+	0045  AccelePort 16p
+	004e  AccelePort 32p
+	0070  Datafire Micro V IOM2 (Europe)
+	0071  Datafire Micro V (Europe)
+	0072  Datafire Micro V IOM2 (North America)
+	0073  Datafire Micro V (North America)
+	00b0  Digi Neo 4
+	00b1  Digi Neo 8
+	00c8  Digi Neo 2 DB9
+	00c9  Digi Neo 2 DB9 PRI
+	00ca  Digi Neo 2 RJ45
+	00cb  Digi Neo 2 RJ45 PRI
+	00cc  Digi Neo 1 422
+	00cd  Digi Neo 1 422 485
+	00ce  Digi Neo 2 422 485
+	00d0  ClassicBoard 4 422
+	00d1  ClassicBoard 8 422
+	00f1  Digi Neo PCI-E 4 port
+	00f4  Digi Neo 4 (IBM version)
+	6001  Avanstar
+1150  Thinking Machines Corp
+1151  JAE Electronics Inc.
+1152  Megatek
+1153  Land Win Electronic Corp
+1154  Melco Inc
+1155  Pine Technology Ltd
+1156  Periscope Engineering
+1157  Avsys Corporation
+1158  Voarx R & D Inc
+	3011  Tokenet/vg 1001/10m anylan
+	9050  Lanfleet/Truevalue
+	9051  Lanfleet/Truevalue
+1159  MuTech Corporation
+	0001  MV-1000
+	0002  MV-1500
+115a  Harlequin Ltd
+115b  Parallax Graphics
+115c  Photron Ltd.
+115d  Xircom
+	0003  Cardbus Ethernet 10/100
+		1014 0181  10/100 EtherJet Cardbus Adapter
+		1014 1181  10/100 EtherJet Cardbus Adapter
+		1014 8181  10/100 EtherJet Cardbus Adapter
+		1014 9181  10/100 EtherJet Cardbus Adapter
+		115d 0181  Cardbus Ethernet 10/100
+		115d 0182  RealPort2 CardBus Ethernet 10/100 (R2BE-100)
+		115d 1181  Cardbus Ethernet 10/100
+		1179 0181  Cardbus Ethernet 10/100
+		8086 8181  EtherExpress PRO/100 Mobile CardBus 32 Adapter
+		8086 9181  EtherExpress PRO/100 Mobile CardBus 32 Adapter
+	0005  Cardbus Ethernet 10/100
+		1014 0182  10/100 EtherJet Cardbus Adapter
+		1014 1182  10/100 EtherJet Cardbus Adapter
+		115d 0182  Cardbus Ethernet 10/100
+		115d 1182  Cardbus Ethernet 10/100
+	0007  Cardbus Ethernet 10/100
+		1014 0182  10/100 EtherJet Cardbus Adapter
+		1014 1182  10/100 EtherJet Cardbus Adapter
+		115d 0182  Cardbus Ethernet 10/100
+		115d 1182  Cardbus Ethernet 10/100
+	000b  Cardbus Ethernet 10/100
+		1014 0183  10/100 EtherJet Cardbus Adapter
+		115d 0183  Cardbus Ethernet 10/100
+	000c  Mini-PCI V.90 56k Modem
+	000f  Cardbus Ethernet 10/100
+		1014 0183  10/100 EtherJet Cardbus Adapter
+		115d 0183  Cardbus Ethernet 10/100
+	00d4  Mini-PCI K56Flex Modem
+	0101  Cardbus 56k modem
+		115d 1081  Cardbus 56k Modem
+	0103  Cardbus Ethernet + 56k Modem
+		1014 9181  Cardbus 56k Modem
+		1115 1181  Cardbus Ethernet 100 + 56k Modem
+		115d 1181  CBEM56G-100 Ethernet + 56k Modem
+		8086 9181  PRO/100 LAN + Modem56 CardBus
+115e  Peer Protocols Inc
+115f  Maxtor Corporation
+1160  Megasoft Inc
+1161  PFU Limited
+1162  OA Laboratory Co Ltd
+1163  Rendition
+	0001  Verite 1000
+	2000  Verite V2000/V2100/V2200
+		1092 2000  Stealth II S220
+1164  Advanced Peripherals Technologies
+1165  Imagraph Corporation
+	0001  Motion TPEG Recorder/Player with audio
+
+1166  Broadcom
+	0000  CMIC-LE
+	0005  CNB20-LE Host Bridge
+	0006  CNB20HE Host Bridge
+	0007  CNB20-LE Host Bridge
+	0008  CNB20HE Host Bridge
+	0009  CNB20LE Host Bridge
+	0010  CIOB30
+	0011  CMIC-HE
+	0012  CMIC-WS Host Bridge (GC-LE chipset)
+	0013  CNB20-HE Host Bridge
+	0014  CMIC-LE Host Bridge (GC-LE chipset)
+	0015  CMIC-GC Host Bridge
+	0016  CMIC-GC Host Bridge
+	0017  GCNB-LE Host Bridge
+	0031  HT1100 HPX0 HT Host Bridge
+	0036  BCM5785 [HT1000] PCI/PCI-X Bridge
+	0101  CIOB-X2 PCI-X I/O Bridge
+	0103  EPB PCI-Express to PCI-X Bridge
+	0104  BCM5785 [HT1000] PCI/PCI-X Bridge
+	0110  CIOB-E I/O Bridge with Gigabit Ethernet
+	0130  BCM5780 [HT2000] PCI-X bridge
+	0132  BCM5780 [HT2000] PCI-Express Bridge
+		1166 0132  HT2000 PCI-Express bridge
+	0140  HT2100 PCI-Express Bridge
+	0141  HT2100 PCI-Express Bridge
+	0142  HT2100 PCI-Express Bridge
+	0144  HT2100 PCI-Express Bridge
+	0200  OSB4 South Bridge
+	0201  CSB5 South Bridge
+		4c53 1080  CT8 mainboard
+	0203  CSB6 South Bridge
+		1734 1012  PRIMERGY RX/TX series
+	0205  BCM5785 [HT1000] Legacy South Bridge
+	0211  OSB4 IDE Controller
+	0212  CSB5 IDE Controller
+		1028 014a  PowerEdge 1750
+		1028 810b  PowerEdge 1650/2550
+		4c53 1080  CT8 mainboard
+	0213  CSB6 RAID/IDE Controller
+		1028 4134  PowerEdge 600SC
+		1028 c134  Poweredge SC600
+		1734 1012  PRIMERGY RX/TX series onboard IDE
+	0214  BCM5785 [HT1000] IDE
+		1028 0205  PowerEdge 2970 HT1000 IDE
+	0217  CSB6 IDE Controller
+		1028 4134  Poweredge SC600
+	021b  HT1100 HD Audio
+	0220  OSB4/CSB5 OHCI USB Controller
+		4c53 1080  CT8 mainboard
+	0221  CSB6 OHCI USB Controller
+		1734 1012  PRIMERGY RX/TX series onboard OHCI
+	0223  BCM5785 [HT1000] USB
+		1028 0205  PowerEdge 2970 HT1000 USB Controller
+		1028 020b  PowerEdge T605 HT1000 USB Controller
+	0225  CSB5 LPC bridge
+	0227  GCLE-2 Host Bridge
+		1734 1012  PRIMERGY RX/TX series
+	0230  CSB5 LPC bridge
+		4c53 1080  CT8 mainboard
+	0234  BCM5785 [HT1000] LPC
+		1028 0205  PowerEdge 2970 HT1000 LPC
+		1028 020b  PowerEdge T605 HT1000 LPC
+	0235  BCM5785 [HT1000] XIOAPIC0-2
+	0238  BCM5785 [HT1000] WDTimer
+	0240  K2 SATA
+	0241  RAIDCore RC4000
+	0242  RAIDCore BC4000
+	024a  BCM5785 [HT1000] SATA (Native SATA Mode)
+		1028 020b  PowerEdge T605 onboard SATA Controller
+
+	024b  BCM5785 [HT1000] SATA (PATA/IDE Mode)
+		1028 0205  PowerEdge 2970 HT1000 SATA controller
+	0406  HT1100 PCI-X Bridge
+	0408  HT1100 Legacy Device
+	040a  HT1100 ISA-LPC Bridge
+		1028 0223  PowerEdge R905 HT1100 ISA-LPC Bridge
+	0410  HT1100 SATA Controller (Native SATA Mode)
+	0411  HT1100 SATA Controller (PATA / IDE Mode)
+	0412  HT1100 USB OHCI Controller
+	0414  HT1100 USB EHCI Controller
+	0416  HT1100 USB EHCI Controller (with Debug Port)
+	0420  HT1100 PCI-Express Bridge
+	0421  HT1100 SAS/SATA Controller
+	0422  HT1100 PCI-Express Bridge
+1167  Mutoh Industries Inc
+1168  Thine Electronics Inc
+1169  Centre for Development of Advanced Computing
+
+116a  Luminex Software, Inc.
+	6100  Bus/Tag Channel
+	6800  Escon Channel
+	7100  Bus/Tag Channel
+	7800  Escon Channel
+116b  Connectware Inc
+116c  Intelligent Resources Integrated Systems
+116d  Martin-Marietta
+116e  Electronics for Imaging
+116f  Workstation Technology
+1170  Inventec Corporation
+1171  Loughborough Sound Images Plc
+1172  Altera Corporation
+
+	0004  PF5102 board
+	00a7  Stratix V
+	0530  Stratix IV
+	646c  KT-500/KT-521 board
+1173  Adobe Systems, Inc
+1174  Bridgeport Machines
+1175  Mitron Computer Inc.
+1176  SBE Incorporated
+1177  Silicon Engineering
+1178  Alfa, Inc.
+	afa1  Fast Ethernet Adapter
+1179  Toshiba Corporation
+	0102  Extended IDE Controller
+	0103  EX-IDE Type-B
+	010e  PXP04 NVMe SSD
+	010f  XG3 NVMe SSD Controller
+	0110  Cx5 NVMe SSD Controller
+		1028 1ffb  Express Flash NVMe 960G (RI) U.2 (CD5)
+		1028 1ffc  Express Flash NVMe 1.92T (RI) U.2 (CD5)
+		1028 1ffd  Express Flash NVMe 3.84T (RI) U.2 (CD5)
+		1028 1ffe  Express Flash NVMe 7.68T (RI) U.2 (CD5)
+		1179 0001  KIOXIA CM5-R series SSD
+		1179 0021  KIOXIA CD5 series SSD
+		1d49 4039  Thinksystem U.2 CM5 NVMe SSD
+		1d49 403a  Thinksystem AIC CM5 NVMe SSD
+	0113  BG3 x2 NVMe SSD Controller (DRAM-less)
+		1179 0001  Toshiba KBG30ZMS128G 128GB NVMe SSD
+	0115  XG4 NVMe SSD Controller
+	0116  XG5 NVMe SSD Controller
+		1179 0001  XG5 NVMe SSD Controller
+	0119  XD5 NVMe SSD Controller
+	011a  XG6 NVMe SSD Controller
+	0220  TC956x 2-Lane 2-Port PCIe Gen 3 x1 (8 GT/s) Switch + 802.3an Ethernet Controllers
+	0404  DVD Decoder card
+	0406  Tecra Video Capture device
+	0407  DVD Decoder card (Version 2)
+	0601  CPU to PCI bridge
+		1179 0001  Satellite Pro
+	0602  PCI to ISA bridge
+	0603  ToPIC95 PCI to CardBus Bridge for Notebooks
+	0604  PCI-Docking Host bridge
+	060a  ToPIC95
+		1179 0001  Satellite Pro
+	060f  ToPIC97
+		1179 0001  Satellite 4010
+	0617  ToPIC100 PCI to Cardbus Bridge with ZV Support
+	0618  CPU to PCI and PCI to ISA bridge
+	0701  FIR Port Type-O
+	0803  TC6371AF SD Host Controller
+	0804  TC6371AF SmartMedia Controller
+	0805  SD TypA Controller
+	0d01  FIR Port Type-DO
+		1179 0001  FIR Port Type-DO
+	9602  RS780/RS880 PCI to PCI bridge (int gfx)
+117a  A-Trend Technology
+117b  L G Electronics, Inc.
+117c  ATTO Technology, Inc.
+	002c  ExpressSAS R380
+	002d  ExpressSAS R348
+	0030  Ultra320 SCSI Host Adapter
+		117c 8013  ExpressPCI UL4D
+		117c 8014  ExpressPCI UL4S
+		117c 8027  ExpressPCI UL5D
+		117c 802f  ExpressPCI UL5D Low Profile
+	0033  SAS Adapter
+	0041  ExpressSAS R30F
+	0042  ExpressSAS 6Gb/s SAS/SATA HBA
+		117c 0042  ExpressSAS H680
+		117c 0043  ExpressSAS H608
+		117c 0044  ExpressSAS H60F
+		117c 0045  ExpressSAS H6F0
+		117c 0046  ExpressSAS H644
+		117c 004f  ExpressSAS M608
+		117c 0057  ExpressSAS M680
+		117c 0058  ExpressSAS M644
+		117c 0059  ExpressSAS W608
+		117c 005a  ExpressSAS W680
+		117c 005b  ExpressSAS W644
+	0049  ExpressSAS 6Gb SAS/SATA RAID Adapter
+		117c 0049  ExpressSAS R680
+		117c 004a  ExpressSAS R608
+		117c 004b  ExpressSAS R60F
+		117c 004c  ExpressSAS R6F0
+		117c 004d  ExpressSAS R644
+		117c 004e  ExpressSAS R648
+	0064  Celerity FC 16Gb/s Gen 5 Fibre Channel HBA
+		117c 0063  Celerity FC-161E
+		117c 0064  Celerity FC-162E
+		117c 0065  Celerity FC-164E
+	0094  Celerity FC 16/32Gb/s Gen 6 Fibre Channel HBA
+		117c 0094  Celerity FC-162P
+		117c 00a0  Celerity FC-161P
+		117c 00a1  Celerity FC-164P
+		117c 00a2  Celerity FC-321E
+		117c 00a3  Celerity FC-322E
+		117c 00ac  Celerity FC-324E
+		117c 40a6  ThunderLink TLFC-3162
+		117c 40a7  ThunderLink TLFC-3322
+	00a5  ExpressSAS 24Gb/s SAS/SATA HBA
+		117c 00d0  ExpressSAS H24F0
+		117c 00d1  ExpressSAS H240F
+		117c 00d2  ExpressSAS H240N
+	00bb  Celerity FC 32/64Gb/s Gen 7 Fibre Channel HBA
+		117c 00bc  Celerity FC-321P
+		117c 00bd  Celerity FC-322P
+		117c 00be  Celerity FC-324P
+		117c 00c9  Celerity FC-641E
+		117c 00ca  Celerity FC-642E
+		117c 00d4  Celerity FC-644E
+		117c 40d8  ThunderLink FC 5642
+		117c 40d9  ThunderLink FC 5322
+	00c5  ExpressNVM PCIe Gen4 Switch
+		117c 00c6  ExpressNVM S48F PCIe Gen4
+		117c 00cb  ExpressNVM S4FF PCIe Gen4
+	00e6  ExpressSAS GT 12Gb/s SAS/SATA HBA
+		117c 00c0  ExpressSAS H1280 GT
+		117c 00c1  ExpressSAS H1208 GT
+		117c 00c2  ExpressSAS H1244 GT
+		117c 00c3  ExpressSAS H12F0 GT
+		117c 00c4  ExpressSAS H120F GT
+		117c 00e1  ExpressSAS H1280 GT
+		117c 00e2  ExpressSAS H1208 GT
+		117c 00e3  ExpressSAS H1244 GT
+		117c 40e0  ThunderLink SH 5128
+		117c 40e4  ThunderLink SH 5128
+	8013  ExpressPCI UL4D
+	8014  ExpressPCI UL4S
+	8027  ExpressPCI UL5D
+	8070  ExpressSAS 12Gb/s SAS/SATA HBA
+		117c 0070  ExpressSAS H1280
+		117c 0071  ExpressSAS H1208
+		117c 0080  ExpressSAS H1244
+		117c 40ae  ThunderLink SH 3128
+	8072  ExpressSAS 12Gb/s SAS/SATA HBA
+		117c 0072  ExpressSAS H12F0
+		117c 0073  ExpressSAS H120F
+		117c 0081  ExpressSAS H1248
+		117c 0082  ExpressSAS H1288
+117d  Becton & Dickinson
+117e  T/R Systems
+117f  Integrated Circuit Systems
+1180  Ricoh Co Ltd
+	0465  RL5c465
+	0466  RL5c466
+	0475  RL5c475
+		144d c006  vpr Matrix 170B4 CardBus bridge
+	0476  RL5c476 II
+		1014 0185  ThinkPad A/T/X Series
+		1014 0555  ThinkPad X41
+		1014 056c  ThinkPad Z60t
+		1028 014f  Latitude X300 laptop
+		1028 0188  Inspiron 6000 laptop
+		103c 30c0  Compaq 6710b
+		103c 30c1  Compaq 6910p
+		1043 1017  X58LE
+		1043 1237  A6J-Q008
+		1043 1967  V6800V
+		1043 1987  A4K and Z81K notebooks, possibly others ( mid-2005 machines )
+		104d 80df  Vaio PCG-FX403
+		104d 80e7  VAIO PCG-GR214EP/GR214MP/GR215MP/GR314MP/GR315MP
+		104d 814e  VAIO GRZ390Z
+		10f7 8338  Panasonic CF-Y5 laptop
+		144d c005  X10 Laptop
+		144d c00c  P30/P35 notebook
+		14ef 0220  PCD-RP-220S
+		17aa 201c  ThinkPad X60/X60s
+		17aa 20c4  ThinkPad T61/R61
+		17aa 20c6  ThinkPad R61/T400
+	0477  RL5c477
+	0478  RL5c478
+		1014 0184  ThinkPad A30p
+	0511  R5C511
+	0522  R5C522 IEEE 1394 Controller
+		1014 01cf  ThinkPad A30p
+		1043 1967  V6800V
+	0551  R5C551 IEEE 1394 Controller
+		144d c006  vpr Matrix 170B4
+	0552  R5C552 IEEE 1394 Controller
+		1014 0511  ThinkPad A/T/X Series
+		1028 014f  Latitude X300 laptop
+		1028 0188  Inspiron 6000 laptop
+		1043 1237  A6J-Q008
+		1043 1757  M2400N laptop
+		144d c005  X10 Laptop
+		144d c00c  P30/P35 notebook
+		17aa 201e  ThinkPad X60/X60s
+	0554  R5C554
+	0575  R5C575 SD Bus Host Adapter
+	0576  R5C576 SD Bus Host Adapter
+	0592  R5C592 Memory Stick Bus Host Adapter
+		1025 0121  Aspire 5920G
+		1028 01d7  XPS M1210
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 1521  HP EliteBook 8540w
+		103c 30b5  Presario V3242AU
+		103c 30b7  Presario V6133CL
+		103c 30cc  Pavilion dv6700
+		103c 30cf  Pavilion dv95xx/96xx/97xx/98xx series
+		1043 1017  X58LE
+		1043 1237  A6J-Q008
+		1043 1967  V6800V
+		104d 9035  VAIO VGN-FW11ZRU
+		144d c018  X20 IV
+		17aa 20ca  ThinkPad T61/T400
+	0811  R5C811
+	0822  R5C822 SD/SDIO/MMC/MS/MSPro Host Adapter
+		1014 0556  ThinkPad X40 / X41 / X60s / Z60t
+		1014 0598  ThinkPad Z60m
+		1025 0121  Aspire 5920G
+		1028 0188  Inspiron 6000 laptop
+		1028 01a2  Inspiron 9200
+		1028 01d7  XPS M1210
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 03b5  Presario V3242AU
+		103c 30b7  Presario V6133CL
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		103c 30cf  Pavilion dv9668eg Laptop
+		1043 1017  X58LE
+		1043 1237  A6J-Q008
+		1043 1967  V6800V
+		10f7 8338  Panasonic CF-Y5 laptop
+		144d c018  X20 IV
+		17aa 201d  ThinkPad X60/X60s
+		17aa 20c7  ThinkPad T61
+		17aa 20c8  ThinkPad T400/W500
+	0832  R5C832 IEEE 1394 Controller
+		1025 0121  Aspire 5920G
+		1028 01d7  XPS M1210
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		1028 024d  Latitude E4300
+		103c 30b5  Presario V3242AU
+		103c 30b7  Presario V6133CL
+		103c 30c1  Compaq 6910p
+		103c 30cc  Pavilion dv6700
+		103c 30cf  Pavilion dv9668eg Laptop
+		17aa 20c5  ThinkPad R61
+		17aa 20c7  ThinkPad R61/T400
+	0841  R5C841 CardBus/SD/SDIO/MMC/MS/MSPro/xD/IEEE1394
+	0843  R5C843 MMC Host Controller
+		1025 0121  Aspire 5920G
+		1028 01d7  XPS M1210
+		1028 01f3  Inspiron 1420
+		1028 01f5  Inspiron 1501
+		1028 024f  Latitude e6500
+		103c 03b5  Presario V3242AU
+		103c 1521  HP EliteBook 8540w
+		103c 30b7  Presario V6133CL
+		103c 30cf  Pavilion dv9500/9600/9700 series
+		1043 1017  X58LE
+		1183 0843  Alienware Aurora m9700
+	0852  xD-Picture Card Controller
+		1025 0121  Aspire 5920G
+		1028 01f3  Inspiron 1420
+		1028 022f  Inspiron 1525
+		103c 30b5  Presario V3242AU
+		103c 30b7  Presario V6133CL
+		103c 30cc  Pavilion dv6700
+		103c 30cf  Pavilion dv9668eg Laptop
+		1043 1967  V6800V
+		1180 0852  Pavilion 2410us
+		1324 10cf  P7120
+		17aa 20cb  ThinkPad T400
+	e230  R5U2xx (R5U230 / R5U231 / R5U241) [Memory Stick Host Controller]
+	e476  R5U242 PCIe to CardBus Bridge
+		1028 040a  Latitude E6410
+		1028 040b  Latitude E6510
+	e822  MMC/SD Host Controller
+		1028 040a  Latitude E6410
+		1028 040b  Latitude E6510
+		17aa 21cf  ThinkPad T520
+	e823  PCIe SDXC/MMC Host Controller
+		17aa 21cf  ThinkPad T520
+	e832  R5C832 PCIe IEEE 1394 Controller
+		1028 040a  Latitude E6410
+		1028 040b  Latitude E6510
+		17aa 21cf  ThinkPad T520
+	e852  PCIe xD-Picture Card Controller
+1181  Telmatics International
+1183  Fujikura Ltd
+1184  Forks Inc
+1185  Dataworld International Ltd
+1186  D-Link System Inc
+	1002  DL10050 Sundance Ethernet
+		1186 1002  DFE-550TX/FX
+		1186 1012  DFE-580TX
+	1025  AirPlus Xtreme G DWL-G650 Adapter
+	1026  AirXpert DWL-AG650 Wireless Cardbus Adapter
+	1043  AirXpert DWL-AG650 Wireless Cardbus Adapter
+	1300  RTL8139 Ethernet
+		1186 1300  DFE-538TX 10/100 Ethernet Adapter
+		1186 1301  DFE-530TX+ 10/100 Ethernet Adapter
+		1186 1303  DFE-528TX 10/100 Fast Ethernet PCI Adapter
+	1340  DFE-690TXD CardBus PC Card
+	1540  DFE-680TX
+	1541  DFE-680TXD CardBus PC Card
+	1561  DRP-32TXD Cardbus PC Card
+	3300  DWL-510 / DWL-610 802.11b [Realtek RTL8180L]
+		1186 3300  DWL-610 Wireless Cardbus Adapter
+		1186 3301  DWL-510 Wireless PCI Adapter
+	3a10  AirXpert DWL-AG650 Wireless Cardbus Adapter(rev.B)
+	3a11  AirXpert DWL-AG520 Wireless PCI Adapter(rev.B)
+	4000  DL2000-based Gigabit Ethernet
+	4001  DGE-550SX PCI-X Gigabit Ethernet Adapter
+	4200  DFE-520TX Fast Ethernet PCI Adapter
+		1186 1103  DFE-520TX Fast Ethernet PCI Adapter (rev. C1)
+	4300  DGE-528T Gigabit Ethernet Adapter
+		1186 4300  DGE-528T PCI Gigabit Ethernet Adapter
+
+		1186 4b10  DGE-560T PCI Express (x1) Gigabit Ethernet Adapter
+	4302  DGE-530T Gigabit Ethernet Adapter (rev.C1) [Realtek RTL8169]
+	4b00  DGE-560T PCI Express Gigabit Ethernet Adapter
+	4b01  DGE-530T Gigabit Ethernet Adapter (rev 11)
+	4b02  DGE-560SX PCI Express Gigabit Ethernet Adapter
+	4b03  DGE-550T Gigabit Ethernet Adapter V.B1
+	4c00  Gigabit Ethernet Adapter
+		1186 4c00  DGE-530T Gigabit Ethernet Adapter
+	8400  D-Link DWL-650+ CardBus PC Card
+1187  Advanced Technology Laboratories, Inc.
+1188  Shima Seiki Manufacturing Ltd.
+1189  Matsushita Electronics Co Ltd
+118a  Hilevel Technology
+118b  Hypertec Pty Limited
+118c  Corollary, Inc
+	0014  PCIB [C-bus II to PCI bus host bridge chip]
+	1117  Intel 8-way XEON Profusion Chipset [Cache Coherency Filter]
+118d  BitFlow Inc
+	0001  Raptor-PCI framegrabber
+	0012  Model 12 Road Runner Frame Grabber
+	0014  Model 14 Road Runner Frame Grabber
+	0024  Model 24 Road Runner Frame Grabber
+	0044  Model 44 Road Runner Frame Grabber
+	0112  Model 12 Road Runner Frame Grabber
+	0114  Model 14 Road Runner Frame Grabber
+	0124  Model 24 Road Runner Frame Grabber
+	0144  Model 44 Road Runner Frame Grabber
+	0212  Model 12 Road Runner Frame Grabber
+	0214  Model 14 Road Runner Frame Grabber
+	0224  Model 24 Road Runner Frame Grabber
+	0244  Model 44 Road Runner Frame Grabber
+	0312  Model 12 Road Runner Frame Grabber
+	0314  Model 14 Road Runner Frame Grabber
+	0324  Model 24 Road Runner Frame Grabber
+	0344  Model 44 Road Runner Frame Grabber
+	b04e  Claxon CXP4 CoaXPress frame grabber
+118e  Hermstedt GmbH
+118f  Green Logic
+1190  Tripace
+	c731  TP-910/920/940 PCI Ultra(Wide) SCSI Adapter
+1191  Artop Electronic Corp
+	0003  SCSI Cache Host Adapter
+	0004  ATP8400
+	0005  ATP850UF
+	0006  ATP860 NO-BIOS
+	0007  ATP860
+	0008  ATP865 NO-ROM
+	0009  ATP865
+	000a  ATP867-A
+	000b  ATP867-B
+	000d  ATP8620
+	000e  ATP8620
+	0011  ATP865-B
+		1191 0011  ACARD AEC-6280
+	8002  AEC6710 SCSI-2 Host Adapter
+	8010  AEC6712UW SCSI
+	8020  AEC6712U SCSI
+	8030  AEC6712S SCSI
+	8040  AEC6712D SCSI
+	8050  AEC6712SUW SCSI
+	8060  AEC6712 SCSI
+	8080  AEC67160 SCSI
+	8081  AEC67160S SCSI
+	808a  AEC67162 2-ch. LVD SCSI
+1192  Densan Company Ltd
+1193  Zeitnet Inc.
+	0001  1221
+	0002  1225
+1194  Toucan Technology
+1195  Ratoc System Inc
+1196  Hytec Electronics Ltd
+1197  Gage Applied Sciences, Inc.
+	010c  CompuScope 82G 8bit 2GS/s Analog Input Card
+1198  Lambda Systems Inc
+1199  Attachmate Corporation
+	0101  Advanced ISCA/PCI Adapter
+119a  Mind Share, Inc.
+119b  Omega Micro Inc.
+	1221  82C092G
+119c  Information Technology Inst.
+119d  Bug, Inc. Sapporo Japan
+119e  Fujitsu Microelectronics Ltd.
+	0001  FireStream 155
+	0003  FireStream 50
+119f  Bull HN Information Systems
+	1081  BXI Host Channel Adapter
+
+	1101  BXI Host Channel Adapter v1.2
+
+	1121  BXI Host Channel Adapter v1.3
+11a0  Convex Computer Corporation
+11a1  Hamamatsu Photonics K.K.
+11a2  Sierra Research and Technology
+11a3  Deuretzbacher GmbH & Co. Eng. KG
+11a4  Barco Graphics NV
+11a5  Microunity Systems Eng. Inc
+11a6  Pure Data Ltd.
+11a7  Power Computing Corp.
+11a8  Systech Corp.
+11a9  InnoSys Inc.
+	4240  AMCC S933Q Intelligent Serial Card
+11aa  Actel
+
+11ab  Marvell Technology Group Ltd.
+	0100  88F3700 [Armada 3700 Family] ARM SoC
+	0110  88F60x0/88F70x0/88F80x0/CN913x ARM SoC
+	0146  GT-64010/64010A System Controller
+	0f53  88E6318 Link Street network controller
+	11ab  MV88SE614x SATA II PCI-E controller
+	138f  W8300 802.11 Adapter (rev 07)
+	1fa6  Marvell W8300 802.11 Adapter
+		1186 3b08  AirPlus G DWL-G630 Wireless Cardbus Adapter (rev.A1)
+		1186 3b09  AirPlus G DWL-G510 Wireless G PCI Card
+	1fa7  88W8310 and 88W8000G [Libertas] 802.11g client chipset
+	1faa  88w8335 [Libertas] 802.11b/g Wireless
+		1186 3b21  EH101 Wireless G Notebook Adapter
+		1186 3b22  EH102 Wireless G Desktop Adapter
+		1385 4e00  WG511v2 54 Mbps Wireless PC Card
+		1385 6b00  WG311v3 802.11g Wireless PCI Adapter
+		1737 0040  WPC54G v5 802.11g Wireless-G Notebook Adapter
+		a727 6802  3CRGPC10075 OfficeConnect Wireless 54Mbps 11g PC Card
+	2211  88SB2211 PCI Express to PCI Bridge
+	2a01  88W8335 [Libertas] 802.11b/g Wireless
+	2a02  88W8361 [TopDog] 802.11n Wireless
+		07d1 3b02  DIR-615 rev. A1 Mini PCI Wireless Module
+		1385 7c00  WN511T RangeMax Next 300 Mbps Wireless PC Card
+		1385 7c01  WN511T RangeMax Next 300 Mbps Wireless Notebook Adapter
+		1385 7e00  WN311T RangeMax Next 300 Mbps Wireless PCI Adapter
+		1737 0065  WPC4400N Wireless-N Business Notebook Adapter
+		1799 801b  F5D8011 v2 802.11n N1 Wireless Notebook Card
+	2a08  88W8362e [TopDog] 802.11a/b/g/n Wireless
+	2a0a  88W8363 [TopDog] 802.11n Wireless
+	2a0b  88W8363 [TopDog] 802.11n Wireless
+		1154 0356  WLI-CB-AMG144N
+		1154 0357  WLI-CB-AG300N Nfiniti 802.11a/g/b + Draft 802.11n CardBus Card
+		1154 035c  WLI-CB-AMG300N
+	2a0c  88W8363 [TopDog] 802.11n Wireless
+	2a24  88W8363 [TopDog] 802.11n Wireless
+	2a2b  88W8687 [TopDog] 802.11b/g Wireless
+	2a30  88W8687 [TopDog] 802.11b/g Wireless
+	2a40  88W8366 [TopDog] 802.11n Wireless
+	2a41  88W8366 [TopDog] 802.11n Wireless
+	2a42  88W8366 [TopDog] 802.11n Wireless
+	2a43  88W8366 [TopDog] 802.11n Wireless
+	2a55  88W8864 [Avastar] 802.11ac Wireless
+	2b36  88W8764 [Avastar] 802.11n Wireless
+	2b38  88W8897 [AVASTAR] 802.11ac Wireless
+	2b40  88W8964 [Avastar] 802.11ac Wireless
+	4101  OLPC Cafe Controller Secure Digital Controller
+	4146  GT-64111 System Controller
+	4320  88E8001 Gigabit Ethernet Controller
+		1019 0f38  Marvell 88E8001 Gigabit Ethernet Controller (ECS)
+		1019 8001  Marvell 88E8001 Gigabit Ethernet Controller (ECS)
+		1043 173c  Marvell 88E8001 Gigabit Ethernet Controller (Asus)
+		1043 811a  Marvell 88E8001 Gigabit Ethernet Controller (Asus)
+		105b 0c19  Marvell 88E8001 Gigabit Ethernet Controller (Foxconn)
+		10b8 b452  EZ Card 1000 (SMC9452TXV.2)
+		11ab 0121  Marvell RDK-8001
+		11ab 0321  Marvell RDK-8003
+		11ab 1021  Marvell RDK-8010
+		11ab 4320  Marvell Yukon Gigabit Ethernet 10/100/1000Baset-T Constroller (Asus)
+		11ab 5021  Marvell Yukon Gigabit Ethernet 10/100/1000Base-T Controller (64 bit)
+		11ab 9521  Marvell Yukon Gigabit Ethernet 10/100/1000Base-T Controller (32 bit)
+		1458 e000  Marvell 88E8001 Gigabit Ethernet Controller (Gigabyte)
+		147b 1406  Marvell 88E8001 Gigabit Ethernet Controller (Abit)
+		15d4 0047  Marvell 88E8001 Gigabit Ethernet Controller (Iwill)
+		1695 9025  Marvell 88E8001 Gigabit Ethernet Controller (Epox)
+		17f2 1c03  Marvell 88E8001 Gigabit Ethernet Controller (Albatron)
+		270f 2803  Marvell 88E8001 Gigabit Ethernet Controller (Chaintech)
+	4340  88E8021 PCI-X IPMI Gigabit Ethernet Controller
+	4341  88E8022 PCI-X IPMI Gigabit Ethernet Controller
+	4342  88E8061 PCI-E IPMI Gigabit Ethernet Controller
+	4343  88E8062 PCI-E IPMI Gigabit Ethernet Controller
+	4344  88E8021 PCI-X IPMI Gigabit Ethernet Controller
+	4345  88E8022 PCI-X IPMI Gigabit Ethernet Controller
+	4346  88E8061 PCI-E IPMI Gigabit Ethernet Controller
+	4347  88E8062 PCI-E IPMI Gigabit Ethernet Controller
+		4c53 10d0  Telum ASLP10 PrAMC Gigabit Ethernet
+	4350  88E8035 PCI-E Fast Ethernet Controller
+		1179 0001  Marvell 88E8035 Fast Ethernet Controller (Toshiba)
+		11ab 3521  Marvell RDK-8035
+		1854 000d  Marvell 88E8035 Fast Ethernet Controller (LGE)
+		1854 000e  Marvell 88E8035 Fast Ethernet Controller (LGE)
+		1854 000f  Marvell 88E8035 Fast Ethernet Controller (LGE)
+		1854 0011  Marvell 88E8035 Fast Ethernet Controller (LGE)
+		1854 0012  Marvell 88E8035 Fast Ethernet Controller (LGE)
+		1854 0016  Marvell 88E8035 Fast Ethernet Controller (LGE)
+		1854 0017  Marvell 88E8035 Fast Ethernet Controller (LGE)
+		1854 0018  Marvell 88E8035 Fast Ethernet Controller (LGE)
+		1854 0019  Marvell 88E8035 Fast Ethernet Controller (LGE)
+		1854 001c  Marvell 88E8035 Fast Ethernet Controller (LGE)
+		1854 001e  Marvell 88E8035 Fast Ethernet Controller (LGE)
+		1854 0020  Marvell 88E8035 Fast Ethernet Controller (LGE)
+	4351  88E8036 PCI-E Fast Ethernet Controller
+		107b 4009  Marvell 88E8036 Fast Ethernet Controller (Wistron)
+		10f7 8338  Marvell 88E8036 Fast Ethernet Controller (Panasonic)
+		1179 0001  Marvell 88E8036 Fast Ethernet Controller (Toshiba)
+		1179 ff00  Marvell 88E8036 Fast Ethernet Controller (Compal)
+		1179 ff10  Marvell 88E8036 Fast Ethernet Controller (Inventec)
+		11ab 3621  Marvell RDK-8036
+		13d1 ac12  Abocom EFE3K - 10/100 Ethernet Expresscard
+		161f 203d  Marvell 88E8036 Fast Ethernet Controller (Arima)
+		1854 000d  Marvell 88E8036 Fast Ethernet Controller (LGE)
+		1854 000e  Marvell 88E8036 Fast Ethernet Controller (LGE)
+		1854 000f  Marvell 88E8036 Fast Ethernet Controller (LGE)
+		1854 0011  Marvell 88E8036 Fast Ethernet Controller (LGE)
+		1854 0012  Marvell 88E8036 Fast Ethernet Controller (LGE)
+		1854 0016  Marvell 88E8036 Fast Ethernet Controller (LGE)
+		1854 0017  Marvell 88E8036 Fast Ethernet Controller (LGE)
+		1854 0018  Marvell 88E8036 Fast Ethernet Controller (LGE)
+		1854 0019  Marvell 88E8036 Fast Ethernet Controller (LGE)
+		1854 001c  Marvell 88E8036 Fast Ethernet Controller (LGE)
+		1854 001e  Marvell 88E8036 Fast Ethernet Controller (LGE)
+		1854 0020  Marvell 88E8036 Fast Ethernet Controller (LGE)
+	4352  88E8038 PCI-E Fast Ethernet Controller
+	4353  88E8039 PCI-E Fast Ethernet Controller
+		104d 902d  VAIO VGN-NR120E
+	4354  88E8040 PCI-E Fast Ethernet Controller
+		1028 022f  Inspiron 1525
+		144d c06a  R730 Laptop
+		144d c072  Notebook N150P
+	4355  88E8040T PCI-E Fast Ethernet Controller
+		1179 ff50  Satellite P305D-S8995E
+	4356  88EC033 PCI-E Fast Ethernet Controller
+	4357  88E8042 PCI-E Fast Ethernet Controller
+	435a  88E8048 PCI-E Fast Ethernet Controller
+	4360  88E8052 PCI-E ASF Gigabit Ethernet Controller
+		1043 8134  Marvell 88E8052 Gigabit Ethernet Controller (Asus)
+		107b 4009  Marvell 88E8052 Gigabit Ethernet Controller (Wistron)
+		11ab 5221  Marvell RDK-8052
+		1458 e000  Marvell 88E8052 Gigabit Ethernet Controller (Gigabyte)
+		1462 052c  Marvell 88E8052 Gigabit Ethernet Controller (MSI)
+		1849 8052  Marvell 88E8052 Gigabit Ethernet Controller (ASRock)
+		a0a0 0509  Marvell 88E8052 Gigabit Ethernet Controller (Aopen)
+	4361  88E8050 PCI-E ASF Gigabit Ethernet Controller
+		107b 3015  Marvell 88E8050 Gigabit Ethernet Controller (Gateway)
+		11ab 5021  Marvell 88E8050 Gigabit Ethernet Controller (Intel)
+		8086 3063  D925XCVLK mainboard
+		8086 3439  Marvell 88E8050 Gigabit Ethernet Controller (Intel)
+	4362  88E8053 PCI-E Gigabit Ethernet Controller
+		103c 2a0d  Marvell 88E8053 Gigabit Ethernet Controller (Asus)
+		1043 8142  Marvell 88E8053 Gigabit Ethernet controller PCIe (Asus)
+		109f 3197  Marvell 88E8053 Gigabit Ethernet Controller (Trigem)
+		10f7 8338  Marvell 88E8053 Gigabit Ethernet Controller (Panasonic)
+		10fd a430  Marvell 88E8053 Gigabit Ethernet Controller (SOYO)
+		1179 0001  Marvell 88E8053 Gigabit Ethernet Controller (Toshiba)
+		1179 ff00  Marvell 88E8053 Gigabit Ethernet Controller (Compal)
+		1179 ff10  Marvell 88E8053 Gigabit Ethernet Controller (Inventec)
+		11ab 5321  Marvell RDK-8053
+		1297 c240  Marvell 88E8053 Gigabit Ethernet Controller (Shuttle)
+		1297 c241  Marvell 88E8053 Gigabit Ethernet Controller (Shuttle)
+		1297 c242  Marvell 88E8053 Gigabit Ethernet Controller (Shuttle)
+		1297 c243  Marvell 88E8053 Gigabit Ethernet Controller (Shuttle)
+		1297 c244  Marvell 88E8053 Gigabit Ethernet Controller (Shuttle)
+		13d1 ac11  EGE5K - Giga Ethernet Expresscard
+		1458 e000  Marvell 88E8053 Gigabit Ethernet Controller (Gigabyte)
+		1462 058c  Marvell 88E8053 Gigabit Ethernet Controller (MSI)
+		14c0 0012  Marvell 88E8053 Gigabit Ethernet Controller (Compal)
+		1558 04a0  Marvell 88E8053 Gigabit Ethernet Controller (Clevo)
+		15bd 1003  Marvell 88E8053 Gigabit Ethernet Controller (DFI)
+		161f 203c  Marvell 88E8053 Gigabit Ethernet Controller (Arima)
+		161f 203d  Marvell 88E8053 Gigabit Ethernet Controller (Arima)
+		1695 9029  Marvell 88E8053 Gigabit Ethernet Controller (Epox)
+		17f2 2c08  Marvell 88E8053 Gigabit Ethernet Controller (Albatron)
+		17ff 0585  Marvell 88E8053 Gigabit Ethernet Controller (Quanta)
+		1849 8053  Marvell 88E8053 Gigabit Ethernet Controller (ASRock)
+		1854 000b  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		1854 000c  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		1854 0010  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		1854 0013  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		1854 0014  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		1854 0015  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		1854 001a  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		1854 001b  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		1854 001d  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		1854 001f  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		1854 0021  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		1854 0022  Marvell 88E8053 Gigabit Ethernet Controller (LGE)
+		270f 2801  Marvell 88E8053 Gigabit Ethernet Controller (Chaintech)
+		a0a0 0506  Marvell 88E8053 Gigabit Ethernet Controller (Aopen)
+	4363  88E8055 PCI-E Gigabit Ethernet Controller
+	4364  88E8056 PCI-E Gigabit Ethernet Controller
+		1043 81f8  Motherboard
+		11ba 00ba  8056 Gigabit Ethernet Controller
+	4365  88E8070 based Ethernet Controller
+	4366  88EC036 PCI-E Gigabit Ethernet Controller
+	4367  88EC032 Ethernet Controller
+	4368  88EC034 Ethernet Controller
+	4369  88EC042 Ethernet Controller
+	436a  88E8058 PCI-E Gigabit Ethernet Controller
+		11ab 00ba  Imac 8,1 Wired Ethernet Adapter
+	436b  88E8071 PCI-E Gigabit Ethernet Controller
+	436c  88E8072 PCI-E Gigabit Ethernet Controller
+	436d  88E8055 PCI-E Gigabit Ethernet Controller
+	4370  88E8075 PCI-E Gigabit Ethernet Controller
+	4380  88E8057 PCI-E Gigabit Ethernet Controller
+
+	4381  Yukon Optima 88E8059 [PCIe Gigabit Ethernet Controller with AVB]
+		1259 2803  AT-2814FX
+		1259 2804  AT-2874xx
+	4611  GT-64115 System Controller
+	4620  GT-64120/64120A/64121A System Controller
+	4801  GT-48001
+	5005  Belkin F5D5005 Gigabit Desktop Network PCI Card
+	5040  MV88SX5040 4-port SATA I PCI-X Controller
+	5041  MV88SX5041 4-port SATA I PCI-X Controller
+	5080  MV88SX5080 8-port SATA I PCI-X Controller
+	5081  MV88SX5081 8-port SATA I PCI-X Controller
+	5181  88f5181 [Orion-1] ARM SoC
+	5182  88f5182 [Orion-NAS] ARM SoC
+	5281  88f5281 [Orion-2] ARM SoC
+	6041  MV88SX6041 4-port SATA II PCI-X Controller
+	6042  88SX6042 PCI-X 4-Port SATA-II
+	6081  MV88SX6081 8-port SATA II PCI-X Controller
+	6101  88SE6101/6102 single-port PATA133 interface
+		1043 82e0  P5K PRO Motherboard
+	6121  88SE6111/6121 SATA II / PATA Controller
+
+		11ab 6121  88SE6111/6121 1/2 port SATA II + 1 port PATA Controller
+	6141  88SE614x SATA II PCI-E controller
+	6145  88SE6145 SATA II PCI-E controller
+	6180  88F6180 [Kirkwood] ARM SoC
+	6192  88F6190/6192 [Kirkwood] ARM SoC
+	6281  88F6281 [Kirkwood] ARM SoC
+	6282  88F6282 [Armada 300] ARM SoC
+
+	6381  MV78xx0 [Discovery Innovation] ARM SoC
+	6440  88SE63x0 x1, 88SE6440 x4 PCIe SAS/SATA 3Gb/s RAID controller
+	6450  64560 System Controller
+	6460  MV64360/64361/64362 System Controller
+	6480  MV64460/64461/64462 System Controller
+		1775 c200  C2K CompactPCI single board computer
+	6485  MV64460/64461/64462 System Controller, Revision B
+	6560  88F6560 [Avanta] ARM SoC
+	6710  88F6710 [Armada 370] ARM SoC
+	6820  88F6820 [Armada 385] ARM SoC
+	6828  88F6828 [Armada 388] ARM SoC
+	6920  88F6920 [Armada 390] ARM SoC
+	7042  88SX7042 PCIe 4-port SATA-II controller
+		16b8 434b  Tempo SATA E4P
+	7810  MV78100 [Discovery Innovation] ARM SoC
+	7820  MV78200 [Discovery Innovation] ARM SoC
+	7823  MV78230 [Armada XP] ARM SoC
+	7846  MV78460 [Armada XP] ARM SoC
+	d40f  Bobcat3 Ethernet Switch
+	f003  GT-64010 Primary Image Piranha Image Generator
+11ac  Canon Information Systems Research Aust.
+11ad  Lite-On Communications Inc
+	0002  LNE100TX
+		11ad 0002  LNE100TX
+		11ad 0003  LNE100TX
+		11ad f003  LNE100TX
+		11ad ffff  LNE100TX
+		1385 f004  FA310/TX LAN 10/100 PCI Ethernet Adapter
+		2646 f002  KNE110TX EtheRx Fast Ethernet
+	c115  LNE100TX [Linksys EtherFast 10/100]
+		11ad c001  LNE100TX [ver 2.0]
+		2646 000b  KNE111TX
+11ae  Aztech System Ltd
+11af  Avid Technology Inc.
+	0001  Cinema
+	ee21  Digidesign DSP Farm
+	ee40  Digidesign Audiomedia III
+	ee60  Digidesign SampleCell II / II Plus
+11b0  V3 Semiconductor Inc.
+	0002  V300PSC
+	0292  V292PBC [Am29030/40 Bridge]
+	0960  V96xPBC
+	880a  Deltacast Delta-HD-22
+	c960  V96DPC
+11b1  Apricot Computers
+11b2  Eastman Kodak
+11b3  Barr Systems Inc.
+11b4  Leitch Technology International
+11b5  Radstone Technology Plc
+11b6  United Video Corp
+11b7  Motorola
+11b8  XPoint Technologies, Inc
+	0001  Quad PeerMaster
+11b9  Pathlight Technology Inc.
+	c0ed  SSA Controller
+11ba  Videotron Corp
+11bb  Pyramid Technology
+11bc  Network Peripherals Inc
+	0001  NP-PCI
+11bd  Pinnacle Systems Inc.
+	0015  FireWire Controller
+	0023  Studio 700
+	002e  PCTV 40i
+	0040  Royal TS Function 1
+		11bd 0044  PCTV 2000i Dual DVB-T Pro PCI Tuner 1
+		11bd 0045  PCTV Dual Sat Pro PCI 4000i Tuner 1
+	0041  RoyalTS Function 2
+		11bd 0044  PCTV 2000i Dual DVB-T Pro PCI Tuner 2
+		11bd 0045  PCTV Dual Sat Pro PCI 4000i Tuner 2
+	0042  Royal TS Function 3
+		11bd 0044  PCTV 2000i Dual DVB-T Pro PCI Common
+		11bd 0045  PCTV Dual Sat Pro PCI 4000i Common
+	0051  PCTV HD 800i
+	bede  AV/DV Studio Capture Card
+11be  International Microcircuits Inc
+11bf  Astrodesign, Inc.
+11c0  Hewlett Packard
+
+11c1  LSI Corporation
+	0440  56k WinModem
+		1033 8015  LT WinModem 56k Data+Fax+Voice+Dsvd
+		1033 8047  LT WinModem 56k Data+Fax+Voice+Dsvd
+		1033 804f  LT WinModem 56k Data+Fax+Voice+Dsvd
+		10cf 102c  LB LT Modem V.90 56k
+		10cf 104a  BIBLO LT Modem 56k
+		10cf 105f  LB2 LT Modem V.90 56k
+		1179 0001  Internal V.90 Modem
+		11c1 0440  LT WinModem 56k Data+Fax+Voice+Dsvd
+		122d 4101  MDP7800-U Modem
+		122d 4102  MDP7800SP-U Modem
+		13e0 0040  LT WinModem 56k Data+Fax+Voice+Dsvd
+		13e0 0440  LT WinModem 56k Data+Fax+Voice+Dsvd
+		13e0 0441  LT WinModem 56k Data+Fax+Voice+Dsvd
+		13e0 0450  LT WinModem 56k Data+Fax+Voice+Dsvd
+		13e0 f100  LT WinModem 56k Data+Fax+Voice+Dsvd
+		13e0 f101  LT WinModem 56k Data+Fax+Voice+Dsvd
+		144d 2101  LT56PV Modem
+		149f 0440  LT WinModem 56k Data+Fax+Voice+Dsvd
+	0441  56k WinModem
+		1033 804d  LT WinModem 56k Data+Fax
+		1033 8065  LT WinModem 56k Data+Fax
+		1092 0440  Supra 56i
+		1179 0001  Internal V.90 Modem
+		11c1 0440  LT WinModem 56k Data+Fax
+		11c1 0441  LT WinModem 56k Data+Fax
+		122d 4100  MDP7800-U Modem
+		13e0 0040  LT WinModem 56k Data+Fax
+		13e0 0100  LT WinModem 56k Data+Fax
+		13e0 0410  LT WinModem 56k Data+Fax
+		13e0 0420  TelePath Internet 56k WinModem
+		13e0 0440  LT WinModem 56k Data+Fax
+		13e0 0443  LT WinModem 56k Data+Fax
+		13e0 f102  LT WinModem 56k Data+Fax
+		1416 9804  CommWave 56k Modem
+		141d 0440  LT WinModem 56k Data+Fax
+		144f 0441  Lucent 56k V.90 DF Modem
+		144f 0449  Lucent 56k V.90 DF Modem
+		144f 110d  Lucent Win Modem
+		1468 0441  Presario 56k V.90 DF Modem
+		1668 0440  Lucent Win Modem
+	0442  56k WinModem
+		11c1 0440  LT WinModem 56k Data+Fax+Voice+VoiceView+Dsvd
+		11c1 0442  LT WinModem 56k Data+Fax+Voice+VoiceView+Dsvd
+		13e0 0412  LT WinModem 56k Data+Fax+Voice+VoiceView+Dsvd
+		13e0 0442  LT WinModem 56k Data+Fax+Voice+VoiceView+Dsvd
+		13fc 2471  LT WinModem 56k Data+Fax+Voice+VoiceView+Dsvd
+		144d 2104  LT56PT Modem
+		144f 1104  LT WinModem 56k Data+Fax+Voice+VoiceView+Dsvd
+		149f 0440  LT WinModem 56k Data+Fax+Voice+VoiceView+Dsvd
+		1668 0440  LT WinModem 56k Data+Fax+Voice+VoiceView+Dsvd
+	0443  LT WinModem
+	0444  LT WinModem
+	0445  LT WinModem
+		8086 2203  PRO/100+ MiniPCI (probably an Ambit U98.003.C.00 combo card)
+		8086 2204  PRO/100+ MiniPCI on Armada E500
+	0446  LT WinModem
+	0447  LT WinModem
+	0448  WinModem 56k
+		1014 0131  Lucent Win Modem
+		1033 8066  LT WinModem 56k Data+Fax+Voice+Dsvd
+		13e0 0030  56k Voice Modem
+		13e0 0040  LT WinModem 56k Data+Fax+Voice+Dsvd
+
+		1668 2400  LT WinModem 56k (MiniPCI Ethernet+Modem)
+	0449  L56xM+S [Mars-2] WinModem 56k
+		0e11 b14d  56k V.90 Modem
+		1014 018c  ThinkPad 600X
+		13e0 0020  LT WinModem 56k Data+Fax
+		13e0 0041  TelePath Internet 56k WinModem
+		1436 0440  Lucent Win Modem
+		144f 0449  Lucent 56k V.90 DFi Modem
+		1468 0410  IBM ThinkPad T23
+		1468 0440  Lucent Win Modem
+		1468 0449  Presario 56k V.90 DFi Modem
+	044a  F-1156IV WinModem (V90, 56KFlex)
+		10cf 1072  LB Global LT Modem
+		13e0 0012  LT WinModem 56k Data+Fax+Voice+VoiceView+Dsvd
+		13e0 0042  LT WinModem 56k Data+Fax+Voice+VoiceView+Dsvd
+		144f 1005  LT WinModem 56k Data+Fax+Voice+VoiceView+Dsvd
+	044b  LT WinModem
+	044c  LT WinModem
+	044d  LT WinModem
+	044e  LT WinModem
+	044f  V90 WildWire Modem
+	0450  LT WinModem
+		1033 80a8  Versa Note Vxi
+		144f 4005  Magnia SG20
+		1468 0450  Evo N600c
+	0451  LT WinModem
+	0452  LT WinModem
+	0453  LT WinModem
+	0454  LT WinModem
+	0455  LT WinModem
+	0456  LT WinModem
+	0457  LT WinModem
+	0458  LT WinModem
+	0459  LT WinModem
+	045a  LT WinModem
+	045c  LT WinModem
+	0461  V90 WildWire Modem
+	0462  V90 WildWire Modem
+	0480  Venus Modem (V90, 56KFlex)
+	048c  V.92 56K WinModem
+
+	048f  V.92 56k WinModem
+	0620  Lucent V.92 Data/Fax Modem
+	2600  StarPro26XX family (SP2601, SP2603, SP2612) DSP
+	5400  OR3TP12 FPSC
+	5656  Venus Modem
+	5801  USB
+	5802  USS-312 USB Controller
+	5803  USS-344S USB Controller
+	5811  FW322/323 [TrueFire] 1394a Controller
+		103c 2a34  Pavilion a1677c
+		103c 2a6f  Asus IPIBL-LB Motherboard
+		103c 2a9e  Pavilion p6310f
+		1043 8294  LSI FW322/323 IEEE 1394a FireWire Controller
+		11bd 000e  LSI FW323
+		8086 524c  D865PERL mainboard
+		9005 0033  Adaptec AFW-2100 (HP) 2102900-R
+		dead 0800  FireWire Host Bus Adapter
+	5901  FW643 [TrueFire] PCIe 1394b Controller
+		11c1 5900  FW643 [TrueFire] PCIe 1394b Controller
+		1443 0643  FireBoard800-e V.2
+		1546 0643  FWB-PCIE1X2x
+	5903  FW533 [TrueFire] PCIe 1394a Controller
+	8110  T8110 H.100/H.110 TDM switch
+		12d9 000c  E1/T1 PMXc cPCI carrier card
+	ab10  WL60010 Wireless LAN MAC
+	ab11  WL60040 Multimode Wireles LAN MAC
+		11c1 ab12  WaveLAN 11abg Cardbus card (Model 1102)
+		11c1 ab13  WaveLAN 11abg MiniPCI card (Model 0512)
+		11c1 ab15  WaveLAN 11abg Cardbus card (Model 1106)
+		11c1 ab16  WaveLAN 11abg MiniPCI card (Model 0516)
+	ab20  ORiNOCO PCI Adapter
+	ab21  Agere Wireless PCI Adapter
+	ab30  Hermes2 Mini-PCI WaveLAN a/b/g
+		14cd 2012  Hermes2 Mini-PCI WaveLAN a/b/g
+	ed00  ET-131x PCI-E Ethernet Controller
+	ed01  ET-131x PCI-E Ethernet Controller
+11c2  Sand Microelectronics
+11c3  NEC Corporation
+11c4  Document Technologies, Inc
+11c5  Shiva Corporation
+11c6  Dainippon Screen Mfg. Co. Ltd
+11c7  D.C.M. Data Systems
+11c8  Dolphin Interconnect Solutions AS
+	0658  PSB32 SCI-Adapter D31x
+	d665  PSB64 SCI-Adapter D32x
+	d667  PSB66 SCI-Adapter D33x
+11c9  Magma
+	0010  16-line serial port w/- DMA
+	0011  4-line serial port w/- DMA
+11ca  IBEX Technology Co., Ltd.
+	0039  PAC with Altera Agilex 7 FPGA M-Series [IPAC-1000]
+11cb  Specialix Research Ltd.
+	2000  PCI_9050
+		11cb 0200  SX
+		11cb b008  I/O8+
+	4000  SUPI_1
+	8000  T225
+11cc  Michels & Kleberhoff Computer GmbH
+11cd  HAL Computer Systems, Inc.
+11ce  Netaccess
+11cf  Pioneer Electronic Corporation
+11d0  Lockheed Martin Federal Systems-Manassas
+11d1  Auravision
+	01f7  VxP524
+	01f9  VxP951
+11d2  Intercom Inc.
+11d3  Trancell Systems Inc
+11d4  Analog Devices
+	1535  Blackfin BF535 processor
+	1805  SM56 PCI modem
+11d5  Ikon Corporation
+	0115  10115
+	0117  10117
+11d6  Tekelec Telecom
+11d7  Trenton Technology, Inc.
+11d8  Image Technologies Development
+11d9  TEC Corporation
+11da  Novell
+11db  Sega Enterprises Ltd
+11dc  Questra Corporation
+11dd  Crosfield Electronics Limited
+11de  Zoran Corporation
+	6017  miroVIDEO DC30
+	6057  ZR36057PQC Video cutting chipset
+		1031 7efe  DC10 Plus
+		1031 fc00  MiroVIDEO DC50, Motion JPEG Capture/CODEC Board
+		12f8 8a02  Tekram Video Kit
+		13ca 4231  JPEG/TV Card
+	6120  ZR36120
+		1328 f001  Cinemaster C DVD Decoder
+		13c2 0000  MediaFocus Satellite TV Card
+		1de1 9fff  Video Kit C210
+11df  New Wave PDG
+11e0  Cray Communications A/S
+11e1  GEC Plessey Semi Inc.
+11e2  Samsung Information Systems America
+11e3  Quicklogic Corporation
+	0001  COM-ON-AIR Dosch&Amand DECT
+	0010  QL5032 (PQFP208) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	0011  QL5032 (PBGA256) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	0012  QL5232 (PQFP208) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+		11e3 1204  Becker & Hickl SPC-130
+		11e3 1207  Becker & Hickl DDG-200
+		11e3 1209  Becker & Hickl SHM-180
+		11e3 120c  Becker & Hickl PMM-428
+	0013  QL5232 (PBGA456) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	0014  QL5030 (TQFP144) [QuickPCI] 33 MHz/32-bit PCI Target with Embedded Programmable Logic and Dual Port SRAM
+	0015  QL5130 (TQFP144) [QuickPCI] 33 MHz/32-bit PCI Target with Embedded Programmable Logic and Dual Port SRAM
+	0016  QL5130 (PQFP208) [QuickPCI] 33 MHz/32-bit PCI Target with Embedded Programmable Logic and Dual Port SRAM
+		11e3 120b  Becker & Hickl DEL-350
+	0017  QL5130 (PBGA256) [QuickPCI] 33 MHz/32-bit PCI Target with Embedded Programmable Logic and Dual Port SRAM
+	0019  QL5332 (PQFP208) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	001a  QL5332 (PBGA256) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	001b  QL5432 (PQFP208) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+		11e3 120d  Becker & Hickl SPC-140
+		11e3 1211  Becker & Hickl GVD-120
+		11e3 1212  Becker & Hickl DDG-210
+	001c  QL5432 (PBGA456) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	001d  QL5632 (PQFP208) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	001e  QL5632 (PBGA280) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	001f  QL5632 (PBGA484) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	0020  QL5632 (PBGA516) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	0021  QL5732 (PQFP208) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	0022  QL5732 (PBGA280) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	0023  QL5732 (PBGA484) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	0024  QL5732 (PBGA516) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	002d  QL5022 (TQFP144) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	002e  QL5022 (PQFP208) [QuickPCI] 33 MHz/32-bit PCI Master/Target with Embedded Programmable Logic and Dual Port SRAM
+	002f  QL5020 (TQFP144) [QuickPCI] 33 MHz/32-bit PCI Target with Embedded Programmable Logic and Dual Port SRAM
+	0030  QL5020 (PQFP208) [QuickPCI] 33 MHz/32-bit PCI Target with Embedded Programmable Logic and Dual Port SRAM
+	0560  QL5064 Companion Design Demo Board
+	5030  PC Watchdog
+	8417  QL5064 [QuickPCI] PCI v2.2 bridge for SMT417 Dual TMS320C6416T PMC Module
+11e4  Second Wave Inc
+11e5  IIX Consulting
+11e6  Mitsui-Zosen System Research
+11e7  Toshiba America, Elec. Company
+11e8  Digital Processing Systems Inc.
+11e9  Highwater Designs Ltd.
+11ea  Elsag Bailey
+11eb  Formation Inc.
+11ec  Coreco Inc
+	000d  Oculus-F/64P
+	1800  Cobra/C6
+11ed  Mediamatics
+11ee  Dome Imaging Systems Inc
+11ef  Nicolet Technologies B.V.
+11f0  Compu-Shack
+	4231  FDDI
+	4232  FASTline UTP Quattro
+	4233  FASTline FO
+	4234  FASTline UTP
+	4235  FASTline-II UTP
+	4236  FASTline-II FO
+	4731  GIGAline
+11f1  Symbios Logic Inc
+11f2  Picture Tel Japan K.K.
+11f3  Keithley Metrabyte
+	0011  KPCI-PIO24
+	4200  42x0-SMU
+	4205  4205-VPU
+	4215  4200-VPU
+	4216  422x-PxU
+	4220  4200-CVU
+	4221  4210-CVU
+11f4  Kinetic Systems Corporation
+	2915  CAMAC controller
+11f5  Computing Devices International
+11f6  Compex
+	0112  ENet100VG4
+	0113  FreedomLine 100
+	1401  ReadyLink 2000
+	2011  RL100-ATX 10/100
+		11f6 2011  RL100-ATX
+	2201  ReadyLink 100TX (Winbond W89C840)
+		11f6 2011  ReadyLink 100TX
+	9881  RL100TX Fast Ethernet
+11f7  Scientific Atlanta
+
+11f8  Microchip Technology
+	4000  PM40100 Switchtec PFX 100xG4 Fanout PCIe Switch
+	4028  PM40028 Switchtec PFX 28xG4 Fanout PCIe Switch
+	4036  PM40036 Switchtec PFX 36xG4 Fanout PCIe Switch
+	4052  PM40052 Switchtec PFX 52xG4 Fanout PCIe Switch
+	4068  PM40068 Switchtec PFX 68xG4 Fanout PCIe Switch
+	4084  PM40084 Switchtec PFX 84xG4 Fanout PCIe Switch
+	4100  PM41100 Switchtec PSX 100xG4 Programmable PCIe Switch
+	4128  PM41028 Switchtec PSX 28xG4 Programmable PCIe Switch
+	4136  PM41036 Switchtec PSX 36xG4 Programmable PCIe Switch
+	4152  PM41052 Switchtec PSX 52xG4 Programmable PCIe Switch
+	4168  PM41068 Switchtec PSX 68xG4 Programmable PCIe Switch
+	4184  PM41084 Switchtec PSX 84xG4 Programmable PCIe Switch
+	4200  PM42100 Switchtec PAX 100xG4 Programmable Advanced Fabric PCIe Switch
+	4228  PM42028 Switchtec PAX 28xG4 Programmable Advanced Fabric PCIe Switch
+	4236  PM42036 Switchtec PAX 36xG4 Programmable Advanced Fabric PCIe Switch
+	4252  PM42052 Switchtec PAX 52xG4 Programmable Advanced Fabric PCIe Switch
+	4268  PM42068 Switchtec PAX 68xG4 Programmable Advanced Fabric PCIe Switch
+	4284  PM42084 Switchtec PAX 84xG4 Programmable Advanced Fabric PCIe Switch
+	4328  PM43028 Switchtec PFXA 28xG4 Automotive Fanout PCIe Switch
+	4336  PM43036 Switchtec PFXA 36xG4 Automotive Fanout PCIe Switch
+	4352  PM43052 Switchtec PFXA 52xG4 Automotive Fanout PCIe Switch
+	4428  PM44028 Switchtec PSXA 28xG4 Automotive Programmable PCIe Switch
+	4436  PM44036 Switchtec PSXA 36xG4 Automotive Programmable PCIe Switch
+	4452  PM44052 Switchtec PSXA 52xG4 Automotive Programmable PCIe Switch
+	4528  PM45028 Switchtec PAXA 28xG4 Automotive Programmable Advanced Fabric PCIe Switch
+	4536  PM45036 Switchtec PAXA 36xG4 Automotive Programmable Advanced Fabric PCIe Switch
+	4552  PM45052 Switchtec PAXA 52xG4 Automotive Programmable Advanced Fabric PCIe Switch
+	5000  PM50100 Switchtec PFX 100xG5 Fanout PCIe Switch
+	5028  PM50028 Switchtec PFX 28xG5 Fanout PCIe Switch
+	5036  PM50036 Switchtec PFX 36xG5 Fanout PCIe Switch
+	5052  PM50052 Switchtec PFX 52xG5 Fanout PCIe Switch
+	5068  PM50068 Switchtec PFX 68xG5 Fanout PCIe Switch
+	5084  PM50084 Switchtec PFX 84xG5 Fanout PCIe Switch
+	5100  PM51100 Switchtec PSX 100xG5 Programmable PCIe Switch
+	5128  PM51028 Switchtec PSX 28xG5 Programmable PCIe Switch
+	5136  PM51036 Switchtec PSX 36xG5 Programmable PCIe Switch
+	5152  PM51052 Switchtec PSX 52xG5 Programmable PCIe Switch
+	5168  PM51068 Switchtec PSX 68xG5 Programmable PCIe Switch
+	5184  PM51084 Switchtec PSX 84xG5 Programmable PCIe Switch
+	5200  PM52100 Switchtec PAX 100xG5 Programmable Advanced Fabric PCIe Switch
+	5220  BR522x [PMC-Sierra maxRAID SAS Controller]
+	5228  PM52028 Switchtec PAX 28xG5 Programmable Advanced Fabric PCIe Switch
+	5236  PM52036 Switchtec PAX 36xG5 Programmable Advanced Fabric PCIe Switch
+	5252  PM52052 Switchtec PAX 52xG5 Programmable Advanced Fabric PCIe Switch
+	5268  PM52068 Switchtec PAX 68xG5 Programmable Advanced Fabric PCIe Switch
+	5284  PM52084 Switchtec PAX 84xG5 Programmable Advanced Fabric PCIe Switch
+	5300  PM53100 Switchtec PFXA 100xG5 Automotive Fanout PCIe Switch
+	5328  PM53028 Switchtec PFXA 28xG5 Automotive Fanout PCIe Switch
+	5336  PM53036 Switchtec PFXA 36xG5 Automotive Fanout PCIe Switch
+	5352  PM53052 Switchtec PFXA 52xG5 Automotive Fanout PCIe Switch
+	5368  PM53068 Switchtec PFXA 68xG5 Automotive Fanout PCIe Switch
+	5384  PM53084 Switchtec PFXA 84xG5 Automotive Fanout PCIe Switch
+	5400  PM54100 Switchtec PSXA 100xG5 Automotive Programmable PCIe Switch
+	5428  PM54028 Switchtec PSXA 28xG5 Automotive Programmable PCIe Switch
+	5436  PM54036 Switchtec PSXA 36xG5 Automotive Programmable PCIe Switch
+	5452  PM54052 Switchtec PSXA 52xG5 Automotive Programmable PCIe Switch
+	5468  PM54068 Switchtec PSXA 68xG5 Automotive Programmable PCIe Switch
+	5484  PM54084 Switchtec PSXA 84xG5 Automotive Programmable PCIe Switch
+	5500  PM55100 Switchtec PAXA 100xG5 Automotive Programmable Advanced Fabric PCIe Switch
+	5528  PM55028 Switchtec PAXA 28xG5 Automotive Programmable Advanced Fabric PCIe Switch
+	5536  PM55036 Switchtec PAXA 36xG5 Automotive Programmable Advanced Fabric PCIe Switch
+	5552  PM55052 Switchtec PAXA 52xG5 Automotive Programmable Advanced Fabric PCIe Switch
+	5568  PM55068 Switchtec PAXA 68xG5 Automotive Programmable Advanced Fabric PCIe Switch
+	5584  PM55084 Switchtec PAXA 84xG5 Automotive Programmable Advanced Fabric PCIe Switch
+	6044  PM60144 Switchtec PFXs 144xG6 Secure-capable Fanout PCIe Switch
+	6048  PM60048 Switchtec PFXs 48xG6 Secure-capable Fanout PCIe Switch
+	6060  PM60160 Switchtec PFXs 160xG6 Secure-capable Fanout PCIe Switch
+	6064  PM60064 Switchtec PFXs 64xG6 Secure-capable Fanout PCIe Switch
+	6144  PM61144 Switchtec PSXs 144xG6 Secure-capable Programmable PCIe Switch
+	6148  PM61048 Switchtec PSXs 48xG6 Secure-capable Programmable PCIe Switch
+	6160  PM61160 Switchtec PSXs 160xG6 Secure-capable Programmable PCIe Switch
+	6164  PM61064 Switchtec PSXs 64xG6 Secure-capable Programmable PCIe Switch
+	6244  PM62144 Switchtec PFX 144xG6 Fanout PCIe Switch
+	6248  PM62048 Switchtec PFX 48xG6 Fanout PCIe Switch
+	6260  PM62160 Switchtec PFX 160xG6 Fanout PCIe Switch
+	6264  PM62064 Switchtec PFX 64xG6 Fanout PCIe Switch
+	6344  PM63144 Switchtec PSX 144xG6 Programmable PCIe Switch
+	6348  PM63048 Switchtec PSX 48xG6 Programmable PCIe Switch
+	6360  PM63160 Switchtec PSX 160xG6 Programmable PCIe Switch
+	6364  PM63064 Switchtec PSX 64xG6 Programmable PCIe Switch
+	7020  PM70320 Switchtec PFXs 320xG7 Secure-capable Fanout PCIe Switch
+	7044  PM70144 Switchtec PFXs 144xG7 Secure-capable Fanout PCIe Switch
+	7048  PM70048 Switchtec PFXs 48xG7 Secure-capable Fanout PCIe Switch
+	7060  PM70160 Switchtec PFXs 160xG7 Secure-capable Fanout PCIe Switch
+	7064  PM70064 Switchtec PFXs 64xG7 Secure-capable Fanout PCIe Switch
+	7120  PM71320 Switchtec PSXs 320xG7 Secure-capable Programmable PCIe Switch
+	7144  PM71144 Switchtec PSXs 144xG7 Secure-capable Programmable PCIe Switch
+	7148  PM71048 Switchtec PSXs 48xG7 Secure-capable Programmable PCIe Switch
+	7160  PM71160 Switchtec PSXs 160xG7 Secure-capable Programmable PCIe Switch
+	7164  PM71064 Switchtec PSXs 64xG7 Secure-capable Programmable PCIe Switch
+	7220  PM72320 Switchtec PFX 320xG7 Fanout PCIe Switch
+	7244  PM72144 Switchtec PFX 144xG7 Fanout PCIe Switch
+	7248  PM72048 Switchtec PFX 48xG7 Fanout PCIe Switch
+	7260  PM72160 Switchtec PFX 160xG7 Fanout PCIe Switch
+	7264  PM72064 Switchtec PFX 64xG7 Fanout PCIe Switch
+	7364  PM7364 [FREEDM - 32 Frame Engine & Datalink Mgr]
+	7375  PM7375 [LASAR-155 ATM SAR]
+	7384  PM7384 [FREEDM - 84P672 Frm Engine & Datalink Mgr]
+	7420  PM74320 Switchtec PSX 320xG7 Programmable PCIe Switch
+	7444  PM74144 Switchtec PSX 144xG7 Programmable PCIe Switch
+	7448  PM74048 Switchtec PSX 48xG7 Programmable PCIe Switch
+	7460  PM74160 Switchtec PSX 160xG7 Programmable PCIe Switch
+	7464  PM74064 Switchtec PSX 64xG7 Programmable PCIe Switch
+	8000  PM8000  [SPC - SAS Protocol Controller]
+	8009  PM8009 SPCve 8x6G
+	8018  PM8018 Adaptec SAS Adaptor ASA-70165H PCIe Gen3 x8 6 Gbps 16-lane 4x SFF-8644
+	8032  PM8032 Tachyon QE8
+		117c 003a  Celerity FC-81EN Fibre Channel Adapter
+		117c 003b  Celerity FC-82EN Fibre Channel Adapter
+		117c 003c  Celerity FC-84EN Fibre Channel Adapter
+		117c 403b  ThunderLink FC 1082 Fibre Channel Adapter
+	8053  PM8053 SXP 12G 24-port SAS/SATA expander
+	8054  PM8054 SXP 12G 36-port SAS/SATA expander
+	8055  PM8055 SXP 12G 48-port SAS/SATA expander
+	8056  PM8056 SXP 12G 68-port SAS/SATA expander
+	8060  PM8060 SRCv 12G eight-port SAS/SATA RoC
+	8063  PM8063 SRCv 12G 16-port SAS/SATA RoC
+	8070  PM8070 Tachyon SPCv 12G eight-port SAS/SATA controller
+	8071  PM8071 Tachyon SPCve 12G eight-port SAS/SATA controller
+	8072  PM8072 Tachyon SPCv 12G 16-port SAS/SATA controller
+	8073  PM8073 Tachyon SPCve 12G 16-port SAS/SATA controller
+	8531  PM8531 PFX 24xG3 PCIe Fanout Switch
+	8532  PM8532 PFX 32xG3 PCIe Fanout Switch
+	8533  PM8533 PFX 48xG3 PCIe Fanout Switch
+	8534  PM8534 PFX 64xG3 PCIe Fanout Switch
+	8535  PM8535 PFX 80xG3 PCIe Fanout Switch
+	8536  PM8536 PFX 96xG3 PCIe Fanout Switch
+		1bd4 0081  PM8536 PFX 96xG3 PCIe Fanout Switch
+	8541  PM8541 PSX 24xG3 Programmable PCIe Switch
+	8542  PM8542 PSX 32xG3 Programmable PCIe Switch
+	8543  PM8543 PSX 48xG3 Programmable PCIe Switch
+	8544  PM8544 PSX 64xG3 Programmable PCIe Switch
+	8545  PM8545 PSX 80xG3 Programmable PCIe Switch
+	8546  PM8546 B-FEIP PSX 96xG3 PCIe Storage Switch
+	8551  PM8551 PAX 24xG3 Programmable Advanced Fabric PCIe Switch
+	8552  PM8552 PAX 32xG3 Programmable Advanced Fabric PCIe Switch
+	8553  PM8553 PAX 48xG3 Programmable Advanced Fabric PCIe Switch
+	8554  PM8554 PAX 64xG3 Programmable Advanced Fabric PCIe Switch
+	8555  PM8555 PAX 80xG3 Programmable Advanced Fabric PCIe Switch
+	8556  PM8556 PAX 96xG3 Programmable Advanced Fabric PCIe Switch
+	8561  PM8561 Switchtec PFX-L 24xG3 Fanout-Lite PCIe Switch
+	8562  PM8562 Switchtec PFX-L 32xG3 Fanout-Lite PCIe Gen3 Switch
+	8563  PM8563 Switchtec PFX-L 48xG3 Fanout-Lite PCIe Switch
+	8564  PM8564 Switchtec PFX-L 64xG3 Fanout-Lite PCIe Switch
+	8565  PM8565 Switchtec PFX-L 80xG3 Fanout-Lite PCIe Switch
+	8566  PM8566 Switchtec PFX-L 96xG3 Fanout-Lite PCIe Switch
+	8571  PM8571 Switchtec PFX-I 24xG3 Industrial Fanout PCIe Switch
+	8572  PM8572 Switchtec PFX-I 32xG3 Industrial Fanout PCIe Switch
+	8573  PM8573 Switchtec PFX-I 48xG3 Industrial Fanout PCIe Switch
+	8574  PM8574 Switchtec PFX-I 64xG3 Industrial Fanout PCIe Switch
+	8575  PM8575 Switchtec PFX-I 80xG3 Industrial Fanout PCIe Switch
+	8576  PM8576 Switchtec PFX-I 96xG3 Industrial Fanout PCIe Switch
+11f9  I-Cube Inc
+11fa  Kasan Electronics Company, Ltd.
+11fb  Datel Inc
+11fc  Silicon Magic
+11fd  High Street Consultants
+
+11fe  Pepperl+Fuchs
+	0001  RocketPort PCI 32-port w/external I/F
+	0002  RocketPort PCI 8-port w/external I/F
+	0003  RocketPort PCI 16-port w/external I/F
+	0004  RocketPort PCI 4-port w/Quad Cable
+	0005  RocketPort PCI 8-port w/Octa Cable
+	0006  RocketPort PCI 8-port w/RJ11 connectors
+	0007  RocketPort PCI 4-port w/RJ45 connectors
+	0008  RocketPort PCI 8-port w/DB78 SNI connector (Siemens)
+	0009  RocketPort PCI 16-port w/DB78 SNI connector (Siemens)
+	000a  RocketPort PCI Plus 4-port w/Quad Cable
+	000b  RocketPort PCI Plus 8-port w/Octa Cable
+	000c  RocketModem II 6-port
+	000d  RocketModem 4-port
+	000e  RocketPort PCI Plus 2-port RS-232 w/DB9 connectors
+	000f  RocketPort PCI Plus 2-port SMPTE w/DB9 connectors
+	0040  RocketPort INFINITY 8-port w/Octa Cable RJ45
+	0041  RocketPort INFINITY 32-port w/external I/F
+	0042  RocketPort INFINITY 8-port w/external I/F
+	0043  RocketPort INFINITY 16-port w/external I/F
+	0044  RocketPort INFINITY 4-port w/Quad Cable DB
+	0045  RocketPort INFINITY 8-port w/Octa Cable DB
+	0046  RocketPort INFINITY 4-port w/external I/F
+	0047  RocketPort INFINITY 4J (4-port) w/RJ45 connectors
+	0048  RocketPort INFINITY 4J (4-port) w/RJ45 connectors
+	004a  RocketPort INFINITY Plus 4-port
+	004b  RocketPort INFINITY Plus 8-port
+	004c  RocketModem INFINITY III 8-port
+	004d  RocketModem INFINITY III 4-port
+	004e  RocketPort INFINITY Plus 2-port
+	004f  RocketPort INFINITY 2-port SMPTE w/DB9 connectors
+	0050  RocketPort INFINITY Plus 4-port RJ45
+	0051  RocketPort INFINITY Plus 8-port RJ11
+	0052  RocketPort INFINITY 8-port SMPTE w/DB9 Connectors
+	0060  RocketPort EXPRESS 8-port w/Octa Cable
+	0061  RocketPort EXPRESS 32-port w/external I/F
+	0062  RocketPort EXPRESS 8-Port w/external I/F
+	0063  RocketPort EXPRESS 16-port w/external I/F
+	0064  RocketPort EXPRESS 4-port w/Quad Cable
+	0065  RocketPort EXPRESS 8-port w/Octa Cable
+	0066  RocketPort EXPRESS 4-port w/external I/F
+	0067  RocketPort EXPRESS 4J (4-port) w/RJ45 connectors
+	0068  RocketPort EXPRESS 8J (8-port) w/RJ11 connectors
+	006f  RocketPort EXPRESS SMPTE 2-port
+	0072  RocketPort EXPRESS SMPTE 8-port w/external I/F
+	0801  RocketPort uPCI 32-port w/external I/F
+	0802  RocketPort uPCI 8-port w/external I/F
+	0803  RocketPort uPCI 16-port w/external I/F
+	0805  RocketPort uPCI 8-port w/Octa Cable
+	080b  RocketPort Plus uPCI 8-port w/Octa Cable
+	080c  RocketModem III 8-port
+	080d  RocketModem III 4-port
+	080e  RocketPort uPCI 2-port RS232 w/DB9 connectors
+	080f  RocketPort uPCI SMPTE 2-port
+	0810  RocketPort Plus uPCI 4J (4-port) w/RJ45 connectors
+	0811  RocketPort Plus uPCI 8J (8-port) w/RJ11 connectors
+	0812  RocketPort Plus uPCI 422 8-port
+	0813  RocketModem IV uPCI 8-port
+	0814  RocketModem IV uPCI 4-port
+	0903  RocketPort Compact PCI 16 port w/external I/F
+
+	8015  RocketPort 550 4-port
+	8805  RocketPort uPCI 4-port w/Quad Cable
+	880b  RocketPort Plus uPCI 4-port w/Quad Cable
+	8812  RocketPort Plus uPCI 4-port RS422 w/Quad Cable
+11ff  Scion Corporation
+	0003  AG-5
+1200  CSS Corporation
+1201  Vista Controls Corp
+1202  Network General Corp.
+	4300  Gigabit Ethernet Adapter
+		1202 9841  SK-9841 LX
+		1202 9842  SK-9841 LX dual link
+		1202 9843  SK-9843 SX
+		1202 9844  SK-9843 SX dual link
+1203  Bayer Corporation, Agfa Division
+1204  Lattice Semiconductor Corporation
+	1965  SB6501 802.11ad Wireless Network Adapter
+1205  Array Corporation
+1206  Amdahl Corporation
+1208  Parsytec GmbH
+	4853  HS-Link Device
+1209  SCI Systems Inc
+120a  Synaptel
+120b  Adaptive Solutions
+120c  Technical Corp.
+120d  Compression Labs, Inc.
+120e  Cyclades Corporation
+	0100  Cyclom-Y below first megabyte
+	0101  Cyclom-Y above first megabyte
+	0102  Cyclom-4Y below first megabyte
+	0103  Cyclom-4Y above first megabyte
+	0104  Cyclom-8Y below first megabyte
+	0105  Cyclom-8Y above first megabyte
+	0200  Cyclades-Z below first megabyte
+	0201  Cyclades-Z above first megabyte
+	0300  PC300/RSV or /X21 (2 ports)
+	0301  PC300/RSV or /X21 (1 port)
+	0310  PC300/TE (2 ports)
+	0311  PC300/TE (1 port)
+	0320  PC300/TE-M (2 ports)
+	0321  PC300/TE-M (1 port)
+	0400  PC400
+120f  Essential Communications
+	0001  Roadrunner serial HIPPI
+1210  Hyperparallel Technologies
+1211  Braintech Inc
+1213  Applied Intelligent Systems, Inc.
+1214  Performance Technologies, Inc.
+1215  Interware Co., Ltd
+1216  Purup Prepress A/S
+1217  O2 Micro, Inc.
+	00f7  Firewire (IEEE 1394)
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		1179 ff50  Satellite P305D-S8995E
+	10f7  1394 OHCI Compliant Host Controller
+	11f7  OZ600 1394a-2000 Controller
+		1028 04a3  Precision M4600
+	13f7  1394 OHCI Compliant Host Controller
+	6729  OZ6729
+	673a  OZ6730
+	6832  OZ6832/6833 CardBus Controller [Saturn]
+	6836  OZ6836/6860 CardBus Controller [Mercury]
+	6872  OZ6812 CardBus Controller [Challenger]
+	6925  OZ6922 CardBus Controller
+	6933  OZ6933/711E1 CardBus/SmartCardBus Controller
+		1025 1016  Travelmate 612 TX
+	6972  OZ601/6912/711E0 CardBus/SmartCardBus Controller
+		1014 020c  ThinkPad R30
+		1028 0152  Latitude D500
+		1179 0001  Magnia Z310
+	7110  OZ711Mx 4-in-1 MemoryCardBus Accelerator
+		103c 088c  NC8000 laptop
+		103c 0890  NC6000 laptop
+		1734 106c  Amilo A1645
+	7112  OZ711EC1/M1 SmartCardBus/MemoryCardBus Controller
+	7113  OZ711EC1 SmartCardBus Controller
+		1025 0035  TravelMate 660
+	7114  OZ711M1/MC1 4-in-1 MemoryCardBus Controller
+	7120  Integrated MMC/SD Controller
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		1179 ff50  Satellite P305D-S8995E
+	7130  Integrated MS/xD Controller
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+		1179 ff50  Satellite P305D-S8995E
+	7134  OZ711MP1/MS1 MemoryCardBus Controller
+	7135  Cardbus bridge
+	7136  OZ711SP1 Memory CardBus Controller
+	71e2  OZ711E2 SmartCardBus Controller
+	7212  OZ711M2 4-in-1 MemoryCardBus Controller
+	7213  OZ6933E CardBus Controller
+	7223  OZ711M3/MC3 4-in-1 MemoryCardBus Controller
+		103c 088c  NC8000 laptop
+		103c 0890  NC6000 laptop
+		10cf 11c4  Lifebook P5020D Laptop
+	7233  OZ711MP3/MS3 4-in-1 MemoryCardBus Controller
+	8120  OZ888 SD/MMC Card Reader Controller
+	8130  Integrated MS/MSPRO/xD Controller
+	8220  OZ600FJ1/OZ900FJ1 SD/MMC Card Reader Controller
+	8221  OZ600FJ0/OZ900FJ0/OZ600FJS SD/MMC Card Reader Controller
+	8320  OZ600RJ1/OZ900RJ1 SD/MMC Card Reader Controller
+		1028 04a3  Precision M4600
+	8321  OZ600RJ0/OZ900RJ0/OZ600RJS SD/MMC Card Reader Controller
+	8330  OZ600 MS/xD Controller
+		1028 04a3  Precision M4600
+	8331  O2 Flash Memory Card
+	8520  OZ777 SD/MMC Card Reader Controller
+	8620  OZ620 SD/MMC Card Reader Controller
+	8621  OZ711 SD/MMC Card Reader Controller
+		17aa 5068  Thinkpad E480/E580
+		1e44 1776  Steam Deck
+	8760  FORESEE E2M2 NVMe SSD
+1218  Hybricon Corp.
+1219  First Virtual Corporation
+121a  3Dfx Interactive, Inc.
+	0001  Voodoo
+	0002  Voodoo 2
+	0003  Voodoo Banshee
+		1092 0003  Monster Fusion
+		1092 4000  Monster Fusion
+		1092 4002  Monster Fusion
+		1092 4801  Monster Fusion AGP
+		1092 4803  Monster Fusion AGP
+		1092 8030  Monster Fusion
+		1092 8035  Monster Fusion AGP
+		10b0 0001  Dragon 4000
+		1102 1017  3D Blaster Banshee PCI (CT6760)
+		1102 1018  3D Blaster Banshee VE
+		121a 0001  Voodoo Banshee AGP
+		121a 0003  Voodoo Banshee AGP SGRAM
+		121a 0004  Voodoo Banshee
+		139c 0016  Raven
+		139c 0017  Raven
+		14af 0002  Maxi Gamer Phoenix
+	0004  Voodoo Banshee [Velocity 100]
+	0005  Voodoo 3
+		121a 0004  Voodoo3 AGP
+		121a 0030  Voodoo3 AGP
+		121a 0031  Voodoo3 AGP
+		121a 0034  Voodoo3 AGP
+		121a 0036  Voodoo3 2000 PCI
+		121a 0037  Voodoo3 AGP
+		121a 0038  Voodoo3 AGP
+		121a 003a  Voodoo3 AGP
+		121a 0044  Voodoo3
+		121a 004b  Velocity 100
+		121a 004c  Velocity 200
+		121a 004d  Voodoo3 AGP
+		121a 004e  Voodoo3 AGP
+		121a 0051  Voodoo3 AGP
+		121a 0052  Voodoo3 AGP
+		121a 0057  Voodoo3 3000 PCI
+		121a 0060  Voodoo3 3500 TV (NTSC)
+		121a 0061  Voodoo3 3500 TV (PAL)
+		121a 0062  Voodoo3 3500 TV (SECAM)
+	0009  Voodoo 4 / Voodoo 5
+		121a 0003  Voodoo5 PCI 5500
+		121a 0009  Voodoo5 AGP 5500/6000
+	0057  Voodoo 3/3000 [Avenger]
+121b  Advanced Telecommunications Modules
+121c  Nippon Texaco., Ltd
+121d  LiPPERT ADLINK Technology GmbH
+121e  CSPI
+	0201  Myrinet 2000 Scalable Cluster Interconnect
+121f  Arcus Technology, Inc.
+1220  Ariel Corporation
+	1220  AMCC 5933 TMS320C80 DSP/Imaging board
+1221  Contec Co., Ltd
+	9172  PO-64L(PCI)H [Isolated Digital Output Board for PCI]
+	91a2  PO-32L(PCI)H [Isolated Digital Output Board for PCI]
+	91c3  DA16-16(LPCI)L [Un-insulated highly precise analog output board for Low Profile PCI]
+	b152  DIO-96D2-LPCI
+	c103  ADA16-32/2(PCI)F [High-Speed Analog I/O Board for PCI]
+1222  Ancor Communications, Inc.
+1223  Artesyn Communication Products
+	0003  PM/Link
+	0004  PM/T1
+	0005  PM/E1
+	0008  PM/SLS
+	0009  BajaSpan Resource Target
+	000a  BajaSpan Section 0
+	000b  BajaSpan Section 1
+	000c  BajaSpan Section 2
+	000d  BajaSpan Section 3
+	000e  PM/PPC
+1224  Interactive Images
+1225  Power I/O, Inc.
+1227  EIZO Rugged Solutions
+	0006  Raptor GFX 8P
+	0023  Raptor GFX [1100T]
+	0045  Raptor 4000-L [Linux version]
+	004a  Raptor 4000-LR-L [Linux version]
+1228  Norsk Elektro Optikk A/S
+1229  Data Kinesis Inc.
+122a  Integrated Telecom
+122b  LG Industrial Systems Co., Ltd
+122c  Sican GmbH
+122d  Aztech System Ltd
+	1206  368DSP
+	1400  Trident PCI288-Q3DII (NX)
+	50dc  3328 Audio
+		122d 0001  3328 Audio
+	80da  3328 Audio
+		122d 0001  3328 Audio
+122e  Xyratex
+	7722  Napatech XL1
+	7724  Napatech XL2/XA
+	7729  Napatech XD
+122f  Andrew Corporation
+1230  Fishcamp Engineering
+1231  Woodward McCoach, Inc.
+	04e1  Desktop PCI Telephony 4
+	05e1  Desktop PCI Telephony 5/6
+	0d00  LightParser
+	0d02  LightParser 2
+	0d13  Desktop PCI L1/L3 Telephony
+1232  GPT Limited
+1233  Bus-Tech, Inc.
+
+1235  SMART Modular Technologies
+	5820  DC5820 NVMe SSD
+	c241  CXA-4F1W
+		1028 2382  4-DIMM Add In Card
+1236  Sigma Designs Corporation
+	0000  RealMagic64/GX
+	6401  REALmagic 64/GX (SD 6425)
+1237  Alta Technology Corporation
+1238  Adtran
+1239  3DO Company
+123a  Visicom Laboratories, Inc.
+123b  Seeq Technology, Inc.
+123c  Century Systems, Inc.
+123d  Engineering Design Team, Inc.
+	0000  PCI 11W
+	0047  PCIe4 CDa
+	004b  PCIe4 CDa 16
+	009d  VisionLink F1
+	00a0  PCIe8g3 S5 (10G/40G)
+	00a3  VisionLink F4
+	00a9  VisionLink CLS
+	00ab  PCIe8g3 A5 10G
+	00b5  PCIe8 RFx SDR
+123e  Simutech, Inc.
+
+123f  LSI Logic
+	00e4  MPEG
+	8120  DVxplore Codec
+		10de 01e1  NVTV PAL
+		10de 01e2  NVTV NTSC
+		10de 01e3  NVTV PAL
+		10de 0248  NVTV NTSC
+		10de 0249  NVTV PAL
+		11bd 0006  DV500 E4
+		11bd 000a  DV500 E4
+		11bd 000f  DV500 E4
+		1809 0016  Emuzed MAUI-III PCI PVR FM TV
+	8888  Cinemaster C 3.0 DVD Decoder
+		1002 0001  Cinemaster C 3.0 DVD Decoder
+		1002 0002  Cinemaster C 3.0 DVD Decoder
+		1328 0001  Cinemaster C 3.0 DVD Decoder
+1240  Marathon Technologies Corp.
+1241  DSC Communications
+
+1242  JNI Corporation
+	1560  JNIC-1560 PCI-X Fibre Channel Controller
+		1242 6562  FCX2-6562 Dual Channel PCI-X Fibre Channel Adapter
+		1242 656a  FCX-6562 PCI-X Fibre Channel Adapter
+	4643  FCI-1063 Fibre Channel Adapter
+	6562  FCX2-6562 Dual Channel PCI-X Fibre Channel Adapter
+	656a  FCX-6562 PCI-X Fibre Channel Adapter
+1243  Delphax
+
+1244  AVM GmbH
+	0700  B1 ISDN
+	0800  C4 ISDN
+	0a00  A1 ISDN [Fritz]
+		1244 0a00  FRITZ!Card ISDN Controller
+	0e00  Fritz!Card PCI v2.0 ISDN
+	0e80  Fritz!Card PCI v2.1 ISDN
+		1244 0e00  PSB 3100F (AVM KAFKA) [Fritz!Card PCI v2.1]
+	1100  C2 ISDN
+	1200  T1 ISDN
+	2700  Fritz!Card DSL SL
+	2900  Fritz!Card DSL v2.0
+1245  A.P.D., S.A.
+1246  Dipix Technologies, Inc.
+1247  Xylon Research, Inc.
+1248  Central Data Corporation
+1249  Samsung Electronics Co., Ltd.
+124a  AEG Electrocom GmbH
+124b  SBS/Greenspring Modular I/O
+	0040  PCI-40A or cPCI-200 Quad IndustryPack carrier
+		124b 9080  PCI9080 Bridge
+124c  Solitron Technologies, Inc.
+124d  Stallion Technologies, Inc.
+	0000  EasyConnection 8/32
+	0002  EasyConnection 8/64
+	0003  EasyIO
+	0004  EasyConnection/RA
+124e  Cylink
+124f  Infortrend Technology, Inc.
+	0041  IFT-2000 Series RAID Controller
+1250  Hitachi Microcomputer System Ltd
+1251  VLSI Solutions Oy
+1253  Guzik Technical Enterprises
+1254  Linear Systems Ltd.
+	0065  DVB Master FD
+	007c  DVB Master Quad/o
+1255  Optibase Ltd
+	1110  MPEG Forge
+	1210  MPEG Fusion
+	2110  VideoPlex
+	2120  VideoPlex CC
+	2130  VideoQuest
+1256  Perceptive Solutions, Inc.
+	4201  PCI-2220I
+	4401  PCI-2240I
+	5201  PCI-2000
+1257  Vertex Networks, Inc.
+1258  Gilbarco, Inc.
+
+1259  Allied Telesis
+	2560  AT-2560 Fast Ethernet Adapter (i82557B)
+	2801  AT-2801FX (RTL-8139)
+	a117  RTL81xx Fast Ethernet
+	a11e  RTL81xx Fast Ethernet
+	a120  21x4x DEC-Tulip compatible 10/100 Ethernet
+125a  ABB Power Systems
+125b  Asix Electronics Corporation
+	1400  AX88141 Fast Ethernet Controller
+		1186 1100  AX8814X Based PCI Fast Ethernet Adapter
+	9100  AX99100 PCIe to Multi I/O Controller
+		a000 1000  Serial Port
+		a000 2000  Parallel Port
+		a000 6000  SPI
+		a000 7000  Local Bus
+		ea50 1c10  RXi2-BP Serial Port
+	9105  AX99100 PCIe to I/O Bridge
+125c  Aurora Technologies, Inc.
+	0101  Saturn 4520P
+	0640  Aries 16000P
+125d  ESS Technology
+	0000  ES336H Fax Modem (Early Model)
+	1948  ES1948 Maestro-1
+	1968  ES1968 Maestro 2
+		1028 0085  ES1968 Maestro-2 PCI
+		1033 8051  ES1968 Maestro-2 Audiodrive
+	1969  ES1938/ES1946/ES1969 Solo-1 Audiodrive
+		1014 0162  16 Bit PCI Audio Adapter (37L4457)
+		1014 0166  ES1969 SOLO-1 AudioDrive on IBM Aptiva Mainboard
+		121f 8800  eDio Hi-Live SC1938
+		125d 8888  Solo-1 Audio Adapter
+		125d 8898  ES1938S TTSOLO1-SL [TerraTec 128i PCI]
+		153b 111b  Terratec 128i PCI
+	1978  ES1978 Maestro 2E
+		0e11 b112  Armada M700/E500
+		1033 803c  ES1978 Maestro-2E Audiodrive
+		1033 8058  ES1978 Maestro-2E Audiodrive
+		1092 4000  Monster Sound MX400
+		1179 0001  ES1978 Maestro-2E Audiodrive
+	1988  ES1988 Allegro-1
+		0e11 0098  Evo N600c
+		1092 4100  Sonic Impact S100
+		125d 0431  Allegro AudioDrive
+		125d 1988  ESS Allegro-1 Audiodrive
+		125d 1998  Allegro AudioDrive
+		125d 1999  Allegro-1 AudioDrive
+	1989  ESS Modem
+		125d 1989  ESS Modem
+	1990  ES1990S Canyon3D 2LE
+	1992  ES1992S Canyon3D 2
+	1998  ES1983S Maestro-3i PCI Audio Accelerator
+		1028 00b1  Latitude C600
+		1028 00e5  Latitude C810
+		1028 00e6  ES1983S Maestro-3i (Dell Inspiron 8100)
+	1999  ES1983S Maestro-3i PCI Modem Accelerator
+	199a  ES1983S Maestro-3i PCI Audio Accelerator
+	199b  ES1983S Maestro-3i PCI Modem Accelerator
+	2808  ES336H Fax Modem (Later Model)
+	2838  ES2838/2839 SuperLink Modem
+	2898  ES2898 Modem
+		125d 0424  ES56-PI Data Fax Modem
+		125d 0425  ES56T-PI Data Fax Modem
+		125d 0426  ES56V-PI Data Fax Modem
+		125d 0427  VW-PI Data Fax Modem
+		125d 0428  ES56ST-PI Data Fax Modem
+		125d 0429  ES56SV-PI Data Fax Modem
+		147a c001  ES56-PI Data Fax Modem
+		148d 1030  HCF WV-PI56 [ESS ES56-PI Data Fax Modem]
+		14fe 0428  ES56-PI Data Fax Modem
+		14fe 0429  ES56-PI Data Fax Modem
+125e  Specialvideo Engineering SRL
+125f  Concurrent Technologies, Inc.
+
+	2071  CC PMC/232
+
+	2084  CC PMC/23P
+
+	2091  CC PMC/422
+1260  Intersil Corporation
+	3872  ISL3872 [Prism 3]
+		1468 0202  LAN-Express IEEE 802.11b Wireless LAN
+	3873  ISL3874 [Prism 2.5]/ISL3872 [Prism 3]
+		10b7 0001  3CRDW696 rev A Wireless LAN PCI Adapter [ISL3874]
+		10cf 1169  MBH7WM01-8734 802.11b Wireless Mini PCI Card [ISL3874]
+		10fc d009  WN-B11/PCIH
+		1186 3501  DWL-520 Wireless PCI Adapter (rev A or B) [ISL3874]
+		1186 3700  DWL-520 Wireless PCI Adapter (rev E1) [ISL3872]
+		1385 4105  MA311 802.11b wireless adapter [ISL3874]
+		1668 0414  HWP01170-01 802.11b PCI Wireless Adapter
+		1668 1406  802MIP 802.11b Mini PCI Adapter [ISL3874]
+		16a5 1601  AIR.mate PC-400 PCI Wireless LAN Adapter
+		16be 2001  CTX712
+		1737 3874  WMP11 v1 802.11b Wireless-B PCI Adapter [ISL3874]
+		4033 7033  PCW200 802.11b Wireless PCI Adapter [ISL3874]
+		8086 2510  M3AWEB Wireless 802.11b MiniPCI Adapter
+		8086 2513  Wireless 802.11b MiniPCI Adapter
+	3877  ISL3877 [Prism Indigo]
+	3886  ISL3886 [Prism Javelin/Prism Xbow]
+		17cf 0037  XG-901 and clones Wireless Adapter
+	3890  ISL3890 [Prism GT/Prism Duette]/ISL3886 [Prism Javelin/Prism Xbow]
+		10b8 2802  SMC2802W V1 Wireless PCI Adapter [ISL3890]
+		10b8 2835  SMC2835W Wireless Cardbus Adapter
+		10b8 a835  SMC2835W V2 Wireless Cardbus Adapter
+		1113 4203  WN4201B
+		1113 8201  T-Com T-Sinus 154pcicard Wireless PCI Adapter
+		1113 b301  T-Sinus 154card Cardbus
+		1113 ee03  SMC2802W V2 Wireless PCI Adapter [ISL3886]
+		1113 ee08  SMC2835W V3 EU Wireless Cardbus Adapter
+		1186 3202  DWL-G650 A1 Wireless Adapter
+		1259 c104  CG-WLCB54GT Wireless Adapter
+		1260 0000  WG511 v1 54 Mbps Wireless PC Card
+		1385 4800  WG511 v2/v3 54 Mbps Wireless PC Card
+		16a5 1605  ALLNET ALL0271 Wireless PCI Adapter
+		17cf 0014  XG-600 and clones Wireless Adapter
+		17cf 0020  XG-900 and clones Wireless Adapter
+		187e 3403  G-110 802.11g Wireless Cardbus Adapter
+	8130  HMP8130 NTSC/PAL Video Decoder
+	8131  HMP8131 NTSC/PAL Video Decoder
+
+	ffff  ISL3886IK
+		1260 0000  Senao 3054MP+ (J) mini-PCI WLAN 802.11g adapter
+1261  Matsushita-Kotobuki Electronics Industries, Ltd.
+1262  ES Computer Company, Ltd.
+1263  Sonic Solutions
+1264  Aval Nagasaki Corporation
+1265  Casio Computer Co., Ltd.
+1266  Microdyne Corporation
+	0001  NE10/100 Adapter (i82557B)
+	1910  NE2000Plus (RT8029) Ethernet Adapter
+		1266 1910  NE2000Plus Ethernet Adapter
+1267  S. A. Telecommunications
+	5352  PCR2101
+	5a4b  Telsat Turbo
+1268  Tektronix
+
+1269  Thales
+
+	00b3  5G Data Card [Cinterion MV31-W]
+126a  Lexmark International, Inc.
+126b  Adax, Inc.
+126c  Northern Telecom
+	1211  10/100BaseTX [RTL81xx]
+	126c  802.11b Wireless Ethernet Adapter
+126d  Splash Technology, Inc.
+126e  Sumitomo Metal Industries, Ltd.
+126f  Silicon Motion, Inc.
+	0501  SM501 VoyagerGX Rev. AA
+	0510  SM501 VoyagerGX Rev. B
+	0710  SM710 LynxEM
+	0712  SM712 LynxEM+
+	0718  SM718 LynxSE+
+	0720  SM720 Lynx3DM
+	0730  SM731 Cougar3DR
+	0750  SM750
+	0768  SM768
+	0810  SM810 LynxE
+	0811  SM811 LynxE
+	0820  SM820 Lynx3D
+	0910  SM910
+	2260  SM2260 NVMe SSD Controller
+	2261  SM2261XT x2 NVMe SSD Controller (DRAM-less)
+	2262  SM2262/SM2262EN SSD Controller
+	2263  SM2263EN/SM2263XT (DRAM-less) NVMe SSD Controllers
+	2268  SM2268XT (DRAM-less) NVMe SSD Controller
+	2269  SM2269XT (DRAM-less) NVMe SSD Controller
+	2504  SM2504XT NVMe 2.0 SSD Controller (DRAM-less)
+	2508  SM2508 NVMe 2.0 SSD Controller
+
+	2708  SM2708 x2 NVMe SD Express SSD Controller (DRAM-less)
+	8366  SM8366 NVMe SSD Controller [MonTitan]
+	8388  SM8388 NVMe SSD Controller [MonTitan]
+1270  Olympus Optical Co., Ltd.
+1271  GW Instruments
+1272  Telematics International
+1273  Hughes Network Systems
+	0002  DirecPC
+1274  Ensoniq
+	1171  ES1373 / Creative Labs CT5803 [AudioPCI]
+	1371  ES1371/ES1373 / Creative Labs CT2518
+		0e11 0024  AudioPCI on Motherboard Compaq Deskpro
+		0e11 b1a7  ES1371, ES1373 AudioPCI
+		1033 80ac  ES1371, ES1373 AudioPCI
+		1042 1854  Tazer
+		107b 8054  Tabor2
+		1274 1371  Audio PCI 64V/128/5200 / Creative CT4810/CT5803/CT5806 [Sound Blaster PCI]
+		1274 8001  CT4751 board
+		1462 6470  ES1371, ES1373 AudioPCI On Motherboard MS-6147 1.1A
+		1462 6560  ES1371, ES1373 AudioPCI On Motherboard MS-6156 1.10
+		1462 6630  ES1371, ES1373 AudioPCI On Motherboard MS-6163BX 1.0A
+		1462 6631  ES1371, ES1373 AudioPCI On Motherboard MS-6163VIA 1.0A
+		1462 6632  ES1371, ES1373 AudioPCI On Motherboard MS-6163BX 2.0A
+		1462 6633  ES1371, ES1373 AudioPCI On Motherboard MS-6163VIA 2.0A
+		1462 6820  ES1371, ES1373 AudioPCI On Motherboard MS-6182 1.00
+		1462 6822  ES1371, ES1373 AudioPCI On Motherboard MS-6182 1.00A
+		1462 6830  ES1371, ES1373 AudioPCI On Motherboard MS-6183 1.00
+		1462 6880  ES1371, ES1373 AudioPCI On Motherboard MS-6188 1.00
+		1462 6900  ES1371, ES1373 AudioPCI On Motherboard MS-6190 1.00
+		1462 6910  ES1371, ES1373 AudioPCI On Motherboard MS-6191
+		1462 6930  ES1371, ES1373 AudioPCI On Motherboard MS-6193
+		1462 6990  ES1371, ES1373 AudioPCI On Motherboard MS-6199BX 2.0A
+		1462 6991  ES1371, ES1373 AudioPCI On Motherboard MS-6199VIA 2.0A
+		14a4 2077  ES1371, ES1373 AudioPCI On Motherboard KR639
+		14a4 2105  ES1371, ES1373 AudioPCI On Motherboard MR800
+		14a4 2107  ES1371, ES1373 AudioPCI On Motherboard MR801
+		14a4 2172  ES1371, ES1373 AudioPCI On Motherboard DR739
+		1509 9902  ES1371, ES1373 AudioPCI On Motherboard KW11
+		1509 9903  ES1371, ES1373 AudioPCI On Motherboard KW31
+		1509 9904  ES1371, ES1373 AudioPCI On Motherboard KA11
+		1509 9905  ES1371, ES1373 AudioPCI On Motherboard KC13
+		152d 8801  ES1371, ES1373 AudioPCI On Motherboard CP810E
+		152d 8802  ES1371, ES1373 AudioPCI On Motherboard CP810
+		152d 8803  ES1371, ES1373 AudioPCI On Motherboard P3810E
+		152d 8804  ES1371, ES1373 AudioPCI On Motherboard P3810-S
+		152d 8805  ES1371, ES1373 AudioPCI On Motherboard P3820-S
+		270f 2001  ES1371, ES1373 AudioPCI On Motherboard 6CTR
+		270f 2200  ES1371, ES1373 AudioPCI On Motherboard 6WTX
+		270f 3000  ES1371, ES1373 AudioPCI On Motherboard 6WSV
+		270f 3100  ES1371, ES1373 AudioPCI On Motherboard 6WIV2
+		270f 3102  ES1371, ES1373 AudioPCI On Motherboard 6WIV
+		270f 7060  ES1371, ES1373 AudioPCI On Motherboard 6ASA2
+		8086 4249  ES1371, ES1373 AudioPCI On Motherboard BI440ZX
+		8086 424c  ES1371, ES1373 AudioPCI On Motherboard BL440ZX
+		8086 425a  ES1371, ES1373 AudioPCI On Motherboard BZ440ZX
+		8086 4341  ES1371, ES1373 AudioPCI On Motherboard Cayman
+		8086 4343  ES1371, ES1373 AudioPCI On Motherboard Cape Cod
+		8086 4541  D815EEA Motherboard
+		8086 4649  ES1371, ES1373 AudioPCI On Motherboard Fire Island
+		8086 464a  ES1371, ES1373 AudioPCI On Motherboard FJ440ZX
+		8086 4d4f  ES1371, ES1373 AudioPCI On Motherboard Montreal
+		8086 4f43  ES1371, ES1373 AudioPCI On Motherboard OC440LX
+		8086 5243  ES1371, ES1373 AudioPCI On Motherboard RC440BX
+		8086 5352  ES1371, ES1373 AudioPCI On Motherboard SunRiver
+		8086 5643  ES1371, ES1373 AudioPCI On Motherboard Vancouver
+		8086 5753  ES1371, ES1373 AudioPCI On Motherboard WS440BX
+	5000  ES1370 [AudioPCI]
+	5880  5880B / Creative Labs CT5880
+		1274 2000  Creative CT4810 [Sound Blaster AudioPCI 128]
+		1274 2003  Creative SoundBlaster AudioPCI 128
+		1274 5880  Creative CT4750 [Sound Blaster PCI 128]
+		1274 8001  Creative CT4750 [Sound Blaster 16 PCI/PCI 128/4.1 Digital]
+		1458 a000  5880 AudioPCI On Motherboard 6OXET
+		1462 6880  5880 AudioPCI On Motherboard MS-6188 1.00
+		270f 2001  5880 AudioPCI On Motherboard 6CTR
+		270f 2200  5880 AudioPCI On Motherboard 6WTX
+		270f 7040  5880 AudioPCI On Motherboard 6ATA4
+	8001  CT5880 [AudioPCI]
+	8002  5880A [AudioPCI]
+1275  Network Appliance Corporation
+1276  Switched Network Technologies, Inc.
+1277  Comstream
+1278  Transtech Parallel Systems Ltd.
+	0701  TPE3/TM3 PowerPC Node
+	0710  TPE5 PowerPC PCI board
+	1100  PMC-FPGA02
+	1101  TS-C43 card with 4 ADSP-TS101 processors
+1279  Transmeta Corporation
+	0060  TM8000 Northbridge
+	0061  TM8000 AGP bridge
+	0295  Northbridge
+	0395  LongRun Northbridge
+	0396  SDRAM controller
+	0397  BIOS scratchpad
+127a  Rockwell International
+	1002  HCF 56k Data/Fax Modem
+		1092 094c  SupraExpress 56i PRO [Diamond SUP2380]
+		122d 4002  HPG / MDP3858-U
+		122d 4005  MDP3858-E
+		122d 4007  MDP3858-A/-NZ
+		122d 4012  MDP3858-SA
+		122d 4017  MDP3858-W
+		122d 4018  MDP3858-W
+		127a 1002  Rockwell 56K D/F HCF Modem
+	1003  HCF 56k Data/Fax Modem
+		0e11 b0bc  229-DF Zephyr
+		0e11 b114  229-DF Cheetah
+		1033 802b  229-DF
+		13df 1003  PCI56RX Modem
+		13e0 0117  IBM
+		13e0 0147  IBM F-1156IV+/R3 Spain V.90 Modem
+		13e0 0197  IBM
+		13e0 01c7  IBM F-1156IV+/R3 WW V.90 Modem
+		13e0 01f7  IBM
+		1436 1003  IBM
+		1436 1103  IBM 5614PM3G V.90 Modem
+		1436 1602  Compaq 229-DF Ducati
+	1004  HCF 56k Data/Fax/Voice Modem
+		1048 1500  MicroLink 56k Modem
+		10cf 1059  Fujitsu 229-DFRT
+	1005  HCF 56k Data/Fax/Voice/Spkp (w/Handset) Modem
+		1005 127a  AOpen FM56-P
+		1033 8029  229-DFSV
+		1033 8054  Modem
+		10cf 103c  Fujitsu
+		10cf 1055  Fujitsu 229-DFSV
+		10cf 1056  Fujitsu 229-DFSV
+		122d 4003  MDP3858SP-U
+		122d 4006  Packard Bell MDP3858V-E
+		122d 4008  MDP3858SP-A/SP-NZ
+		122d 4009  MDP3858SP-E
+		122d 4010  MDP3858V-U
+		122d 4011  MDP3858SP-SA
+		122d 4013  MDP3858V-A/V-NZ
+		122d 4015  MDP3858SP-W
+		122d 4016  MDP3858V-W
+		122d 4019  MDP3858V-SA
+		13df 1005  PCI56RVP Modem
+		13e0 0187  IBM
+		13e0 01a7  IBM
+		13e0 01b7  IBM DF-1156IV+/R3 Spain V.90 Modem
+		13e0 01d7  IBM DF-1156IV+/R3 WW V.90 Modem
+		1436 1005  IBM
+		1436 1105  IBM
+		1437 1105  IBM 5614PS3G V.90 Modem
+	1022  HCF 56k Modem
+		1436 1303  M3-5614PM3G V.90 Modem
+	1023  HCF 56k Data/Fax Modem
+		122d 4020  Packard Bell MDP3858-WE
+		122d 4023  MDP3858-UE
+		13e0 0247  IBM F-1156IV+/R6 Spain V.90 Modem
+		13e0 0297  IBM
+		13e0 02c7  IBM F-1156IV+/R6 WW V.90 Modem
+		1436 1203  IBM
+		1436 1303  IBM
+	1024  HCF 56k Data/Fax/Voice Modem
+	1025  HCF 56k Data/Fax/Voice/Spkp (w/Handset) Modem
+		10cf 106a  Fujitsu 235-DFSV
+		122d 4021  Packard Bell MDP3858V-WE
+		122d 4022  MDP3858SP-WE
+		122d 4024  MDP3858V-UE
+		122d 4025  MDP3858SP-UE
+	1026  HCF 56k PCI Speakerphone Modem
+	1032  HCF 56k Modem
+	1033  HCF 56k Modem
+	1034  HCF 56k Modem
+	1035  HCF 56k PCI Speakerphone Modem
+	1036  HCF 56k Modem
+	1085  HCF 56k Volcano PCI Modem
+	2004  HSF 56k Data/Fax/Voice/Spkp (w/Handset) Modem
+	2005  HCF 56k Data/Fax Modem
+		104d 8044  229-DFSV
+		104d 8045  229-DFSV
+		104d 8055  PBE/Aztech 235W-DFSV
+		104d 8056  235-DFSV
+		104d 805a  Modem
+		104d 805f  Modem
+		104d 8074  Modem
+	2013  HSF 56k Data/Fax Modem
+		1179 0001  Modem
+		1179 ff00  Modem
+	2014  HSF 56k Data/Fax/Voice Modem
+		10cf 1057  Fujitsu Citicorp III
+		122d 4050  MSP3880-U
+		122d 4055  MSP3880-W
+	2015  HSF 56k Data/Fax/Voice/Spkp (w/Handset) Modem
+		10cf 1063  Fujitsu
+		10cf 1064  Fujitsu
+		1468 2015  Fujitsu
+	2016  HSF 56k Data/Fax/Voice/Spkp Modem
+		122d 4051  MSP3880V-W
+		122d 4052  MSP3880SP-W
+		122d 4054  MSP3880V-U
+		122d 4056  MSP3880SP-U
+		122d 4057  MSP3880SP-A
+	4311  Riptide HSF 56k PCI Modem
+		127a 4311  Ring Modular? Riptide HSF RT HP Dom
+		13e0 0210  HP-GVC
+	4320  Riptide PCI Audio Controller
+		1235 4320  Riptide PCI Audio Controller
+	4321  Riptide HCF 56k PCI Modem
+		1235 4321  Hewlett Packard DF
+		1235 4324  Hewlett Packard DF
+		13e0 0210  Hewlett Packard DF
+		144d 2321  Riptide
+	4322  Riptide PCI Game Controller
+		1235 4322  Riptide PCI Game Controller
+	8234  RapidFire 616X ATM155 Adapter
+		108d 0022  RapidFire 616X ATM155 Adapter
+		108d 0027  RapidFire 616X ATM155 Adapter
+127b  Pixera Corporation
+127c  Crosspoint Solutions, Inc.
+127d  Vela Research
+127e  Winnov, L.P.
+	0010  Videum 1000 Plus
+127f  Fujifilm
+1280  Photoscript Group Ltd.
+1281  Yokogawa Electric Corporation
+1282  Davicom Semiconductor, Inc.
+	6585  DM562P V90 Modem
+	9009  DM9009 Ethernet Controller
+	9100  21x4x DEC-Tulip compatible 10/100 Ethernet
+	9102  DM9102 Fast Ethernet Controller
+
+		0291 8212  DM9102A (DM9102AE, SM9102AF) Ethernet 100/10 MBit
+	9132  Ethernet 100/10 MBit
+1283  Integrated Technology Express, Inc.
+	673a  IT8330G
+	8152  IT8152F/G Advanced RISC-to-PCI Companion Chip
+	8211  ITE 8211F Single Channel UDMA 133
+		1043 8138  P5GD1-VW Mainboard
+	8212  IT8212 Dual channel ATA RAID controller
+		1283 0001  IT/ITE8212 Dual channel ATA RAID controller
+	8213  IT8213 IDE Controller
+		1458 b000  GA-EG45M-DS2H Mainboard
+	8330  IT8330G
+	8872  IT887xF PCI to ISA I/O chip with SMB, GPIO, Serial or Parallel Port
+	8888  IT8888F/G PCI to ISA Bridge with SMB [Golden Gate]
+	8889  IT8889F PCI to ISA Bridge
+	8892  IT8892E PCIe to PCI Bridge
+		8086 200d  DH61CR motherboard
+	8893  IT8893E PCIe to PCI Bridge
+	e886  IT8330G
+1284  Sahara Networks, Inc.
+1285  Platform Technologies, Inc.
+	0100  AGOGO sound chip (aka ESS Maestro 1)
+1286  Mazet GmbH
+1287  M-Pact, Inc.
+	001e  LS220D DVD Decoder
+	001f  LS220C DVD Decoder
+1288  Timestep Corporation
+1289  AVC Technology, Inc.
+128a  Asante Technologies, Inc.
+128b  Transwitch Corporation
+128c  Retix Corporation
+128d  G2 Networks, Inc.
+	0021  ATM155 Adapter
+128e  Hoontech Corporation/Samho Multi Tech Ltd.
+	0008  ST128 WSS/SB
+	0009  ST128 SAM9407
+	000a  ST128 Game Port
+	000b  ST128 MPU Port
+	000c  ST128 Ctrl Port
+128f  Tateno Dennou, Inc.
+1290  Sord Computer Corporation
+1291  NCS Computer Italia
+1292  Tritech Microelectronics Inc
+	fc02  Pyramid3D TR25202
+1293  Media Reality Technology
+1294  Rhetorex, Inc.
+1295  Imagenation Corporation
+	0800  PXR800
+	1000  PXD1000
+1296  Kofax Image Products
+1297  Holco Enterprise Co, Ltd/Shuttle Computer
+	9602  RS780/RS880 PCI to PCI bridge (int gfx)
+1298  Spellcaster Telecommunications Inc.
+1299  Knowledge Technology Lab.
+129a  VMetro, inc.
+	0615  PBT-615 PCI-X Bus Analyzer
+	0715  cPCI Bus Analyzer
+	1100  PMC-FPGA05
+	1106  XMC-FPGA05F, PCI interface
+	1107  XMC-FPGA05F, PCIe interface
+	1108  XMC-FPGA05D, PCI interface
+	1109  XMC-FPGA05D, PCIe interface
+129b  Image Access
+129c  Jaycor
+129d  Compcore Multimedia, Inc.
+129e  Victor Company of Japan, Ltd.
+129f  OEC Medical Systems, Inc.
+12a0  Allen-Bradley Company
+12a1  Simpact Associates, Inc.
+12a2  Newgen Systems Corporation
+12a3  Lucent Technologies
+	8105  T8105 H100 Digital Switch
+12a4  NTT Innovative Devices Corporation
+12a5  Vision Dynamics Ltd.
+12a6  Scalable Networks, Inc.
+12a7  AMO GmbH
+12a8  News Datacom
+12a9  Xiotech Corporation
+12aa  SDL Communications, Inc.
+12ab  YUAN High-Tech Development Co., Ltd.
+	0000  MPG160/Kuroutoshikou ITVC15-STVLP
+	0002  AU8830 [Vortex2] Based Sound Card With A3D Support
+	0003  T507 (DVB-T) TV tuner/capture device
+	2300  Club-3D Zap TV2100
+	3000  MPG-200C PCI DVD Decoder Card
+	4789  MPC788 MiniPCI Hybrid TV Tuner
+	fff3  MPG600/Kuroutoshikou ITVC16-STVLP
+	ffff  MPG600/Kuroutoshikou ITVC16-STVLP
+12ac  Measurex Corporation
+12ad  Multidata GmbH
+12ae  Alteon Networks Inc.
+	0001  AceNIC Gigabit Ethernet
+		1014 0104  Gigabit Ethernet-SX PCI Adapter
+		12ae 0001  Gigabit Ethernet-SX (Universal)
+	0002  AceNIC Gigabit Ethernet (Copper)
+		10a9 8002  Acenic Gigabit Ethernet
+		12ae 0002  Gigabit Ethernet-T (3C986-T)
+	00fa  Farallon PN9100-T Gigabit Ethernet
+12af  TDK Corporation
+	5831  GBDriver GX1 x2 NVMe SSD Controller (DRAM-less)
+12b0  Jorge Scientific Corp
+12b1  GammaLink
+12b2  General Signal Networks
+12b3  Inter-Face Co Ltd
+12b4  FutureTel Inc
+12b5  Granite Systems Inc.
+12b6  Natural Microsystems
+12b7  Cognex Corporation
+12b8  Korg
+
+12b9  3Com Corp, Modem Division
+	1006  WinModem
+		12b9 005c  USR 56k Internal Voice WinModem (Model 3472)
+		12b9 005e  USR 56k Internal WinModem (Models 662975)
+		12b9 0062  USR 56k Internal Voice WinModem (Model 662978)
+		12b9 0068  USR 56k Internal Voice WinModem (Model 5690)
+		12b9 007a  USR 56k Internal Voice WinModem (Model 662974)
+		12b9 007f  USR 56k Internal WinModem (Models 5698, 5699)
+		12b9 0080  USR 56k Internal WinModem (Models 2975, 3528)
+		12b9 0081  USR 56k Internal Voice WinModem (Models 2974, 3529)
+		12b9 0091  USR 56k Internal Voice WinModem (Model 2978)
+	1007  USR 56k Internal WinModem
+		12b9 00a3  USR 56k Internal WinModem (Model 3595)
+		12b9 00c4  U.S. Robotics V.92 Voice Faxmodem (2884A/B/C)
+	1008  56K FaxModem Model 5610
+		12b9 00a2  USR 56k Internal FAX Modem (Model 2977)
+		12b9 00aa  USR 56k Internal Voice Modem (Model 2976)
+		12b9 00ab  USR 56k Internal Voice Modem (Model 5609)
+		12b9 00ac  USR 56k Internal Voice Modem (Model 3298)
+		12b9 00ad  USR 56k Internal FAX Modem (Model 5610)
+		12b9 00d3  USR 56K Internal V92 FAX Modem (Model 5610)
+		12b9 baba  USR 56K Internal Voice Modem 3CP3298-DEL (Model 5601) [Hawk]
+12ba  BittWare, Inc.
+	0069  VectorPath S7t-VG6
+		12ba b5d4  BW_BMC_IF
+	0079  VectorPath VP815
+		12ba b5d4  BW_BMC_IF
+	007a  VectorPath VP708
+12bb  Nippon Unisoft Corporation
+12bc  Array Microsystems
+12bd  Computerm Corp.
+12be  Anchor Chips Inc.
+	3041  AN3041Q CO-MEM
+	3042  AN3042Q CO-MEM Lite
+		12be 3042  Anchor Chips Lite Evaluation Board
+12bf  Fujifilm Microdevices
+12c0  Infimed
+12c1  GMM Research Corp
+12c2  Mentec Limited
+12c3  Holtek Microelectronics Inc
+	0058  PCI NE2K Ethernet
+	5598  PCI NE2K Ethernet
+12c4  Connect Tech Inc
+	0001  Blue HEAT/PCI 8 (RS232/CL/RJ11)
+	0002  Blue HEAT/PCI 4 (RS232)
+	0003  Blue HEAT/PCI 2 (RS232)
+	0004  Blue HEAT/PCI 8 (UNIV, RS485)
+	0005  Blue HEAT/PCI 4+4/6+2 (UNIV, RS232/485)
+	0006  Blue HEAT/PCI 4 (OPTO, RS485)
+	0007  Blue HEAT/PCI 2+2 (RS232/485)
+	0008  Blue HEAT/PCI 2 (OPTO, Tx, RS485)
+	0009  Blue HEAT/PCI 2+6 (RS232/485)
+	000a  Blue HEAT/PCI 8 (Tx, RS485)
+	000b  Blue HEAT/PCI 4 (Tx, RS485)
+	000c  Blue HEAT/PCI 2 (20 MHz, RS485)
+	000d  Blue HEAT/PCI 2 PTM
+	0100  NT960/PCI
+	0201  cPCI Titan - 2 Port
+	0202  cPCI Titan - 4 Port
+	0300  CTI PCI UART 2 (RS232)
+	0301  CTI PCI UART 4 (RS232)
+	0302  CTI PCI UART 8 (RS232)
+	0310  CTI PCI UART 1+1 (RS232/485)
+	0311  CTI PCI UART 2+2 (RS232/485)
+	0312  CTI PCI UART 4+4 (RS232/485)
+	0320  CTI PCI UART 2
+	0321  CTI PCI UART 4
+	0322  CTI PCI UART 8
+	0330  CTI PCI UART 2 (RS485)
+	0331  CTI PCI UART 4 (RS485)
+	0332  CTI PCI UART 8 (RS485)
+12c5  Picture Elements Incorporated
+	007e  Imaging/Scanning Subsystem Engine
+	007f  Imaging/Scanning Subsystem Engine
+	0081  PCIVST [Grayscale Thresholding Engine]
+	0085  Video Simulator/Sender
+	0086  THR2 Multi-scale Thresholder
+12c6  Mitani Corporation
+12c7  Dialogic Corp
+
+	0546  Springware D/120JCT-LS
+
+	0647  Springware D/240JCT-T1
+
+	0676  Springware D/41JCT-LS
+
+	0685  Springware D/480JCT-2T1
+12c8  G Force Co, Ltd
+12c9  Gigi Operations
+12ca  Integrated Computing Engines
+12cb  Antex Electronics Corporation
+	0027  SC4 (StudioCard)
+	002e  StudioCard 2000
+12cc  Pluto Technologies International
+12cd  Aims Lab
+12ce  Netspeed Inc.
+12cf  Prophet Systems, Inc.
+12d0  GDE Systems, Inc.
+12d1  PSITech
+12d2  NVidia / SGS Thomson (Joint Venture)
+	0008  NV1
+	0009  DAC64
+	0018  Riva128
+		1048 0c10  VICTORY Erazor
+		1048 0c15  VICTORY Erazor LT-8
+		107b 8030  STB Velocity 128
+		1092 0350  Viper V330
+		1092 1092  Viper V330
+		10b4 1b1b  STB Velocity 128
+		10b4 1b1d  STB Velocity 128
+		10b4 1b1e  STB Velocity 128, PAL TV-Out
+		10b4 1b20  STB Velocity 128 Sapphire
+		10b4 1b21  STB Velocity 128
+		10b4 1b22  STB Velocity 128 AGP, NTSC TV-Out
+		10b4 1b23  STB Velocity 128 AGP, PAL TV-Out
+		10b4 1b27  STB Velocity 128 DVD
+		10b4 1b88  MVP Pro 128
+		10b4 222a  STB Velocity 128 AGP
+		10b4 2230  STB Velocity 128
+		10b4 2232  STB Velocity 128
+		10b4 2235  STB Velocity 128 AGP
+		2a15 54a3  3DVision-SAGP / 3DexPlorer 3000
+	0019  Riva128ZX
+	0020  TNT
+	0028  TNT2
+	0029  UTNT2
+	002c  VTNT2
+	00a0  ITNT2
+12d3  Vingmed Sound A/S
+12d4  Ulticom (Formerly DGM&S)
+	0200  T1 Card
+12d5  Equator Technologies Inc
+	0003  BSP16
+	1000  BSP15
+12d6  Analogic Corp
+12d7  Biotronic SRL
+
+12d8  Pericom Semiconductor
+	01a7  7C21P100 2-port PCI-X to PCI-X Bridge
+
+	0303  PCI Express Switch 3-3
+
+	0508  PI7C9X20508GP PCI Express Switch 5Port-8Lane
+	2304  PI7C9X2G304 EL/SL PCIe2 3-Port/4-Lane Packet Switch
+	2308  PI7C9X2G308GP 3-Ports/8-lane PCIe 2.0 Switch
+	2404  PI7C9X2G404 EL/SL PCIe2 4-Port/4-Lane Packet Switch
+	2608  PI7C9X2G608GP PCIe2 6-Port/8-Lane Packet Switch
+		ea50 cc10  RXi2-BP
+	400a  PI7C9X442SL PCIe Bridge Port
+	400c  PI7C9X440SL PCIe Bridge Port
+	400e  PI7C9X440SL/PI7C9X442SL USB OHCI Controller
+	400f  PI7C9X440SL/PI7C9X442SL USB EHCI Controller
+	71e2  PI7C7300A/PI7C7300D PCI-to-PCI Bridge
+	71e3  PI7C7300A/PI7C7300D PCI-to-PCI Bridge (Secondary Bus 2)
+	8140  PI7C8140A PCI-to-PCI Bridge
+	8148  PI7C8148A/PI7C8148B PCI-to-PCI Bridge
+	8150  PCI to PCI Bridge
+	8152  PI7C8152A/PI7C8152B/PI7C8152BI PCI-to-PCI Bridge
+	8154  PI7C8154A/PI7C8154B/PI7C8154BI PCI-to-PCI Bridge
+	8619  PI7C9X2G1616PR PCIe2 16-Port/16-Lane Packet Switch
+	b404  PI7C9X2G404 EV/SV PCIe2 4-Port/4-Lane Packet Switch
+	e110  PI7C9X110 PCIe- to-PCI bridge
+		1775 11cc  CC11/CL11 CompactPCI Bridge
+	e111  PI7C9X111SL PCIe-to-PCI Reversible Bridge
+		ea50 3bbb  OCuLink to RX3i backplane bridge
+	e112  PI7C9X112SL PCIe-to-PCI Bridge
+	e113  PI7C9X113SL/PI7C9X118SL PCIe-to-PCI Bridge
+	e130  PCI Express to PCI-XPI7C9X130 PCI-X Bridge
+12d9  Aculab PLC
+	0002  PCI Prosody
+	0004  cPCI Prosody
+	0005  Aculab E1/T1 PCI card
+	1078  Prosody X class e1000 device
+		12d9 000d  Prosody X PCI
+		12d9 000e  Prosody X cPCI
+12da  True Time Inc.
+12db  Annapolis Micro Systems, Inc
+12dc  Symicron Computer Communication Ltd.
+12dd  Management Graphics
+12de  Rainbow Technologies
+	0200  CryptoSwift CS200
+12df  SBS Technologies Inc
+12e0  Chase Research
+	0010  ST16C654 Quad UART
+	0020  ST16C654 Quad UART
+	0030  ST16C654 Quad UART
+12e1  Nintendo Co, Ltd
+12e2  Datum Inc. Bancomm-Timing Division
+12e3  Imation Corp - Medical Imaging Systems
+12e4  Brooktrout Technology Inc
+12e5  Apex Semiconductor Inc
+12e6  Cirel Systems
+12e7  Sunsgroup Corporation
+12e8  Crisc Corp
+12e9  GE Spacenet
+12ea  Zuken
+12eb  Aureal Semiconductor
+	0001  Vortex 1
+		0000 0300  Terasound A3D PCI
+		104d 8036  AU8820 Vortex Digital Audio Processor
+		1092 2000  Sonic Impact A3D
+		1092 2100  Sonic Impact A3D
+		1092 2110  Sonic Impact A3D
+		1092 2200  Sonic Impact A3D
+		122d 1002  SC 338-A3D
+		12eb 0001  AU8820 Vortex Digital Audio Processor
+		5053 3355  Montego
+		50b2 1111  XLerate
+	0002  Vortex 2
+		104d 8049  AU8830 Vortex 3D Digital Audio Processor
+		104d 807b  AU8830 Vortex 3D Digital Audio Processor
+		1092 3000  Monster Sound II
+		1092 3001  Monster Sound II
+		1092 3002  Monster Sound II
+		1092 3003  Monster Sound II
+		1092 3004  Monster Sound II
+		12eb 0002  AU8830 Vortex 3D Digital Audio Processor
+		12eb 0088  AU8830 Vortex 3D Digital Audio Processor
+		144d 3510  AU8830 Vortex 3D Digital Audio Processor
+		5053 3356  Montego II
+	0003  AU8810 Vortex Digital Audio Processor
+		104d 8049  AU8810 Vortex Digital Audio Processor
+		104d 8077  AU8810 Vortex Digital Audio Processor
+		109f 1000  AU8810 Vortex Digital Audio Processor
+		12eb 0003  AU8810 Vortex Digital Audio Processor
+		1462 6780  AU8810 Vortex Digital Audio Processor
+		14a4 2073  AU8810 Vortex Digital Audio Processor
+		14a4 2091  AU8810 Vortex Digital Audio Processor
+		14a4 2104  AU8810 Vortex Digital Audio Processor
+		14a4 2106  AU8810 Vortex Digital Audio Processor
+	8803  Vortex 56k Software Modem
+		12eb 8803  Vortex 56k Software Modem
+12ec  3A International, Inc.
+12ed  Optivision Inc.
+12ee  Orange Micro
+12ef  Vienna Systems
+12f0  Pentek
+12f1  Sorenson Vision Inc
+12f2  Gammagraphx, Inc.
+12f3  Radstone Technology
+12f4  Megatel
+12f5  Forks
+12f6  Dawson France
+12f7  Cognex
+12f8  Electronic Design GmbH
+	0002  VideoMaker
+12f9  Four Fold Ltd
+12fb  Spectrum Signal Processing
+	0001  PMC-MAI
+	00f5  F5 Dakar
+	02ad  PMC-2MAI
+	2adc  ePMC-2ADC
+	3100  PRO-3100
+	3500  PRO-3500
+	4d4f  Modena
+	8120  ePMC-8120
+	da62  Daytona C6201 PCI (Hurricane)
+	db62  Ingliston XBIF
+	dc62  Ingliston PLX9054
+	dd62  Ingliston JTAG/ISP
+	eddc  ePMC-MSDDC
+	fa01  ePMC-FPGA
+12fc  Capital Equipment Corp
+12fd  I2S
+12fe  ESD Electronic System Design GmbH
+12ff  Lexicon
+1300  Harman International Industries Inc
+1302  Computer Sciences Corp
+1303  Innovative Integration
+	0030  X3-SDF 4-channel XMC acquisition board
+1304  Juniper Networks
+	007b  TMC Chassis Interface
+	007c  TMC PFE Interface
+	00c5  Supercon FPGA
+1305  Netphone, Inc
+1306  Duet Technologies
+
+1307  Measurement Computing
+	0001  PCI-DAS1602/16
+	000b  PCI-DIO48H
+	000c  PCI-PDISO8
+	000d  PCI-PDISO16
+	000f  PCI-DAS1200
+	0010  PCI-DAS1602/12
+	0014  PCI-DIO24H
+	0015  PCI-DIO24H/CTR3
+	0016  PCI-DIO48H/CTR15
+	0017  PCI-DIO96H
+	0018  PCI-CTR05
+	0019  PCI-DAS1200/JR
+	001a  PCI-DAS1001
+	001b  PCI-DAS1002
+	001c  PCI-DAS1602JR/16
+	001d  PCI-DAS6402/16
+	001e  PCI-DAS6402/12
+	001f  PCI-DAS16/M1
+	0020  PCI-DDA02/12
+	0021  PCI-DDA04/12
+	0022  PCI-DDA08/12
+	0023  PCI-DDA02/16
+	0024  PCI-DDA04/16
+	0025  PCI-DDA08/16
+	0026  PCI-DAC04/12-HS
+	0027  PCI-DAC04/16-HS
+	0028  PCI-DIO24
+	0029  PCI-DAS08
+	002c  PCI-INT32
+	0033  PCI-DUAL-AC5
+	0034  PCI-DAS-TC
+	0035  PCI-DAS64/M1/16
+	0036  PCI-DAS64/M2/16
+	0037  PCI-DAS64/M3/16
+	004b  PCI-MDB64
+	004c  PCI-DAS1000
+	004d  PCI-QUAD04
+	0052  PCI-DAS4020/12
+	0053  PCIM-DDA06/16
+	0054  PCI-DIO96
+	0055  CPCI-DIO24H
+	0056  PCIM-DAS1602/16
+	0057  PCI-DAS3202/16
+	0059  PCI-QUAD-AC5
+	005a  CPCI-DIO96H
+	005b  CPCI-DIO48H
+	005d  PCI-DAS6023
+	005e  PCI-DAS6025
+	005f  PCI-DAS6030
+	0060  PCI-DAS6031
+	0061  PCI-DAS6032
+	0062  PCI-DAS6033
+	0063  PCI-DAS6034
+	0064  PCI-DAS6035
+	0065  PCI-DAS6040
+	0066  PCI-DAS6052
+	0067  PCI-DAS6070
+	0068  PCI-DAS6071
+	006e  PCI-CTR10
+	006f  PCI-DAS6036
+	0070  PCI-DAC6702
+	0071  PCI-DAC6703
+	0074  PCI-CTR20HD
+	0077  PCI-DIO24/LP
+	0078  PCI-DAS6013
+	0079  PCI-DAS6014
+	007b  PCIM-DAS16JR/16
+	007e  PCI-DIO24/S
+	00a5  PCI-2511
+	00a6  PCI-2513
+	00a7  PCI-2515
+	00a8  PCI-2517
+	00be  PCI-QUAD05
+	00da  PCIe-DIO96H
+	00db  PCIe-DIO24
+	0115  PCIe-DAS1602/16
+1308  Jato Technologies Inc.
+	0001  NetCelerator Adapter
+		1308 0001  NetCelerator Adapter
+1309  AB Semiconductor Ltd
+130a  Mitsubishi Electric Microcomputer
+130b  Colorgraphic Communications Corp
+130c  Ambex Technologies, Inc
+130d  Accelerix Inc
+130e  Yamatake-Honeywell Co. Ltd
+130f  Advanet Inc
+1310  Gespac
+1311  Videoserver, Inc
+1312  Acuity Imaging, Inc
+1313  Yaskawa Electric Co.
+1315  Wavesat
+1316  Teradyne Inc
+1317  ADMtek
+	0981  21x4x DEC-Tulip compatible 10/100 Ethernet
+	0985  NC100 Network Everywhere Fast Ethernet 10/100
+		1734 100c  Scenic N300 ADMtek AN983 10/100 Mbps PCI Adapter
+	1985  21x4x DEC-Tulip compatible 10/100 Ethernet
+		1385 511a  FA511
+		1395 2103  CB100-EZ (4-LED version)
+	2850  HSP MicroModem 56
+	5120  ADM5120 OpenGate System-on-Chip
+	8201  ADM8211 802.11b Wireless Interface
+		10b8 2635  SMC2635W v1 802.11b Wireless Cardbus Adapter
+		1317 8201  SMC2635W v2 802.11b Wireless Cardbus Adapter
+	8211  ADM8211 802.11b Wireless Interface
+	9511  21x4x DEC-Tulip compatible 10/100 Ethernet
+1318  Packet Engines Inc.
+	0911  GNIC-II PCI Gigabit Ethernet [Hamachi]
+1319  Fortemedia, Inc
+	0801  Xwave QS3000A [FM801]
+		1319 1319  FM801 PCI Audio
+	0802  Xwave QS3000A [FM801 game port]
+		1319 1319  FM801 PCI Joystick
+	1000  FM801 PCI Audio
+	1001  FM801 PCI Joystick
+131a  Finisar Corp.
+131c  Nippon Electro-Sensory Devices Corp
+131d  Sysmic, Inc.
+131e  Xinex Networks Inc
+131f  Siig Inc
+	1000  CyberSerial (1-port) 16550
+	1001  CyberSerial (1-port) 16650
+	1002  CyberSerial (1-port) 16850
+	1010  Duet 1S(16550)+1P
+	1011  Duet 1S(16650)+1P
+	1012  Duet 1S(16850)+1P
+	1020  CyberParallel (1-port)
+	1021  CyberParallel (2-port)
+	1030  CyberSerial (2-port) 16550
+	1031  CyberSerial (2-port) 16650
+	1032  CyberSerial (2-port) 16850
+	1034  Trio 2S(16550)+1P
+	1035  Trio 2S(16650)+1P
+	1036  Trio 2S(16850)+1P
+	1050  CyberSerial (4-port) 16550
+	1051  CyberSerial (4-port) 16650
+	1052  CyberSerial (4-port) 16850
+	2000  CyberSerial (1-port) 16550
+	2001  CyberSerial (1-port) 16650
+	2002  CyberSerial (1-port) 16850
+	2010  Duet 1S(16550)+1P
+	2011  Duet 1S(16650)+1P
+	2012  Duet 1S(16850)+1P
+	2020  CyberParallel (1-port)
+	2021  CyberParallel (2-port)
+	2030  CyberSerial (2-port) 16550
+		131f 2030  PCI Serial Card
+	2031  CyberSerial (2-port) 16650
+	2032  CyberSerial (2-port) 16850
+	2040  Trio 1S(16550)+2P
+	2041  Trio 1S(16650)+2P
+	2042  Trio 1S(16850)+2P
+	2050  CyberSerial (4-port) 16550
+	2051  CyberSerial (4-port) 16650
+	2052  CyberSerial (4-port) 16850
+	2060  Trio 2S(16550)+1P
+	2061  Trio 2S(16650)+1P
+	2062  Trio 2S(16850)+1P
+	2081  CyberSerial (8-port) ST16654
+1320  Crypto AG
+1321  Arcobel Graphics BV
+1322  MTT Co., Ltd
+1323  Dome Inc
+1324  Sphere Communications
+1325  Salix Technologies, Inc
+1326  Seachange international
+1327  Voss scientific
+1328  quadrant international
+1329  Productivity Enhancement
+132a  Microcom Inc.
+132b  Broadband Technologies
+132c  Micrel Inc
+132d  Integrated Silicon Solution, Inc.
+1330  MMC Networks
+1331  RadiSys Corporation
+	0030  ENP-2611
+	8200  82600 Host Bridge
+	8201  82600 IDE
+	8202  82600 USB
+	8210  82600 PCI Bridge
+1332  Micro Memory
+	5415  MM-5415CN PCI Memory Module with Battery Backup
+	5425  MM-5425CN PCI 64/66 Memory Module with Battery Backup
+	6140  MM-6140D
+1334  Redcreek Communications, Inc
+1335  Videomail, Inc
+1337  Third Planet Publishing
+1338  BT Electronics
+133a  Vtel Corp
+133b  Softcom Microsystems
+133c  Holontech Corp
+133d  SS Technologies
+133e  Virtual Computer Corp
+133f  SCM Microsystems
+1340  Atalla Corp
+1341  Kyoto Microcomputer Co
+1342  Promax Systems Inc
+1343  Phylon Communications Inc
+
+1344  Micron Technology Inc
+	5150  RealSSD P320h
+	5151  RealSSD P320m
+	5152  RealSSD P320s
+	5153  RealSSD P325m
+	5160  RealSSD P420h
+	5161  RealSSD P420m
+	5163  RealSSD P425m
+	5180  9100 PRO NVMe SSD
+	5181  9100 MAX NVMe SSD
+	5188  7100 ECO NVMe SSD
+	5189  7100 MAX NVMe SSD
+	5190  9200 ECO NVMe SSD
+	5191  9200 PRO NVMe SSD
+	5192  9200 MAX NVMe SSD
+	5196  9400 PRO NVMe SSD
+	5197  9400 MAX NVMe SSD
+	51a2  7300 PRO NVMe SSD
+		1344 2000  960GB U.2
+		1344 3000  1920GB U.2
+		1344 4000  3480GB U.2
+		1344 5000  7680GB U.2
+	51a3  7300 MAX NVMe SSD
+		1344 1100  400GB M.2
+		1344 2000  800GB U.2
+		1344 2100  800GB M.2
+		1344 3000  1600GB U.2
+		1344 4000  3200GB U.2
+		1344 5000  6400GB U.2
+	51b1  9300 PRO NVMe SSD
+		1344 4000  3.84TB U.2
+		1344 5000  7.68TB U.2
+		1344 6000  15.36TB U.2
+	51b2  9300 MAX NVMe SSD
+		1344 4000  3.2TB U.2
+		1344 5000  6.4 TB U.2
+		1344 6000  12.8TB U.2
+	51b7  7500 PRO NVMe SSD
+		1028 22e7  DC NVMe 7500 U.2 SED RI 15.36TB
+		1028 22e8  DC NVMe 7500 U.2 SED RI 7.68TB
+		1028 22e9  DC NVMe 7500 U.2 SED RI 3.84TB
+		1028 22ea  DC NVMe 7500 U.2 SED RI 1.92TB
+		1028 22eb  DC NVMe 7500 U.2 SED RI 960GB
+		1028 22ec  DC NVMe 7500 U.2 ISE RI 15.36TB
+		1028 22ed  DC NVMe 7500 U.2 ISE RI 7.68TB
+		1028 22ee  DC NVMe 7500 U.2 ISE RI 3.84TB
+		1028 22ef  DC NVMe 7500 U.2 ISE RI 1.92TB
+		1028 22f0  DC NVMe 7500 U.2 ISE RI 960GB
+	51b8  7500 MAX NVMe SSD
+		1028 22f1  DC NVMe 7500 U.2 ISE MU 12.8TB
+		1028 22f2  DC NVMe 7500 U.2 ISE MU 6.4TB
+		1028 22f3  DC NVMe 7500 U.2 ISE MU 3.2TB
+		1028 22f4  DC NVMe 7500 U.2 ISE MU 1.6TB
+		1028 22f5  DC NVMe 7500 U.2 ISE MU 800GB
+	51b9  6500 ION NVMe SSD
+		1028 22e6  Ent NVMe 6500 RI 30.72TB
+		1028 22f6  Ent NVMe 6500 RI FIPS 30.72TB
+	51bb  9550 PRO NVMe SSD
+		1028 2318  MTFDLBQ30T7THA-1BK1JABDA
+		1028 2319  MTFDLBQ15T3THA-1BK1JABDA
+		1028 231a  MTFDLBQ7T6THA-1BK1JABDA
+		1028 231b  MTFDLBQ3T8THA-1BK1JABDA
+		1028 2320  MTFDLAL30T7THA-1BK1JABDA
+		1028 2321  MTFDLAL15T3THA-1BK1JABDA
+		1028 2322  MTFDLAL7T6THA-1BK1JABDA
+		1028 2323  MTFDLAL3T8THA-1BK1JABDA
+		1028 2328  MTFDLAL30T7THA-1BK1DFCDA
+		1028 2329  MTFDLAL15T3THA-1BK1DFCDA
+		1028 232a  MTFDLAL7T6THA-1BK1DFCDA
+		1028 232b  MTFDLAL3T8THA-1BK1DFCDA
+		1028 235c  MTFDLBQ30T7THA-1BK1DFCDA
+		1028 235d  MTFDLBQ15T3THA-1BK1DFCDA
+		1028 235e  MTFDLBQ7T6THA-1BK1DFCDA
+		1028 235f  MTFDLBQ3T8THA-1BK1DFCDA
+	51bd  9550 MAX NVMe SSD
+		1028 231c  MTFDLBQ25T6THB-1BK1JABDA
+		1028 231d  MTFDLBQ12T8THB-1BK1JABDA
+		1028 231e  MTFDLBQ6T4THB-1BK1JABDA
+		1028 231f  MTFDLBQ3T2THB-1BK1JABDA
+		1028 2324  MTFDLAL25T6THB-1BK1JABDA
+		1028 2325  MTFDLAL12T8THB-1BK1JABDA
+		1028 2326  MTFDLAL6T4THB-1BK1JABDA
+		1028 2327  MTFDLAL3T2THB-1BK1JABDA
+		1028 232c  MTFDLAL25T6THB-1BK1DFCDA
+		1028 232d  MTFDLAL12T8THB-1BK1DFCDA
+		1028 232e  MTFDLAL6T4THB-1BK1DFCDA
+		1028 232f  MTFDLAL3T2THB-1BK1DFCDA
+		1028 2360  MTFDLBQ25T6THB-1BK1DFCDA
+		1028 2361  MTFDLBQ12T8THB-1BK1DFCDA
+		1028 2362  MTFDLBQ6T4THB-1BK1DFCDA
+		1028 2363  MTFDLBQ3T2THB-1BK1DFCDA
+	51c0  7400 PRO NVMe SSD
+		1028 2162  EC NVMe OPAL 7400 RI M.2 480GB
+		1028 2163  EC NVMe OPAL 7400 RI M.2 960GB
+		1028 2164  EC NVMe ISE 7400 RI M.2 480GB
+		1028 2165  EC NVMe ISE 7400 RI M.2 960GB
+		1028 216c  EC NVMe ISE 7400 RI M.2 110 1.92TB
+		1028 216d  EC NVMe ISE 7400 RI M.2 110 3.84TB
+		1028 216e  EC NVMe OPAL 7400 RI M.2 110 1.92TB
+		1028 216f  EC NVMe OPAL 7400 RI M.2 110 3.84TB
+		1028 2197  EC NVMe OPAL 7400 RI M.2 110 960GB
+		1028 224d  EC NVMe ISE 7400 RI M.2 110 960GB
+		1344 1100  M.2 480GB
+		1344 2000  U.3 960GB
+		1344 2100  M.2 960GB
+		1344 2600  E1.S 960GB
+		1344 2b00  M.2 1920GB
+		1344 2d00  E1.2 1920GB
+		1344 3000  U.3 1920GB
+		1344 3e00  M.2 3840GB
+		1344 3f00  E1.S 3840GB
+		1344 4000  U.3 3840GB
+		1344 5000  U.3 7680GB
+	51c1  7400 MAX NVMe SSD
+		1028 216a  EC NVMe ISE 7400 MU M.2 80 800GB
+		1028 216b  EC NVMe OPAL 7400 MU M.2 80 800GB
+		1344 1100  M.2 400GB
+		1344 2000  U.3 800GB
+		1344 2100  M.2 800GB
+		1344 2600  E1.S 800GB
+		1344 2b00  M.2 1600GB
+		1344 2d00  E1.S 1600GB
+		1344 3000  U.3 1600GB
+		1344 3e00  M.2 3200GB
+		1344 3f00  E1.S 3200GB
+		1344 4000  U.3 3200GB
+		1344 5000  U.3 6400GB
+	51c3  7450 PRO NVMe SSD
+		1028 226b  EC NVMe FIPS 7450 RI M.2 110 960GB
+		1028 226c  EC NVMe ISE 7450 RI M.2 80 480GB
+		1028 226d  EC NVMe ISE 7450 RI M.2 80 960GB
+		1028 226e  EC NVMe SED 7450 RI M.2 80 480GB
+		1028 226f  EC NVMe SED 7450 RI M.2 80 960GB
+		1028 2270  EC NVMe FIPS 7450 RI M.2 80 480GB
+		1028 2271  EC NVMe FIPS 7450 RI M.2 80 960GB
+		1028 2273  EC NVMe ISE 7450 RI M.2 110 960GB
+		1028 2274  EC NVMe ISE 7450 RI M.2 110 1920GB
+		1028 2275  EC NVMe ISE 7450 RI M.2 110 3840GB
+		1028 2278  DC NVMe ISE 7450 RI U.2 960GB
+		1028 2279  DC NVMe ISE 7450 RI U.2 1.92TB
+		1028 227a  DC NVMe ISE 7450 RI U.2 3.84TB
+		1028 227b  DC NVMe ISE 7450 RI U.2 7.68TB
+		1028 227c  DC NVMe ISE 7450 RI U.2 15.36TB
+		1028 227d  DC NVMe SED 7450 RI U.2 960GB
+		1028 227e  DC NVMe SED 7450 RI U.2 1.92TB
+		1028 227f  DC NVMe SED 7450 RI U.2 3.84TB
+		1028 2280  DC NVMe SED 7450 RI U.2 7.68TB
+		1028 2281  DC NVMe SED 7450 RI U.2 15.36TB
+	51c4  7450 MAX NVMe SSD
+		1028 2272  EC NVMe ISE 7450 MU M.2 80 800GB
+		1028 228b  DC NVMe SED 7450 MU U.2 800GB
+		1028 228c  DC NVMe ISE 7450 MU U.2 800GB
+		1028 228d  DC NVMe SED 7450 MU U.2 1.6TB
+		1028 228e  DC NVMe ISE 7450 MU U.2 1.6TB
+		1028 228f  DC NVMe SED 7450 MU U.2 3.2TB
+		1028 2290  DC NVMe ISE 7450 MU U.2 3.2TB
+		1028 2291  DC NVMe SED 7450 MU U.2 6.4TB
+		1028 2292  DC NVMe ISE 7450 MU U.2 6.4TB
+		1028 2293  DC NVMe SED 7450 MU U.2 12.8TB
+		1028 2294  DC NVMe ISE 7450 MU U.2 12.8TB
+		1344 3000  U.3 1600GB [MTFDKCB1T6TFS/MTFDKCC1T6TFS]
+	51c9  7600 PRO NVMe SSD
+		1028 2421  MTFDLBQ1T9THG-1BP1DFCDA
+		1028 2422  MTFDLBQ3T8THG-1BP1DFCDA
+		1028 2423  MTFDLBQ7T6THG-1BP1DFCDA
+		1028 2424  MTFDLBQ15T3THG-1BP1DFCDA
+		1028 2429  MTFDLBQ1T9THG-1BP1JABDA
+		1028 242a  MTFDLBQ3T8THG-1BP1JABDA
+		1028 242b  MTFDLBQ7T6THG-1BP1JABDA
+		1028 242c  MTFDLBQ15T3THG-1BP1JABDA
+		1028 2431  MTFDLAL1T9THG-1BP1DFCDA
+		1028 2432  MTFDLAL3T8THG-1BP1DFCDA
+		1028 2433  MTFDLAL7T6THG-1BP1DFCDA
+		1028 2434  MTFDLAL15T3THG-1BP1DFCDA
+		1028 2439  MTFDLAL1T9THG-1BP1JABDA
+		1028 243a  MTFDLAL3T8THG-1BP1JABDA
+		1028 243b  MTFDLAL7T6THG-1BP1JABDA
+		1028 243c  MTFDLAL15T3THG-1BP1JABDA
+	51ca  7600 MAX NVMe SSD
+		1028 2425  MTFDLBQ1T6THS-1BP1DFCDA
+		1028 2426  MTFDLBQ3T2THS-1BP1DFCDA
+		1028 2427  MTFDLBQ6T4THS-1BP1DFCDA
+		1028 2428  MTFDLBQ12T8THS-1BP1DFCDA
+		1028 242d  MTFDLBQ1T6THS-1BP1JABDA
+		1028 242e  MTFDLBQ3T2THS-1BP1JABDA
+		1028 242f  MTFDLBQ6T4THS-1BP1JABDA
+		1028 2430  MTFDLBQ12T8THS-1BP1JABDA
+		1028 2435  MTFDLAL1T6THS-1BP1DFCDA
+		1028 2436  MTFDLAL3T2THS-1BP1DFCDA
+		1028 2437  MTFDLAL6T4THS-1BP1DFCDA
+		1028 2438  MTFDLAL12T8THS-1BP1DFCDA
+		1028 243d  MTFDLAL1T6THS-1BP1JABDA
+		1028 243e  MTFDLAL3T2THS-1BP1JABDA
+		1028 243f  MTFDLAL6T4THS-1BP1JABDA
+		1028 2440  MTFDLAL12T8THS-1BP1JABDA
+	51cb  6550 ION NVMe SSD
+		1028 2379  MTFDLBQ61T4THL-1BK1JABDA
+		1028 23a6  MTFDLBQ30T7THL-1BK1JABDA
+		1028 23a7  MTFDLAL61T4THL-1BK1JABDA
+		1028 23a8  MTFDLAL30T7THL-1BK1JABDA
+	51cc  6600 ION NVMe SSD
+		1028 2453  MTFDLBQ122T8QHF-1BQ1JABDA
+		1028 2483  MTFDLBQ61T4QHF-1BQ1JABDA
+		1028 2484  MTFDLBQ30T7QHF-1BQ1JABDA
+		1028 2485  MTFDLBQ122T8QHF-1BQ1DFCDA
+		1028 2486  MTFDLBQ61T4QHF-1BQ1DFCDA
+		1028 2487  MTFDLBQ30T7QHF-1BQ1DFCDA
+		1028 2488  MTFDLAL245T7QHF-1BQ1JABDA
+		1028 2489  MTFDLAL122T8QHF-1BQ1JABDA
+		1028 248a  MTFDLAL61T4QHF-1BQ1JABDA
+		1028 248b  MTFDLAL30T7QHF-1BQ1JABDA
+		1028 248c  MTFDLAL245T7QHF-1BQ1DFCDA
+		1028 248d  MTFDLAL122T8QHF-1BQ1DFCDA
+		1028 248e  MTFDLAL61T4QHF-1BQ1DFCDA
+		1028 248f  MTFDLAL30T7QHF-1BQ1DFCDA
+		1028 2490  MTFDLBX245T7QHF-1BQ1JABDA
+		1028 2491  MTFDLBX245T7QHF-1BQ1DFCDA
+	51cd  9650 PRO NVMe SSD
+		1028 2498  MTFDMBQ7T6THM-2BP1DFCDA
+		1028 2499  MTFDMBQ15T3THM-2BP1DFCDA
+		1028 249a  MTFDMBQ30T7THM-2BP1DFCDA
+		1028 249b  MTFDMBQ7T6THM-2BP1DABDA
+		1028 249c  MTFDMBQ15T3THM-2BP1DABDA
+		1028 249d  MTFDMBQ30T7THM-2BP1DABDA
+	51ce  9650 MAX NVMe SSD
+		1028 2492  MTFDMBQ6T4THP-2BP1DFCDA
+		1028 2493  MTFDMBQ12T8THP-2BP1DFCDA
+		1028 2494  MTFDMBQ25T6THP-2BP1DFCDA
+		1028 2495  MTFDMBQ6T4THP-2BP1DABDA
+		1028 2496  MTFDMBQ12T8THP-2BP1DABDA
+		1028 2497  MTFDMBQ25T6THP-2BP1DABDA
+	5404  2210 NVMe SSD [Cobain]
+	5405  2300 NVMe SSD [Santana]
+	5407  3400 NVMe SSD [Hendrix]
+	5410  2200S NVMe SSD [Cassandra]
+	5411  2450 NVMe SSD [HendrixV] (DRAM-less)
+	5413  2400 NVMe SSD (DRAM-less)
+	5414  3460 NVMe SSD
+	5415  3500 NVMe SSD
+	5416  2550 NVMe SSD (DRAM-less)
+	5425  2500 NVMe SSD (DRAM-less)
+	5427  2650 NVMe SSD (DRAM-less)
+	5428  4600 NVMe SSD
+	5429  2600 NVMe SSD (DRAM-less)
+	6001  2100AI NVMe SSD [Nitro]
+	6003  4150AT NVMe SSD
+	6004  4100AT NVMe SSD (DRAM-less)
+1345  Arescom Inc
+1347  Odetics
+1349  Sumitomo Electric Industries, Ltd.
+134a  DTC Technology Corp.
+	0001  Domex 536
+	0002  Domex DMX3194UP SCSI Adapter
+134b  ARK Research Corp.
+134c  Chori Joho System Co. Ltd
+134d  PCTel Inc
+	2189  HSP56 MicroModem
+	2486  2304WT V.92 MDC Modem
+	7890  HSP MicroModem 56
+		134d 0001  PCT789 adapter
+	7891  HSP MicroModem 56
+		134d 0001  HSP MicroModem 56
+	7892  HSP MicroModem 56
+	7893  HSP MicroModem 56
+	7894  HSP MicroModem 56
+	7895  HSP MicroModem 56
+	7896  HSP MicroModem 56
+	7897  HSP MicroModem 56
+134e  CSTI
+134f  Algo System Co Ltd
+1350  Systec Co. Ltd
+1351  Sonix Inc
+
+1353  dbeeSet Technology
+	0002  Proserver
+	0003  PCI-FUT
+	0004  PCI-S0
+	0005  PCI-FUT-S0
+	0006  OTDU-1U (FPGA Zynq-7000)
+	0007  OTDU-EX
+1354  Dwave System Inc
+1355  Kratos Analytical Ltd
+1356  The Logical Co
+1359  Prisa Networks
+135a  Brainboxes Ltd
+	0841  UC-268 4 port RS-232 card
+	0861  UC-257 2 port RS-232 + LPT card
+	0862  UC-257 2 port RS-232 + LPT card
+	0863  UC-257 2 port RS-232 + LPT card
+	0881  UC-279 8 port RS-232 card
+	08a1  UC-313 2 port RS-422/485 card
+	08a2  UC-313 2 port RS-422/485 card
+	08a3  UC-313 2 port RS-422/485 card
+	08c1  UC-310 2 port RS-422/485 Opto Isolated card
+	08e1  UC-302 2 port RS-232 card
+	08e2  UC-302 2 port RS-232 card
+	08e3  UC-302 2 port RS-232 card
+	0901  UC-431 3 port RS-232 card
+	0921  UC-420 3 + 1 port RS-232 card
+	0981  UC-475 1 + 1 port RS-232 + LPT card
+	0982  UC-475 1 + 1 port RS-232 + LPT card
+	09a1  UC-607 2 port RS-232 card
+	09a2  UC-607 2 port RS-232 card
+	09a3  UC-607 2 port RS-232 card
+	0a61  UC-324 1 port RS-422/485 card
+	0a81  UC-357 1 port RS-232 + 1 port RS-422/485 card
+	0a82  UC-357 1 port RS-232 + 1 port RS-422/485 card
+	0a83  UC-357 1 port RS-232 + 1 port RS-422/485 card
+	0aa1  UC-246 1 port RS-232 card
+	0aa2  UC-246 1 port RS-232 card
+	0ac1  UP-189 Powered 2 port RS-232 card
+	0ac2  UP-189 Powered 2 port RS-232 card
+	0ac3  UP-189 Powered 2 port RS-232 card
+	0b01  UC-346 4 port RS-422/485 card
+	0b02  UC-346 4 port RS-422/485 card
+	0b21  UP-200 Powered 2 port RS-232 card
+	0b22  UP-200 Powered 2 port RS-232 card
+	0b23  UP-200 Powered 2 port RS-232 card
+	0ba1  UC-101 1 + 1 port RS-232 card
+	0ba2  UC-101 1 + 1 port RS-232 card
+	0ba3  UC-101 1 + 1 port RS-232 card
+	0bc1  UC-203 1 + 1 port RS-232 + LPT card
+	0bc2  UC-203 1 + 1 port RS-232 + LPT card
+	0be1  UC-146 LPT card
+	0be2  UC-146 LPT card
+	0c01  UP-869 Powered 2 port RS-232 card
+	0c02  UP-869 Powered 2 port RS-232 card
+	0c03  UP-869 Powered 2 port RS-232 card
+	0c21  UP-880 Powered 2 port RS-232 card
+	0c22  UP-880 Powered 2 port RS-232 card
+	0c23  UP-880 Powered 2 port RS-232 card
+	0c41  UC-368 4 port RS-422/485 Opto Isolated card
+	0c42  UC-368 4 port RS-422/485 Opto Isolated card
+	0c43  UC-368 4 port RS-422/485 Opto Isolated card
+	0ca1  UC-253 2 port RS-232 card
+	0d21  UC-260 4 port RS-232 card
+	0d41  UC-836 4 port RS-232 card
+	0d60  IS-100 1 port RS-232 card
+	0d80  IS-200 2 port RS-232 card
+	0da0  IS-300 1 port RS-232 + LPT card
+	0dc0  IS-400 4 port RS-232 card
+	0de0  IS-500 LPT card
+	0e41  PX-279 8 port RS-232 card
+	0e61  UC-414 3 + 1 port RS-232 + LPT card
+	4000  PX-420 3 + 1 port RS-232 card
+	4001  PX-431 3 port RS-232 card
+	4002  PX-820 Powered 3 + 1 port RS-232 card
+	4003  PX-831 Powered 3 port RS-232 card
+	4004  PX-235 1 port RS-232 card
+	4005  PX-101 1 + 1 port RS-232 card
+	4006  PX-257 1 + 1 port RS-232 + LPT card (Serial port)
+	4007  PX-257 1 + 1 port RS-232 + LPT card (LPT port)
+	4008  PX-835 Powered 1 port RS-232 card
+	4009  PX-857 Powered 2 port RS-232 card
+	400a  PX-260 4 port RS-232 card
+	400b  PX-320 1 port RS-422/485 card
+	400c  PX-313 2 port RS-422/485 card
+	400e  PX-310 2 port RS-422/485 Opto Isolated card
+	400f  PX-346 4 port RS-422/485 card
+	4010  PX-368 4 port RS-422/485 Opto Isolated card
+	4011  PX-420 3 + 1 port RS-232 card
+	4012  PX-431 3 port RS-232 card
+	4013  PX-820 Powered 3 + 1 port RS-232 card
+	4014  PX-831 Powered 3 port RS-232 card
+	4015  PX-257 2 port RS-232 card
+	4016  PX-235 1 port RS-232 card
+	4017  PX-835 Powered 1 port RS-232 card
+	4018  PX-857 Powered 2 port RS-232 card
+	4019  PX-101 1 + 1 port RS-232 card
+	401c  PX-146 LPT card
+	401d  PX-475 1 port RS-232 + LPT card (Serial port)
+	401e  PX-803 Powered 1 + 1 port RS-232 card
+	401f  PX-475 1 port RS-232 + LPT card (LPT port)
+	4020  XC-157 LPT ExpressCard
+	4021  XC-475 1 port RS-232 + LPT ExpressCard (Serial port)
+	4022  XC-475 1 port RS-232 + LPT ExpressCard (LPT port)
+	4026  XC-235 1 port RS-232 ExpressCard
+	4027  IX-100 1 port RS-232 card
+	4028  IX-200 2 port RS-232 card
+	4029  IX-400 4 port RS-232 card
+	402a  IX-500 LPT card
+	402c  PX-263 4 port RS-232 + LPT card
+	4100  PX-272 4 + 1 port RS-232 + LPT card
+135b  Giganet Inc
+135c  Quatech Inc
+	0010  QSC-100
+	0020  DSC-100
+	0030  DSC-200/300
+	0040  QSC-200/300
+	0050  ESC-100D
+	0060  ESC-100M
+	00f0  MPAC-100 Synchronous Serial Card (Zilog 85230)
+	0120  QSCP-100
+	0130  DSCP-100
+	0140  QSCP-200/300
+	0150  DSCP-200/300
+	0170  QSCLP-100
+	0180  DSCLP-100
+	0181  DSC-100
+	0190  SSCLP-100
+	01a0  QSCLP-200/300
+	01b0  DSCLP-200/300
+	01b1  DSC-200/300
+	01c0  SSCLP-200/300
+	01e0  ESC(LP)-100
+	0258  DSPSX-200/300
+135d  ABB Network Partner AB
+135e  Sealevel Systems Inc
+	5101  Route 56.PCI - Multi-Protocol Serial Interface (Zilog Z16C32)
+	7101  Single Port RS-232/422/485/530
+	7201  Dual Port RS-232/422/485 Interface
+	7202  Dual Port RS-232 Interface
+	7401  Four Port RS-232 Interface
+	7402  Four Port RS-422/485 Interface
+	7801  Eight Port RS-232 Interface
+	7804  Eight Port RS-232/422/485 Interface
+	8001  8001 Digital I/O Adapter
+135f  I-Data International A-S
+1360  Meinberg Funkuhren
+	0101  PCI32 DCF77 Radio Clock
+	0102  PCI509 DCF77 Radio Clock
+	0103  PCI510 DCF77 Radio Clock
+	0104  PCI511 DCF77 Radio Clock
+	0105  PEX511 DCF77 Radio Clock (PCI Express)
+	0106  PZF180PEX High Precision DCF77 Radio Clock (PCI Express)
+	0201  GPS167PCI GPS Receiver
+	0202  GPS168PCI GPS Receiver
+	0203  GPS169PCI GPS Receiver
+	0204  GPS170PCI GPS Receiver
+	0205  GPS170PEX GPS Receiver (PCI Express)
+	0206  GPS180PEX GPS Receiver (PCI Express)
+	0207  GLN180PEX GPS/GLONASS receiver (PCI Express)
+	0208  GPS180AMC GPS Receiver (PCI Express / MicroTCA / AdvancedMC)
+	0209  GNS181PEX GNSS receiver (PCI Express)
+	020a  GPS183PEX GPS Receiver (PCI Express)
+	020b  GNS183PEX GNSS receiver (PCI Express)
+	0301  TCR510PCI IRIG Timecode Reader
+	0302  TCR167PCI IRIG Timecode Reader
+	0303  TCR511PCI IRIG Timecode Reader
+	0304  TCR511PEX IRIG Timecode Reader (PCI Express)
+	0305  TCR170PEX IRIG Timecode Reader (PCI Express)
+	0306  TCR180PEX IRIG Timecode Reader (PCI Express)
+	0501  PTP270PEX PTP/IEEE1588 slave card (PCI Express)
+	0601  FRC511PEX Free Running Clock (PCI Express)
+1361  Soliton Systems K.K.
+1362  Fujifacom Corporation
+1363  Phoenix Technology Ltd
+1364  ATM Communications Inc
+1365  Hypercope GmbH
+1366  Teijin Seiki Co. Ltd
+1367  Hitachi Zosen Corporation
+1368  Skyware Corporation
+1369  Digigram
+136a  High Soft Tech
+	0004  HST Saphir VII mini PCI
+	0007  HST Saphir III E MultiLink 4
+	0008  HST Saphir III E MultiLink 8
+	000a  HST Saphir III E MultiLink 2
+136b  Kawasaki Steel Corporation
+	ff01  KL5A72002 Motion JPEG
+136c  Adtek System Science Co Ltd
+136d  Gigalabs Inc
+136f  Applied Magic Inc
+1370  ATL Products
+1371  CNet Technology Inc
+	434e  GigaCard Network Adapter
+		1371 434e  N-Way PCI-Bus Giga-Card 1000/100/10Mbps(L)
+1373  Silicon Vision Inc
+1374  Silicom Ltd.
+	0024  Silicom Dual port Giga Ethernet BGE Bypass Server Adapter
+	0025  Silicom Quad port Giga Ethernet BGE Bypass Server Adapter
+	0026  Silicom Dual port Fiber Giga Ethernet 546 Bypass Server Adapter
+	0027  Silicom Dual port Fiber LX Giga Ethernet 546 Bypass Server Adapter
+	0029  Silicom Dual port Copper Giga Ethernet 546GB Bypass Server Adapter
+	002a  Silicom Dual port Fiber Giga Ethernet 546 TAP/Bypass Server Adapter
+	002b  Silicom Dual port Copper Fast Ethernet 546 TAP/Bypass Server Adapter (PXE2TBI)
+	002c  Silicom Quad port Copper Giga Ethernet 546GB Bypass Server Adapter (PXG4BPI)
+	002d  Silicom Quad port Fiber-SX Giga Ethernet 546GB Bypass Server Adapter (PXG4BPFI)
+	002e  Silicom Quad port Fiber-LX Giga Ethernet 546GB Bypass Server Adapter (PXG4BPFI-LX)
+	002f  Silicom Dual port Fiber-SX Giga Ethernet 546GB Low profile Bypass Server Adapter (PXG2BPFIL)
+	0030  Silicom Dual port Fiber-LX Giga Ethernet 546GB Low profile Bypass Server Adapter
+	0031  Silicom Quad port Copper Giga Ethernet PCI-E Bypass Server Adapter
+	0032  Silicom Dual port Copper Fast Ethernet 546 TAP/Bypass Server Adapter
+	0034  Silicom Dual port Copper Giga Ethernet PCI-E BGE Bypass Server Adapter
+	0035  Silicom Quad port Copper Giga Ethernet PCI-E BGE Bypass Server Adapter
+	0036  Silicom Dual port Fiber Giga Ethernet PCI-E BGE Bypass Server Adapter
+	0037  Silicom Dual port Copper Ethernet PCI-E Intel based Bypass Server Adapter
+	0038  Silicom Quad port Copper Ethernet PCI-E Intel based Bypass Server Adapter
+	0039  Silicom Dual port Fiber-SX Ethernet PCI-E Intel based Bypass Server Adapter
+	003a  Silicom Dual port Fiber-LX Ethernet PCI-E Intel based Bypass Server Adapter
+	003b  Silicom Dual port Fiber Ethernet PMC Intel based Bypass Server Adapter (PMCX2BPFI)
+	003c  Silicom Dual port Copper Ethernet PCI-X BGE based Bypass Server Adapter (PXG2BPRB)
+	003d  2-port Copper GBE Bypass with Caviume 1010 PCI-X
+	003e  Silicom Dual port Fiber Giga Ethernet PCI-E 571 TAP/Bypass Server Adapter (PEG2TBFI)
+	003f  Silicom Dual port Copper Giga Ethernet PCI-X 546 TAP/Bypass Server Adapter (PXG2TBI)
+	0040  Silicom Quad port Fiber-SX Giga Ethernet 571 Bypass Server Adapter (PEG4BPFI)
+	0042  4-port Copper GBE PMC-X Bypass
+	0043  Silicom Quad port Fiber-SX Giga Ethernet 546 Bypass Server Adapter (PXG4BPFID)
+	0045  Silicom 6 port Copper Giga Ethernet 546 Bypass Server Adapter (PXG6BPI)
+	0046  4-port bypass PCI-E w disconnect low profile
+	0047  Silicom Dual port Fiber-SX Giga Ethernet 571 Bypass Disconnect Server Adapter (PEG2BPFID)
+	004a  Silicom Quad port Fiber-LX Giga Ethernet 571 Bypass Server Adapter (PEG4BPFI-LX)
+	004d  Dual port Copper Giga Ethernet PCI-E Bypass Server Adapter
+	0401  Gigabit Ethernet ExpressModule Bypass Server Adapter
+	0420  Gigabit Ethernet ExpressModule Bypass Server Adapter
+	0460  Gigabit Ethernet Express Module Bypass Server Adapter
+	0461  Gigabit Ethernet ExpressModule Bypass Server Adapter
+	0462  Gigabit Ethernet ExpressModule Bypass Server Adapter
+	0470  Octal-port Copper Gigabit Ethernet Express Module Bypass Server Adapter
+	0482  Dual-port Fiber (SR) 10 Gigabit Ethernet ExpressModule Bypass Server Adapter
+	0483  Dual-port Fiber (LR) 10 Gigabit Ethernet ExpressModule Bypass Server Adapter
+1375  Argosystems Inc
+1376  LMC
+1377  Electronic Equipment Production & Distribution GmbH
+1378  Telemann Co. Ltd
+1379  Asahi Kasei Microsystems Co Ltd
+137a  Mark of the Unicorn Inc
+	0001  PCI-324 Audiowire Interface
+137b  PPT Vision
+137c  Iwatsu Electric Co Ltd
+137d  Dynachip Corporation
+137e  Patriot Scientific Corporation
+137f  Japan Satellite Systems Inc
+1380  Sanritz Automation Co Ltd
+1381  Brains Co. Ltd
+1382  Marian - Electronic & Software
+	0001  ARC88 audio recording card
+	2008  Prodif 96 Pro sound system
+	2048  Prodif Plus sound system
+	2088  Marc 8 Midi sound system
+	20c8  Marc A sound system
+	4008  Marc 2 sound system
+	4010  Marc 2 Pro sound system
+	4048  Marc 4 MIDI sound system
+	4088  Marc 4 Digi sound system
+	4248  Marc X sound system
+	4424  TRACE D4 Sound System
+1383  Controlnet Inc
+1384  Reality Simulation Systems Inc
+1385  Netgear
+	006b  WA301 802.11b Wireless PCI Adapter
+	4100  MA301 802.11b Wireless PCI Adapter
+	4601  WAG511 802.11a/b/g Dual Band Wireless PC Card
+	620a  GA620 Gigabit Ethernet
+	630a  GA630 Gigabit Ethernet
+1386  Video Domain Technologies
+1387  Systran Corp
+1388  Hitachi Information Technology Co Ltd
+1389  Applicom International
+	0001  PCI1500PFB [Intelligent fieldbus adaptor]
+138a  Fusion Micromedia Corp
+	003d  VFS491 Validity Sensor
+138b  Tokimec Inc
+138c  Silicon Reality
+138d  Future Techno Designs pte Ltd
+138e  Basler GmbH
+138f  Patapsco Designs Inc
+1390  Concept Development Inc
+1391  Development Concepts Inc
+1392  Medialight Inc
+1393  Moxa Technologies Co Ltd
+	0001  UC7000 Serial
+	1020  CP-102 (2-port RS-232 PCI)
+	1021  CP-102UL (2-port RS-232 Universal PCI)
+	1022  CP-102U (2-port RS-232 Universal PCI)
+	1023  CP-102UF
+	1024  CP-102E (2-port RS-232 Smart PCI Express Serial Board)
+	1025  CP-102EL (2-port RS-232 Smart PCI Express Serial Board)
+	1040  Smartio C104H/PCI
+	1041  CP104U (4-port RS-232 Universal PCI)
+	1042  CP104JU (4-port RS-232 Universal PCI)
+	1043  CP104EL (4-port RS-232 Smart PCI Express)
+	1044  POS104UL (4-port RS-232 Universal PCI)
+	1045  CP-104EL-A (4-port RS-232 PCI Express Serial Board)
+	1080  CB108 (8-port RS-232 PC/104-plus Module)
+	1140  CT-114 series
+	1141  Industrio CP-114
+	1142  CB114 (4-port RS-232/422/485 PC/104-plus Module)
+	1143  CP-114UL (4-port RS-232/422/485 Smart Universal PCI Serial Board)
+	1144  CP-114EL (4-port RS-232/422/485 Smart PCI Express Serial Board)
+	1180  CP118U (8-port RS-232/422/485 Smart Universal PCI)
+	1181  CP118EL (8-port RS-232/422/485 Smart PCI Express)
+	1182  CP-118EL-A (8-port RS-232/422/485 PCI Express Serial Board)
+	1320  CP132 (2-port RS-422/485 PCI)
+	1321  CP132U (2-Port RS-422/485 Universal PCI)
+	1322  CP-132EL (2-port RS-422/485 Smart PCI Express Serial Board)
+	1340  CP134U (4-Port RS-422/485 Universal PCI)
+	1341  CB134I (4-port RS-422/485 PC/104-plus Module)
+	1380  CP138U (8-port RS-232/422/485 Smart Universal PCI)
+	1680  Smartio C168H/PCI
+	1681  CP-168U V2 Smart Serial Board (8-port RS-232)
+	1682  CP-168EL (8-port RS-232 Smart PCI Express)
+	1683  CP-168EL-A (8-port RS-232 PCI Express Serial Board)
+	2040  Intellio CP-204J
+	2180  Intellio C218 Turbo PCI
+	3200  Intellio C320 Turbo PCI
+1394  Level One Communications
+	0001  LXT1001 Gigabit Ethernet
+		1186 4800  DGE-500SX
+		1394 0001  NetCelerator Adapter
+1395  Ambicom Inc
+1396  Cipher Systems Inc
+1397  Cologne Chip Designs GmbH
+	08b4  ISDN network Controller [HFC-4S]
+		1397 08b4  HFC-4S [Cologne Chip HFC-4S Eval. Board]
+		1397 b51a  HFC-4S [Allo.com BRI card]
+		1397 b520  HFC-4S [IOB4ST]
+		1397 b540  HFC-4S [Swyx SX2 QuadBri]
+		1397 b550  HFC-4S [Junghanns.NET quadBRI]
+		1397 b556  HFC-4S [Junghanns.NET duoBRI]
+		1397 b559  HFC-4S [Junghanns.NET duoBRI miniPCI]
+		1397 b560  HFC-4S [BeroNet BN4S0]
+		1397 b566  HFC-4S [BeroNet BN2S0]
+		1397 b567  HFC-4S [BeroNet BN1S0 miniPCI]
+		1397 b568  HFC-4S [BeroNet BN4S0 miniPCI]
+		1397 b569  HFC-4S [BeroNet BN2S0 miniPCI]
+		1397 b620  HFC-4S
+		1397 b752  HFC-4S [Junghanns.NET quadBRI PCIe]
+		1397 b761  HFC-4S [BeroNet BN2S0 PCIe]
+		1397 b762  HFC-4S [BeroNet BN4S0 PCIe]
+		1397 e884  HFC-4S [OpenVox B200P]
+		1397 e888  HFC-4S [OpenVox B200P / B400P]
+	16b8  ISDN network Controller [HFC-8S]
+		1397 16b8  HFC-8S [Cologne Chip HFC-8S Eval. Board]
+		1397 b521  HFC-8S [IOB4ST Recording]
+		1397 b522  HFC-8S [IOB8ST]
+		1397 b552  HFC-8S [Junghanns.NET octoBRI]
+		1397 b55b  HFC-8S [Junghanns.NET octoBRI]
+		1397 b562  HFC-8S [BeroNet BN8S0]
+		1397 b56b  HFC-8S [BeroNet BN8S0+]
+		1397 b622  HFC-8S
+		1397 e998  HFC-8S [OpenVox B800P]
+	2bd0  ISDN network controller [HFC-PCI]
+		0675 1704  ISDN Adapter (PCI Bus, D, C)
+		0675 1708  ISDN Adapter (PCI Bus, D, C, ACPI)
+		1397 2bd0  ISDN Board
+		e4bf 1000  CI1-1-Harp
+	30b1  ISDN network Controller [HFC-E1]
+		1397 30b1  HFC-E1 [Cologne Chip HFC-E1 Eval. Board]
+		1397 b523  HFC-E1 [IOB1E1]
+		1397 b543  HFC-E1 [Swyx SX2 SinglePRI V2]
+		1397 b544  HFC-E1 [Swyx SX2 DualPRI V2]
+		1397 b553  HFC-E1 [Junghanns.NET singleE1]
+		1397 b554  HFC-E1 [Junghanns.NET doubleE1]
+		1397 b555  HFC-E1 [Junghanns.NET doubleE1 2.0]
+		1397 b55a  HFC-E1 [Junghanns.NET singleE1 miniPCI]
+		1397 b563  HFC-E1 [beroNet BN1E1]
+		1397 b564  HFC-E1 [beroNet BN2E1]
+		1397 b565  HFC-E1 [beroNet BN2E1+]
+		1397 b56a  HFC-E1 [beroNet BN1E1 miniPCI]
+	b700  ISDN network controller PrimuX S0 [HFC-PCI]
+	f001  GSM Network Controller [HFC-4GSM]
+1398  Clarion co. Ltd
+1399  Rios systems Co Ltd
+139a  Alacritech Inc
+	0001  Quad Port 10/100 Server Accelerator
+	0003  Single Port 10/100 Server Accelerator
+	0005  Single Port Gigabit Server Accelerator
+139b  Mediasonic Multimedia Systems Ltd
+139c  Quantum 3d Inc
+139d  EPL limited
+139e  Media4
+139f  Aethra s.r.l.
+13a0  Crystal Group Inc
+13a1  Kawasaki Heavy Industries Ltd
+13a2  Ositech Communications Inc
+13a3  Hifn Inc.
+	0005  7751 Security Processor
+	0006  6500 Public Key Processor
+	0007  7811 Security Processor
+	0012  7951 Security Processor
+	0014  78XX Security Processor
+	0016  8065 Security Processor
+	0017  8165 Security Processor
+	0018  8154 Security Processor
+	001d  7956 Security Processor
+	001f  7855 Security Processor
+	0020  7955 Security Processor
+	0026  8155 Security Processor
+	002e  9630 Compression Processor
+	002f  9725 Compression and Security Processor
+		13a3 1600  DR1600 Acceleration Card
+		13a3 1605  DR1605 Acceleration Card
+		13a3 1610  DR1610 Acceleration Card
+		13a3 1615  DR1615 Acceleration Card
+		13a3 1620  DR1620 Acceleration Card
+		13a3 1625  DR1625 Acceleration Card
+	0033  8201 Acceleration Processor
+		13a3 0036  DX1710 Acceleration Card
+	0034  8202 Acceleration Processor
+		13a3 0036  DX1720 Acceleration Card
+	0035  8203 Acceleration Processor
+		13a3 0036  DX1730 Acceleration Card
+	0037  8204 Acceleration Processor
+		13a3 0036  DX1740 Acceleration Card
+	9240  XR9240 Compression and Security Coprocessor [Panther II]
+		13a3 9200  DX2040 Compression and Security Acceleration Card [Panther II]
+13a4  Rascom Inc
+13a5  Audio Digital Imaging Inc
+13a6  Videonics Inc
+13a7  Teles AG
+13a8  Exar Corp.
+	0152  XR17C/D152 Dual PCI UART
+	0154  XR17C154 Quad UART
+	0158  XR17C158 Octal UART
+	0252  XR17V252 Dual UART PCI controller
+	0254  XR17V254 Quad UART PCI controller
+	0258  XR17V258 Octal UART PCI controller
+	0352  XR17V352 High Performance Dual PCI Express UART
+		4c52 9252  LRUS9252H 2-Port RS232 Serial Adapter
+	0354  XR17V354 High Performance Quad PCI Express UART
+	0358  XR17V358 High Performance Octal PCI Express UART
+		ea50 8232  8-Channel RS232 Card
+	8358  Twin XR17V358 High Performance Octal PCI Express UARTs
+		ea50 8232  16-Channel RS232 Card
+13a9  Siemens Medical Systems, Ultrasound Group
+13aa  Broadband Networks Inc
+13ab  Arcom Control Systems Ltd
+13ac  Motion Media Technology Ltd
+13ad  Nexus Inc
+13ae  ALD Technology Ltd
+13af  T.Sqware
+13b0  Maxspeed Corp
+13b1  Tamura corporation
+13b2  Techno Chips Co. Ltd
+13b3  Lanart Corporation
+13b4  Wellbean Co Inc
+13b5  ARM
+	0300  Integrated [AGI CPU] PCIe/CXL Root Port
+	0301  Integrated [AGI CPU] Platform PCIe Root Port
+13b6  Dlog GmbH
+13b7  Logic Devices Inc
+13b8  Nokia Telecommunications oy
+13b9  Elecom Co Ltd
+13ba  Oxford Instruments
+13bb  Sanyo Technosound Co Ltd
+13bc  Bitran Corporation
+13bd  Sharp corporation
+13be  Miroku Jyoho Service Co. Ltd
+13bf  Sharewave Inc
+13c0  Microgate Corporation
+	0010  SyncLink Adapter v1
+	0020  SyncLink SCC Adapter
+	0030  SyncLink Multiport Adapter
+	0070  SyncLink GT Adapter
+	0080  SyncLink GT4 Adapter
+	00a0  SyncLink GT2 Adapter
+	0210  SyncLink Adapter v2
+13c1  3ware Inc
+	1000  5xxx/6xxx-series PATA-RAID
+	1001  7xxx/8xxx-series PATA/SATA-RAID
+		13c1 1001  7xxx/8xxx-series PATA/SATA-RAID
+	1002  9xxx-series SATA-RAID
+	1003  9550SX SATA-II RAID PCI-X
+	1004  9650SE SATA-II RAID PCIe
+	1005  9690SA SAS/SATA-II RAID PCIe
+	1010  9750 SAS2/SATA-II RAID PCIe
+13c2  Technotrend Systemtechnik GmbH
+	000e  Technotrend/Hauppauge DVB card rev2.3
+	1019  TTechnoTrend-budget DVB S2-3200
+13c3  Janz Computer AG
+13c4  Phase Metrics
+13c5  Alphi Technology Corp
+13c6  Condor Engineering Inc
+	0520  CEI-520 A429 Card
+	0620  CEI-620 A429 Card
+	0820  CEI-820 A429 Card
+	0830  CEI-830 A429 Card
+	1004  P-SER Multi-channel PMC to RS-485/422/232 adapter
+13c7  Blue Chip Technology Ltd
+	0adc  PCI-ADC
+	0b10  PCI-PIO
+	0d10  PCI-DIO
+	524c  PCI-RLY
+	5744  PCI-WDT
+13c8  Apptech Inc
+13c9  Eaton Corporation
+13ca  Iomega Corporation
+13cb  Yano Electric Co Ltd
+13cc  BARCO
+13cd  Compatible Systems Corporation
+13ce  Cocom A/S
+13cf  Studio Audio & Video Ltd
+13d0  Techsan Electronics Co Ltd
+	2103  B2C2 FlexCopII DVB chip / Technisat SkyStar2 DVB card
+	2104  B2C2 FlexCopIII DVB chip / Technisat SkyStar2 DVB card (rev 01)
+	2200  B2C2 FlexCopIII DVB chip / Technisat SkyStar2 DVB card
+13d1  Abocom Systems Inc
+	ab02  ADMtek Centaur-C rev 17 [D-Link DFE-680TX] CardBus Fast Ethernet Adapter
+	ab03  21x4x DEC-Tulip compatible 10/100 Ethernet
+	ab06  RTL8139 [FE2000VX] CardBus Fast Ethernet Attached Port Adapter
+	ab08  21x4x DEC-Tulip compatible 10/100 Ethernet
+13d2  Shark Multimedia Inc
+13d4  Graphics Microsystems Inc
+13d5  Media 100 Inc
+13d6  K.I. Technology Co Ltd
+13d7  Toshiba Engineering Corporation
+13d8  Phobos corporation
+13d9  Apex PC Solutions Inc
+13da  Intresource Systems pte Ltd
+13db  Janich & Klass Computertechnik GmbH
+13dc  Netboost Corporation
+13dd  Multimedia Bundle Inc
+13de  ABB Robotics Products AB
+13df  E-Tech Inc
+	0001  PCI56RVP Modem
+		13df 0001  PCI56RVP Modem
+13e0  GVC Corporation
+13e1  Silicom Multimedia Systems Inc
+13e2  Dynamics Research Corporation
+13e3  Nest Inc
+13e4  Calculex Inc
+13e5  Telesoft Design Ltd
+13e6  Argosy research Inc
+13e7  NAC Incorporated
+13e8  Chip Express Corporation
+13e9  Intraserver Technology Inc
+13ea  Dallas Semiconductor
+13eb  Hauppauge Computer Works Inc
+13ec  Zydacron Inc
+	000a  NPC-RC01 Remote control receiver
+13ed  Raytheion E-Systems
+13ee  Hayes Microcomputer Products Inc
+13ef  Coppercom Inc
+13f0  Sundance Technology Inc / IC Plus Corp
+	0200  IC Plus IP100A Integrated 10/100 Ethernet MAC + PHY
+		1043 8213  NX1001
+	0201  ST201 Sundance Ethernet
+	1021  TC902x Gigabit Ethernet
+	1023  IP1000 Family Gigabit Ethernet
+		1043 8180  NX1101
+13f1  Oce' - Technologies B.V.
+13f2  Ford Microelectronics Inc
+13f3  Brocade Communications Systems, Inc.
+13f4  Troika Networks, Inc.
+	1401  Zentai Fibre Channel Adapter
+13f5  Kansai Electric Co. Ltd
+13f6  C-Media Electronics Inc
+	0011  CMI8738
+	0100  CM8338A
+		13f6 ffff  CMI8338/C3DX PCI Audio Device
+	0101  CM8338B
+		13f6 0101  CMI8338-031 PCI Audio Device
+	0111  CMI8738/CMI8768 PCI Audio
+		1019 0970  P6STP-FL motherboard
+		1043 8035  CUSI-FX motherboard
+		1043 8077  CMI8738 6-channel audio controller
+		1043 80e2  CMI8738 6ch-MX
+		13f6 0111  CMI8738/C3DX PCI Audio Device
+		13f6 9761  Theatron Agrippa
+		153b 1144  Aureon 5.1
+		153b 1170  Aureon 7.1
+		1681 a000  Gamesurround MUSE XL
+		17ab 0604  PSC604 Dynamic Edge
+		17ab 0605  PSC605 Sonic Edge
+		17ab 7777  PSC605 Sonic Edge
+		270f 1103  CT-7NJS Ultra motherboard
+		270f f462  7NJL1 motherboard
+		584d 3731  Digital X-Mystique
+		584d 3741  X-Plosion 7.1
+		584d 3751  X-Raider 7.1
+		584d 3761  X-Mystique 7.1 LP
+		584d 3771  X-Mystique 7.1 LP Value
+		7284 8384  Striker 7.1
+	0211  CM8738
+	5011  CM8888 [Oxygen Express]
+		13f6 5011  HDA Controller
+	8788  CMI8788 [Oxygen HD Audio]
+		1043 8269  Virtuoso 200 (Xonar D2)
+		1043 8275  Virtuoso 100 (Xonar DX)
+		1043 82b7  Virtuoso 200 (Xonar D2X)
+		1043 8314  Virtuoso 200 (Xonar HDAV1.3)
+		1043 8327  Virtuoso 100 (Xonar DX)
+		1043 834f  Virtuoso 100 (Xonar D1)
+		1043 835c  Virtuoso 100 (Xonar Essence STX)
+		1043 835d  Virtuoso 100 (Xonar ST)
+		1043 835e  Virtuoso 200 (Xonar HDAV1.3 Slim)
+		1043 838e  Virtuoso 66 (Xonar DS)
+		1043 8428  Virtuoso 100 (Xonar Xense)
+		1043 8467  CMI8786 (Xonar DG)
+		1043 8521  CMI8786 (Xonar DGX)
+		1043 8522  Xonar DSX
+		1043 85f4  Virtuoso 100 (Xonar Essence STX II)
+		13f6 8782  PCI 2.0 HD Audio
+		13f6 ffff  CMI8787-HG2PCI
+		14c3 1710  HiFier Fantasia
+		14c3 1711  HiFier Serenade
+		14c3 1713  HiFier Serenade III
+		1a58 0910  Barracuda AC-1
+		415a 5431  X-Meridian 7.1
+		5431 017a  X-Meridian 7.1 2G
+		584d 3781  HDA X-Purity 7.1 Platinum
+		7284 9761  CLARO
+		7284 9781  CLARO halo
+		7284 9783  eCLARO
+		7284 9787  CLARO II
+13f7  Wildfire Communications
+13f8  Ad Lib Multimedia Inc
+13f9  NTT Advanced Technology Corp.
+13fa  Pentland Systems Ltd
+13fb  Aydin Corp
+13fc  Computer Peripherals International
+13fd  Micro Science Inc
+13fe  Advantech Co. Ltd
+	0071  PCIE-1761H, 8-ch Relay and 8-ch Isolated Digital Input Card
+	1240  PCI-1240 4-channel stepper motor controller card
+	1600  PCI-16xx series PCI multiport serial board (function 0)
+
+		1601 0002  PCI-1601 2-port unisolated RS-422/485
+
+		1602 0002  PCI-1602 2-port isolated RS-422/485
+		1612 0004  PCI-1612 4-port RS-232/422/485
+	1603  PCI-1603 2-port isolated RS-232/current loop
+	1604  PCI-1604 2-port RS-232
+	1680  PCI-1680 Rev.A1 2-port CAN-bus with isolation protection
+	16ff  PCI-16xx series PCI multiport serial board (function 1: RX/TX steering CPLD)
+		1601 0000  PCI-1601 2-port unisolated RS-422/485 PCI communications card
+		1602 0000  PCI-1602 2-port isolated RS-422/485
+		1612 0000  PCI-1612 4-port RS-232/422/485
+	1711  PCI-1711 16-channel data acquisition card 12-bit, 100kS/s
+	1713  PCI-1713 32-channel isolated analog input card
+	1733  PCI-1733 32-channel isolated digital input card
+	1734  PCI-1734 32-channel isolated digital output card
+	1752  PCI-1752 64-channel Isolated Digital Output Card
+	1754  PCI-1754 64-channel Isolated Digital Input Card
+	1756  PCI-1756 64-ch Isolated Digital I/O PCI Card
+	a004  PCI-1612 4-port RS-232/422/485
+
+	c302  MIOe-3680 2-Port CAN-Bus MIOe Module with Isolation Protection
+13ff  Silicon Spice Inc
+1400  Artx Inc
+	1401  9432 TX
+1401  CR-Systems A/S
+1402  Meilhaus Electronic GmbH
+	0630  ME-630
+	0940  ME-94
+	0950  ME-95
+	0960  ME-96
+	1000  ME-1000
+	100a  ME-1000
+	100b  ME-1000
+	1400  ME-1400
+	140a  ME-1400A
+	140b  ME-1400B
+	140c  ME-1400C
+	140d  ME-1400D
+	140e  ME-1400E
+	14ea  ME-1400EA
+	14eb  ME-1400EB
+	1604  ME-1600/4U
+	1608  ME-1600/8U
+	160c  ME-1600/12U
+	160f  ME-1600/16U
+	168f  ME-1600/16U8I
+	4610  ME-4610
+	4650  ME-4650
+	4660  ME-4660
+	4661  ME-4660I
+	4662  ME-4660
+	4663  ME-4660I
+	4670  ME-4670
+	4671  ME-4670I
+	4672  ME-4670S
+	4673  ME-4670IS
+	4680  ME-4680
+	4681  ME-4680I
+	4682  ME-4680S
+	4683  ME-4680IS
+	6004  ME-6000/4
+	6008  ME-6000/8
+	600f  ME-6000/16
+	6014  ME-6000I/4
+	6018  ME-6000I/8
+	601f  ME-6000I/16
+	6034  ME-6000ISLE/4
+	6038  ME-6000ISLE/8
+	603f  ME-6000ISLE/16
+	6044  ME-6000/4/DIO
+	6048  ME-6000/8/DIO
+	604f  ME-6000/16/DIO
+	6054  ME-6000I/4/DIO
+	6058  ME-6000I/8/DIO
+	605f  ME-6000I/16/DIO
+	6074  ME-6000ISLE/4/DIO
+	6078  ME-6000ISLE/8/DIO
+	607f  ME-6000ISLE/16/DIO
+	6104  ME-6100/4
+	6108  ME-6100/8
+	610f  ME-6100/16
+	6114  ME-6100I/4
+	6118  ME-6100I/8
+	611f  ME-6100I/16
+	6134  ME-6100ISLE/4
+	6138  ME-6100ISLE/8
+	613f  ME-6100ISLE/16
+	6144  ME-6100/4/DIO
+	6148  ME-6100/8/DIO
+	614f  ME-6100/16/DIO
+	6154  ME-6100I/4/DIO
+	6158  ME-6100I/8/DIO
+	615f  ME-6100I/16/DIO
+	6174  ME-6100ISLE/4/DIO
+	6178  ME-6100ISLE/8/DIO
+	617f  ME-6100ISLE/16/DIO
+	6259  ME-6200I/9/DIO
+	6359  ME-6300I/9/DIO
+	810a  ME-8100A
+	810b  ME-8100B
+	820a  ME-8200A
+	820b  ME-8200B
+1403  Ascor Inc
+1404  Fundamental Software Inc
+1405  Excalibur Systems Inc
+1406  Oce' Printing Systems GmbH
+1407  Lava Computer mfg Inc
+	0100  Lava Dual Serial
+	0101  Lava Quatro A
+	0102  Lava Quatro B
+	0110  Lava DSerial-PCI Port A
+	0111  Lava DSerial-PCI Port B
+	0120  Quattro-PCI A
+	0121  Quattro-PCI B
+	0180  Lava Octo A
+	0181  Lava Octo B
+	0200  Lava Port Plus
+	0201  Lava Quad A
+	0202  Lava Quad B
+	0220  Lava Quattro PCI Ports A/B
+	0221  Lava Quattro PCI Ports C/D
+	0400  Lava 8255-PIO-PCI
+	0500  Lava Single Serial
+	0520  Lava RS422-SS-PCI
+	0600  Lava Port 650
+	8000  Lava Parallel
+	8001  Dual parallel port controller A
+	8002  Lava Dual Parallel port A
+	8003  Lava Dual Parallel port B
+	8800  BOCA Research IOPPAR
+1408  Aloka Co. Ltd
+1409  Timedia Technology Co Ltd
+	7168  PCI2S550 (Dual 16550 UART)
+		1409 0002  SER4036A3V (2x RS232 port)
+		1409 4027  SER4027A (1x RS232 port)
+		1409 4037  SER4037A(L) [SUNIX SUN1889] (2x RS232 port)
+
+		1409 4056  SER4056A (4x RS232)
+		1409 5027  SER4027D
+		1409 5037  SER4037D (2x RS232 port)
+
+		1409 5066  SER4066R (8x RS232)
+
+		1409 6056  SER4056D (4x RS232 port)
+	7268  SUN1888 (Dual IEEE1284 parallel port)
+		1409 0103  PAR4008A
+		1409 0104  PAR4018A
+140a  DSP Research Inc
+
+140b  Abaco Systems, Inc.
+140c  Elmic Systems Inc
+140d  Matsushita Electric Works Ltd
+140e  Goepel Electronic GmbH
+140f  Salient Systems Corp
+1410  Midas lab Inc
+1411  Ikos Systems Inc
+
+1412  VIA Technologies Inc.
+	1712  ICE1712 [Envy24] PCI Multi-Channel I/O Controller
+		1412 1712  Hoontech ST Audio DSP 24
+		1412 d630  M-Audio Delta 1010
+		1412 d631  M-Audio Delta DiO
+		1412 d632  M-Audio Delta 66
+		1412 d633  M-Audio Delta 44
+		1412 d634  M-Audio Delta Audiophile 2496
+		1412 d635  M-Audio Delta TDIF
+		1412 d637  M-Audio Delta RBUS
+		1412 d638  M-Audio Delta 410
+		1412 d63b  M-Audio Delta 1010LT
+		1412 d63c  Digigram VX442
+		1416 1712  Hoontech ST Audio DSP 24 Media 7.1
+		153b 1115  EWS88 MT
+		153b 1125  EWS88 MT (Master)
+		153b 112b  EWS88 D
+		153b 112c  EWS88 D (Master)
+		153b 1130  EWX 24/96
+		153b 1138  DMX 6fire 24/96
+		153b 1151  PHASE88
+		16ce 1040  Edirol DA-2496
+	1724  VT1720/24 [Envy24PT/HT] PCI Multi-Channel Audio Controller
+		10b0 0200  Hollywood@Home 7.1
+		1412 1724  Albatron PX865PE 7.1
+		1412 3630  M-Audio Revolution 7.1
+		1412 3631  M-Audio Revolution 5.1
+		1412 3632  M-Audio Audiophile 192
+		153b 1145  Aureon 7.1 Space
+		153b 1147  Aureon 5.1 Sky
+		153b 1150  PHASE 22
+		153b 1153  Aureon 7.1 Universe
+		17ab 1906  PSC 724 [Ultimate Edge]
+		270f f641  ZNF3-150
+		270f f645  ZNF3-250
+		3130 4154  MAYA 44 MKII
+1413  Addonics
+1414  Microsoft Corporation
+	0001  MN-120 (ADMtek Centaur-C based)
+	0002  MN-130 (ADMtek Centaur-P based)
+
+	008c  Basic Render Driver
+	008e  Basic Render Driver
+	00ba  Microsoft Azure Network Adapter
+	5353  Hyper-V virtual VGA
+	5801  XMA Decoder (Xenon)
+	5802  SATA Controller - CdRom (Xenon)
+	5803  SATA Controller - Disk (Xenon)
+	5804  OHCI Controller 0 (Xenon)
+	5805  EHCI Controller 0 (Xenon)
+	5806  OHCI Controller 1 (Xenon)
+	5807  EHCI Controller 1 (Xenon)
+	580a  Fast Ethernet Adapter (Xenon)
+	580b  Secure Flash Controller (Xenon)
+	580d  System Management Controller (Xenon)
+	5811  Xenos GPU (Xenon)
+	5821  Xenos GPU (Zephyr/Falcon)
+	5831  Xenos GPU (Jasper)
+	5841  Xenos GPU (Slim)
+	c030  OpenVMM PCIe Root Port
+	c031  OpenVMM PCIe Switch Upstream Port
+	c032  OpenVMM PCIe Switch Downstream Port
+	c03e  OpenVMM NVMe Controller
+1415  Oxford Semiconductor Ltd
+	8401  OX9162 Mode 1 (8-bit bus)
+	8403  OX9162 Mode 0 (parallel port)
+	9500  OX16PCI954 (Quad 16950 UART) function 0 (Disabled)
+	9501  OX16PCI954 (Quad 16950 UART) function 0 (Uart)
+		12c4 0201  Titan/cPCI (2 port)
+		12c4 0202  Titan/cPCI (4 port)
+		12c4 0203  Titan/cPCI (8 port)
+		12c4 0210  Titan/104-Plus (8 port, p1-4)
+		131f 2050  CyberPro (4-port)
+
+		131f 2051  CyberSerial 4S Plus
+		15ed 2000  MCCR Serial p0-3 of 8
+		15ed 2001  MCCR Serial p0-3 of 16
+	9505  OXuPCI952 (Dual 16C950 UART)
+	950a  EXSYS EX-41092 Dual 16950 Serial adapter
+	950b  OXCB950 Cardbus 16950 UART
+	9510  OX16PCI954 (Quad 16950 UART) function 1 (Disabled)
+		12c4 0200  Titan/cPCI (Unused)
+	9511  OX16PCI954 (Quad 16950 UART) function 1 (8bit bus)
+		12c4 0211  Titan/104-Plus (8 port, p5-8)
+		15ed 2000  MCCR Serial p4-7 of 8
+		15ed 2001  MCCR Serial p4-15 of 16
+	9512  OX16PCI954 (Quad 16950 UART) function 1 (32bit bus)
+	9513  OX16PCI954 (Quad 16950 UART) function 1 (parallel port)
+	9521  OX16PCI952 (Dual 16950 UART)
+	9523  OX16PCI952 Integrated Parallel Port
+
+	c000  OXPCIe840 Parallel Port
+	c004  OXPCIe840 Parallel Port
+	c006  OXPCIe840 GPIO
+
+	c100  OXPCIe952 Parallel Port
+	c101  OXPCIe952 Legacy 950 UART
+	c104  OXPCIe952 Parallel Port
+	c105  OXPCIe952 Legacy 950 UART
+	c106  OXPCIe952 GPIO
+	c108  OXPCIe952 Parallel Port
+	c109  OXPCIe952 Legacy 950 UART
+	c10c  OXPCIe952 Parallel Port
+	c10d  OXPCIe952 Legacy 950 UART
+	c10e  OXPCIe952 GPIO
+	c110  OXPCIe952 Parallel Port
+	c114  OXPCIe952 Parallel Port
+	c118  OXPCIe952 Parallel Port
+	c11b  OXPCIe952 Native 950 UART
+	c11c  OXPCIe952 Parallel Port
+	c11e  OXPCIe952 GPIO
+	c11f  OXPCIe952 Native 950 UART
+	c120  OXPCIe952 Legacy 950 UART
+	c124  OXPCIe952 Legacy 950 UART
+	c126  OXPCIe952 GPIO
+	c128  OXPCIe952 Legacy 950 UART
+	c12c  OXPCIe952 Legacy 950 UART
+	c12e  OXPCIe952 GPIO
+	c134  OXPCIe952 GPIO
+	c138  OXPCIe952 Native 950 UART
+	c13c  OXPCIe952 GPIO
+	c13d  OXPCIe952 Native 950 UART
+	c140  OXPCIe952 Legacy 950 UART #1
+	c141  OXPCIe952 Legacy 950 UART #2
+	c144  OXPCIe952 Legacy 950 UART #1
+	c145  OXPCIe952 Legacy 950 UART #2
+	c146  OXPCIe952 GPIO
+	c148  OXPCIe952 Legacy 950 UART #1
+	c149  OXPCIe952 Legacy 950 UART #2
+	c14c  OXPCIe952 Legacy 950 UART #1
+	c14d  OXPCIe952 Legacy 950 UART #2
+	c14e  OXPCIe952 GPIO
+	c154  OXPCIe952 GPIO
+	c158  OXPCIe952 Dual Native 950 UART
+		e4bf c504  CP4-SCAT Wireless Technologies Carrier Board
+		e4bf d551  DU1-MUSTANG Dual-Port RS-485 Interface
+	c15c  OXPCIe952 GPIO
+	c15d  OXPCIe952 Dual Native 950 UART
+
+	c204  OXPCIe954 GPIO
+	c208  OXPCIe954 Quad Native 950 UART
+	c20c  OXPCIe954 GPIO
+	c20d  OXPCIe954 Quad Native 950 UART
+
+	c304  OXPCIe958 GPIO
+	c308  OXPCIe958 Quad Native 950 UART
+	c30c  OXPCIe958 GPIO
+	c30d  OXPCIe958 Quad Native 950 UART
+
+	c530  OXPCIe200 Dual OHCI USB Controller (ULPI/R-ULPI)
+	c531  OXPCIe200 Dual EHCI USB Controller (ULPI/R-ULPI)
+	c534  OXPCIe200 Dual OHCI USB Controller (ULPI/R-ULPI)
+	c535  OXPCIe200 Dual EHCI USB Controller (ULPI/R-ULPI)
+	c536  OXPCIe200 GPIO
+	c538  OXPCIe200 Dual OHCI USB Controller (ULPI/R-ULPI)
+	c539  OXPCIe200 Dual EHCI USB Controller (ULPI/R-ULPI)
+	c53b  OXPCIe200 Native 950 UART
+	c53c  OXPCIe200 Dual OHCI USB Controller (ULPI/R-ULPI)
+	c53d  OXPCIe200 Dual EHCI USB Controller (ULPI/R-ULPI)
+	c53e  OXPCIe200 GPIO
+	c53f  OXPCIe200 Native 950 UART
+	c540  OXPCIe200 Dual OHCI USB Controller (R-ULPI)
+	c541  OXPCIe200 Dual EHCI USB Controller (R-ULPI)
+	c544  OXPCIe200 Dual OHCI USB Controller (R-ULPI)
+	c545  OXPCIe200 Dual EHCI USB Controller (R-ULPI)
+	c546  OXPCIe200 GPIO
+	c548  OXPCIe200 Dual OHCI USB Controller (R-ULPI)
+	c549  OXPCIe200 Dual EHCI USB Controller (R-ULPI)
+	c54b  OXPCIe200 Native 950 UART
+	c54c  OXPCIe200 Dual OHCI USB Controller (R-ULPI)
+	c54d  OXPCIe200 Dual EHCI USB Controller (R-ULPI)
+	c54e  OXPCIe200 Dual GPIO
+	c54f  OXPCIe200 Native 950 UART
+	c560  OXPCIe200 Dual OHCI USB Controller (ULPI/analog)
+	c561  OXPCIe200 EHCI USB Controller (ULPI)
+	c564  OXPCIe200 Dual OHCI USB Controller (ULPI/analog)
+	c565  OXPCIe200 EHCI USB Controller (ULPI)
+	c566  OXPCIe200 GPIO
+	c568  OXPCIe200 Dual OHCI USB Controller (ULPI/analog)
+	c569  OXPCIe200 EHCI USB Controller (ULPI)
+	c56b  OXPCIe200 Native 950 UART
+	c56c  OXPCIe200 Dual OHCI USB Controller (ULPI/analog)
+	c56d  OXPCIe200 EHCI USB Controller (ULPI)
+	c56e  OXPCIe200 GPIO
+	c56f  OXPCIe200 Native 950 UART
+	c570  OXPCIe200 Dual OHCI USB Controller (R-ULPI/analog)
+	c571  OXPCIe200 EHCI USB Controller (R-ULPI)
+	c574  OXPCIe200 Dual OHCI USB Controller (R-ULPI/analog)
+	c575  OXPCIe200 EHCI USB Controller (R-ULPI)
+	c576  OXPCIe200 GPIO
+	c578  OXPCIe200 Dual OHCI USB Controller (R-ULPI/analog)
+	c579  OXPCIe200 EHCI USB Controller (R-ULPI)
+	c57b  OXPCIe200 Native 950 UART
+	c57c  OXPCIe200 Dual OHCI USB Controller (R-ULPI/analog)
+	c57d  OXPCIe200 EHCI USB Controller (R-ULPI)
+	c57e  OXPCIe200 GPIO
+	c57f  OXPCIe200 Native 950 UART
+	c5a0  OXPCIe200 OHCI USB Controller (ULPI)
+	c5a1  OXPCIe200 EHCI USB Controller (ULPI)
+	c5a2  OXPCIe200 Programmable Memory Interface
+	c5a4  OXPCIe200 OHCI USB Controller (ULPI)
+	c5a5  OXPCIe200 EHCI USB Controller (ULPI)
+	c5a6  OXPCIe200 Programmable Memory Interface & GPIO
+	c5a8  OXPCIe200 OHCI USB Controller (ULPI)
+	c5a9  OXPCIe200 EHCI USB Controller (ULPI)
+	c5aa  OXPCIe200 Programmable Memory Interface
+	c5ab  OXPCIe200 Native 950 UART
+	c5ac  OXPCIe200 OHCI USB Controller (ULPI)
+	c5ad  OXPCIe200 EHCI USB Controller (ULPI)
+	c5ae  OXPCIe200 Programmable Memory Interface & GPIO
+	c5af  OXPCIe200 Native 950 UART
+	c5b0  OXPCIe200 OHCI USB Controller (R-ULPI)
+	c5b1  OXPCIe200 EHCI USB Controller (R-ULPI)
+	c5b2  OXPCIe200 Programmable Memory Interface
+	c5b4  OXPCIe200 OHCI USB Controller (R-ULPI)
+	c5b5  OXPCIe200 EHCI USB Controller (R-ULPI)
+	c5b6  OXPCIe200 Programmable Memory Interface & GPIO
+	c5b8  OXPCIe200 OHCI USB Controller (R-ULPI)
+	c5b9  OXPCIe200 EHCI USB Controller (R-ULPI)
+	c5ba  OXPCIe200 Programmable Memory Interface
+	c5bb  OXPCIe200 Native 950 UART
+	c5bc  OXPCIe200 OHCI USB Controller (R-ULPI)
+	c5bd  OXPCIe200 EHCI USB Controller (R-ULPI)
+	c5be  OXPCIe200 Programmable Memory Interface & GPIO
+	c5bf  OXPCIe200 Native 950 UART
+	c5c0  OXPCIe200 OHCI USB Controller (analog)
+	c5c2  OXPCIe200 Programmable Memory Interface
+	c5c4  OXPCIe200 OHCI USB Controller (analog)
+	c5c6  OXPCIe200 Programmable Memory Interface & GPIO
+	c5c8  OXPCIe200 OHCI USB Controller (analog)
+	c5ca  OXPCIe200 Programmable Memory Interface
+	c5cb  OXPCIe200 Native 950 UART
+	c5cc  OXPCIe200 OHCI USB Controller (analog)
+	c5ce  OXPCIe200 Programmable Memory Interface & GPIO
+	c5cf  OXPCIe200 Native 950 UART
+1416  Multiwave Innovation pte Ltd
+1417  Convergenet Technologies Inc
+1418  Kyushu electronics systems Inc
+1419  Excel Switching Corp
+141a  Apache Micro Peripherals Inc
+141b  Zoom Telephonics Inc
+141d  Digitan Systems Inc
+141e  Fanuc Ltd
+141f  Visiontech Ltd
+1420  Psion Dacom plc
+	8002  Gold Card NetGlobal 56k+10/100Mb CardBus (Ethernet part)
+	8003  Gold Card NetGlobal 56k+10/100Mb CardBus (Modem part)
+1421  Ads Technologies Inc
+1422  Ygrec Systems Co Ltd
+1423  Custom Technology Corp.
+1424  Videoserver Connections
+1425  Chelsio Communications Inc
+	000b  T210 Protocol Engine
+	000c  T204 Protocol Engine
+	0022  10GbE Ethernet Adapter
+	0030  T310 10GbE Single Port Adapter
+		103c 705e  PCIe 10GBase-SR [AD386A]
+	0031  T320 10GbE Dual Port Adapter
+	0032  T302 1GbE Dual Port Adapter
+	0033  T304 1GbE Quad Port Adapter
+	0034  B320 10GbE Dual Port Adapter
+	0035  S310-CR 10GbE Single Port Adapter
+	0036  S320-LP-CR 10GbE Dual Port Adapter
+	0037  N320-G2-CR 10GbE Dual Port Adapter
+	4001  T420-CR Unified Wire Ethernet Controller
+	4002  T422-CR Unified Wire Ethernet Controller
+	4003  T440-CR Unified Wire Ethernet Controller
+	4004  T420-BCH Unified Wire Ethernet Controller
+	4005  T440-BCH Unified Wire Ethernet Controller
+	4006  T440-CH Unified Wire Ethernet Controller
+	4007  T420-SO Unified Wire Ethernet Controller
+	4008  T420-CX Unified Wire Ethernet Controller
+	4009  T420-BT Unified Wire Ethernet Controller
+	400a  T404-BT Unified Wire Ethernet Controller
+	400b  B420-SR Unified Wire Ethernet Controller
+	400c  B404-BT Unified Wire Ethernet Controller
+	400d  T480 Unified Wire Ethernet Controller
+	400e  T440-LP-CR Unified Wire Ethernet Controller
+	400f  T440 [Amsterdam] Unified Wire Ethernet Controller
+	4080  T480-4080 T480 Unified Wire Ethernet Controller
+	4081  T440F-4081 T440-FCoE Unified Wire Ethernet Controller
+	4082  T420-4082  Unified Wire Ethernet Controller
+	4083  T420X-4083 Unified Wire Ethernet Controller
+	4084  T440-4084 Unified Wire Ethernet Controller
+	4085  T420-4085 SFP+ Unified Wire Ethernet Controller
+	4086  T440-4086 10Gbase-T Unified Wire Ethernet Controller
+	4087  T440T-4087 Unified Wire Ethernet Controller
+	4088  T440-4088 Unified Wire Ethernet Controller
+	4401  T420-CR Unified Wire Ethernet Controller
+	4402  T422-CR Unified Wire Ethernet Controller
+	4403  T440-CR Unified Wire Ethernet Controller
+	4404  T420-BCH Unified Wire Ethernet Controller
+	4405  T440-BCH Unified Wire Ethernet Controller
+	4406  T440-CH Unified Wire Ethernet Controller
+	4407  T420-SO Unified Wire Ethernet Controller
+	4408  T420-CX Unified Wire Ethernet Controller
+	4409  T420-BT Unified Wire Ethernet Controller
+	440a  T404-BT Unified Wire Ethernet Controller
+	440b  B420-SR Unified Wire Ethernet Controller
+	440c  B404-BT Unified Wire Ethernet Controller
+	440d  T480 Unified Wire Ethernet Controller
+	440e  T440-LP-CR Unified Wire Ethernet Controller
+	440f  T440 [Amsterdam] Unified Wire Ethernet Controller
+	4480  T480-4080 T480 Unified Wire Ethernet Controller
+	4481  T440F-4081 T440-FCoE Unified Wire Ethernet Controller
+	4482  T420-4082  Unified Wire Ethernet Controller
+	4483  T420X-4083 Unified Wire Ethernet Controller
+	4484  T440-4084 Unified Wire Ethernet Controller
+	4485  T420-4085 SFP+ Unified Wire Ethernet Controller
+	4486  T440-4086 10Gbase-T Unified Wire Ethernet Controller
+	4487  T440T-4087 Unified Wire Ethernet Controller
+	4488  T440-4088 Unified Wire Ethernet Controller
+	4501  T420-CR Unified Wire Storage Controller
+	4502  T422-CR Unified Wire Storage Controller
+	4503  T440-CR Unified Wire Storage Controller
+	4504  T420-BCH Unified Wire Storage Controller
+	4505  T440-BCH Unified Wire Storage Controller
+	4506  T440-CH Unified Wire Storage Controller
+	4507  T420-SO Unified Wire Storage Controller
+	4508  T420-CX Unified Wire Storage Controller
+	4509  T420-BT Unified Wire Storage Controller
+	450a  T404-BT Unified Wire Storage Controller
+	450b  B420-SR Unified Wire Storage Controller
+	450c  B404-BT Unified Wire Storage Controller
+	450d  T480 Unified Wire Storage Controller
+	450e  T440-LP-CR Unified Wire Storage Controller
+	450f  T440 [Amsterdam] Unified Wire Storage Controller
+	4580  T480-4080 T480 Unified Wire Storage Controller
+	4581  T440F-4081 T440-FCoE Unified Wire Storage Controller
+	4582  T420-4082  Unified Wire Storage Controller
+	4583  T420X-4083 Unified Wire Storage Controller
+	4584  T440-4084 Unified Wire Storage Controller
+	4585  T420-4085 SFP+ Unified Wire Storage Controller
+	4586  T440-4086 10Gbase-T Unified Wire Storage Controller
+	4587  T440T-4087 Unified Wire Storage Controller
+	4588  T440-4088 Unified Wire Storage Controller
+	4601  T420-CR Unified Wire Storage Controller
+	4602  T422-CR Unified Wire Storage Controller

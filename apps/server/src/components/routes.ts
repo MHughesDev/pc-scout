@@ -2,6 +2,7 @@ import { PART_CATEGORIES, PART_CATEGORY_LABELS, hardwareFields, type AttributeKe
   type ComponentReference, type PartCategory, type ReferenceSource } from '@pc-scout/core';
 import type { FastifyInstance } from 'fastify';
 import { releases, sources, loadReferences } from './snapshot.js';
+import { registerPci } from './pci-routes.js';
 
 const groups = [...new Set(sources.flatMap(source => releases[source].groups))];
 const evidence = ['populated', 'cited', 'verified', 'empty'] as const;
@@ -77,6 +78,7 @@ export function componentBook(rows = loadReferences()) {
 }
 
 export function registerComponents(app: FastifyInstance) {
+  registerPci(app);
   let book: ReturnType<typeof componentBook> | undefined;
   app.get<{ Querystring: Query }>('/api/component-specifications', {
     schema: { querystring: { type: 'object', additionalProperties: false, properties: {

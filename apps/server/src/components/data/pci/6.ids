@@ -1,0 +1,4282 @@
+		1e3b 00fc  Enterprise NVMe SSD U.2 7.68TB (J5000D)
+	0800  NVMe SSD Controller DP800
+		1e3b 0001  Enterprise NVMe SSD U.2 3.84TB (R6101)
+		1e3b 0003  Enterprise NVMe SSD U.2 7.68TB (R6100)
+		1e3b 0004  Enterprise NVMe SSD U.2 7.68TB (R6101)
+		1e3b 0006  Enterprise NVMe SSD U.2 15.36TB (R6100)
+		1e3b 0007  Enterprise NVMe SSD U.2 15.36TB (R6101)
+		1e3b 000a  Enterprise NVMe SSD U.2 3.2TB (R6301)
+		1e3b 000c  Enterprise NVMe SSD U.2 6.4TB (R6300)
+		1e3b 000d  Enterprise NVMe SSD U.2 6.4TB (R6301)
+		1e3b 000f  Enterprise NVMe SSD U.2 12.8TB (R6300)
+		1e3b 0010  Enterprise NVMe SSD U.2 12.8TB (R6301)
+		1e3b 0018  Enterprise NVMe SSD U.2 3.84TB (R6101C)
+		1e3b 0019  Enterprise NVMe SSD U.2 7.68TB (R6101C)
+		1e3b 001a  Enterprise NVMe SSD U.2 3.2TB (R6301C)
+		1e3b 001b  Enterprise NVMe SSD U.2 6.4TB (R6301C)
+		1e3b 001d  Enterprise NVMe SSD U.2 3.84TB (R6101)
+		1e3b 001e  Enterprise NVMe SSD U.2 3.84TB (R6100)
+		1e3b 001f  Enterprise NVMe SSD U.2 1.92TB (R6101)
+		1e3b 0024  Enterprise NVMe SSD U.2 3.2TB (R6300)
+		1e3b 0027  Enterprise NVMe SSD U.2 7.68TB (R6101)
+		1e3b 0028  Enterprise NVMe SSD U.2 15.36TB (R6101)
+		1e3b 002a  Enterprise NVMe SSD U.2 6.4TB (R6301)
+		1e3b 002b  Enterprise NVMe SSD U.2 12.8TB (R6301)
+		1e3b 002c  Enterprise NVMe SSD U.2 30.72TB (R6101)
+		1e3b 002d  Enterprise NVMe SSD U.2 25.6TB (R6301)
+		1e3b 002e  Enterprise NVMe SSD U.2 15.36TB (R6000)
+		1e3b 002f  Enterprise NVMe SSD U.2 30.72TB (R6000)
+		1e3b 0034  Enterprise NVMe SSD U.2 30.72TB (R6060)
+		1e3b 0035  Enterprise NVMe SSD U.2 61.44TB (R6060)
+		1e3b 0036  Enterprise NVMe SSD U.2 122.88TB (R6060)
+		1e3b 003b  Enterprise NVMe SSD U.2 1.6TB (R6301)
+		1e3b 003f  Enterprise NVMe SSD U.2 7.68TB (R6100)
+		1e3b 0040  Enterprise NVMe SSD U.2 15.36TB (R6100)
+		1e3b 0041  Enterprise NVMe SSD U.2 6.4TB (R6300)
+		1e3b 0042  Enterprise NVMe SSD U.2 12.8TB (R6300)
+		1e3b 0043  Enterprise NVMe SSD U.2 1.92TB (R6101)
+		1e3b 0049  Enterprise NVMe SSD U.2 1.92TB (R6101)
+		1e3b 0051  Enterprise NVMe SSD U.2 7.68TB (R6101)
+		1e3b 0052  Enterprise NVMe SSD U.2 15.36TB (R6101)
+		1e3b 0054  Enterprise NVMe SSD U.2 6.4TB (R6301)
+		1e3b 0055  Enterprise NVMe SSD U.2 12.8TB (R6301)
+		1e3b 0058  Enterprise NVMe SSD U.2 0.8TB (X5900P)
+		1e3b 0059  Enterprise NVMe SSD U.2 15.36TB (R6060)
+		1e3b 005a  Enterprise NVMe SSD U.2 3.84TB (R6101)
+		1e3b 005c  Enterprise NVMe SSD U.2 3.84TB (R6101)
+		1e3b 0060  Enterprise NVMe SSD U.2 15.36TB (R6000)
+		1e3b 0061  Enterprise NVMe SSD U.2 30.72TB (R6000)
+		1e3b 0062  Enterprise NVMe SSD U.2 15.36TB (R6060)
+		1e3b 0063  Enterprise NVMe SSD U.2 30.72TB (R6060)
+		1e3b 0064  Enterprise NVMe SSD U.2 61.44TB (R6060)
+		1e3b 0065  Enterprise NVMe SSD U.2 122.88TB (R6060)
+		1e3b 0067  Enterprise NVMe SSD U.2 7.68TB (R6101)
+		1e3b 0068  Enterprise NVMe SSD U.2 15.36TB (R6101)
+		1e3b 0069  Enterprise NVMe SSD U.2 6.4TB (R6301)
+		1e3b 006a  Enterprise NVMe SSD U.2 12.8TB (R6301)
+		1e3b 0070  Enterprise NVMe SSD U.2 7.68TB (R6101)
+		1e3b 0071  Enterprise NVMe SSD U.2 15.36TB (R6101)
+		1e3b 0072  Enterprise NVMe SSD U.2 6.4TB (R6301)
+		1e3b 0073  Enterprise NVMe SSD U.2 12.8TB (R6301)
+		1e3b 0077  Enterprise NVMe SSD U.2 3.84TB (R6100)
+		1e3b 0078  Enterprise NVMe SSD U.2 3.2TB (R6300)
+		1e3b 0079  Enterprise NVMe SSD U.2 3.84TB (R6100)
+		1e3b 007a  Enterprise NVMe SSD U.2 3.2TB (R6300)
+		1e3b 007b  Enterprise NVMe SSD U.2 30.72TB (R6101)
+		1e3b 007c  Enterprise NVMe SSD U.2 25.6TB (R6301)
+		1e3b 007d  Enterprise NVMe SSD U.2 1.6TB (X5900P)
+		1e3b 007e  Enterprise NVMe SSD U.2 0.8TB (X5900P)
+		1e3b 007f  Enterprise NVMe SSD U.2 1.6TB (X5900P)
+		1e3b 0143  Enterprise NVMe SSD U.2 1.92TB (R6101)
+		1e3b 0144  Enterprise NVMe SSD U.2 1.6TB (R6301)
+		1e3b 0149  Enterprise NVMe SSD U.2 1.92TB (R6101)
+		1e3b 014c  Enterprise NVMe SSD U.2 1.6TB (R6301)
+		1e3b 015a  Enterprise NVMe SSD U.2 3.84TB (R6101)
+		1e3b 015b  Enterprise NVMe SSD U.2 3.2TB (R6301)
+		1e3b 015c  Enterprise NVMe SSD U.2 3.84TB (R6101)
+		1e3b 015d  Enterprise NVMe SSD U.2 3.2TB (R6301)
+		1e3b 2000  Enterprise NVMe SSD E1.S 9.5 3.2TB (X5900P)
+		1e3b 3001  Enterprise NVMe SSD E3.S 3.84TB (R6100)
+		1e3b 3002  Enterprise NVMe SSD E3.S 7.68TB (R6100)
+		1e3b 3003  Enterprise NVMe SSD E3.S 15.36TB (R6100)
+		1e3b 3004  Enterprise NVMe SSD E3.S 3.2TB (R6300)
+		1e3b 3005  Enterprise NVMe SSD E3.S 6.4TB (R6300)
+		1e3b 3006  Enterprise NVMe SSD E3.S 12.8TB (R6300)
+	1098  Haishen3 NVMe SSD
+		1e3b 0001  Enterprise NVMe SSD U.2 0.8TB (H2100)
+		1e3b 0002  Enterprise NVMe SSD U.2 0.96TB (H2200)
+		1e3b 0004  Enterprise NVMe SSD U.2 1.6TB (H2100)
+		1e3b 0005  Enterprise NVMe SSD U.2 1.92TB (H2200)
+		1e3b 0009  Enterprise NVMe SSD U.2 0.8TB (H3100)
+		1e3b 000a  Enterprise NVMe SSD U.2 0.96TB (H3200)
+		1e3b 000c  Enterprise NVMe SSD U.2 1.6TB (H3100)
+		1e3b 000d  Enterprise NVMe SSD U.2 1.92TB (H3200)
+		1e3b 0014  Enterprise NVMe SSD U.2 3.2TB (H3100)
+		1e3b 0015  Enterprise NVMe SSD U.2 3.84TB (H3200)
+		1e3b 0021  Enterprise NVMe SSD U.2 6.4TB (H3100)
+		1e3b 0022  Enterprise NVMe SSD U.2 7.68TB (H3200)
+		1e3b 0052  Enterprise NVMe SSD U.2 0.8TB (H3900)
+		1e3b 0053  Enterprise NVMe SSD U.2 1.6TB (H3900)
+		1e3b 0059  Enterprise NVMe SSD U.2 0.75TB (H3900)
+		1e3b 0061  Enterprise NVMe SSD HHHL 0.8TB (H2100)
+		1e3b 0062  Enterprise NVMe SSD HHHL 0.96TB (H2200)
+		1e3b 0064  Enterprise NVMe SSD HHHL 1.6TB (H2100)
+		1e3b 0065  Enterprise NVMe SSD HHHL 1.92TB (H2200)
+		1e3b 006c  Enterprise NVMe SSD HHHL 0.8TB (H3100)
+		1e3b 006d  Enterprise NVMe SSD HHHL 0.96TB (H3200)
+		1e3b 006f  Enterprise NVMe SSD HHHL 1.6TB (H3100)
+		1e3b 0070  Enterprise NVMe SSD HHHL 1.92TB (H3200)
+		1e3b 007c  Enterprise NVMe SSD HHHL 3.2TB (H3100)
+		1e3b 007d  Enterprise NVMe SSD HHHL 3.84TB (H3200)
+		1e3b 007f  Enterprise NVMe SSD HHHL 6.4TB (H3100)
+		1e3b 0080  Enterprise NVMe SSD HHHL 7.68TB (H3200)
+		1e3b 008a  Enterprise NVMe SSD HHHL 0.8TB (H3900)
+		1e3b 008b  Enterprise NVMe SSD HHHL 1.6TB (H3900)
+		1e3b 0091  Enterprise NVMe SSD HHHL 0.75TB (H3900)
+	1321  AdgeStor NVMe SSD
+		1e3b 4000  AdgeStor NVMe SSD M.2 0.48TB
+		1e3b 4001  AdgeStor NVMe SSD M.2 0.96TB
+		1e3b 4002  AdgeStor NVMe SSD M.2 1.92TB
+		1e3b 4100  AdgeStor NVMe SSD M.2 0.48TB
+		1e3b 4101  AdgeStor NVMe SSD M.2 0.96TB
+		1e3b 4102  AdgeStor NVMe SSD M.2 1.92TB
+	1333  Haishen5 NVMe SSD
+		1e3b 001a  Enterprise NVMe SSD E3.S 1T 3.84TB (H5100)
+		1e3b 001b  Enterprise NVMe SSD E3.S 1T 7.68TB (H5100)
+		1e3b 001d  Enterprise NVMe SSD E3.S 1T 3.2TB (H5300)
+		1e3b 001e  Enterprise NVMe SSD E3.S 1T 6.4TB (H5300)
+		1e3b 0031  Enterprise NVMe SSD U2 3.84TB (H5100)
+		1e3b 0032  Enterprise NVMe SSD U2 7.68TB (H5100)
+		1e3b 0033  Enterprise NVMe SSD U2 15.36TB (H5100)
+		1e3b 0034  Enterprise NVMe SSD U2 3.2TB (H5300)
+		1e3b 0035  Enterprise NVMe SSD U2 6.4TB (H5300)
+		1e3b 0036  Enterprise NVMe SSD U2 12.8TB (H5300)
+		1e3b 004a  Enterprise NVMe SSD E3.S 1T 7.68TB (H5100)
+		1e3b 004b  Enterprise NVMe SSD E3.S 1T 15.36TB (H5100)
+		1e3b 004c  Enterprise NVMe SSD E3.S 1T 6.4TB (H5300)
+		1e3b 004d  Enterprise NVMe SSD E3.S 1T 12.8TB (H5300)
+		1e3b 0081  Enterprise NVMe SSD U.2 3.84TB (H5100)
+		1e3b 0082  Enterprise NVMe SSD U.2 7.68TB (H5100)
+		1e3b 0084  Enterprise NVMe SSD U.2 3.2TB (H5300)
+		1e3b 0085  Enterprise NVMe SSD U.2 6.4TB (H5300)
+		1e3b 008a  Enterprise NVMe SSD U.2 7.68TB (H5100)
+		1e3b 008b  Enterprise NVMe SSD U.2 15.36TB (H5100)
+		1e3b 008c  Enterprise NVMe SSD U.2 30.72TB (H5100)
+		1e3b 008d  Enterprise NVMe SSD U.2 6.4TB (H5300)
+		1e3b 008e  Enterprise NVMe SSD U.2 12.8TB (H5300)
+		1e3b 008f  Enterprise NVMe SSD U.2 25.6TB (H5300)
+		1e3b 0090  Enterprise NVMe SSD E1.S 9.5mm 3.84TB (H5100)
+		1e3b 0091  Enterprise NVMe SSD E1.S 9.5mm 7.68TB (H5100)
+		1e3b 0092  Enterprise NVMe SSD E1.S 9.5mm 3.2TB (H5300)
+		1e3b 0093  Enterprise NVMe SSD E1.S 9.5mm 6.4TB (H5300)
+		1e3b 0094  Enterprise NVMe SSD E1.S 9.5mm 3.84TB (H5100)
+		1e3b 0096  Enterprise NVMe SSD E1.S 9.5mm 3.2TB (H5300)
+		1e3b 0098  Enterprise NVMe SSD E1.S 9.5mm 7.68TB (H5100)
+		1e3b 0099  Enterprise NVMe SSD E1.S 9.5mm 6.4TB (H5300)
+		1e3b 00f0  Enterprise NVMe SSD U2 Mold
+	3001  Ethernet Controller DN200 for 10GbE SFP+
+		1e3b 3001  Ethernet Network Adapter DN200-X1V for 10GbE SFP+ 2-port
+	3002  Ethernet Controller DN200 Series Virtual Function
+	300c  Ethernet RAID Combo Controller DN200C for 1GbE
+		1e3b 300c  Ethernet RAID Combo Adapter DN200C-G2 for 1GbE 4-port
+	300d  Ethernet RAID Combo Controller DN200C Series Virtual Function
+	5001  RAID Controller DP808A
+	5002  RAID Controller DP808AL
+	50b0  Flexraid6 BootRaid - Type I
+	50b1  Flexraid6 BootRaid - Type II
+		1e3b 0001  Flexraid6 BootRAID F6100
+	50c1  Combo Card of BootRaid and Ethernet - Type I
+	50c2  Combo Card of BootRaid and Ethernet - Type II
+	50d0  NVME RAID Card DP800
+	50d1  Flexraid6 NVMeRAID
+1e3d  Burlywood, Inc
+1e3e  Shanghai Iluvatar CoreX Semiconductor Co., Ltd.
+1e43  MaxLinear Inc
+	8904  MxL8904
+	8906  MxL8906
+	8908  MxL8908
+1e44  Valve Software
+
+1e48  Aumovio
+1e49  Yangtze Memory Technologies Co.,Ltd
+	0001  ZHITAI PC005 NVMe SSD
+	0021  ZHITAI TiPro5000 NVMe SSD
+	0041  ZHITAI TiPro7000
+	0071  ZHITAI TiPlus7100
+	0081  ZHITAI Ti600 NVMe SSD
+	0090  ZHITAI TiPro9000 NVMe SSD
+	00a1  ZHITAI TiPlus7100s NVMe SSD (DRAM-less)
+
+	1001  PC005 NVMe SSD
+	1011  PC210 M.2 2280 NVMe SSD
+	1013  PC210 M.2 2242 NVMe SSD
+	1031  PC300 M.2 2280 NVMe SSD (DRAM-less)
+	1033  PC300 M.2 2242 NVMe SSD (DRAM-less)
+	1071  PC411 M.2 2280 NVMe SSD (DRAM-less)
+	1073  PC411 M.2 2242 NVMe SSD (DRAM-less)
+	1078  PE321 U.2 NVMe SSD
+	1081  PC41Q M.2 2280 NVMe SSD (DRAM-less)
+	1083  PC41Q M.2 2242 NVMe SSD (DRAM-less)
+	1101  PC450 M.2 2280 NVMe SSD (DRAM-less)
+	1103  PC450 M.2 2242 NVMe SSD (DRAM-less)
+	1111  PC42Q M.2 2280 NVMe SSD (DRAM-less)
+	1113  PC42Q M.2 2242 NVMe SSD (DRAM-less)
+	1121  PC550 M.2 2280 NVMe SSD
+	1123  PC550 M.2 2242 NVMe SSD
+	1a28  PE511 U.2 NVMe SSD
+1e4b  MAXIO Technology (Hangzhou) Ltd.
+	1001  NVMe SSD Controller MAP1001
+	1002  NVMe SSD Controller MAP1002 (DRAM-less)
+	1003  NVMe SSD Controller MAP1003
+	1201  NVMe SSD Controller MAP1201
+	1202  NVMe SSD Controller MAP1202 (DRAM-less)
+	1601  NVMe SSD Controller MAP1601
+	1602  NVMe SSD Controller MAP1602 (DRAM-less)
+	1608  NVMe SSD Controller MAP1608 (DRAM-less)
+1e4c  GSI Technology
+	0010  Gemini-I
+		1e4c 0010  Leda-E
+		1e4c 0120  SE120
+	0020  Gemini-II
+		1e4c 0011  Leda-E2 rev 1.1
+		1e4c 0020  G2-Edge
+		1e4c 0030  Leda-H2
+1e50  IP3 Tech (HK) Limited
+1e52  Tenstorrent Inc
+	401e  Wormhole
+		1e52 0014  n300
+		1e52 0018  n150
+	b140  Blackhole
+		1e52 0040  p150a
+		1e52 0041  p150b
+		1e52 0043  p100a
+	faca  Grayskull
+		1e52 0003  e150
+		1e52 0007  e75
+		1e52 000a  e300
+1e57  Beijing Panyi Technology Co., Ltd
+	0100  The device has already been deleted.
+		0000 0100  PY8800 64GB Accelerator
+1e59  Oxford Nanopore Technologies
+	0001  MinION Mk1C
+1e5d  ASR Microelectronics
+	3003  Key Stone K1/M1 PCIe 2.0 x2 Root Complex
+	7000  AI controller A7000
+	7010  AI controller A7010
+1e60  Hailo Technologies Ltd.
+	2864  Hailo-8 AI Processor
+	45c4  Hailo-10H AI Processor
+1e67  Untether AI
+	0002  runAI200 AI Inference Accelerator
+	0004  speedAI240 AI Inference Accelerator
+1e68  Jiangsu Xinsheng Intelligent Technology Co., Ltd
+	8111  EP2000Pro PCIe 3 NVMe SSD (DRAM-less)
+1e6b  Axiado Corp.
+1e6c  Xsight Labs Ltd.
+	0001  XLX1A256A Switch ASIC
+	0002  XLX2B128A Switch ASIC
+1e7b  Dataland
+1e7c  Brainchip Inc
+	bca1  AKD1000 Neural Network Coprocessor [Akida]
+1e7e  Pliops
+	0200  XDP [Extreme Data Processor PRO 1.0]
+	9034  XDP [Extreme Data Processor FLEX 1.0]
+1e7f  Jiangsu Huacun Elec. Tech. Co., Ltd.
+	6002  MMY MMSP350 PCIe 3 NVMe SSD (DRAM-less)
+	6003  MMY HC512GP3KH2T PCIe 3 NVMe SSD (DRAM-less)
+1e81  Ramaxel Technology(Shenzhen) Limited
+	1203  NVMe SSD Controller UHXXXa series
+		1e81 a121  NVMe SSD UHXXXa series U.2 960GB
+		1e81 a122  NVMe SSD UHXXXa series U.2 1920GB
+		1e81 a123  NVMe SSD UHXXXa series U.2 3840GB
+		1e81 a124  NVMe SSD UHXXXa series U.2 7680GB
+		1e81 a125  NVMe SSD UHXXXa series U.2 15360GB
+		1e81 a211  NVMe SSD UHXXXa series U.2 800GB
+		1e81 a212  NVMe SSD UHXXXa series U.2 1600GB
+		1e81 a213  NVMe SSD UHXXXa series U.2 3200GB
+		1e81 a214  NVMe SSD UHXXXa series U.2 6400GB
+		1e81 f123  NVMe SSD TP6500 series U.2 3840GB
+	6206  AM620 NVMe SSD
+	6a02  AM6A0 NVMe SSD (DRAM-less)
+	6c14  RPEYJ1T24 NVMe SSD (DRAM-less)
+1e83  Huaqin Technology Co.Ltd
+1e85  HEITEC AG
+1e89  ID Quantique SA
+	0002  Quantis-PCIe-40M
+	0003  Quantis-PCIe-240M
+1e93  Beijing Bytedance Network Technology Co., Ltd.
+
+1e94  Calian SED
+1e95  Solid State Storage Technology Corporation
+	1000  XA1 Series NVMe SSD M.2 (DRAM-less)
+	1001  CA6-8D512 NVMe SSD M.2
+	1002  NVMe SSD [3DNAND] 2.5" U.2 (LJ1)
+		1e95 1101  NVMe SSD [3DNAND] 2.5" U.2 (LJ1)
+		1ea0 5636  TP1500 Series U.2 NVMe Datacenter SSD
+	1003  CLR-8W512 NVMe SSD M.2 (DRAM-less)
+	1005  PLEXTOR M10P(GN) NVMe SSD M.2
+	1006  CA8 Series NVMe SSD M.2
+	1007  CL4 Series NVMe SSD M.2 (DRAM-less)
+	1008  CL5-8D512 NVMe SSD M.2 (DRAM-less)
+	100b  XB2-311024 NVMe SSD M.2 (DRAM-less)
+	100c  CL6 Series NVMe SSD M.2 (DRAM-less)
+	100d  PJ1 Series NVMe SSD
+		1e95 0000  M.2 2280 480 GB
+		1e95 0001  M.2 2280 960 GB
+		1e95 0002  M.2 2280 1920 GB
+		1e95 0003  M.2 22110 3840 GB
+		1e95 0004  U.2 1920 GB
+		1e95 0005  U.2 3840 GB
+		1e95 0006  U.2 7680 GB
+		1e95 0007  U.2 1600 GB
+		1e95 0008  U.2 3200 GB
+		1e95 0009  U.2 6400 GB
+	100f  EJ5-2W3840 NVMe SSD U.2
+	1010  CX3 Series NVMe SSD
+		1e95 0000  M.2 2280 480 GB
+		1e95 0001  M.2 2280 960 GB
+		1e95 0002  M.2 2280 1,920 GB
+		1e95 0003  M.2 2280 3,840 GB
+	1016  PQ2 Series NVMe SSD M.2 (DRAM-less)
+	3500  CA5-8D256 NVMe SSD M.2
+	35f1  PLEXTOR M9PGN Plus NVMe SSD M.2
+	9100  CL1-3D256-Q11 NVMe SSD M.2
+1e96  Drut Technologies Inc.
+1e9f  Lynxi Technologies Co., Ltd.
+1ea0  Tencent Technology (Shenzhen) Company Limited
+	2a16  Cloud Intelligent Inference Controller
+	2a18  Video Transcode Controller
+	2a20  Cloud Intelligent Inference and Training Controller
+	2a22  Cloud Intelligent Inference Controller
+	2a24  Cloud Intelligent Inference Controller
+	2a26  Cloud Intelligent Inference Controller
+	2a30  Cloud Video Transcode Controller
+	2a32  Cloud Storage Accelerator‌
+	2a36  Cloud Intelligent Inference Controller
+1ea7  Intelliprop, Inc
+	223a  Typhon+ PCIe to Gen-Z Bridge
+	224a  IPA-PE224A CXL to Gen-Z Bridge [Sphinx]
+1eab  Hefei DATANG Storage Technology Co.,LTD.
+	300a  NVMe SSD Controller 300A
+	300b  NVMe SSD Controller 300B (DRAM-less)
+1eac  Quectel Wireless Solutions Co., Ltd.
+	1001  EM120R-GL LTE Modem
+	1002  EM160R-GL LTE Modem
+	2001  EM120R-GL
+1eae  XFX Limited
+1eb0  Shenzhen Electrical Appliances CO.
+	1901  NVMe SSD Controller (DRAM-less)
+1eb1  VeriSilicon Inc
+	1001  Video Accelerator
+1eb4  Quantum Nebula Microelectronics Technology Co.,Ltd.
+	3401  SSD Contoller
+1eb6  Wuxi Stars Microsystem Technology Co., Ltd
+1eb9  Senscomm Semiconductor, Inc
+	2020  SCM2625 Wi-Fi6 Network Adapter
+1ebd  EMERGETECH Company Ltd.
+	0101  Seirios 2063 Video Codec
+1ec6  Vastai Technologies
+	0100  SV100
+		1ec6 0010  VA1V
+		1ec6 0011  VA1A
+		1ec6 0012  VA1-16G
+		1ec6 0013  VA1E
+		1ec6 0014  VA1L
+		1ec6 0015  VA1-32G
+		1ec6 0020  VA10-32G
+		1ec6 0021  VA12-32G
+		1ec6 0022  VA16
+		1ec6 0023  VA10-64G
+		1ec6 0024  VA10L
+		1ec6 0025  VA12-64G
+		1ec6 0026  VA12-128G
+		1ec6 0030  VE1P
+		1ec6 0031  VE1S
+		1ec6 0032  VE1V
+		1ec6 0033  VE1M
+		1ec6 0034  VE1E
+		1ec6 0035  VE1C
+		1ec6 0036  VE1MT
+		1ec6 003a  VR1S-8G
+		1ec6 003b  VR1S-16G
+		1ec6 003c  VR1M-8G
+		1ec6 003d  VR1M-16G
+		1ec6 003e  VR1MT-8G
+		1ec6 003f  VR1MT-16G
+		1ec6 0040  VA1M
+		1ec6 0041  VA1U
+		1ec6 0050  VAM
+	0200  SG100
+		1ec6 0060  VG1200
+		1ec6 0061  VG1600
+		1ec6 0062  VG1800
+		1ec6 0063  VG1000-32G
+		1ec6 0064  VG600
+		1ec6 0065  VG800
+		1ec6 0066  VG1000-64G
+		1ec6 0067  VG1000-24G
+		1ec6 0068  VG1000c-24G
+		1ec6 0069  VG1000c-32G
+		1ec6 006a  VG1000c-64G
+		1ec6 006b  VG1000c-16G
+		1ec6 006c  VG1000c-48G
+		1ec6 006d  VG600c
+		1ec6 006e  VG800c
+	020f  SG100 vGPU
+	0300  SR100
+
+1ec8  Beijing Fantasy Technology Co., Ltd.
+	8800  Fantasy I
+		1ec8 12a2  Fantasy I Device
+	8810  Fantasy I
+		1ec8 12a2  Fantasy I Device
+
+	8811  Fantasy I-V
+	8820  Fantasy III
+	8900  GR308
+	8902  GR3 Audio
+	8904  GR308
+	9800  Fantasy II
+		1ec8 12a2  Fantasy II Device
+	9802  Fantasy II
+		1ec8 12a2  Fantasy II Device
+	9804  Fantasy II
+		1ec8 12a2  Fantasy II Device
+	9810  Fantasy II-M
+		1ec8 12a2  Fantasy II Device
+	9a00  GR316
+1ec9  Wingtech Group(HongKong)Limited
+1eca  Lightmatter
+	0000  Envise-B
+
+1ecc  Sunrise AI Inc.
+
+	0200  Sun S2 Graphics Controller[Sun S2-X1 PCIe]
+1ed0  Hosin Global Electronics
+	2283  Patriot P300 NVMe SSD (DRAM-less)
+1ed2  FuriosaAI, Inc.
+	0000  Warboy
+	0001  RNGD
+	0002  RNGD-P
+	2222  RNGD-S
+1ed3  Yeston
+1ed5  Moore Threads Technology Co.,Ltd
+	0100  MTT S10
+	0101  MTT S10
+	0102  MTT S30
+	0105  MTT S50
+	0106  MTT S60
+	0111  MTT S100
+	0121  MTT S1000M
+	0122  MTT S1000
+	0123  MTT S2000
+	01ff  MTT HDMI/DP Audio
+	0200  MTT S80 Engineering Sample
+	0201  MTT S80
+	0202  MTT S70
+	0203  MTT S60
+	0211  MTT X300
+	0221  G2S80
+	0222  MTT S3000
+		1ed5 0001  C3150
+	0223  G2S4
+	0225  MTT S3000E
+		1ed5 0001  C3150
+	0251  G2N10
+	02ff  MTT HDMI/DP Audio
+	0300  MTT S90 Engineering Sample
+	0301  MTT S90
+	0313  MTT X500
+	0323  MTT S4000
+	0327  MTT S4000
+	0328  MTT S4000
+	03ff  MTT HDMI/DP Audio
+1ed8  Digiteq Automotive
+	0101  FG4 PCIe Frame Grabber (T100)
+	0201  FG4 PCIe Frame Grabber (T200)
+1ed9  Myrtle.ai
+1ee1  Suzhou Kuhan Information Technologies
+	0050  Aurora NVMe SSD Controller
+		1ee1 0009  Airglow A430 NVMe SSD U.2 1.6TB
+		1ee1 000a  Airglow A430 NVMe SSD U.2 3.2TB
+		1ee1 000b  Airglow A430 NVMe SSD U.2 4.8TB
+		1ee1 0012  Airglow Z400 NVMe ZNS SSD U.2 5.76TB
+1ee4  PetaIO INC
+	1180  PETA8118 NVMe SSD Series
+		1ee4 0015  NVMe SSD U.2 1.92TB (P8118E)
+		1ee4 0016  NVMe SSD U.2 3.84TB (P8118E)
+		1ee4 0017  NVMe SSD U.2 7.68TB (P8118E)
+		1ee4 0025  NVMe SSD U.2 1.6TB (P8118E)
+		1ee4 0026  NVMe SSD U.2 3.2TB (P8118E)
+		1ee4 0027  NVMe SSD U.2 6.4TB (P8118E)
+		1ee4 0115  NVMe SSD U.2 1.92TB (P8118Z)
+		1ee4 0116  NVMe SSD U.2 3.84TB (P8118Z)
+		1ee4 0117  NVMe SSD U.2 7.68TB (P8118Z)
+		1ee4 0125  NVMe SSD U.2 1.6TB (P8118Z)
+		1ee4 0126  NVMe SSD U.2 3.2TB (P8118Z)
+		1ee4 0127  NVMe SSD U.2 6.4TB (P8118Z)
+		1ee4 0215  NVMe SSD U.2 1.92TB (P8118X)
+		1ee4 0216  NVMe SSD U.2 3.84TB (P8118X)
+		1ee4 0217  NVMe SSD U.2 7.68TB (P8118X)
+		1ee4 0225  NVMe SSD U.2 1.6TB (P8118X)
+		1ee4 0226  NVMe SSD U.2 3.2TB (P8118X)
+		1ee4 0227  NVMe SSD U.2 6.4TB (P8118X)
+		1ee4 0315  NVMe SSD U.2 1.92TB (P8118E4)
+		1ee4 0316  NVMe SSD U.2 3.84TB (P8118E4)
+		1ee4 0317  NVMe SSD U.2 7.68TB (P8118E4)
+		1ee4 0325  NVMe SSD U.2 1.6TB (P8118E4)
+		1ee4 0326  NVMe SSD U.2 3.2TB (P8118E4)
+		1ee4 0327  NVMe SSD U.2 6.4TB (P8118E4)
+		1ee4 0415  NVMe SSD U.2 1.92TB (P8118Z3)
+		1ee4 0416  NVMe SSD U.2 3.84TB (P8118Z3)
+		1ee4 0417  NVMe SSD U.2 7.68TB (P8118Z3)
+		1ee4 0418  NVMe SSD U.2 15.36TB (P8118Z3)
+		1ee4 0425  NVMe SSD U.2 1.6TB (P8118Z3)
+		1ee4 0426  NVMe SSD U.2 3.2TB (P8118Z3)
+		1ee4 0427  NVMe SSD U.2 6.4TB (P8118Z3)
+		1ee4 0428  NVMe SSD U.2 12.8TB (P8118Z3)
+		1ee4 0515  NVMe SSD U.2 1.92TB (P8118Z4)
+		1ee4 0516  NVMe SSD U.2 3.84TB (P8118Z4)
+		1ee4 0517  NVMe SSD U.2 7.68TB (P8118Z4)
+		1ee4 0525  NVMe SSD U.2 1.6TB (P8118Z4)
+		1ee4 0526  NVMe SSD U.2 3.2TB (P8118Z4)
+		1ee4 0527  NVMe SSD U.2 6.4TB (P8118Z4)
+		1ee4 0615  NVMe SSD U.2 1.92TB (P8128Z3)
+		1ee4 0616  NVMe SSD U.2 3.84TB (P8128Z3)
+		1ee4 0617  NVMe SSD U.2 7.68TB (P8128Z3)
+		1ee4 0625  NVMe SSD U.2 1.6TB (P8128Z3)
+		1ee4 0626  NVMe SSD U.2 3.2TB (P8128Z3)
+		1ee4 0627  NVMe SSD U.2 6.4TB (P8128Z3)
+		1ee4 0715  NVMe SSD U.2 1.92TB (P8118Z4)
+		1ee4 0716  NVMe SSD U.2 3.84TB (P8118Z4)
+		1ee4 0717  NVMe SSD U.2 7.68TB (P8118Z4)
+		1ee4 0718  NVMe SSD U.2 15.36TB (P8118Z4)
+		1ee4 0725  NVMe SSD U.2 1.6TB (P8118Z4)
+		1ee4 0726  NVMe SSD U.2 3.2TB (P8118Z4)
+		1ee4 0727  NVMe SSD U.2 6.4TB (P8118Z4)
+		1ee4 0728  NVMe SSD U.2 12.8TB (P8118Z4)
+		1ee4 0815  NVMe SSD U.2 1.92TB (P8118H4)
+		1ee4 0816  NVMe SSD U.2 3.84TB (P8118H4)
+		1ee4 0817  NVMe SSD U.2 7.68TB (P8118H4)
+		1ee4 0825  NVMe SSD U.2 1.6TB (P8118H4)
+		1ee4 0826  NVMe SSD U.2 3.2TB (P8118H4)
+		1ee4 0827  NVMe SSD U.2 6.4TB (P8118H4)
+		1ee4 0915  NVMe SSD U.2 1.92TB (P8118E2)
+		1ee4 0916  NVMe SSD U.2 3.84TB (P8118E2)
+		1ee4 0917  NVMe SSD U.2 7.68TB (P8118E2)
+		1ee4 0925  NVMe SSD U.2 1.6TB (P8118E2)
+		1ee4 0926  NVMe SSD U.2 3.2TB (P8118E2)
+		1ee4 0927  NVMe SSD U.2 6.4TB (P8118E2)
+		1ee4 0a15  NVMe SSD U.2 1.92TB (P8118H2)
+		1ee4 0a16  NVMe SSD U.2 3.84TB (P8118H2)
+		1ee4 0a17  NVMe SSD U.2 7.68TB (P8118H2)
+		1ee4 0a25  NVMe SSD U.2 1.6TB (P8118H2)
+		1ee4 0a26  NVMe SSD U.2 3.2TB (P8118H2)
+		1ee4 0a27  NVMe SSD U.2 6.4TB (P8118H2)
+		1ee4 0b15  NVMe SSD U.2 1.92TB (P8118H3)
+		1ee4 0b16  NVMe SSD U.2 3.84TB (P8118H3)
+		1ee4 0b17  NVMe SSD U.2 7.68TB (P8118H3)
+		1ee4 0b25  NVMe SSD U.2 1.6TB (P8118H3)
+		1ee4 0b26  NVMe SSD U.2 3.2TB (P8118H3)
+		1ee4 0b27  NVMe SSD U.2 6.4TB (P8118H3)
+		1ee4 0c16  NVMe SSD U.2 3.84TB (P8218Z3)
+		1ee4 0c17  NVMe SSD U.2 7.68TB (P8218Z3)
+		1ee4 0c18  NVMe SSD U.2 15.36TB (P8218Z3)
+		1ee4 0c26  NVMe SSD U.2 3.2TB (P8218Z3)
+		1ee4 0c27  NVMe SSD U.2 6.4TB (P8218Z3)
+		1ee4 0c28  NVMe SSD U.2 12.8TB (P8218Z3)
+		1ee4 3013  NVMe SSD AIC 480GB (P8118E)
+		1ee4 3014  NVMe SSD AIC 960GB (P8118E)
+		1ee4 3015  NVMe SSD AIC 1.92TB (P8118E)
+		1ee4 3016  NVMe SSD AIC 3.84TB (P8118E)
+		1ee4 3017  NVMe SSD AIC 7.68TB (P8118E)
+		1ee4 3025  NVMe SSD AIC 1.6TB (P8118E)
+		1ee4 3026  NVMe SSD AIC 3.2TB (P8118E)
+		1ee4 3027  NVMe SSD AIC 6.4TB (P8118E)
+		1ee4 3113  NVMe SSD AIC 480GB (P8118Z)
+		1ee4 3114  NVMe SSD AIC 960GB (P8118Z)
+		1ee4 3115  NVMe SSD AIC 1.92TB (P8118Z)
+		1ee4 3116  NVMe SSD AIC 3.84TB (P8118Z)
+		1ee4 3117  NVMe SSD AIC 7.68TB (P8118Z)
+		1ee4 3125  NVMe SSD AIC 1.6TB (P8118Z)
+		1ee4 3126  NVMe SSD AIC 3.2TB (P8118Z)
+		1ee4 3127  NVMe SSD AIC 6.4TB (P8118Z)
+		1ee4 3213  NVMe SSD AIC 480GB (P8118X)
+		1ee4 3214  NVMe SSD AIC 960GB (P8118X)
+		1ee4 3215  NVMe SSD AIC 1.92TB (P8118X)
+		1ee4 3216  NVMe SSD AIC 3.84TB (P8118X)
+		1ee4 3217  NVMe SSD AIC 7.68TB (P8118X)
+		1ee4 3225  NVMe SSD AIC 1.6TB (P8118X)
+		1ee4 3226  NVMe SSD AIC 3.2TB (P8118X)
+		1ee4 3227  NVMe SSD AIC 6.4TB (P8118X)
+		1ee4 3315  NVMe SSD AIC 1.92TB (P8118E4)
+		1ee4 3316  NVMe SSD AIC 3.84TB (P8118E4)
+		1ee4 3317  NVMe SSD AIC 7.68TB (P8118E4)
+		1ee4 3325  NVMe SSD AIC 1.6TB (P8118E4)
+		1ee4 3326  NVMe SSD AIC 3.2TB (P8118E4)
+		1ee4 3327  NVMe SSD AIC 6.4TB (P8118E4)
+		1ee4 3415  NVMe SSD AIC 1.92TB (P8118Z3)
+		1ee4 3416  NVMe SSD AIC 3.84TB (P8118Z3)
+		1ee4 3417  NVMe SSD AIC 7.68TB (P8118Z3)
+		1ee4 3425  NVMe SSD AIC 1.6TB (P8118Z3)
+		1ee4 3426  NVMe SSD AIC 3.2TB (P8118Z3)
+		1ee4 3427  NVMe SSD AIC 6.4TB (P8118Z3)
+		1ee4 3515  NVMe SSD AIC 1.92TB (P8118Z4)
+		1ee4 3516  NVMe SSD AIC 3.84TB (P8118Z4)
+		1ee4 3517  NVMe SSD AIC 7.68TB (P8118Z4)
+		1ee4 3525  NVMe SSD AIC 1.6TB (P8118Z4)
+		1ee4 3526  NVMe SSD AIC 3.2TB (P8118Z4)
+		1ee4 3527  NVMe SSD AIC 6.4TB (P8118Z4)
+		1ee4 3615  NVMe SSD AIC 1.92TB (P8128Z3)
+		1ee4 3616  NVMe SSD AIC 3.84TB (P8128Z3)
+		1ee4 3617  NVMe SSD AIC 7.68TB (P8128Z3)
+		1ee4 3625  NVMe SSD AIC 1.6TB (P8128Z3)
+		1ee4 3626  NVMe SSD AIC 3.2TB (P8128Z3)
+		1ee4 3627  NVMe SSD AIC 6.4TB (P8128Z3)
+		1ee4 3715  NVMe SSD AIC 1.92TB (P8118Z4)
+		1ee4 3716  NVMe SSD AIC 3.84TB (P8118Z4)
+		1ee4 3717  NVMe SSD AIC 7.68TB (P8118Z4)
+		1ee4 3718  NVMe SSD AIC 15.36TB (P8118Z4)
+		1ee4 3725  NVMe SSD AIC 1.6TB (P8118Z4)
+		1ee4 3726  NVMe SSD AIC 3.2TB (P8118Z4)
+		1ee4 3727  NVMe SSD AIC 6.4TB (P8118Z4)
+		1ee4 3728  NVMe SSD AIC 12.8TB (P8118Z4)
+		1ee4 abcd  NVMe SSD U.2
+	1181  PETA8118 NVMe E1S Series
+		1ee4 2015  NVMe SSD E1.S 1.92TB (P8118E)
+		1ee4 2016  NVMe SSD E1.S 3.84TB (P8118E)
+		1ee4 2017  NVMe SSD E1.S 7.68TB (P8118E)
+		1ee4 2025  NVMe SSD E1.S 1.6TB (P8118E)
+		1ee4 2026  NVMe SSD E1.S 3.2TB (P8118E)
+		1ee4 2027  NVMe SSD E1.S 6.4TB (P8118E)
+		1ee4 2115  NVMe SSD E1.S 1.92TB (P8118Z)
+		1ee4 2116  NVMe SSD E1.S 3.84TB (P8118Z)
+		1ee4 2117  NVMe SSD E1.S 7.68TB (P8118Z)
+		1ee4 2125  NVMe SSD E1.S 1.6TB (P8118Z)
+		1ee4 2126  NVMe SSD E1.S 3.2TB (P8118Z)
+		1ee4 2127  NVMe SSD E1.S 6.4TB (P8118Z)
+		1ee4 2215  NVMe SSD E1.S 1.92TB (P8118X)
+		1ee4 2216  NVMe SSD E1.S 3.84TB (P8118X)
+		1ee4 2217  NVMe SSD E1.S 7.68TB (P8118X)
+		1ee4 2225  NVMe SSD E1.S 1.6TB (P8118X)
+		1ee4 2226  NVMe SSD E1.S 3.2TB (P8118X)
+		1ee4 2227  NVMe SSD E1.S 6.4TB (P8118X)
+		1ee4 2315  NVMe SSD E1.S 1.92TB (P8118E4)
+		1ee4 2316  NVMe SSD E1.S 3.84TB (P8118E4)
+		1ee4 2317  NVMe SSD E1.S 7.68TB (P8118E4)
+		1ee4 2325  NVMe SSD E1.S 1.6TB (P8118E4)
+		1ee4 2326  NVMe SSD E1.S 3.2TB (P8118E4)
+		1ee4 2327  NVMe SSD E1.S 6.4TB (P8118E4)
+		1ee4 2415  NVMe SSD E1.S 1.92TB (P8118Z3)
+		1ee4 2416  NVMe SSD E1.S 3.84TB (P8118Z3)
+		1ee4 2417  NVMe SSD E1.S 7.68TB (P8118Z3)
+		1ee4 2425  NVMe SSD E1.S 1.6TB (P8118Z3)
+		1ee4 2426  NVMe SSD E1.S 3.2TB (P8118Z3)
+		1ee4 2427  NVMe SSD E1.S 6.4TB (P8118Z3)
+		1ee4 2515  NVMe SSD E1.S 1.92TB (P8118Z4)
+		1ee4 2516  NVMe SSD E1.S 3.84TB (P8118Z4)
+		1ee4 2517  NVMe SSD E1.S 7.68TB (P8118Z4)
+		1ee4 2525  NVMe SSD E1.S 1.6TB (P8118Z4)
+		1ee4 2526  NVMe SSD E1.S 3.2TB (P8118Z4)
+		1ee4 2527  NVMe SSD E1.S 6.4TB (P8118Z4)
+		1ee4 2615  NVMe SSD E1.S 1.92TB (P8128Z3)
+		1ee4 2616  NVMe SSD E1.S 3.84TB (P8128Z3)
+		1ee4 2617  NVMe SSD E1.S 7.68TB (P8128Z3)
+		1ee4 2625  NVMe SSD E1.S 1.6TB (P8128Z3)
+		1ee4 2626  NVMe SSD E1.S 3.2TB (P8128Z3)
+		1ee4 2627  NVMe SSD E1.S 6.4TB (P8128Z3)
+		1ee4 2715  NVMe SSD E1.S 1.92TB (P8118Z4)
+		1ee4 2716  NVMe SSD E1.S 3.84TB (P8118Z4)
+		1ee4 2717  NVMe SSD E1.S 7.68TB (P8118Z4)
+		1ee4 2718  NVMe SSD E1.S 15.36TB (P8118Z4)
+		1ee4 2725  NVMe SSD E1.S 1.6TB (P8118Z4)
+		1ee4 2726  NVMe SSD E1.S 3.2TB (P8118Z4)
+		1ee4 2727  NVMe SSD E1.S 6.4TB (P8118Z4)
+		1ee4 2728  NVMe SSD E1.S 12.8TB (P8118Z4)
+	1182  PETA8118 NVMe M2 Series
+		1ee4 1013  NVMe SSD M.2 480GB (P8118E)
+		1ee4 1014  NVMe SSD M.2 960GB (P8118E)
+		1ee4 1015  NVMe SSD M.2 1.92TB (P8118E)
+		1ee4 1016  NVMe SSD M.2 3.84TB (P8118E)
+		1ee4 1023  NVMe SSD M.2 400GB (P8118E)
+		1ee4 1024  NVMe SSD M.2 800GB (P8118E)
+		1ee4 1025  NVMe SSD M.2 1.6TB (P8118E)
+		1ee4 1026  NVMe SSD M.2 3.2TB (P8118E)
+		1ee4 1113  NVMe SSD M.2 480GB (P8118Z)
+		1ee4 1114  NVMe SSD M.2 960GB (P8118Z)
+		1ee4 1115  NVMe SSD M.2 1.92TB (P8118Z)
+		1ee4 1116  NVMe SSD M.2 3.84TB (P8118Z)
+		1ee4 1123  NVMe SSD M.2 400GB (P8118Z)
+		1ee4 1124  NVMe SSD M.2 800GB (P8118Z)
+		1ee4 1125  NVMe SSD M.2 1.6TB (P8118Z)
+		1ee4 1126  NVMe SSD M.2 3.2TB (P8118Z)
+		1ee4 1213  NVMe SSD M.2 480GB (P8118X)
+		1ee4 1214  NVMe SSD M.2 960GB (P8118X)
+		1ee4 1215  NVMe SSD M.2 1.92TB (P8118X)
+		1ee4 1216  NVMe SSD M.2 3.84TB (P8118X)
+		1ee4 1223  NVMe SSD M.2 400GB (P8118X)
+		1ee4 1224  NVMe SSD M.2 800GB (P8118X)
+		1ee4 1225  NVMe SSD M.2 1.6TB (P8118X)
+		1ee4 1226  NVMe SSD M.2 3.2TB (P8118X)
+		1ee4 1313  NVMe SSD M.2 480GB (P8118E4)
+		1ee4 1314  NVMe SSD M.2 960GB (P8118E4)
+		1ee4 1315  NVMe SSD M.2 1.92TB (P8118E4)
+		1ee4 1316  NVMe SSD M.2 3.84TB (P8118E4)
+		1ee4 1317  NVMe SSD M.2 7.68TB (P8118E4)
+		1ee4 1323  NVMe SSD M.2 400GB (P8118E4)
+		1ee4 1324  NVMe SSD M.2 800GB (P8118E4)
+		1ee4 1325  NVMe SSD M.2 1.6TB (P8118E4)
+		1ee4 1326  NVMe SSD M.2 3.2TB (P8118E4)
+		1ee4 1327  NVMe SSD M.2 6.4TB (P8118E4)
+		1ee4 1413  NVMe SSD M.2 480GB (P8118Z3)
+		1ee4 1414  NVMe SSD M.2 960GB (P8118Z3)
+		1ee4 1415  NVMe SSD M.2 1.92TB (P8118Z3)
+		1ee4 1416  NVMe SSD M.2 3.84TB (P8118Z3)
+		1ee4 1417  NVMe SSD M.2 7.68TB (P8118Z3)
+		1ee4 1423  NVMe SSD M.2 400GB(P8118Z3)
+		1ee4 1424  NVMe SSD M.2 800GB (P8118Z3)
+		1ee4 1425  NVMe SSD M.2 1.6TB (P8118Z3)
+		1ee4 1426  NVMe SSD M.2 3.2TB (P8118Z3)
+		1ee4 1427  NVMe SSD M.2 6.4TB (P8118Z3)
+		1ee4 1513  NVMe SSD M.2 480GB (P8118Z4)
+		1ee4 1514  NVMe SSD M.2 960GB (P8118Z4)
+		1ee4 1515  NVMe SSD M.2 1.92TB (P8118Z4)
+		1ee4 1516  NVMe SSD M.2 3.84TB (P8118Z4)
+		1ee4 1517  NVMe SSD M.2 7.68TB (P8118Z4)
+		1ee4 1523  NVMe SSD M.2 400GB (P8118Z4)
+		1ee4 1524  NVMe SSD M.2 800GB (P8118Z4)
+		1ee4 1525  NVMe SSD M.2 1.6TB (P8118Z4)
+		1ee4 1526  NVMe SSD M.2 3.2TB (P8118Z4)
+		1ee4 1527  NVMe SSD M.2 6.4TB (P8118Z4)
+		1ee4 1613  NVMe SSD M.2 480GB (P8128Z3)
+		1ee4 1614  NVMe SSD M.2 960GB (P8128Z3)
+		1ee4 1615  NVMe SSD M.2 1.92TB (P8128Z3)
+		1ee4 1616  NVMe SSD M.2 3.84TB (P8128Z3)
+		1ee4 1617  NVMe SSD M.2 7.68TB (P8128Z3)
+		1ee4 1623  NVMe SSD M.2 400GB (P8128Z3)
+		1ee4 1624  NVMe SSD M.2 800GB (P8128Z3)
+		1ee4 1625  NVMe SSD M.2 1.6TB (P8128Z3)
+		1ee4 1626  NVMe SSD M.2 3.2TB (P8128Z3)
+		1ee4 1627  NVMe SSD M.2 6.4TB (P8128Z3)
+		1ee4 1714  NVMe SSD M.2 960GB (P8118Z4)
+		1ee4 1715  NVMe SSD M.2 1.92TB (P8118Z4)
+		1ee4 1716  NVMe SSD M.2 3.84TB (P8118Z4)
+		1ee4 1717  NVMe SSD M.2 7.68TB (P8118Z4)
+		1ee4 1724  NVMe SSD M.2 800GB (P8118Z4)
+		1ee4 1725  NVMe SSD M.2 1.6TB (P8118Z4)
+		1ee4 1726  NVMe SSD M.2 3.2TB (P8118Z4)
+		1ee4 1727  NVMe SSD M.2 6.4TB (P8118Z4)
+		1ee4 1814  NVMe SSD M.2 960GB (P8118H4)
+		1ee4 1815  NVMe SSD M.2 1.92TB (P8118H4)
+		1ee4 1816  NVMe SSD M.2 3.84TB (P8118H4)
+		1ee4 1817  NVMe SSD M.2 7.68TB (P8118H4)
+		1ee4 1824  NVMe SSD M.2 800GB (P8118H4)
+		1ee4 1825  NVMe SSD M.2 1.6TB (P8118H4)
+		1ee4 1826  NVMe SSD M.2 3.2TB (P8118H4)
+		1ee4 1827  NVMe SSD M.2 6.4TB (P8118H4)
+	2180  PetaIO P8218 NVMe U2 Series
+		1ee4 0416  NVMe SSD U.2 3.84TB (P8218Z3)
+		1ee4 0417  NVMe SSD U.2 7.68TB (P8218Z3)
+		1ee4 0418  NVMe SSD U.2 15.36TB (P8218Z3)
+		1ee4 0426  NVMe SSD U.2 3.2TB (P8218Z3)
+		1ee4 0427  NVMe SSD U.2 6.4TB (P8218Z3)
+		1ee4 0428  NVMe SSD U.2 12.8TB (P8218Z3)
+1ee9  SUSE LLC
+1eec  Viscore Technologies Ltd
+	0102  VSE250231S Dual-port 10Gb/25Gb Ethernet PCIe
+	1eec  VSE250231S Dual-port 10Gb/25Gb Ethernet PCIe
+1eed  XDX Computing Technology Ltd.
+	10a0  XDX110 Graphic/VGA Controller
+	10a1  XDX110 Audio Controller
+	10a2  XDX110M
+	10a4  XDX E1100
+	1100  XDX110
+	1140  XDX120
+	1142  XDX120M
+	1144  XDX E1200
+	1150  XDX120S
+	1160  XDX121
+	1170  XDX121S
+	11e0  XDX130
+		0000 0003  XDX130 4GB
+		0000 0004  XDX130 2GB
+		1642 0002  XDX130 2GB
+		1642 0003  XDX130 4GB
+		1642 0011  XDX130 4GB
+		1642 0012  XDX130 2GB
+		1eed 0002  XDX130 2GB
+		1eed 0003  XDX130 4GB
+		1eed 0011  XDX130 4GB
+		1eed 0012  XDX130 2GB
+		1eed 0022  XDX130 2GB
+		3e08 0002  XDX130 2GB
+		3e08 0003  XDX130 4GB
+	11e4  XDX E1300
+	1320  XDX150
+	1323  XDX R1500
+	1324  XDX X1500
+	1330  XDX150S
+	1333  XDX R1510
+	1340  XDX150
+		1eed 0001  XDX150 4GB
+		3e08 0004  XDX150 4GB
+	1350  XDX151S
+	1360  XDX151T
+	13c0  XDX160A/160B
+		0000 0001  XDX160B 8GB
+		0000 0002  XDX160B 4GB
+	13d0  XDX160S
+	13d3  XDX R1610
+	1500  XDX180
+	1503  XDX R1800
+	1504  XDX X1800
+	1510  XDX180S
+	15a0  XDX190
+	15a3  R1900/R1900E
+		1eed 0000  R1900 16GB
+		1eed 0001  R1900E 16GB
+	15a4  XDX X1900
+		1eed 1000  X1900
+	15a5  XDX X1900D
+	15b0  XDX190S
+	1810  XDX TJ01 Audio
+	1820  XDX TJ02 Audio
+	1830  XDX TJ03 Audio
+	2100  XDX290
+	2105  R2700E
+		1eed 0012  R2700E 8GB
+	2107  R2900E/X2900S/X2900SE
+		1eed 0002  R2900E 8GB
+		1eed 0003  R2900E 16GB
+		1eed 0101  X2900S 32GB
+		1eed 0102  X2900SE 32GB
+	2127  XDX260
+		1eed 0001  XDX260 8GB
+1ef6  GrAI Matter Labs
+1ef7  Shenzhen Gunnir Technology Development Co., Ltd
+1efb  Flexxon Pte Ltd
+1eff  Rebellions Inc.
+	1020  RBLN-CA2 (PF)
+	1021  RBLN-CA2 (VF)
+	1110  RBLN-CA11 (PF)
+	1111  RBLN-CA11 (VF)
+	1120  RBLN-CA12 (PF)
+	1121  RBLN-CA12 (VF)
+	1210  RBLN-CA21 (PF)
+	1211  RBLN-CA21 (VF)
+	1220  RBLN-CA22 (PF)
+	1221  RBLN-CA22 (VF)
+	1250  RBLN-CA25 (PF)
+	1251  RBLN-CA25 (VF)
+	2030  RBLN-CR03 (PF)
+	2031  RBLN-CR03 (VF)
+	2130  RBLN-CR13 (PF)
+	2131  RBLN-CR13 (VF)
+	2230  RBLN-CR23 (PF)
+	2231  RBLN-CR23 (VF)
+1f02  Beijing Dayu Technology
+1f03  Shenzhen Shichuangyi Electronics Co., Ltd
+	1202  MAP1202-Based NVMe SSD (DRAM-less)
+	1608  SCY C5000 NVMe SSD (DRAM-less)
+	2262  SM2262EN-based OEM SSD
+	2263  SM2263XT-Based NVMe SSD (DRAM-less)
+	2268  SM2268XT-Based NVMe SSD (DRAM-less)
+	2269  SM2269XT-Based NVMe SSD (DRAM-less)
+	5216  IG5216-based NVMe SSD (DRAM-less)
+	5220  IG5220-Based NVMe SSD
+	5236  IG5236-Based NVMe SSD
+	5636  IG5636-Based NVMe SSD
+1f0a  Motorcomm Microelectronics.
+	6801  YT6801 Gigabit Ethernet Controller
+1f0d  DeGirum Corp.
+	0100  AI Accelerator [ORCA]
+1f0f  NebulaMatrix Technology
+	1041  D1055AS vDPA Ethernet Controller
+		1f0f 0001  D1055AS vDPA Ethernet Controller
+	1042  D1055AS vDPA Storage Controller
+		1f0f 0001  D1055AS vDPA Storage Controller
+	1045  D1205CQ vPDA Ethernet Controller
+		1f0f 0001  D1205CQ vPDA Ethernet Controller
+	1046  D1205CQ vPDA Storage Controller
+		1f0f 0001  D1205CQ vPDA Storage Controller
+	1047  D1205CQ RDMA Ethernet Controller
+		1f0f 0001  D1205CQ RDMA Ethernet Controller
+	1220  D1055AS Ethernet Controller
+	1221  D1055AS Ethernet Controller
+	1222  D1055AS Ethernet Controller
+	1223  D1055AS Ethernet Controller
+	1224  D1205CQ Ethernet Controller
+		1f0f 0001  D1205CQ Ethernet Controller
+	1225  D1205CQ Ethernet Controller
+		1f0f 0001  D1205CQ Ethernet Controller
+	1226  D1205CQ Ethernet Controller
+		1f0f 0001  D1205CQ Ethernet Controller
+	1227  D1205CQ Ethernet Controller
+		1f0f 0001  D1205CQ Ethernet Controller
+	1228  D1205CQ Ethernet Controller
+		1f0f 0001  D1205CQ Ethernet Controller
+	1600  M16104 Family
+		1f0f 0001  N1045XS, Quad-port 10GbE, PCIe 3.0 x8
+	1601  M16104 Family Virtual Function
+		1f0f 0001  M16104 Family Virtual Function
+	1610  M16140 Family
+		1f0f 0001  S1405WQ, Single-port 400GbE, PCIe5.0 x16
+		1f0f 0002  S1406VQ, Dual-port 200GbE, PCIe5.0 x16
+	1800  M16104 Family
+		1f0f 0001  CXP-6, Quad-port, PCIe 3.0 x4, Fan
+		1f0f 0002  CXP-12, Quad-port, PCIe 3.0 x8, Fan
+	1801  M16105 Family
+		1f0f 0001  CXP-31, Dual-port, PCIe 4.0 x8, Fan
+	1a00  M16104 Family
+		1f0f 0001  N1045XT, Quad-port 10GbE, PCIe 3.0 x8
+		1f0f 0002  N1045XT, Quad-port 10GbE, PCIe 3.0 x8, Fan
+	1a01  M16104 Family Virtual Function
+		1f0f 0001  M16104 Family Virtual Function
+	1a02  M16102 Family
+		1f0f 0001  N1025XT, Dual-port 10GbE, PCIe 3.0 x4, Fan
+	2022  D1055AS PCI Express Switch Upstream Port
+	2023  D1205CQ PCI Express Switch Upstream Port
+	3403  M18110 Family
+	3404  M18110 Lx Family
+	3405  M18110 Family BASE-T
+	3406  M18110 Lx Family BASE-T
+	3407  M18110 Family OCP
+	3408  M18110 Lx Family OCP
+	3409  M18110 Family BASE-T OCP
+	340a  M18110 Lx Family BASE-T OCP
+	340b  M18000 Family
+	340c  M18000 Lx Family
+	340d  M18000 Family BASE-T
+	340e  M18000 Lx Family BASE-T
+	340f  M18000 Family OCP
+	3410  M18000 Lx Family OCP
+	3411  M18000 Family BASE-T OCP
+	3412  M18000 Lx Family BASE-T OCP
+	3413  M18000 Family Virtual Function
+	3502  M18305 Family
+		1f0f 0001  S2055AS, 2x 25GbE, SFP28, PCIe 4.0 x8
+		1f0f 0002  S2025XS, 2x 10GbE, SFP+, PCIe 3.0 x8
+		1f0f 0003  S2045XS,  4x 10GbE, SFP+, PCIe 4.0 x8
+	3504  M18305 Family BASE-T
+		1f0f 0001  S2025XT, 2x 10GbE, Base-T, PCIe 3.0 x8
+		1f0f 0002  S2025XT, 2x 10GbE, BASE-T, PCIe 4.0 x4, Fan
+		1f0f 0003  S2045XT, 4x 10GbE, Base-T, PCIe 4.0 x8
+		1f0f 0004  S2045XT, 4x 10GbE, BASE-T, PCIe 4.0 x8, Fan
+	3506  M18305 Family OCP
+		1f0f 0001  S2055AS, 2x 25GbE, SFP28, PCIe 4.0 x8, OCP 3.0
+		1f0f 0002  S2025AS, 2x 10GbE, SFP+, PCIe 3.0 x8, OCP 3.0
+	350a  M18305 Family Virtual Function
+		1f0f 0001  M18305 Family Virtual Function
+	9088  D1055AS PCI Express Switch Downstream Port
+	9089  D1205CQ PCI Express Switch Downstream Port
+1f16  XConn Technologies
+	c500  XC50256 CXL2.0 Switch
+	c510  XC51256 PCIe 5.0 Switch
+	c601  C60064 CXL 3.1 Switch
+	c602  XC60256 CXL 3.1 Switch
+	c603  XC60064 CXL 3.1 Switch
+	c604  XC60148 CXL 3.1 Switch
+	c605  XC60260 CXL 3.1 Switch
+	c611  XC61064 PCIe 6.1 Switch
+	c612  XC61256 PCIe 6.1 Switch
+	c613  XC61064 PCIe 6.2 Switch
+	c614  XC61148 PCIe 6.2 Switch
+	c615  XC61260 PCIe 6.2 Switch
+	c640  XC61064 PCIe 6.2 Switch
+1f17  Zettastone Technology
+1f18  c-payne GmbH
+	0001  PCIe gen4 Switch Backplane 5x x16 - 4W
+	0002  PCIe gen4 Switch Backplane 4x x16 - 5W
+	0101  PCIe gen5 MCIO Switch 100-Lane
+	0102  PCIe gen5 MCIO Switch 52-Lane
+1f1c  Sophgo Technologies Inc.
+	1686  BM1684X [Sophon Series Deep Learning Accelerator]
+1f24  xFusion Digital Technologies Co., Ltd.
+	1058  EP500/EP600 NVMe SSD
+		1f24 1114  EP500 NVMe SSD(RI)
+		1f24 1115  EP600 NVMe SSD(MU)
+1f2e  AzurEngine Technologies
+	00a1  [AE] AzureBlade Accelerator
+	00b1  [AE] AzureBlade Accelerator
+	00c1  [AE] AzureBlade Accelerator
+1f2f  China Mobile (Hangzhou) Information Technology Co.Ltd.
+	1513  DERA MENG NVMe Controller
+		1f2f 6113  KM660 U.2 1.6TB NVMe SSD
+		1f2f 6114  KM560 U.2 1.92TB NVMe SSD
+		1f2f 6115  KM660 U.2 3.2TB NVMe SSD
+		1f2f 6116  KM560 U.2 3.84TB NVMe SSD
+		1f2f 6118  KM560 U.2 7.68TB NVMe SSD
+1f31  Nextorage
+	4512  NE1N NVMe SSD
+	451b  NN4LE NVMe SSD (DRAM-less)
+	4622  NEM-PAC NVMe SSD (DRAM-less)
+1f32  Wuhan YuXin Semiconductor Co., Ltd.
+	ed55  U800G NVMe SSD
+1f39  Silicon Innovation Microelectronics Co. Ltd.
+	2200  XSAT2204 SATA 3.0 Host Controller
+	2201  XSAT2104 SATA 3.0 Host Controller
+	2203  XSAT2104A SATA 3.0 Host Controller
+	2204  XSAT2102A SATA 3.0 Host Controller
+	2300  XUSB2104 USB 3.0 Host Controller
+	2301  XUSB2102 USB 3.0 Host Controller
+	2800  XPSW3106 6-Lane 5-Port PCIe 3.0 Packet Switch
+	2801  XPSW3112 12-Lane 9-Port PCIe 3.0 Packet Switch
+	2802  XPSW3116 16-Lane 9-Port PCIe 3.0 Packet Switch
+	2803  XPSW2106 6-Lane 5-Port PCIe 2.0 Packet Switch
+	2804  XPSW2112 12-Lane 9-Port PCIe 2.0 Packet Switch
+	2805  XPSW2116 16-Lane 9-Port PCIe 2.0 Packet Switch
+1f3f  3SNIC Ltd
+	2100  SSSHBA SAS/SATA HBA
+		1f3f 0120  HBA 32 Ports
+		1f3f 0125  HBA 40 Ports
+		1f3f 0180  HBA 16 Ports
+		1f3f 0185  HBA 8 Ports
+	2200  SSSRAID RAID controller
+		1f3f 0185  RAID Controller 16 Ports with 2G Cache
+		1f3f 01a1  RAID Controller 40 Ports with 2G Cache
+		1f3f 01a4  RAID Controller 16 Ports with 4G Cache
+		1f3f 01a8  RAID Controller 32 Ports with 4G Cache
+		1f3f 01ad  RAID Controller 40 Ports with 4G Cache
+	9001  SSSNIC Ethernet VF
+		1f3f 1000  Ethernet VF
+	9002  SSSNIC Ethernet VF Hyper-V
+		1f3f 1000  Ethernet VF Hyper-V
+	9003  SSSNIC Ethernet SDI VF
+		1f3f 1000  Ethernet SDI VF
+	9004  SSSNIC Ethernet SDI VF Hyper-V
+		1f3f 1000  Ethernet SDI VF Hyper-V
+	9008  SSSFC VF
+		1f3f 1000  3SFC VF
+	9009  SSSFC VF Hyper-V
+		1f3f 1000  3SFC VF Hyper-V
+	9010  SSSFC FC Controller
+		1f3f 0041  Dual Port 16GE FC to PCIe Gen4 x16 Adapter
+		1f3f 0061  Dual Port 32GE FC to PCIe Gen4 x16 Adapter
+	9020  SSSNIC Ethernet Network Adapter
+		1f3f 0051  Dual Port 25GE Ethernet Network Adapter
+		1f3f 0052  Quad Port 25GE Ethernet Network Adapter
+		1f3f 00a1  Dual Port 100GE Ethernet Network Adapter
+	9030  SSSNIC IPU
+		1f3f 0051  Dual Port 25GE IPU
+	9031  SSSNIC SDI5.0
+		1f3f 0051  Dual Port 25GE SDI5.0lite
+		1f3f 00a1  Dual Port 100GE SDI5.0
+	9032  SSSNIC SDI5.1
+		1f3f 00a1  Dual Port 100GE SDI5.1
+1f40  Netac Technology Co.,Ltd
+	0001  PCIe 4 NVMe SSD (DRAM-less)
+	1202  NV3000 NVMe SSD (DRAM-less)
+	1602  NV7000-t NVMe SSD (DRAM-less)
+	1f40  PCIe 4 NVMe SSD (DRAM-less)
+	2263  PCIe 3 SM based NVMe SSD (DRAM-less)
+	5216  PCIe 3 NVMe SSD (DRAM-less)
+	5236  NV7000 NVMe SSD
+	5765  PCIe 3 NVMe SSD (DRAM-less)
+1f44  VVDN Technologies Private Limited
+1f47  YUSUR Technology
+	1001  K2-Pro Family [FLEXFLOW-2200T]
+		1f47 0001  FLEXFLOW-2200T 2*10GE Ethernet Adapter
+		1f47 0002  FLEXFLOW-2200T 2*25GE Ethernet Adapter
+		1f47 0003  FLEXFLOW-2200T 2*40GE Ethernet Adapter
+		1f47 0004  Ethernet 100G 1P FLEXFLOW-2200T
+		1f47 0005  FLEXFLOW-2200T 2*100GE Ethernet Adapter
+		1f47 0006  Ethernet 10G 2P FLEXFLOW-2200T
+		1f47 0007  Ethernet 25G 2P FLEXFLOW-2200T
+		1f47 0008  Ethernet 40G 2P FLEXFLOW-2200T
+		1f47 0009  Ethernet 100G 1P FLEXFLOW-2200T
+		1f47 000a  Ethernet 100G 2P FLEXFLOW-2200T
+	1002  K2-Pro Family [FLEXFLOW-2200T Virtual Function]
+	1003  K2-Pro Family [FLEXFLOW-2200T MGMT Function]
+	1004  K2-Pro Family [FLEXFLOW-2200T DATA Offload Engine]
+	1005  CONFLUX-2200P NVMe Controller
+	1011  K3 Family
+		1dcf 0363  K3_F2_10G_PCIE 2*10GE Ethernet Adapter
+		1dcf 0365  K3_F2_25G_PCIE 2*25GE Ethernet Adapter
+		1f47 0001  F31TX2S 2*10GE Ethernet Adapter
+		1f47 0002  F31TX4S 4*10GE Ethernet Adapter
+		1f47 0003  F31TA2S 2*25GE Ethernet Adapter
+		1f47 0004  F31TA4S 4*25GE Ethernet Adapter
+		1f47 0005  FLEXFLOW-3100T 1*40GE Ethernet Adapter
+		1f47 0006  F31TC1S 1*100GE Ethernet Adapter
+		1f47 0007  F31TA2K 2*10GE Ethernet Adapter
+		1f47 0008  FLEXFLOW-3100T 4*10GE Ethernet Adapter
+		1f47 0009  F31TA2K 2*25GE Ethernet Adapter
+		1f47 000a  FLEXFLOW-3100T 4*25GE Ethernet Adapter
+	1012  K3 Family [Virtual Function]
+	1013  K3 Family [MGMT Function]
+	1105  CONFLUX-2200P NVMe Controller [Virtual Function]
+
+	2018  DPU Card
+
+	2020  DPU
+	3011  K3 Family [FLEXFLOW-3100R]
+		1f47 000a  FLEXFLOW-3100R 1*100GE Ethernet Adapter
+		1f47 000b  FLEXFLOW-3100R 2*100GE Ethernet Adapter
+		1f47 000c  FLEXFLOW-3100R 4*100GE Ethernet Adapter
+		1f47 000d  FLEXFLOW-3100R 8*100GE Ethernet Adapter
+		1f47 000e  FLEXFLOW-3100R 1*100GE Ethernet Adapter
+		1f47 000f  FLEXFLOW-3100R 2*100GE Ethernet Adapter
+		1f47 0010  FLEXFLOW-3100R 4*100GE Ethernet Adapter
+		1f47 0011  FLEXFLOW-3100R 8*100GE Ethernet Adapter
+	3012  K3 Family [FLEXFLOW-3100R Virtual Function]
+	3013  K3 Family [FLEXFLOW-3100R MGMT Function]
+	3101  FLEXFLOW-2100R Ethernet Controller
+		1f47 0001  Ethernet 10G 2P FLEXFLOW-2100R
+		1f47 0002  Ethernet 25G 2P FLEXFLOW-2100R
+		1f47 0003  Ethernet 50G 2P FLEXFLOW-2100R
+		1f47 0004  Ethernet 100G 2P FLEXFLOW-2100R
+		1f47 0005  Ethernet 10G 2P FLEXFLOW-2100R
+		1f47 0006  Ethernet 25G 2P FLEXFLOW-2100R
+		1f47 0007  Ethernet 50G 2P FLEXFLOW-2100R
+		1f47 0008  Ethernet 100G 2P FLEXFLOW-2100R
+	3201  FLEXFLOW-2200R Ethernet Controller
+		1f47 0001  Ethernet 10G 2P FLEXFLOW-2200R
+		1f47 0002  Ethernet 25G 2P FLEXFLOW-2200R
+		1f47 0003  Ethernet 50G 2P FLEXFLOW-2200R
+		1f47 0004  Ethernet 100G 2P FLEXFLOW-2200R
+		1f47 0005  Ethernet 10G 2P FLEXFLOW-2200R
+		1f47 0006  Ethernet 25G 2P FLEXFLOW-2200R
+		1f47 0007  Ethernet 50G 2P FLEXFLOW-2200R
+		1f47 0008  Ethernet 100G 2P FLEXFLOW-2200R
+	4001  K2-Pro Family [CONFLUX-2200E]
+		1f47 0001  Ethernet 25G 2P CONFLUX-2200E
+		1f47 0002  Ethernet 40G 2P CONFLUX-2200E
+		1f47 0003  Ethernet 100G 1P CONFLUX-2200E
+		1f47 0004  Ethernet 100G 2P CONFLUX-2200E
+		1f47 0005  CONFLUX-2200E 2*25GE Ethernet Adapter
+		1f47 0006  Ethernet 40G 2P CONFLUX-2200E
+		1f47 0007  Ethernet 100G 1P CONFLUX-2200E
+		1f47 0008  CONFLUX-2200E 2*100GE Ethernet Adapter
+	4002  K2-Pro Family [CONFLUX-2200E Virtual Function]
+	4003  K2-Pro Family [CONFLUX-2200E MGMT Function]
+	4004  K2-Pro Family [CONFLUX-2200E DATA Offload Engine]
+	4011  K3 Family [CONFLUX-3100E]
+		1f47 0001  CONFLUX-3100E 2*10GE Ethernet Adapter
+		1f47 0002  CONFLUX-3100E 4*10GE Ethernet Adapter
+		1f47 0003  CONFLUX-3100E 2*25GE Ethernet Adapter
+		1f47 0004  CONFLUX-3100E 4*25GE Ethernet Adapter
+	4012  K3 Family [CONFLUX-3100E Virtual Function]
+	4013  K3 Family [CONFLUX-3100E MGMT Function]
+	5001  CONFLUX-2200P Ethernet Controller
+		1f47 0001  Ethernet 25G 2P CONFLUX-2200P
+		1f47 0003  Ethernet 100G 2P CONFLUX-2200P
+		1f47 0004  Ethernet 25G 2P CONFLUX-2200P
+		1f47 0006  Ethernet 100G 2P CONFLUX-2200P
+		1f47 0007  Ethernet 25G 2P CONFLUX-2200P
+		1f47 0009  Ethernet 100G 2P CONFLUX-2200P
+		1f47 000a  Ethernet 25G 2P CONFLUX-2200P
+		1f47 000c  Ethernet 100G 2P CONFLUX-2200P
+	5002  CONFLUX-2200P Ethernet Controller [Virtual Function]
+	5003  CONFLUX-2200P NVMe Controller
+		1f47 0001  Ethernet 25G 2P CONFLUX-2200P
+		1f47 0003  Ethernet 100G 2P CONFLUX-2200P
+		1f47 0004  Ethernet 25G 2P CONFLUX-2200P
+		1f47 0006  Ethernet 100G 2P CONFLUX-2200P
+		1f47 0007  Ethernet 25G 2P CONFLUX-2200P
+		1f47 0009  Ethernet 100G 2P CONFLUX-2200P
+		1f47 000a  Ethernet 25G 2P CONFLUX-2200P
+		1f47 000c  Ethernet 100G 2P CONFLUX-2200P
+	5004  CONFLUX-2200P NVMe Controller [Virtual Function]
+	5005  CONFLUX-2200P Ethernet Controller [MGMT Function]
+		1f47 0001  CONFLUX-2200P Ethernet Controller [MGMT Function]
+		1f47 0002  CONFLUX-2200P Ethernet Controller [MGMT Function] DPU
+	5006  CONFLUX-2200P Ethernet Controller [YDMI Function]
+		1f47 0001  CONFLUX-2200P Ethernet Controller [YDMI Function]
+		1f47 0002  CONFLUX-2200P Ethernet Controller [YDMI Function] DPU
+	5007  CONFLUX-2200P DATA OFFLOAD ENGINE
+	5011  CONFLUX-2200P Ethernet Controller
+		1f47 0004  Ethernet 25G 2P CONFLUX-2200P
+		1f47 0006  Ethernet 100G 2P CONFLUX-2200P
+		1f47 000a  Ethernet 25G 2P CONFLUX-2200P
+		1f47 000c  Ethernet 100G 2P CONFLUX-2200P
+	5015  CONFLUX-2200P Ethernet Controller [MGMT Function]
+		1f47 0001  CONFLUX-2200P Ethernet Controller [MGMT Function]
+		1f47 0002  CONFLUX-2200P Ethernet Controller [MGMT Function] DPU
+	5016  CONFLUX-2200P Ethernet Controller [YDMI Function]
+		1f47 0001  CONFLUX-2200P Ethernet Controller [YDMI Function]
+		1f47 0002  CONFLUX-2200P Ethernet Controller [YDMI Function] DPU
+	6001  K2-Pro Family [CONFLUX-2200X]
+		1f47 0002  CONFLUX-2200X 2*25GE Ethernet Adapter
+		1f47 0003  CONFLUX-2200X 2*40GE Ethernet Adapter
+		1f47 0005  CONFLUX-2200X 2*100GE Ethernet Adapter
+	6002  K2-Pro Family [CONFLUX-2200X Virtual Function]
+	6003  K2-Pro Family [CONFLUX-2200X MGMT Function]
+	6004  K2-Pro Family [CONFLUX-2200X DATA Offload Engine]
+1f49  NeuReality LTD
+1f4b  Axera Semiconductor Co., Ltd
+1f52  MangoBoost Inc.
+	1008  Mango BoostX - RoCE AI
+	1020  Mango NetworkBoost - TCP
+	1022  Mango StorageBoost - NTI
+	1023  Mango StorageBoost - NTT
+1f53  Shenzhen Yunbao Microsystems Co., Ltd.
+	1b20  JM600 RDMA Ethernet Network Controller
+	1b21  JM600 RDMA Ethernet Network Controller Virtual Function
+	1b60  JM608 PCIe switch
+	1c10  JM800 DPU NVMe Controller
+	1c11  JM800 DPU NVMe Controller Virtual Function
+	1c20  JM800 DPU Ethernet Network Controller
+	1c21  JM800 DPU Ethernet Network Controller Virtual Function
+	1c30  JM800 DPU PCIe Bridge of UP Stream port
+	1c31  JM800 DPU PCIe Bridge of Down Stream Port
+	3b20  JM800 RNIC RDMA Ethernet Network Controller
+	3b21  JM800 RNIC RDMA Ethernet Network Controller Virtual Function
+	3c20  JM800 DPU PCCU Ethernet Network Controller
+	3c21  JM800 DPU PCCU Ethernet Network Controller Virtual Function
+1f56  SAPEON Inc.
+1f60  Accelecom
+	0001  XELE-NIC 25K5
+	0054  XELE-NIC 25K5
+1f67  Yunsilicon Technology
+	1011  metaConnect SmartNIC Physical Function
+	1012  metaConnect SmartNIC Virtual Function
+	1051  metaFusion DPU Physical Function
+	1052  metaFusion DPU Virtual Function
+	1059  metaFusion DPU SoC Network Interface
+	1111  YSA-100 RDMA Ethernet Network Controller
+		1bd4 00b2  O1E2YYSA100
+		1bd4 00b9  O2E1YYSA100
+		1ff9 00b1  ENFY1102-QP2
+		1ff9 00b8  ENFY1202-QP1
+		1ff9 00ba  ENFY1251-SP4
+		1ff9 00bb  ENFY1251-SP4 (Roce)
+	1112  metaScale SmartNIC Virtual Function
+	1151  metaVisor DPU Physical Function
+	1152  metaVisor DPU Virtual Function
+	3011  YSA-200 Physical Network Controller
+	3012  YSA-200 Virtual Network Controller
+	301a  YSA-200 Gen 6 PCIe Switch
+1f6c  CIX Technology Group Co., Ltd.
+	0001  CIX P1 CD8180 PCI Express Root Port
+1f73  Shenzhen Quanxing Tech Co., Ltd.
+1f7a  Efinix, Inc.
+	0100  Default ID for Titanium FPGA PCIe Interface (AXI)
+1f82  d-Matrix
+	0011  Corsair [DMX 1000 Series]
+	00f1  JetStream [DMX F1 Transparent NIC]
+1f8c  Exascend,INC.
+	8008  SM8008 NVMe SSD [Px5 Series SSD]
+		1f8c 0001  PD5 Series General
+		1f8c 0002  Px5 Series General
+	8366  SM8366 NVMe SSD [PD5 Series SSD]
+		1f8c 0001  PD5 Series General
+		1f8c 0002  Px5 Series General
+1f90  Quside Technologies
+	7024  QRNG PCIe Device
+	7025  QRNG PCIe Device
+1f99  Shenzhen Techwinsemi Technology Co., Ltd.
+	1202  TE3420 series / Patriot P320 M.2 NVMe SSD (DRAM-less)
+	1602  PCIe Gen4 x4 M.2 2280 (DRAM-less)
+	1608  PCIe Gen4 x4 M.2 2280
+	1f88  TE3420 PCIe Gen3 x4 M.2 2280
+	2269  XE4403 Series NVMe PCIe Gen4x4 SSD
+	3101  EP1021 Series M.2 2242 NVMe PCIe Gen3x4 SSD
+	3105  EP2021 Series M.2 2242 NVMe PCIe Gen4x4 SSD
+	3201  EP1021 Series M.2 2280 NVMe PCIe Gen3x4 SSD
+	3202  EP1031 Series M.2 2280 NVMe PCIe Gen3x4 SSD
+	3205  EP2021 Series M.2 2280 NVMe PCIe Gen4x4 SSD
+	3206  EP2031 Series M.2 2280 NVMe PCIe Gen4x4 SSD
+	3261  DP1421 Series M.2 2280 NVMe PCIe Gen3x4 SSD
+	3420  PCIe Gen3 x4 M.2 2280
+	6100  TE3420 Series NVMe PCIe Gen3x4 SSD
+	6101  XE3420 Series NVMe PCIe Gen3x4 SSD
+	6102  TE4407 Series NVMe PCIe Gen4x4 SSD
+	6103  XE4407 Series NVMe PCIe Gen4x4 SSD
+	6104  TE4408 Series NVMe PCIe Gen4x4 SSD
+	6105  XE4408 Series NVMe PCIe Gen4x4 SSD
+	6106  TE4402 Series NVMe PCIe Gen4x4 SSD
+	6107  XE4402 Series NVMe PCIe Gen4x4 SSD
+	6108  TE4405 Series NVMe PCIe Gen4x4 SSD
+	6109  XE4405 Series NVMe PCIe Gen4x4 SSD
+	610a  TE4406 Series NVMe PCIe Gen4x4 SSD
+	610b  XE4406 Series NVMe PCIe Gen4x4 SSD
+	610c  TE3410 Series NVMe PCIe Gen3x4 SSD
+	610d  TE4403 Series NVMe PCIe Gen4x4 SSD
+	610e  TE5440 Series NVMe PCIe Gen5x4 SSD
+	610f  TE5441 Series NVMe PCIe Gen5x4 SSD
+	6110  TE5480 Series NVMe PCIe Gen5x4 SSD
+	6111  TE5481 Series NVMe PCIe Gen5x4 SSD
+1f9d  Axelera AI
+	0001  Europa AIPU
+	0002  Titania AIPU
+	1100  Metis AIPU (rev 02)
+	11aa  Metis AIPU (rev 01)
+1fa4  Shandong SinoChip Semiconductors Co., Ltd
+1faa  Hexaflake (Shanghai) Information Technology Co., Ltd.
+	0c10  Compass C10 PF
+	0c11  Compass C10 VF
+	0c80  Compass2 C80 PF
+	0c81  Compass2 C80 VF
+1fab  Unifabrix Ltd.
+	0000  Nexus Alpha IVPU
+	0100  NoX Gamma
+	01fd  Smart Memory Node Generic CXL Port (T1)
+
+	01fe  Smart Memory Node Generic CXL Port (T2)
+
+	01ff  Smart Memory Node Generic CXL Port (T3)
+	1b00  MAX Host Device
+1fb0  ICube Corporation Limited
+	1000  NF1000 Series GPU
+		1fb0 1001  NF1001
+		1fb0 1002  NF1002
+		1fb0 1003  NF1003
+
+	1001  NF1001
+		1fb0 1001  NF1001
+		1fb0 1002  NF1002
+		1fb0 1003  NF1003
+	2000  NF2000 Series GPU
+		1fb0 2001  NF2001
+		1fb0 2002  NF 2002
+		1fb0 2003  NF 2003
+	3000  NF3000 Series GPU
+		1fb0 3001  NF3001
+		1fb0 3002  NF3002
+		1fb0 3003  NF3003
+	4000  NF4000 Series GPU
+		1fb0 4001  NF4001
+		1fb0 4002  NF4002
+		1fb0 4003  NF4003
+	5000  NF5000 Series GPU
+		1fb0 5001  NF 5001
+		1fb0 5002  NF 5002
+		1fb0 5003  NF5003
+1fbd  Shenzhen Enrigin Technology Co., Ltd.
+	0001  D10
+	0002  D20 Plus
+	0003  D20 Max
+	0004  D20 Pro
+	0005  D20 Plus N
+	0006  D20 Pro N
+	0101  T1
+
+1fc0  Ascom (Finland) Oy
+	0300  E2200 Dual E1/Rawpipe Card
+	0301  C5400 SHDSL/E1 Card
+
+1fc1  QLogic, Corp.
+	000d  IBA6110 InfiniBand HCA
+	0010  IBA6120 InfiniBand HCA
+
+1fc3  Emerson
+	0004  IC695ETM001 RX3i Ethernet PCI Module
+	0005  IC695ALG600 RX3i Universal Analog Input
+	0006  IC695ALG240 RX3i Isolated Analog Input
+	0007  IC695ALG331 RX3i Isolated Analog Output
+	0008  IC695PBM300 RX3i Profibus Master
+	0009  IC695PBS301 RX3i Profibus Slave
+	000a  IC695ALG616 RX3i 16 Channel Input Analog Voltage/Current
+	000b  IC695ALG708 RX3i 8 Channel Output Analog Voltage/Current
+	000c  IC695ALG626 RX3i 16 Channel Input Analog Voltage/Current with HART
+	000d  IC695ALG608 RX3i 8 Channel Input Analog Voltage/Current
+	000e  IC695ALG628 RX3i 8 Channel Input Analog Voltage/Current with HART
+	000f  IC695ALG728 RX3i 8 Channel Output Analog Voltage/Current with HART
+	0010  IC695ALG704 RX3i 4 Channel Output Analog Voltage/Current
+	0011  IC695HSC304 RX3i High Speed Counter (4 counters)
+	0012  IC695HSC308 RX3i High Speed Counter (8 counters)
+	0013  IC695PMM335 PACMotion Digital Motion Control Module
+	0014  IC695CMM002 RX3i Serial Communications Module (2 ports)
+	0015  IC695CMM004 RX3i Serial Communications Module (4 ports)
+	0016  IC695PNC001 RX3i Profinet Controller – XH4 version
+	0017  IC695PNC001 RX3i Profinet Controller – Atom-based version
+	0018  IC695CMX128 RX3i 128MB Control Memory Xchange
+	0019  IC695RMX128 RX3i 128MB Redundancy Memory Xchange
+	001a  IC695ALG106 RX3i 6 Channel Isolated Analog Input
+	001b  IC695ALG112 RX3i 12 Channel Isolated Analog Input
+	001c  IC695ALG808 RX3i 8 Channel Isolated Analog Output
+	001d  IC695ALG306 RX3i Isolated Thermocouple Module (6 Channel)
+	001e  IC695ALG312 RX3i Isolated Thermocouple Module (12 Channel)
+	001f  IC695ALG508 RX3i Isolated RTD Module (8 Channel)
+	0020  IC695ALG412 RX3i Isolated High-Speed Thermocouple Module (12 Channel)
+	0021  IC695PRS015 RX3i High-Speed Serial Pressure Transducer Module (1 Port)
+	0022  IC695MDL664 RX3i 16 Circuit Smart Input 24 VDC
+	0023  IC695MDL764 RX3i 16 Circuit Smart Output 24/125 VDC 2A (8 Positive / 8 Negative)
+	0024  IC695MDL765 RX3i 16 Circuit Smart Output 24/125 VDC 2A (16 Positive)
+	0025  IC695CNM001 RX3i CANopen Master
+
+	0026  Advanced I/O R&D Device
+	0027  IC695ECM850 RX3i Ethernet Communication Module
+	0028  IC695RMX228 RX3i 128MB Redundancy Memory Xchange with Single Fiber transceiver
+	0029  IC695PMM345 PACMotion Digital Motion Control Module (EtherCAT)
+	002a  IC695HSC318 RX3i High Speed Counter (8 counters)
+	8003  IC695CPU310/CMU310/NIU001 RX3i Controller 300 MHz Celeron
+	8004  IC695CPU315/320/CRU320 RX3i Controller 1.0 GHz Celeron-M
+	8005  IC695PNS001/101 RX3i Profinet Scanner
+	8006  IC695CPE/CRE330 RX3i Controller 1.0 GHz G-series
+	8007  IC695CPE302/305/310/NIU001+ RX3i Controller 1.1 GHz Atom Z510
+	800d  IC695CPE302/305/310/NIU001+ RX3i Controller Atom x3930
+1fc9  Tehuti Networks Ltd.
+	3009  10-Giga TOE SmartNIC
+	3010  10-Giga TOE SmartNIC
+		0000 3002  10-Giga TOE Single Port XFP SmartNIC
+		0000 3004  10-Giga TOE Single Port SFP+ SmartNIC
+		0000 3008  10-Giga TOE Single Port CX4 SmartNIC
+	3014  10-Giga TOE SmartNIC 2-Port
+		0000 3003  10-Giga TOE Dual Port XFP Low Profile SmartNIC
+		0000 3005  10-Giga TOE Dual Port SFP+ Low Profile SmartNIC
+		0000 3014  10-Giga TOE Dual Port CX4 Low Profile SmartNIC
+	3110  10-Giga TOE Single Port SmartNIC
+		0000 3004  10-Giga TOE Single Port SFP+ SmartNIC
+	3114  10-Giga TOE Dual Port Low Profile SmartNIC
+		0000 3005  10-Giga TOE Dual Port SFP+ Low Profile SmartNIC
+		0000 3011  10-Giga TOE Dual Port SFP+/CX4 Low Profile SmartNIC
+		0000 3012  10-Giga TOE Dual Port CX4/SFP+ Low Profile SmartNIC
+		0000 3014  10-Giga TOE Dual Port CX4 Low Profile SmartNIC
+	3310  10-Giga TOE SFP+ Single Port SmartNIC
+		0000 3004  10-Giga TOE Single Port SFP+ SmartNIC
+	3314  10-Giga TOE Dual Port Low Profile SmartNIC
+		0000 3005  10-Giga TOE Dual Port SFP+ Low Profile SmartNIC
+		0000 3011  10-Giga TOE Dual Port SFP+/CX4 Low Profile SmartNIC
+		0000 3012  10-Giga TOE Dual Port CX4/SFP+ Low Profile SmartNIC
+		0000 3014  10-Giga TOE Dual Port CX4 Low Profile SmartNIC
+	4010  TN4010 Clean SROM
+	4020  TN9030 10GbE CX4 Ethernet Adapter
+		180c 2040  Mustang-200 10GbE Ethernet Adapter
+	4022  TN9310 10GbE SFP+ Ethernet Adapter
+		1043 8709  XG-C100F 10GbE SFP+ Ethernet Adapter
+		1186 4d00  DXE-810S 10GbE SFP+ Ethernet Adapter
+		1432 8103  10 Gigabit Ethernet SFP+ PCI Express Adapter
+		1fc9 3015  Ethernet Adapter
+	4024  TN9210 10GBase-T Ethernet Adapter
+	4025  TN9510 10GBase-T/NBASE-T Ethernet Adapter
+		105a 7203  SANLink3 NBase-T1
+		1186 2900  DXE-810T 10GBase-T Ethernet Adapter
+		1432 8102  10 Gigabit Ethernet PCI Express Adapter
+		1fc9 3015  Ethernet Adapter
+	4026  TN9610 10GbE SFP+ Ethernet Adapter
+		4c52 1000  LREC6860AF 10 Gigabit Ethernet Adapter
+	4027  TN9710P 10GBase-T/NBASE-T Ethernet Adapter
+		1154 0368  LGY-PCIE-MG
+		1432 8104  10 Gigabit Ethernet PCI Express Adapter
+		1546 4027  GE10-PCIE4XG202P 10Gbase-T/NBASE-T Ethernet Adapter
+		1baa 3310  PCIe Expansion Card
+		1fc9 3015  Ethernet Adapter
+		4c52 1001  LREC6860BT 10 Gigabit Ethernet Adapter
+	4527  TN9710Q 5GBase-T/NBASE-T Ethernet Adapter
+1fcb  Varex Imaging Deutschland AG
+	0001  XRD_FG (PCGR-200) [95510214H]
+	0002  XRD_FGx Opto (PCGR-300) [95510215H]
+	0003  XRD_FGe Opto (PCGR-400 / PCGR-410) [95510216H / 95510218H]
+	0004  XRD_FGe (PCGR-210) [95510217H]
+	0005  XRD_FGe Opto V3 (PCGR-415) [95510220H]
+	0006  XRD_FGe Opto V4 (PCGR-500) [95510221H]
+	0007  XRD_FGe Opto V5 (PCGR-510) [95510222H]
+1fcc  StreamLabs
+	f416  MS416
+	fb01  MH4LM
+1fce  Cognio Inc.
+	0001  Spectrum Analyzer PC Card (SAgE)
+1fd4  SUNIX Co., Ltd.
+	0001  Matrix multiport serial adapter
+	1999  Multiport serial controller
+1fdd  Wuqi Microelectronics Co., Ltd.
+	0001  WQ9201 802.11ax PCIe Wireless Network Adapter
+	1001  WQ9301 802.11ax PCIe Wireless Access Points
+1fde  Kratos Defense & Security Solutions, Inc.
+	1125  OpenEdge 1125P
+	2500  OpenEdge 2500P
+1fe0  Allwinmeta Co., Ltd.
+	1010  AWM 1
+	2000  AWM 2
+	2010  AWM 2-M
+1fe1  Beijing ESWIN Computing Technology Co., Ltd.
+	2030  EIC7700 Root Complex
+1fe4  HippStor Technology
+	1600  HP600 Series NVMe SSD
+		1fe4 0001  Enterprise NVMe SSD U.2 15.36TB (HP600)
+		1fe4 0003  Enterprise NVMe SSD U.2 12.80TB (HP630)
+		1fe4 0011  Enterprise NVMe SSD U.2 30.72TB (HP620)
+		1fe4 0013  Enterprise NVMe SSD U.2 61.44TB (HP620)
+		1fe4 0075  Enterprise NVMe SSD U.2 3.84TB(HP610)
+		1fe4 0076  Enterprise NVMe SSD U.2 7.68TB(HP610)
+		1fe4 0078  Enterprise NVMe SSD U.2 3.20TB(HP630)
+		1fe4 0079  Enterprise NVMe SSD U.2 6.40TB (HP630)
+1fe9  MemryX
+	0100  MX3
+
+1ff2  Linkdata
+	10a1  NIC1160 Ethernet Controller Family
+		1ff2 0c11  10GE Ethernet Adapter 1160-2X
+	10a2  NIC1160 Ethernet Controller Virtual Function Family
+	10b1  NIC 1260 Ethernet Controller Family
+
+		193d 1037  NIC-ETH6Z0F-LP-2P
+	10b2  NIC 1260 Ethernet Controller Virtual Function Family
+	10b3  NIC 1260C Ethernet Controller Family
+	10b4  NIC 1260C Ethernet Controller Virtual Function Family
+	20a1  IOC2110 Storage Controller
+		1ff2 0a11  2120-16i SATA3/SAS3 HBA Adapter
+		1ff2 0a12  2120-8i SATA3/SAS3 HBA Adapter
+	20a2  IOC2250 Storage Controller
+		1ff2 0a21  2230-18i Tri-mode HBA Adapter
+		1ff2 0a22  2230-10i Tri-mode HBA Adapter
+		1ff2 0a23  2230-16i Tri-mode HBA Adapter
+		1ff2 0a24  2230-8i Tri-mode HBA Adapter
+		1ff2 0a28  2233-16i Tri-mode HBA Adapter
+	30a2  ROC3250 Storage Controller
+		1ff2 0b21  3260-18i Tri-mode RAID Adapter
+		1ff2 0b22  3260-10i Tri-mode RAID Adapter
+		1ff2 0b23  3260-16i Tri-mode RAID Adapter
+		1ff2 0b24  3260-8i Tri-mode RAID Adapter
+1ff4  DEEPX Co., Ltd.
+
+	0100  M1 [Series]
+
+	0101  M1 [H1]
+
+	0102  M1 [H1 V-NPU]
+
+	0110  M1M [Series]
+
+	0111  M1M [H1M]
+
+	0112  M1M [H1M V-NPU]
+
+	2001  VPU [H1/H1M V-NPU]
+1ff8  Beijing Gengtu Technology Co.Ltd
+	2000  GT6910
+	2010  GT6908
+1ff9  Inagile Electronic Technology Co., LTD
+1fff  DENSO Corporation
+	8000  MCST PCIe controller
+	8008  MCST USB 1.1 OHCI controller
+	800a  MCST HD Audio Controller
+	800b  MCST PATA IDE Host Controller
+	800e  MCST System Power Managment Controller
+	8010  MCST PCIe 2.0 x4 Root Port
+	8011  MCST PCIe 2.0 x16 Root Port
+	8014  MCST MPV Controller
+	8017  MCST PCIe controller
+	8018  MCST I2C/SPI controller
+	8019  MCST UART controller
+	801a  MCST SATA 3 AHCI controller
+	801e  MCST USB 2.0 EHCI controller
+	8025  MCST MPV Controller
+	8026  MCST 10 Gigabit Ethernet MAC controller
+	8027  MCST Gigabit Ethernet MAC controller
+	8028  MCST I2C/SPI controller
+	8029  MCST USB 3 XHCI controller
+	802a  MCST IMG GX6650 3D GPU
+	802b  MCST Video encoder E5810
+	802c  MCST Video decoder D5520
+	802d  MCST VP9 Video encoder
+	802e  MCST VP9 Video decoder
+	802f  MCST UART controller
+	8031  MCST MGA 2.5 GPU
+	8032  MCST PCIe 3.0 x16 Root Complex
+	8033  MCST PCIe 3.0 x8 Root Complex
+2000  Smart Link Ltd.
+	2800  SmartPCI2800 V.92 PCI Soft DFT
+2001  Temporal Research Ltd
+2003  Smart Link Ltd.
+	8800  LM-I56N
+2004  Smart Link Ltd.
+201f  SpacemiT
+	0001  Key Stone K1 PCIe 2.0 x2 Root Complex
+	0002  Key Stone K3 PCIe Root Complex
+202c  CAEN S.p.A.
+	5818  A5818
+2036  Netforward Microelectronics Co., Ltd.
+	1618  NF1618 PCI Express Ethernet Controller
+		2036 0860  NF1618 Family NX860 (2*25GE)
+		2036 0861  NF1618 Family NX861 (4*25GE)
+		2036 0862  NF1618 Family NX862 (2*50GE)
+		2036 0863  NF1618 Family NX863 (2*100GE)
+		2036 0864  NF1618 Family NX864 (1*200GE)
+		2036 0865  NF1618 Family NX865 (2*200GE)
+	1619  NF1618 Family Virtual Function
+	7000  Netforward PolarBear Ethernet Switch ASIC
+		2036 7060  Netforward NF7060 Datacenter Ethernet Switch ASIC
+		2036 7061  Netforward NF7061 Datacenter Ethernet Switch ASIC
+	8000  NFP963xxx PCIe Gen 6 Switch
+		2036 0104  NFP963104AC PCIe Gen 6 26 port/104 lane Switch Upstream/Downstream Port
+		2036 0144  NFP963144AC PCIe Gen 6 36 port/144 lane Switch Upstream/Downstream Port
+		2036 1000  NFP963000 PCIe Gen 6 Virtual Upstream/Downstream Port
+		2036 1001  NFP963000 Virtual PCIe MGR 1.x Endpoint
+		2036 1002  NFP963000 Virtual PCIe DMA 1.x Endpoint
+		2036 1003  NFP963000 Virtual PCIe NTB 1.x Endpoint
+		2036 1004  NFP963000 Virtual PCIe Placeholder 1.x Endpoint
+		2036 1005  NFP963000 Virtual PCIe C2PMem 1.x Endpoint
+		2036 1006  NFP963000 Virtual PCIe Pktgen 1.x Endpoint
+203b  XTX Markets Technologies Ltd.
+
+2042  Xi'an UniIC Semiconductors Co., Ltd
+
+	db00  UWSC256DDQYACC-N
+
+	db01  UWSC512DDQLBCC-N
+
+	db02  UWSC512DDQLACC-N
+
+	db03  UWSC1T0DDQLACC-N
+
+	dc00  UWSD512DDQYACA-N
+
+	dc01  UWSD1T0DDQYACA-N
+
+	dc02  UWSD2T0DDQYACA-N
+
+	dc03  UWSD1T0DDTYACA-N
+
+	dc04  UWSD2T0DDTYACA-N
+
+	dc05  UWSD4T0DDTYACA-N
+
+	dc06  UWSD512DDQYACB-N
+
+	dc07  UWSD1T0DDQYACB-N
+
+	dc08  UWSD512DDTMACA-N
+
+	dc09  UWSD1T0DDTMACA-N
+2044  Shenzhen Jiahua Zhongli Technology Co., LTD.
+	8200  CeaCent CS211X 12G SAS RAID controller
+		2044 2110  CeaCent CS2110-8i
+		2044 2111  CeaCent CS2110-16i
+	8201  CeaCent CS215X 12G SAS RAID controller
+		2044 2150  CeaCent CS2150-8i
+		2044 2151  CeaCent CS2150-16i
+	9000  KINSHAWAY KSW9000 12G SAS RAID controller
+		2044 9002  KINSHAWAY KSW9002m
+		2044 9008  KINSHAWAY KSW9008I
+		2044 9016  KINSHAWAY KSW9016i
+		2044 9018  KINSHAWAY KSW9016e
+		2044 9508  KINSHAWAY KSW9508i
+	9100  KINSHAWAY KSW9100 12G SAS RAID controller
+		2044 9108  KINSHAWAY KSW9108i
+		2044 9116  KINSHAWAY KSW9116i
+2046  GXMICRO Technology (Shanghai) Co., Ltd.
+2048  Beijing SpaceControl Technology Co.Ltd
+2052  Frontgrade Gaisler AB
+2058  Lime Microsystems Ltd.
+	001a  LimeSDR X3
+	001b  LimeSDR XTRX
+	001d  LA9310 [LimeSDR Micro]
+205c  Zhejiang VMing Semiconductor Co., Ltd.
+	1514  EP9410 U.2 1.92TB NVME SSD
+	1515  EP9410 U.2 3.84TB NVME SSD
+	1534  EP9430 U.2 1.6TB NVME SSD
+	1535  EP9430 U.2 3.2TB NVME SSD
+	1536  EP9430 U.2 6.4TB NVME SSD
+205d  Shanghai Zijing Xinjie Intelligent Technology Co., Ltd.
+205e  SDTECH
+	0000  SD85xxx PCIe Gen5 Switch
+		205e 0048  SD85048 PCIe Gen 5 48 lane Switch Upstream/Downstream Port
+		205e 0096  SD85096 PCIe Gen 5 96 lane Switch Upstream/Downstream Port
+		205e 0104  SD85104 PCIe Gen 5 104 lane Switch Upstream/Downstream Port
+		205e 0105  SD85104 PCIe Gen 5 104 lane Switch Upstream/Downstream Port
+		205e 0144  SD85144 PCIe Gen 5 144 lane Switch Upstream/Downstream Port
+		205e 2004  SD85000 PCIe NT Endpoint
+		205e 2005  SD85000 PCIe gDMA Endpoint
+		205e 2006  SD85000 PCIe Management Endpoint
+	5048  SD85048 PCIe Gen 5 48 lane Switch Upstream/Downstream Port
+	5096  SD85096 PCIe Gen 5 96 lane Switch Upstream/Downstream Port
+	5104  SD85104 PCIe Gen 5 104 lane Switch Upstream/Downstream Port
+	5105  SD85104 PCIe Gen 5 104 lane Switch Upstream/Downstream Port
+	5144  SD85144 PCIe Gen 5 144 lane Switch Upstream/Downstream Port
+2061  Unis Flash Memory
+	4000  E4000 controller
+	4100  E4100 controller
+	4200  E4200 NVMe Controller
+		2061 2021  E4200 NVMe SSD 1.6TB PCIe 4.0 U.2
+		2061 2022  E4200 NVMe SSD 1.92TB PCIe 4.0 U.2
+		2061 2023  E4200 NVMe SSD 3.2TB PCIe 4.0 U.2
+		2061 2024  E4200 NVMe SSD 3.84TB PCIe 4.0 U.2
+		2061 2025  E4200 NVMe SSD 6.4TB PCIe 4.0 U.2
+		2061 2026  E4200 NVMe SSD 7.68TB PCIe 4.0 U.2
+	5100  E5100 NVMe Controller
+		2061 2031  E5100 NVMe SSD 3.2TB PCIe 5.0 U.2
+		2061 2032  E5100 NVMe SSD 3.84TB PCIe 5.0 U.2
+		2061 2033  E5100 NVMe SSD 6.4TB PCIe 5.0 U.2
+		2061 2034  E5100 NVMe SSD 7.68TB PCIe 5.0 U.2
+		2061 2035  E5100 NVMe SSD 12.8TB PCIe 5.0 U.2
+		2061 2036  E5100 NVMe SSD 15.36TB PCIe 5.0 U.2
+		2061 2051  E510Q NVMe SSD 30.72TB PCIe 5.0 U.2
+		2061 2052  E510Q NVMe SSD 61.44TB PCIe 5.0 U.2
+		2061 2053  E510Q NVMe SSD 122.88TB PCIe 5.0 U.2
+	5200  E5200 NVMe Controller
+		2061 2041  E5200 NVMe SSD 3.2TB PCIe 5.0 U.2
+		2061 2042  E5200 NVMe SSD 3.84TB PCIe 5.0 U.2
+		2061 2043  E5200 NVMe SSD 6.4TB PCIe 5.0 U.2
+		2061 2044  E5200 NVMe SSD 7.68TB PCIe 5.0 U.2
+		2061 2045  E5200 NVMe SSD 12.8TB PCIe 5.0 U.2
+		2061 2046  E5200 NVMe SSD 15.36TB PCIe 5.0 U.2
+		2061 2061  E520Q NVMe SSD 30.72TB PCIe 5.0 U.2
+		2061 2062  E520Q NVMe SSD 61.44TB PCIe 5.0 U.2
+		2061 2063  E520Q NVMe SSD 122.88TB PCIe 5.0 U.2
+	5300  E5300 NVMe Controller
+		2061 2085  E5300 NVMe SSD 3.2TB PCIe 5.0 U.2
+		2061 2086  E5300 NVMe SSD 3.84TB PCIe 5.0 U.2
+		2061 2087  E5300 NVMe SSD 6.4TB PCIe 5.0 U.2
+		2061 2088  E5300 NVMe SSD 7.68TB PCIe 5.0 U.2
+		2061 2089  E5300 NVMe SSD 12.8TB PCIe 5.0 U.2
+		2061 208a  E5300 NVMe SSD 15.36TB PCIe 5.0 U.2
+		2061 2090  E5300 NVMe SSD 25.6TB PCIe 5.0 U.2
+		2061 2091  E5300 NVMe SSD 30.72TB PCIe 5.0 U.2
+2063  Hubei Yangtze Mason Semiconductor Technology Co., Ltd.
+	0bb8  MC3000
+	0bb9  RC3000
+	0c1c  MC3100
+	0c1d  MC3100T
+	0c80  RC3200
+	1388  MC5000
+	1389  RC5000
+	1406  ME7000 NVMe SSD
+	1b58  MC7000
+	1b59  RC7000
+	1c20  LC7200
+	36b0  ME14000 NVMe SSD
+		2063 1000  NVMe SSD ME14000 U.2 3.2TB
+		2063 1001  NVMe SSD ME14000 U.2 3.84TB
+		2063 1002  NVMe SSD ME14000 U.2 6.4TB
+		2063 1003  NVMe SSD ME14000 U.2 7.68TB
+		2063 1004  NVMe SSD ME14000 U.2 12.8TB
+		2063 1005  NVMe SSD ME14000 U.2 15.36TB
+		2063 1006  NVMe SSD ME14000 U.2 25.6TB
+		2063 1007  NVMe SSD ME14000 U.2 30.72TB
+		2063 1008  NVMe SSD ME14000 U.2 61.44TB
+		2063 1009  NVMe SSD ME14000 U.2 122.88TB
+		2063 1010  NVMe SSD ME14000 U.2 3.2TB
+		2063 1011  NVMe SSD ME14000 U.2 3.84TB
+		2063 1012  NVMe SSD ME14000 U.2 6.4TB
+		2063 1013  NVMe SSD ME14000 U.2 7.68TB
+		2063 1014  NVMe SSD ME14000 U.2 12.8TB
+		2063 1015  NVMe SSD ME14000 U.2 15.36TB
+		2063 1016  NVMe SSD ME14000 U.2 25.6TB
+		2063 1017  NVMe SSD ME14000 U.2 30.72TB
+		2063 1018  NVMe SSD ME14000 U.2 61.44TB
+		2063 1019  NVMe SSD ME14000 U.2 122.88TB
+206d  GigaIO Networks, Inc.
+2077  OpenAI
+207d  HRDT
+	0610  2-port SATA 6 Gb/s RAID Controller
+		207d 0801  TrustRAID B260s 2-port SATA RAID Adapter
+	0611  JZ9234 SATA RAID Controller
+		207d 0803  B261s SATA RAID Adapter
+	0612  SATA BootRAID Controller
+208a  MICIUS Laboratory
+2090  Rivian Automotive
+2094  Shenzhen Wodposit Electronics Co., Ltd.
+	1281  WPBSNM8-256GTP
+	1282  WPBSNM8-512GTP
+	1283  WPBSNM8-1TTP
+	1284  WPBSNM8-256GMP
+	1285  WPBSN4M8-512GMP
+	1286  WPBSN4M8-1TMP
+	1287  WPBSN4M8-2TMP
+	1661  WPBSNM8-512GMP
+	1662  WPBSNM8-1TMP
+	1663  WPBSNM8-2TMP
+	1664  WPBSN4M8-1TGP
+	1665  WPBSN4M8-2TGP
+	1666  WPBSN4M8-4TGP
+2096  Kaitian Information Technology Co., Ltd.
+	5401  KCP54(01) 2280 PCIe G4 x4 TLCKCP54(01) 2280 PCIe G4 x4 TLC
+	5402  KCP54(02) 2280 PCIe G4 x4 TLC
+	5403  KCP54(03) 2280 PCIe G4 x4 TLC
+	5404  KCP54(04) 2280 PCIe G4 x4 TLC
+2099  Rolling Wireless S.a.r.l.
+209b  BitIntelligence Technology
+	1000  TCU Family - TCU-1
+	1001  TCU Family - TCU-1 Virtual Function
+	1002  TCU Family - TCU-1 PCIe Switch
+	1008  TCUX Family - TCUX-1
+	1009  TCUX Family - TCUX-1 Virtual Function
+	100a  TCUX Family - TCUX-1 PCIe Switch
+209f  Mobilint, Inc.
+	0000  MLA100 PCIe AI Accelerator Card
+20a1  Etched, Inc.
+	0001  Sohu
+20a6  XCENA, Inc.
+20a7  EEVengers Inc.
+20a8  Rayson HI-TECH(SZ) Co., Ltd.
+	1202  RS512GSSD510 PCIe 3 NVMe SSD (DRAM-less)
+20a9  LDA Technologies Ltd.
+	1008  NEOTAPX FPGA Accelerator Card
+	1104  NEOTAPX FPGA Timing Synchronization Card
+	1200  MUX Ultimate FPGA Accelerator Card
+	1201  MUX Ultimate FPGA Accelerator Card
+
+20b4  Genstoraige Technology Co., Ltd.
+	a20c  PT200A PCIe 5.0 NVMe SSD
+	c25c  MQ205 PCIe 5.0 NVMe SSD
+	c28c  MQ208 PCIe 5.0 NVMe SSD
+	d15b  PT150 PCIe 4.0 NVMe SSD
+	d20c  PT200 PCIe 5.0 NVMe SSD
+	d25c  PT205 PCIe 5.0 NVMe SSD
+
+	d28c  PT208 PCIe 5.0 NVMe SSD
+20b5  Shanghai StarFive Technology Co., Ltd.
+20ba  Hangzhou Hikstorage Technology Co., Ltd.
+	1202  NAND memory controller
+		20ba 1202  NVMe SSD V2000 (DRAM-less)
+20bb  Quantum Machines
+	0111  OPNIC
+20bc  Xinsheng Technology Co., Ltd.
+	1001  Smart Network Adapter
+		20bc 1082  Ethernet Network Adapter XS-N1082-2X for 10GbE SFP+ Dual-port
+		20bc 2083  Ethernet Network Adapter XS-N2083-2X for 25GbE SFP28 SFP+ Dual-port ROCEv2
+		20bc 2084  Ethernet Network Adapter XS-N2084-2X for 25GbE SFP28 SFP+ Dual-port ROCEv2
+		20bc 4084  Ethernet Network Adapter XS-N4084-2X for 100GbE QSFP28/56 Dual-port
+	2001  Solid State Storage
+20c0  ExpectedIT GmbH
+20c1  Suzhou Yige Technology Co., Ltd.
+	1234  YG Testchip
+
+20ca  Hangzhou Hualan Microelectronique Co.,Ltd.
+20d0  Telin Semiconductor (Wuhan) Co., Ltd.
+	2001  PACIFIC-S1 NVMe SSD
+20d2  Awide Labs LTD.
+	0200  XRaid [Extreme Performance Compression RAID Accelerator]
+20d8  EHTech (Beijing) Co. Ltd.
+	0201  TUNAN-7 1x200GbE Controller
+		20d8 0201  TUNAN-7S 1x200GbE Controller
+		20d8 0211  TUNAN-7 1x200GbE Controller
+	1201  TUNAN-7 2x100GbE Controller
+		20d8 1201  TUNAN-7S 2x100GbE Controller
+		20d8 1211  TUNAN-7 2x100GbE Controller
+	2201  TUNAN-7 2x25GbE Controller
+		20d8 2201  TUNAN-7 2x25GbE Controller
+		20d8 2211  TUNAN-7V 2x25GbE Controller
+	3201  TUNAN-7 2x200GbE Controller
+		20d8 3201  TUNAN-7 2x200GbE Controller
+	4201  TUNAN-7 1x400GbE Controller
+		20d8 4201  TUNAN-7V 1x400GbE Controller
+20dc  Sharetronic Data Technology Co., Ltd.
+	1202  M.2 2280 PCIe Gen3 x 4 Series.
+		1202 1256  M.2 2280 256GB 1202+N38A
+	5000  E5000 U.2 15mm 3.84TB NVMe SSD
+	5101  E5000 U.2 15mm 7.68TB NVMe SSD
+20e1  CECloud Computing Technology Co., Ltd.
+	7101  LS X710-E
+	7103  LS X710-M
+	7104  LS X710-P
+	7180  LS X718
+	7211  LS X721-E
+	7223  LS X722-M
+	7224  LS X722-P
+20e3  Elix Systems SA
+20e7  TOPSSD
+20f4  TRENDnet
+20f6  Shenzhen Zhishi Network Technology Co., Ltd.
+	0001  MPU H1
+20f9  Shenzhen Silicon Dynamic Networks Co., Ltd.
+2100  Shenzhen Kimviking Semiconductor Co., Ltd.
+2105  Shanghai Timar Integrated Circuit Co., LTD
+2106  ZCHL Technology Co., Ltd
+	0001  HL100 Accelerator Controller
+		2106 0001  HLC100 Accelerator Card
+
+2108  HuiLink Technologies (Xiamen) Co., Ltd.
+
+	2401  PCIe4.0 to USB3.2 Gen2 Host Controller
+210e  Soynetic
+	1001  i200 series Ethernet controller
+
+	1120  i200T Gigabit Coper(Single-port)
+
+	1130  i200F Gigabit Fiber/Backplane(Single-port)
+2114  EigenQ, Inc.
+	0007  QMA Board M.2 Gen2
+	000a  QMA Board PCIe Gen2
+	001a  QMA Board PCIe Gen3
+2116  ZyDAS Technology Corp.
+2122  Resnics Technology
+	1002  C3000 [Stargate-C3000 SmartNIC]
+
+2123  Shanghai Warpdrive Technology Co., Ltd
+
+212b  Flumeio
+
+	5951  Flumeio F5950Q
+212d  APEX Technologies
+2136  Dongguan Xincun Chengbang Technology Co., Ltd.
+	6600  NX6600U0 NVME SSD
+	7500  NX7500U0 NVME SSD
+	7600  NX7600U0 NVME SSD
+214d  Equalizer Technologies
+	0001  Xeetah Base Firmware
+	0002  Xeetah Development Platform
+2151  Beijing Corsource Technology Co., Ltd.
+	0003  YM200 LIGHT
+		2151 0003  Processing Accelerator Card [YM200]
+
+2155  Hubei Zhuanwei Technology Co., Ltd.
+2159  AIC Semiconductor (Shanghai) Co., Ltd.
+	8d90  AIC8800M80X2P Network controller
+215a  Suzhou Ruixin Integrated Circuit Technology Co., Ltd.
+	0301  D35 Family [DFU-3531]
+	0302  D35 Family [DFU-3512]
+	0303  D35 Family [DFU-3520]
+	0304  D35 Family [CIM-5000L]
+	0305  D35 Family [DFU-3541C]
+	0306  D35 Family [DFU-3541L]
+	0307  D35 Family [DFU-3541V]
+	0308  D35 Family [DFU-3535]
+	0309  D35 Family [DFU-3541I]
+	030a  D35 Family [CIM-5000S]
+	030b  D35 Family [FDU-5000X]
+215e  SmarCo HT Tech Inc.
+	0301  D35 Family [GC3]
+	0302  D35 Family [SC3]
+	0303  D35 Family [RC3]
+	0304  D35 Family [D3]
+	0305  D35 Family [HC3]
+2165  Dnotitia Inc.
+2167  Beijing Yoroo Tech Co.. Ltd.
+	4114  S1045XS-A00CHT
+	4132  S1055AS-A00CHT
+	4134  S1105AS-A00CHT
+	5152  S1205CQ-A00CHT
+	6171  S1405WQ
+
+216b  Ramona Optics Inc.
+216d  Activara Technology Pte. Ltd.
+	3231  MR50104 MacRitchie PCIe Gen5 Switch
+
+2178  Baovix Technology Co., Ltd
+	4000  M.2 Gen4 NVMe SSD
+	4200  N400 M.2 Gen4 NVMe SSD
+	5000  M.2 Gen4 NVMe SSD
+	5200  N500 M.2 Gen5 NVMe SSD
+	e400  U.2 Gen4 SSD
+	e410  U.2 Gen4 SSD
+	e500  U.2 Gen5 SSD
+	e510  U.2 Gen5 SSD
+	e520  U.2 Gen5 SSD
+	e600  U.2 Gen4 SSD
+	e660  U.2 Gen4 SSD
+	e800  U.2 Gen5 SSD
+	e820  U.2 Gen5 SSD
+	e830  U.2 Gen5 SSD
+217a  Huaxun Group Limited
+	0031  SharQ 9A4 M.2 SSD 480GB
+		217a 0131  SharQ 9A4 M.2 SSD 480GB (SQ9A4)
+	0032  SharQ 9A4 M.2 SSD 960GB
+		217a 0132  SharQ 9A4 M.2 SSD 960GB (SQ9A4)
+	0033  SharQ 9A4 M.2 SSD 1600GB
+		217a 0133  SharQ 9A4 M.2 SSD 1600GB (SQ9A4)
+	0034  SharQ 9A4 M.2 SSD 1920GB
+		217a 0134  SharQ 9A4 M.2 SSD 1920GB (SQ9A4)
+	0035  SharQ 9A4 M.2 SSD 3200GB
+		217a 0135  SharQ 9A4 M.2 SSD 3200GB (SQ005)
+	0036  SharQ 9A4 M.2 SSD 3840GB
+		217a 0136  SharQ 9A4 M.2 SSD 3840GB (SQ9A4)
+	0037  SharQ 9A4 M.2 SSD 6400GB
+		217a 0137  SharQ 9A4 M.2 SSD 6400GB (SQ9A4)
+	0038  SharQ 9A4 M.2 SSD 7680GB
+		217a 0138  SharQ 9A4 M.2 SSD 7680GB (SQ9A4)
+	0041  SharQ 9A4 PCIE4.0 1600GB
+		217a 0141  SharQ 9A4 PCIE4.0 1600GB ï¼ˆSQ9A4ï¼‰
+	0042  SharQ 9A4 PCIE4.0 1920GB
+		217a 0142  SharQ 9A4 PCIE4.0 1920GB (SQ9A4)
+	0043  SharQ 9A4 PCIE4.0 3200GB
+		217a 0143  SharQ 9A4 PCIE4.0 3200GB (SQ9A4)
+	0044  SharQ 9A4 PCIE4.0 3840GB
+		217a 0144  SharQ 9A4 PCIE4.0 3480GB (SQ9A4)
+	0045  SharQ 9A4 PCIE4.0 6400GB
+		217a 0145  SharQ 9A4 PCIE4.0 6400GB (SQ9A4)
+	0046  SharQ 9A4 PCIE4.0 7680GB
+		217a 0146  SharQ 9A4 PCIE4.0 7680GB (SQ9A4)
+	0047  SharQ 9A4 PCIE4.0 12800GB
+		217a 0147  SharQ 9A4 PCIE4.0 12800GB (SQ9A4)
+	0048  SharQ 9A4 PCIE4.0 15360GB
+		217a 0148  SharQ 9A4 PCIE4.0 15360GB (SQ9A4)
+	0512  SharQ 005 PCIE5.0 1600GB
+		217a 1512  SharQ 005 PCIE5.0 1600GB (SQ005)
+	0513  SharQ 005 PCIE5.0 1920GB
+		217a 1513  SharQ 005 PCIE5.0 1920GB (SQ005)
+	0514  SharQ 005 PCIE5.0 3200GB
+		217a 1514  SharQ 005 PCIE5.0 3200GB (SQ005)
+	0515  SharQ 005 PCIE5.0 3840GB
+		217a 1515  SharQ 005 PCIE5.0 3840GB (SQ005)
+	0516  SharQ 005 PCIE5.0 6400GB
+		217a 1516  SharQ 005 PCIE5.0 6400GB (SQ005)
+	0517  SharQ 005 PCIE5.0 7680GB
+	0518  SharQ 005 PCIE5.0 12800GB
+		217a 1518  SharQ 005 PCIE5.0 12800GB (SQ005)
+	0519  SharQ 005 PCIE5.0 15360GB
+		217a 1519  SharQ 005 PCIE5.0 15360GB (SQ005)
+21b4  Hunan Goke Microelectronics Co., Ltd
+21c3  21st Century Computer Corp.
+22b8  Flex-Logix Technologies
+	22a0  Flex Logix InferX X1 Inference Accelerator
+22db  Missing Link Electronics, Inc.
+	1200  NVMe Streamer EP ERD
+2304  Colorgraphic Communications Corp.
+2321  Bruker AXS Inc.
+	0002  Hi-Star PCI Interface
+2348  Racore
+	2010  8142 100VG/AnyLAN
+256c  Graphics Technology (HK) Co., Ltd.
+	006d  HS610
+2646  Kingston Technology Company, Inc.
+	0010  HyperX Predator PCIe AHCI SSD
+	2262  KC2000/KC2500 NVMe SSD [SM2262EN]
+	2263  A2000 NVMe SSD [SM2263EN]
+	5008  A1000/U-SNS8154P3 x2 NVMe SSD [E8]
+	500a  DC1000B NVMe SSD [E12DC]
+	500b  DC1000M NVMe SSD [SM2270]
+	500c  OM8PCP3 PCIe 3 NVMe SSD (DRAM-less)
+	500d  OM3PDP3 PCIe 3 NVMe SSD (DRAM-less)
+	500e  NV1 NVMe SSD [E13T] (DRAM-less)
+	500f  NV1 NVMe SSD [SM2263XT] (DRAM-less)
+	5010  OM8SBP NVMe PCIe SSD (DRAM-less)
+	5012  DC1500M NVMe SSD [SM2270]
+	5013  KC3000/FURY Renegade NVMe SSD [E18]
+	5014  OM8SEP4 PCIe 4 NVMe SSD (TLC) (DRAM-less)
+	5016  OM3PGP4 PCIe 4 NVMe SSD (DRAM-less)
+	5017  NV2 NVMe SSD [SM2267XT] (DRAM-less)
+	5018  OM8SFP4 PCIe 4 NVMe SSD (DRAM-less)
+	5019  NV2 NVMe SSD [E21T] (DRAM-less)
+	501a  OM8PGP4 PCIe 4 NVMe SSD (TLC) (DRAM-less)
+	501b  OM8PGP4 NVMe PCIe SSD (DRAM-less)
+	501c  NV2 NVMe SSD [E19T] (DRAM-less)
+	501d  NV2 NVMe SSD [TC2200] (DRAM-less)
+	501e  OM3PGP4 NVMe SSD (DRAM-less)
+	501f  FURY Renegade NVMe SSD [E18] (Heatsink)
+	5021  OM8SEP4 PCIe 4 NVMe SSD (QLC) (DRAM-less)
+	5022  OM8PGP4 PCIe 4 NVMe SSD (QLC) (DRAM-less)
+	5023  NV2 NVMe SSD [SM2269XT] (DRAM-less)
+	5024  DC2000B NVMe SSD [E18DC]
+	5025  NV3 NVMe SSD [TC2201] (DRAM-less)
+	5026  NV3 NVMe SSD [E21T] (DRAM-less)
+	5027  NV3 NVMe SSD [E27T] (DRAM-less)
+	5028  NV3 NVMe SSD [SM2268XT2] (DRAM-less)
+	5029  OM8SGP4 PCIe 4 NVMe SSD (TLC) (DRAM-less)
+	502a  FURY Renegade G5 NVMe SSD [SM2508]
+	502b  NV3 NVMe SSD [E29T] (DRAM-less)
+	502c  DC3000ME NVMe SSD [SC5]
+	502d  OM8TAP4 PCIe 4 NVMe SSD (QLC) (DRAM-less)
+	502f  OM3SGP4 PCIe 4 NVMe SSD (TLC)
+	5030  NV3 2230 NVMe SSD [SM2268XT2] (DRAM-less)
+	5034  NV3 NVMe SSD [E33T] (DRAM-less)
+270b  Xantel Corporation
+270f  Chaintech Computer Co. Ltd
+2711  AVID Technology Inc.
+2782  Emdoor Digital Technology Co., Ltd
+2955  Connectix Virtual PC
+	6e61  OHCI USB 1.1 controller
+2a15  3D Vision(???)
+2a18  Video Transcode Controller
+	2a22  Video Transcode Controller
+2bd8  ROPEX Industrie-Elektronik GmbH
+2ff1  Maginfra Co., LTD
+3000  Hansol Electronics Inc.
+30c9  Luxvisions Innovation Technology Ltd.
+3100  Dynabook Inc.
+3112  Satelco Ingenieria S.A.
+3130  AUDIOTRAK
+3142  Post Impression Systems.
+31ab  Zonet
+	1faa  ZEW1602 802.11b/g Wireless Adapter
+328f  Shenzhen EMEET Technology Co., Ltd.
+	004c  OfficeCore M1A
+	2019  REC 600 HD Webcam
+3388  Hint Corp
+	0013  HiNT HC4 PCI to ISDN bridge, Multimedia audio controller
+	0014  HiNT HC4 PCI to ISDN bridge, Network controller
+	0020  HB6 Universal PCI-PCI bridge (transparent mode)
+	0021  HB6 Universal PCI-PCI bridge (non-transparent mode)
+		1775 c200  C2K CompactPCI interface bridge
+		1775 ce90  CE9
+		4c53 1050  CT7 mainboard
+		4c53 1080  CT8 mainboard
+		4c53 1090  Cx9 mainboard
+		4c53 10a0  CA3/CR3 mainboard
+		4c53 3010  PPCI mezzanine (32-bit PMC)
+		4c53 3011  PPCI mezzanine (64-bit PMC)
+		4c53 4000  PMCCARR1 carrier board
+	0022  HiNT HB4 PCI-PCI Bridge (PCI6150)
+	0026  HB2 PCI-PCI Bridge
+	1014  AudioTrak Maya
+	1018  Audiotrak INCA88
+	1019  Miditrak 2120
+	101a  E.Band [AudioTrak Inca88]
+	101b  E.Band [AudioTrak Inca88]
+	8011  VXPro II Chipset
+		3388 8011  VXPro II Chipset CPU to PCI Bridge
+	8012  VXPro II Chipset
+		3388 8012  VXPro II Chipset PCI to ISA Bridge
+	8013  VXPro II IDE
+		3388 8013  VXPro II Chipset EIDE Controller
+	a103  Blackmagic Design DeckLink HD Pro
+3411  Quantum Designs (H.K.) Inc
+3442  Bihl+Wiedemann GmbH
+	1783  AS-i 3.0 cPCI Master
+	1922  AS-i 3.0 PCI Master
+3475  Arista Networks, Inc.
+34ba  Ice Lake-LP PCI Express Root Port #3
+3513  ARCOM Control Systems Ltd
+3633  DeepCool
+	0001  AK400 DIGITAL CPU Air Cooler
+	0002  AK620 DIGITAL CPU Air Cooler
+	0003  AK500 DIGITAL CPU Air Cooler
+	0004  AK500S DIGITAL CPU Air Cooler
+	0005  CH560 DIGITAL PC Case
+	0006  LS Series (LS520 / LS720 SE DIGITAL) CPU Liquid Cooler
+	0007  MORPHEUS PC Case
+369a  HighSecLabs, Ltd.
+37d9  ITD Firm ltd.
+	1138  SCHD-PH-8 Phase detector
+	1140  VR-12-PCI 12-ch Relay Actuator Card
+	1141  PCI-485(422) Multi-port Serial Board
+	1142  PCI-CAN2
+3842  EVGA Corporation
+38ef  4Links
+
+393e  Lenovo (wrong ID)
+3d3d  3DLabs
+	0001  GLINT 300SX
+	0002  GLINT 500TX
+		0000 0000  GLoria L
+	0003  GLINT Delta
+		0000 0000  GLoria XL
+	0004  Permedia
+	0005  Permedia
+	0006  GLINT MX
+		0000 0000  GLoria XL
+		1048 0a42  GLoria XXL
+	0007  3D Extreme
+	0008  GLINT Gamma G1
+		1048 0a42  GLoria XXL
+	0009  Permedia II 2D+3D
+		1040 0011  AccelStar II
+		1048 0a42  GLoria XXL
+		13e9 1000  6221L-4U
+		3d3d 0100  AccelStar II 3D Accelerator
+		3d3d 0111  Permedia 3:16
+		3d3d 0114  Santa Ana
+		3d3d 0116  Oxygen GVX1
+		3d3d 0119  Scirocco
+		3d3d 0120  Santa Ana PCL
+		3d3d 0125  Oxygen VX1
+		3d3d 0127  Permedia3 Create!
+	000a  GLINT R3
+		3d3d 0121  Oxygen VX1
+	000c  GLINT R3 [Oxygen VX1]
+		3d3d 0144  Oxygen VX1-4X AGP [Permedia 4]
+	000d  GLint R4 rev A
+	000e  GLINT Gamma G2
+	0011  GLint R4 rev B
+	0012  GLint R5 rev A
+	0013  GLint R5 rev B
+	0020  VP10 visual processor
+	0022  VP10 visual processor
+	0024  VP9 visual processor
+	002c  Wildcat Realizm 100/200
+	0030  Wildcat Realizm 800
+	0032  Wildcat Realizm 500
+	0100  Permedia II 2D+3D
+	07a1  Wildcat III 6210
+	07a2  Sun XVR-500 Graphics Accelerator
+		3d3d 1047  Sun XVR-600 Graphics Accelerator
+	07a3  Wildcat IV 7210
+	1004  Permedia
+	3d04  Permedia
+	ffff  Glint VGA
+3e08  Sinead Tech Co., Ltd
+4005  Avance Logic Inc.
+	0300  ALS300 PCI Audio Device
+	0308  ALS300+ PCI Audio Device
+	0309  PCI Input Controller
+	1064  ALG-2064
+	2064  ALG-2064i
+	2128  ALG-2364A GUI Accelerator
+	2301  ALG-2301
+	2302  ALG-2302
+	2303  AVG-2302 GUI Accelerator
+	2364  ALG-2364A
+	2464  ALG-2464
+	2501  ALG-2564A/25128A
+	4000  ALS4000 Audio Chipset
+		4005 4000  ALS4000 Audio Chipset
+	4710  ALC200/200P
+4033  Addtron Technology Co, Inc.
+	1360  RTL8139 Ethernet
+4040  NetXen Incorporated
+	0001  NXB-10GXSR 10-Gigabit Ethernet PCIe Adapter with SR-XFP optical interface
+		103c 7047  NC510F PCIe 10-Gigabit Server Adapter
+	0002  NXB-10GCX4 10-Gigabit Ethernet PCIe Adapter with CX4 copper interface
+		103c 7048  NC510c PCIe 10-Gigabit Server Adapter
+	0003  NXB-4GCU Quad Gigabit Ethernet PCIe Adapter with 1000-BASE-T interface
+	0004  BladeCenter-H 10-Gigabit Ethernet High Speed Daughter Card
+	0005  NetXen Dual Port 10GbE Multifunction Adapter for c-Class
+		103c 170e  NC512m Dual Port 10GbE Multifunction BL-C Adapter
+	0024  XG Mgmt
+	0025  XG Mgmt
+	0100  NX3031 Multifunction 1/10-Gigabit Server Adapter
+		103c 171b  NC522m Dual Port 10GbE Multifunction BL-c Adapter
+		103c 1740  NC375T PCI Express Quad Port Gigabit Server Adapter
+		103c 3251  NC375i 1G w/NC524SFP 10G Module
+		103c 705a  NC375i Integrated Quad Port Multifunction Gigabit Server Adapter
+		103c 705b  NC522SFP Dual Port 10GbE Server Adapter
+		152d 896b  TG20 Dual Port 10GbE Server/Storage Adapter
+		4040 0124  NX3031 Quad Port Gigabit Server Adapter
+		4040 0126  Dual Port SFP+ 10GbE Server Adapter
+4143  Digital Equipment Corp
+4144  Alpha Data
+	0044  ADM-XRCIIPro
+4149  AIMOTIVE Kft.
+	d011  HIL camera injector board
+4150  ONA Electroerosion
+	0001  PCI32TLITE FILSTRUP1 PCI to VME Bridge Controller
+	0006  PCI32TLITE UART 16550 Opencores
+	0007  PCI32TLITE CAN Controller Opencores
+415a  Auzentech, Inc.
+416c  Aladdin Knowledge Systems
+	0100  AladdinCARD
+	0200  CPC
+4242  Universall Answer Generators
+4254  DVBSky
+4321  Tata Power Strategic Electronics Division
+4348  WCH.CN
+	2273  CH351 PCI Dual Serial Port Controller
+	3253  CH352 PCI Dual Serial Port Controller
+	3453  CH353 PCI Quad Serial Port Controller
+	5053  CH352 PCI Serial and Parallel Port Controller
+	7053  CH353 PCI Dual Serial and Parallel Ports Controller
+	7073  CH356 PCI Quad Serial and Parallel Ports Controller
+	7173  CH355 PCI Quad Serial Port Controller
+434e  Cornelis Networks
+	0001  CN5000 HFI Silicon, Dual Port, BGA [discrete]
+		434e 0001  CN5000 SuperNIC, Single Port, QSFP, x16 PCIe Gen 5
+		434e 0002  CN5000 SuperNIC, Dual Port, QSFP-DD, x16 PCIe Gen 5
+		434e 0003  CN5000 SuperNIC, Single Port, QSFP, x16 PCIe Gen 5, II
+		434e 0004  CN5000 SuperNIC, Dual Port, QSFP-DD, x16 PCIe Gen 5, II
+	0002  CN6000 HFI Silicon, Dual Port, BGA [discrete]
+		434e 0001  CN6000 SuperNIC, Single Port, QSFP-DD, x16 PCIe Gen 6
+		434e 0002  CN6000 SuperNIC, Single Port, QSFP-DD, x16 PCIe Gen 6, II
+	8001  CN5000 Switch Silicon, 48 Port, BGA
+
+		434e 0101  CN5000 Switch
+
+		434e 0103  CN5000 Director Class Switch Spine
+
+		434e 0104  CN5000 Director Class Switch Leaf
+
+		434e 0106  CN6000 Switch
+4444  Internext Compression Inc
+	0016  iTVC16 (CX23416) Video Decoder
+		0070 0003  WinTV PVR 250
+		0070 0009  WinTV PVR 150
+		0070 0801  WinTV PVR 150
+		0070 0807  WinTV PVR 150
+		0070 4001  WinTV PVR 250
+		0070 4009  WinTV PVR 250
+		0070 4801  WinTV PVR 250
+		0070 4803  WinTV PVR 250
+		0070 8003  WinTV PVR 150
+		0070 8801  WinTV PVR 150
+		0070 c801  WinTV PVR 150
+		0070 e807  WinTV PVR 500 (1st unit)
+		0070 e817  WinTV PVR 500 (2nd unit)
+		0070 ff92  WiNTV PVR-550
+		0270 0801  WinTV PVR 150
+		104d 013d  ENX-26 TV Encoder
+		10fc d038  GV-MVP/RX2W (1st unit)
+		10fc d039  GV-MVP/RX2W (2nd unit)
+		12ab fff3  MPG600
+		12ab ffff  MPG600
+		1461 c00a  M113 PCI Analog TV (PAL/SECAM, Philips FQ1216MK3 tuner)
+		1461 c00b  M113 PCI Analog TV (PAL/SECAM+FM, Philips FM1216MK3 tuner)
+		1461 c00c  M113 PCI Analog TV (NTSC, JAPAN version, Philips FI1286MK2 tuner)
+		1461 c010  M113 PCI Analog TV (NTSC, Philips FI1236MK3 tuner)
+		1461 c011  M113 PCI Analog TV (NTSC+FM, Philips FM1236MK3 tuner)
+		1461 c018  M113 PCI Analog TV (NTSC, Philips FQ1236MK5 tuner)
+		1461 c019  UltraTV 1500 MCE, a.k.a. M113 PCI Analog TV (NTSC+FM, Philips FQ1236MK5 tuner)
+		1461 c01a  M113 PCI Analog TV (PAL/SECAM, Philips FQ1216MK5 tuner)
+		1461 c01b  M113 PCI Analog TV (PAL/SECAM+FM, Philips FM1216MK5 tuner)
+		1461 c030  M113 PCI Analog TV (NTSC-J, Partsnic tuner)
+		1461 c031  M113 PCI Analog TV (NTSC-J+FM, Partsnic tuner)
+		1461 c032  M113 PCI Analog TV (PAL/SECAM, Partsnic tuner)
+		1461 c033  M113 PCI Analog TV (PAL/SECAM+FM, Partsnic tuner)
+		1461 c034  M113 PCI Analog TV (NTSC, Partsnic tuner)
+		1461 c035  M113 PCI Analog TV (NTSC+FM, Partsnic tuner)
+		1461 c03f  C115 PCI video capture card (no tuner)
+		1461 c136  M104 mini-PCI Analog TV
+		1461 c20a  M755 AVerTV Video Capture (PAL/SECAM, Philips FQ1216MK3 tuner)
+		1461 c218  M755 AVerTV Video Capture (NTSC, Philips FQ1236MK5 tuner)
+		1461 c219  M755 AVerTV Video Capture (NTSC+FM, Philips FQ1236MK5 tuner)
+		1461 c21a  M755 AVerTV Video Capture (PAL/SECAM, Philips FQ1216MK5 tuner)
+		1461 c21b  M755 AVerTV Video Capture (PAL/SECAM+FM, Philips FM1216MK5 tuner)
+		1461 c230  M755 AVerTV Video Capture (NTSC-J, Partsnic tuner)
+		1461 c231  M755 AVerTV Video Capture (NTSC-J+FM, Partsnic tuner)
+		1461 c232  M755 AVerTV Video Capture (PAL/SECAM, Partsnic tuner)
+		1461 c233  M755 AVerTV Video Capture (PAL/SECAM+FM, Partsnic tuner)
+		1461 c234  M755 AVerTV Video Capture (NTSC, Partsnic tuner)
+		1461 c235  M755 AVerTV Video Capture (NTSC+FM, Partsnic tuner)
+		1461 c337  E106 AVerMedia AVerTV Video Capture
+		1461 c439  M116 AVerMedia AVerTV MCE 116 Plus (NTSC/PAL/SECAM+FM+REMOTE, Xceive 2028 tuner)
+		1461 c5ff  C755 AVerTV Video Capture card (no tuner)
+		1461 c6ff  C115 PCI video capture card (no tuner)
+		1461 c739  M785 AVerMedia PCI Analog TV (NTSC/PAL/SECAM+FM, Xceive 2028 tuner)
+		9005 0092  VideOh! AVC-2010
+		9005 0093  VideOh! AVC-2410
+	0803  iTVC15 (CX23415) Video Decoder
+		0070 4000  WinTV PVR-350
+		0070 4001  WinTV PVR-250
+		0070 4800  WinTV PVR-350 (V1)
+		12ab 0000  MPG160
+		1461 a3ce  M179
+		1461 a3cf  M179
+4468  Bridgeport machines
+4594  Cogetec Informatique Inc
+45fb  Baldor Electric Company
+4624  Budker Institute of Nuclear Physics
+	adc1  ADC200ME High speed ADC
+	de01  DL200ME High resolution delay line PCI based card
+	de02  DL200ME Middle resolution delay line PCI based card
+4651  TXIC
+4680  Umax Computer Corp
+4843  Hercules Computer Technology Inc
+4916  RedCreek Communications Inc
+	1960  RedCreek PCI adapter
+4943  Growth Networks
+494f  ACCES I/O Products, Inc.
+	0508  PCI-IDO-16A FET Output Card
+	0518  PCI-IDO-32A FET Output Card
+	0520  PCI-IDO-48 FET Output Card
+	0521  PCI-IDO-48A FET Output Card
+	0703  PCIe-RO-4 Electromechanical Relay Output Card
+	07d0  PCIe-IDO-24 FET Output Card
+	0920  PCI-IDI-48 Isolated Digital Input Card
+	0bd0  PCIe-IDI-24 Isolated Digital Input Card
+	0c50  PCI-DIO-24H 1x 8255 Digital Input / Output Card
+	0c51  PCI-DIO-24D 1x 8255 Digital Input / Output Card
+	0c52  PCIe-DIO-24 1x 8255 Digital Input / Output Card
+	0c53  PCIe-DIO-24H 8255 Digital Input / Output Card
+	0c57  mPCIe-DIO-24 8255 Digital Input / Output Card
+	0c60  PCI-DIO-48H 8255 Digital Input / Output Card
+	0c61  PCIe-DIO-48 8255 Digital Input / Output Card
+	0c62  P104-DIO-48 8255 Digital Input / Output Card
+	0c68  PCI-DIO-72 8255 Digital Input / Output Card
+	0c69  P104-DIO-96 8255 Digital Input / Output Card
+	0c70  PCI-DIO-96 8255 Digital Input / Output Card
+	0c78  PCI-DIO-120 8255 Digital Input / Output Card
+	0dc8  PCI-IDIO-16 Isolated Digital Input / FET Output Card
+	0e50  PCI-DIO-24S 8255 Digital Input / Output Card
+	0e51  PCI-DIO-24H(C) 8255 Digital Input / Output Card
+	0e52  PCI-DIO-24D(C) 8255 Digital Input / Output Card
+	0e53  PCIe-DIO-24S 8255 Digital Input / Output Card
+	0e54  PCIe-DIO-24HS 8255 Digital Input / Output Card
+	0e55  PCIe-DIO-24DC 8255 Digital Input / Output Card
+	0e56  PCIe-DIO-24DCS 8255 Digital Input / Output Card
+	0e57  mPCIe-DIO-24S 8255 Digital Input / Output Card
+	0e60  PCI-DIO-48S 2x 8255 Digital Input / Output Card
+	0e61  PCIe-DIO-48S 2x 8255 Digital Input / Output Card
+	0e62  P104-DIO-48S 2x 8255 Digital Input / Output Card
+	0f00  PCI-IIRO-8 Isolated Digital / Relay Output Card
+	0f01  LPCI-IIRO-8 Isolated Digital / Relay Output Card
+	0f02  PCIe-IIRO-8 Isolated Digital / Relay Output Card
+	0f08  PCI-IIRO-16 Isolated Digital / Relay Output Card
+	0f09  PCIe-IIRO-16 Isolated Digital / Relay Output Card
+	0fc0  PCIe-IDIO-12 Isolated Digital Input / FET Output Card
+	0fc1  PCIe-IDI-12 Isolated Digital Input Card
+	0fc2  PCIe-IDO-12 FET Output Card
+	0fd0  PCIe-IDIO-24 Isolated Digital Input / FET Output Card
+	1050  PCI-422/485-2 2x RS422/RS484 Card
+	1051  PCIe-COM-2SRJ 2x RS422/RS484 Card w/RJ45 Connectors
+	1052  104I-COM-2S 2x RS422/RS484 PCI/104 Board
+	1053  mPCIe-COM-2S 2x RS422/RS484 PCI Express Mini Card
+	1058  PCI-COM422/4 4x RS422 Card
+	1059  PCI-COM485/4 4x RS485 Card
+	105a  PCIe-COM422-4 4x RS422 Card
+	105b  PCIe-COM485-4 4x RS485 Card
+	105c  PCIe-COM-4SRJ 4x RS422/RS485 Card w/RJ45 Connectors
+	105d  104I-COM-4S 4x RS422/RS484 PCI/104 Board
+	105e  mPCIe-COM-4S 4x RS422/RS484 PCI Express Mini Card
+	1068  PCI-COM422/8 8x RS422 Card
+	1069  PCI-COM485/8 8x RS485 Card
+	106a  PCIe-COM422-8 8x RS422 Card
+	106b  PCIe-COM485-8 8x RS485 Card
+	106c  104I-COM-8S 8x RS422/RS485 PCI/104 Board
+	1088  PCI-COM232/1 1x RS232 Card
+	1090  PCI-COM232/2 2x RS232 Card
+	1091  PCIe-COM232-2RJ 2x RS232 Card w/RJ45 Connectors
+	1093  mPCIe-COM232-2 2x RS232 PCI Express Mini Card
+	1098  PCIe-COM232-4 4x RS232 Card
+	1099  PCIe-COM232-4RJ 4x RS232 Card w/RJ45 Connectors
+	109b  mPCIe-COM232-4 4x RS232 PCI Express Mini Card
+	10a8  P104-COM232-8 8x RS232 PC-104+ Board
+	10a9  PCIe-COM232-8 8x RS232 Card
+	10c9  PCI-COM-1S 1x RS422/RS485 Card
+	10d0  PCI-COM2S 2x RS422/RS485 Card
+	10d1  PCIe-COM-2SMRJ 2x RS232/RS422/RS485 Card w/RJ45 Connectors
+	10d2  104I-COM-2SM 2x RS232/RS422/RS485 PCI/104 Board
+	10d3  mPCIe-COM-2SM 2x RS232/RS422/RS485 PCI Express Mini Card
+	10d8  PCI-COM-4SM 4x RS232/RS422/RS485 Card
+	10d9  PCIe-COM-4SM 4x RS232/RS422/RS485 Card
+	10da  PCIe-COM-4SMRJ 4x RS232/RS422/RS485 Card w/RJ45 Connectors
+	10db  104I-COM-4SM 4x RS232/RS422/RS485 PCI/104 Board
+	10dc  mPCIe-COM-4SM 4x RS232/RS422/RS485 PCI Express Mini Card
+	10e8  PCI-COM-8SM 8x RS232/RS422/RS485 Card
+	10e9  PCIe-COM-8SM 8x RS232/RS422/RS485 Card
+	10ea  104I-COM-8SM 8x RS232/RS422/RS485 PCI-104 Board
+	1108  mPCIe-ICM485-1 1x Isolated RS485 PCI Express Mini Card
+	1110  mPCIe-ICM422-2 2x Isolated RS422 PCI Express Mini Card
+	1111  mPCIe-ICM485-2 2x Isolated RS485 PCI Express Mini Card
+	1118  mPCIe-ICM422-4 4x Isolated RS422 PCI Express Mini Card
+	1119  mPCIe-ICM485-4 4x Isolated RS485 PCI Express Mini Card
+	1148  PCI-ICM-1S 1x Isolated RS422/RS485 Card
+	1150  PCI-ICM-2S 2x Isolated RS422/RS485 Card
+	1152  PCIe-ICM-2S 2x Isolated RS422/RS485 Card
+	1158  PCI-ICM422/4 4x Isolated RS422 Card
+	1159  PCI-ICM485/4 4x Isolated RS485 Card
+	115a  PCIe-ICM-4S 4x Isolated RS422/RS485 Card
+	1190  PCIe-ICM232-2 2x Isolated RS232 Card
+	1191  mPCIe-ICM232-2 2x Isolated RS232 PCI Express Mini Card
+	1198  PCIe-ICM232-4 4x Isolated RS232 Card
+	1199  mPCIe-ICM232-4 4x Isolated RS422 PCI Express Mini Card
+	11d0  PCIe-ICM-2SM 2x Isolated RS232/RS422/RS485 Card
+	11d8  PCIe-ICM-4SM 4x Isolated RS232/RS422/RS485 Card
+	1250  PCI-WDG-2S Watchdog and 2x Serial Card
+	12d0  PCI-WDG-IMPAC
+	2230  PCI-QUAD-8 8x Quadrature Input Card
+	2231  PCI-QUAD-4 4x Quadrature Input Card
+	22c0  PCI-WDG-CSM Watchdog Card
+	25c0  P104-WDG-E Watchdog PC/104+ Board
+	2c50  PCI-DIO-96CT 96x Digital Input / Output Card
+	2c58  PCI-DIO-96C3 96x Digital Input / Output Card w/3x 8254 Counter Card
+	2ee0  PCIe-DIO24S-CTR12 24x Digital Input / Output Card w/4x 8254 Counter Card
+	2fc0  P104-WDG-CSM Watchdog PC/104+ Board
+	2fc1  P104-WDG-CSMA Advanced Watchdog PC/104+ Board
+	5ed0  PCI-DAC
+	6c90  PCI-DA12-2 2x 12-bit Analog Output Card
+	6c98  PCI-DA12-4 4x 12-bit Analog Output Card
+	6ca0  PCI-DA12-6 6x 12-bit Analog Output Card
+	6ca8  PCI-DA12-8 8x 12-bit Analog Output Card
+	6ca9  PCI-DA12-8V
+	6cb0  PCI-DA12-16 16x 12-bit Analog Output Card
+	6cb1  PCI-DA12-16V
+	8ef0  P104-FAS16-16
+	aca8  PCI-AI12-16 12-bit 100kHz Analog Input Card
+	aca9  PCI-AI12-16A 12-bit 100kHz Analog Input w/FIFO Card
+	eca8  PCI-AIO12-16 12-bit 100kHz Analog Input w/2x Analog Output and FIFO Card
+	ecaa  PCI-A12-16A 12-bit 100kHz Analog Input w/2x Analog Output and FIFO Card
+	ece8  LPCI-A16-16A 16-bit 500kHz Analog Input low-profile Card
+	ece9  LPCI-AIO16A 16-bit 500kHz Analog Input low-profile Card
+4978  Axil Computer Inc
+4a14  NetVin
+	5000  NV5000SC
+		4a14 5000  RT8029-Based Ethernet Adapter
+4b10  Buslogic Inc.
+4b43  KonteX Inc.
+4c48  LUNG HWA Electronics
+4c4d  Liquid-Markets GmbH
+	9997  UberNIC
+
+	9998  TaSR
+
+	9999  UberNIC PoC/testing/dev
+4c52  LR-LINK
+	1001  Smart Network Adapter
+		4c52 a008  LREG1008PT Single-port 1Gb Smart Ethernet Network Adapter
+	1002  Smart Network Adapter
+		4c52 a006  LREG1006PT Single-port 1.2Gb Network Security Isolation Adapter
+	1003  Smart Network Adapter
+	1004  Smart Network Adapter
+		4c52 b010  LREG1010PF Single-port 10Gb FPGA Network Security Isolation Adapter
+		4c52 b011  LREG1011PF Dual-port 10Gb FPGA Network Security Isolation Adapter
+	2001  100G Ethernet network Adapter
+		4c52 1822  LRES1822PF Dual-Port 100G Ethernet network Adapter
+	2002  100G Ethernet network Adapter
+		4c52 1822  LRES1822PF Ethernet Network Virtual Function
+	2003  25G Ethernet network Adapter
+		4c52 1832  LRES1832PF Dual-Port 25G Ethernet Network Adapter
+	2004  25G Ethernet Network Adapter
+		4c52 1832  LRES1832PF Ethernet Network Virtual Function
+4c53  SBS Technologies
+	0000  PLUSTEST device
+		4c53 3000  PLUSTEST card (PC104+)
+		4c53 3001  PLUSTEST card (PMC)
+	0001  PLUSTEST-MM device
+		4c53 3002  PLUSTEST-MM card (PMC)
+4c54  Lisuan Technology Co., Ltd.
+	5000  LISUAN 7G100 Series Graphics
+
+	5001  LISUAN 7G100 Series Graphics
+	5002  LISUAN 7G100 Series Graphics
+	5003  LISUAN 7G100 Series Graphics
+	5004  LISUAN 7G100 Series Graphics
+	5005  LISUAN 7G100 Series Graphics
+	5006  LISUAN 7G100 Series Graphics
+4ca1  Seanix Technology Inc
+4d51  MediaQ Inc.
+	0200  MQ-200
+4d54  Microtechnica Co Ltd
+4d56  Balluff MV GmbH
+	0000  [mvHYPERION-CLe/CLb] CameraLink PCI Express x1 Frame Grabber
+	0001  [mvHYPERION-CLf/CLm] CameraLink PCI Express x4 Frame Grabber
+	0010  [mvHYPERION-16R16/-32R16] 16 Video Channel PCI Express x4 Frame Grabber
+	0020  [mvHYPERION-HD-SDI] HD-SDI PCI Express x4 Frame Grabber
+	0030  [mvHYPERION-HD-SDI-Merger] HD-SDI PCI Express x4 Frame Grabber
+	7012  [mvBlueNAOS BVS CA-BN] PCIe Gen1 x2 Camera
+	7014  [mvBlueNAOS BVS CA-BN] PCIe Gen1 x4 Camera
+	7022  [mvBlueNAOS BVS CA-BN] PCIe Gen2 x2 Camera
+	7024  [mvBlueNAOS BVS CA-BN] PCIe Gen2 x4 Camera
+4ddc  ILC Data Device Corp
+	0100  DD-42924I5-300 (ARINC 429 Data Bus)
+	0300  SB-3620 Motion Feedback Device
+	0340  SB-3623 Motion Feedback Device
+	0400  SB-3622 Motion Feedback Device
+	0500  SB-3621 Motion Feedback Device
+	0510  SB-3624 Motion Feedback Device
+	0801  BU-65570I1 MIL-STD-1553 Test and Simulation
+	0802  BU-65570I2 MIL-STD-1553 Test and Simulation
+	0811  BU-65572I1 MIL-STD-1553 Test and Simulation
+	0812  BU-65572I2 MIL-STD-1553 Test and Simulation
+	0881  BU-65570T1 MIL-STD-1553 Test and Simulation
+	0882  BU-65570T2 MIL-STD-1553 Test and Simulation
+	0891  BU-65572T1 MIL-STD-1553 Test and Simulation
+	0892  BU-65572T2 MIL-STD-1553 Test and Simulation
+	0901  BU-65565C1 MIL-STD-1553 Data Bus
+	0902  BU-65565C2 MIL-STD-1553 Data Bus
+	0903  BU-65565C3 MIL-STD-1553 Data Bus
+	0904  BU-65565C4 MIL-STD-1553 Data Bus
+	0b01  BU-65569I1 MIL-STD-1553 Data Bus
+	0b02  BU-65569I2 MIL-STD-1553 Data Bus
+	0b03  BU-65569I3 MIL-STD-1553 Data Bus
+	0b04  BU-65569I4 MIL-STD-1553 Data Bus
+	0d01  SB-3641 Motion Feedback Device
+	0d10  SB-365x Motion Feedback Device
+	2f00  SB-3642 Motion Feedback Device
+	3000  SB-3644 Motion Feedback Device
+4e4c  NieL TechSolution
+4e58  Nutanix, Inc.
+	0001  Virtual NVMe Controller
+5045  University of Toronto
+	4243  BLASTbus PCI Interface Card v1
+5046  GemTek Technology Corporation
+	1001  PCI Radio
+5053  Voyetra Technologies
+	2010  Daytona Audio Adapter
+50b2  TerraTec Electronic GmbH
+50ce  System-on-Chip Engineering S.L.
+	0001  RELY-MIL-XMC-TSN-SWITCH
+	0100  XMC_AV-Dual-ETH
+	0101  XMC_AV-ETSN
+	0102  XMC_AV-AFDX
+5136  S S Technologies
+5143  Qualcomm Inc
+5145  Ensoniq (Old)
+	3031  Concert AudioPCI
+5168  Animation Technologies Inc.
+	0300  FlyDVB-S
+	0301  FlyDVB-T
+5301  Alliance Semiconductor Corp.
+	0001  ProMotion aT3D
+5333  S3 Graphics Ltd.
+	0551  Plato/PX (system)
+	5631  86c325 [ViRGE]
+	8800  86c866 [Vision 866]
+	8801  86c964 [Vision 964]
+	8810  86c764_0 [Trio 32 vers 0]
+	8811  86c764/765 [Trio32/64/64V+]
+	8812  86cM65 [Aurora64V+]
+	8813  86c764_3 [Trio 32/64 vers 3]
+	8814  86c767 [Trio 64UV+]
+	8815  86cM65 [Aurora 128]
+	883d  86c988 [ViRGE/VX]
+	8870  FireGL
+	8880  86c868 [Vision 868 VRAM] vers 0
+	8881  86c868 [Vision 868 VRAM] vers 1
+	8882  86c868 [Vision 868 VRAM] vers 2
+	8883  86c868 [Vision 868 VRAM] vers 3
+	88b0  86c928 [Vision 928 VRAM] vers 0
+	88b1  86c928 [Vision 928 VRAM] vers 1
+	88b2  86c928 [Vision 928 VRAM] vers 2
+	88b3  86c928 [Vision 928 VRAM] vers 3
+	88c0  86c864 [Vision 864 DRAM] vers 0
+	88c1  86c864 [Vision 864 DRAM] vers 1
+	88c2  86c864 [Vision 864-P DRAM] vers 2
+	88c3  86c864 [Vision 864-P DRAM] vers 3
+	88d0  86c964 [Vision 964 VRAM] vers 0
+	88d1  86c964 [Vision 964 VRAM] vers 1
+	88d2  86c964 [Vision 964-P VRAM] vers 2
+	88d3  86c964 [Vision 964-P VRAM] vers 3
+	88f0  86c968 [Vision 968 VRAM] rev 0
+	88f1  86c968 [Vision 968 VRAM] rev 1
+	88f2  86c968 [Vision 968 VRAM] rev 2
+	88f3  86c968 [Vision 968 VRAM] rev 3
+	8900  86c755 [Trio 64V2/DX]
+		5333 8900  86C775 Trio64V2/DX
+	8901  86c775/86c785 [Trio 64V2/DX or /GX]
+		5333 8901  86C775 Trio64V2/DX, 86C785 Trio64V2/GX
+	8902  Plato/PX
+	8903  Trio 3D business multimedia
+	8904  86c365, 86c366 [Trio 3D]
+		1014 00db  Integrated Trio3D
+		4843 314a  Terminator 128/3D GLH
+		5333 8904  86C365 Trio3D AGP
+	8905  Trio 64V+ family
+	8906  Trio 64V+ family
+	8907  Trio 64V+ family
+	8908  Trio 64V+ family
+	8909  Trio 64V+ family
+	890a  Trio 64V+ family
+	890b  Trio 64V+ family
+	890c  Trio 64V+ family
+	890d  Trio 64V+ family
+	890e  Trio 64V+ family
+	890f  Trio 64V+ family
+	8a01  86c375 [ViRGE/DX] or 86c385 [ViRGE/GX]
+		0e11 b032  ViRGE/GX
+		10b4 1617  Nitro 3D
+		10b4 1717  Nitro 3D
+		5333 8a01  ViRGE/DX
+	8a10  ViRGE/GX2
+		1092 8a10  Stealth 3D 4000
+	8a13  86c360 [Trio 3D/1X], 86c362, 86c368 [Trio 3D/2X]
+		5333 8a13  Trio3D/2X
+	8a20  86c794 [Savage 3D]
+		5333 8a20  86C391 Savage3D
+	8a21  86c390 [Savage 3D/MV]
+		5333 8a21  86C390 Savage3D/MV
+	8a22  Savage 4
+		1033 8068  Savage 4
+		1033 8069  Savage 4
+		1033 8110  Savage 4 LT
+		105d 0018  SR9 8Mb SDRAM
+		105d 002a  SR9 Pro 16Mb SDRAM
+		105d 003a  SR9 Pro 32Mb SDRAM
+		105d 092f  SR9 Pro+ 16Mb SGRAM
+		1092 4207  Stealth III S540
+		1092 4800  Stealth III S540
+		1092 4807  SpeedStar A90
+		1092 4808  Stealth III S540
+		1092 4809  Stealth III S540
+		1092 480e  Stealth III S540
+		1092 4904  Stealth III S520
+		1092 4905  SpeedStar A200
+		1092 4a09  Stealth III S540
+		1092 4a0b  Stealth III S540 Xtreme
+		1092 4a0f  Stealth III S540
+		1092 4e01  Stealth III S540
+		1102 101d  3d Blaster Savage 4
+		1102 101e  3d Blaster Savage 4
+		5333 8100  86C394-397 Savage4 SDRAM 100
+		5333 8110  86C394-397 Savage4 SDRAM 110
+		5333 8125  86C394-397 Savage4 SDRAM 125
+		5333 8143  86C394-397 Savage4 SDRAM 143
+		5333 8a22  86C394-397 Savage4
+		5333 8a2e  86C394-397 Savage4 32bit
+		5333 9125  86C394-397 Savage4 SGRAM 125
+		5333 9143  86C394-397 Savage4 SGRAM 143
+	8a23  Savage 4
+	8a25  ProSavage PM133
+		0303 0303  D9840-60001 [Brio BA410 Motherboard]
+	8a26  ProSavage KM133
+	8c00  ViRGE/M3
+	8c01  ViRGE/MX
+		1179 0001  ViRGE/MX
+	8c02  ViRGE/MX+
+	8c03  ViRGE/MX+MV
+	8c10  86C270-294 [SavageMX-MV]
+	8c11  82C270-294 [SavageMX]
+	8c12  86C270-294 [SavageIX-MV]
+		1014 017f  ThinkPad T20/T22
+		1179 0001  86C584 SuperSavage/IXC Toshiba
+	8c13  86C270-294 [SavageIX]
+		1179 0001  Magnia Z310
+	8c22  SuperSavage MX/128
+	8c24  SuperSavage MX/64
+	8c26  SuperSavage MX/64C
+	8c2a  SuperSavage IX/128 SDR
+	8c2b  SuperSavage IX/128 DDR
+	8c2c  SuperSavage IX/64 SDR
+	8c2d  SuperSavage IX/64 DDR
+	8c2e  SuperSavage IX/C SDR
+		1014 01fc  ThinkPad T23
+	8c2f  SuperSavage IX/C DDR
+	8d01  86C380 [ProSavageDDR K4M266]
+	8d02  VT8636A [ProSavage KN133] AGP4X VGA Controller (TwisterK)
+	8d03  VT8751 [ProSavageDDR P4M266]
+	8d04  VT8375 [ProSavage8 KM266/KL266]
+	8e00  DeltaChrome
+	8e26  ProSavage
+	8e40  2300E Graphics Processor
+	8e48  Matrix [Chrome S25 / S27]
+		5333 0130  Chrome S27 256M DDR2
+	9020  86C920 [Chrome 460 ESV]
+	9043  Chrome 430 GT
+	9045  Chrome 430 ULP / 435 ULP / 440 GTX
+	9060  Chrome 530 GT / 5400E
+
+	9070  Chrome 5400EW
+	9102  86C410 [Savage 2000]
+		1092 5932  Viper II Z200
+		1092 5934  Viper II Z200
+		1092 5952  Viper II Z200
+		1092 5954  Viper II Z200
+		1092 5a35  Viper II Z200
+		1092 5a37  Viper II Z200
+		1092 5a55  Viper II Z200
+		1092 5a57  Viper II Z200
+	ca00  SonicVibes
+5431  AuzenTech, Inc.
+544c  Teralogic Inc
+	0350  TL880-based HDTV/ATSC tuner
+544d  TBS Technologies
+	6178  DVB Tuner PCIe Card
+		544d 6904  TBS6904 DVB-S2 Quad Tuner PCIe Card
+		544d 6905  TBS6905 DVB-S2 Quad Tuner PCIe Card
+		6205 0001  TBS6205 DVB-T2/T/C Quad TV Tuner PCIe Card
+		6209 0001  TBS6209 DVB-T2/C2/T/C/ISDB-T OctaTV Tuner
+		6590 0001  TBS6590 DVB-S/S2/S2X/T/T2/C/C2/ISDB-T + 2xCI
+		6590 0002  TBS6590SE DVB-S/S2/S2X/T/T2/C/C2 + 2xCI
+		6704 ffff  TBS6704 (Quad ATSC/QAMB)
+		6903 0020  TBS6903x (Dual DVB-S/S2/S2X)
+		6903 0021  TBS6903x (Dual DVB-S/S2/S2X)
+		6903 8888  TBS6903x (Dual DVB-S/S2/S2X)
+		6909 0009  TBS6909x (Octa DVB-S/S2/S2X)
+		6909 0010  TBS6909x (Octa DVB-S/S2/S2X)
+		6909 0019  TBS6909x (Octa DVB-S/S2/S2X)
+		6910 0001  TBS6910 DVB-S/S2 + 2xCI
+		6910 0002  TBS6910SE DVB-S/S2/S2x + 2xCI
+5452  SCANLAB AG
+	3443  RTC4
+5455  Technische Universitaet Berlin
+	4458  S5933
+5456  GoTView
+5519  Cnet Technologies, Inc.
+5544  Dunord Technologies
+	0001  I-30xx Scanner Interface
+5555  Genroco, Inc
+	0003  TURBOstor HFP-832 [HiPPI NIC]
+	0004  Torrent QN16e [16-128 Channel MPEG QAM Modulator for DVB-C]
+	3b00  Epiphan DVI2PCIe video capture card
+5646  Vector Fabrics BV
+5654  VoiceTronix Pty Ltd
+5678  Dawicontrol Computersysteme GmbH
+5700  Netpower
+
+5845  X-ES, Inc.
+584d  AuzenTech Co., Ltd.
+5851  Exacq Technologies
+	8008  tDVR8008 8-port video capture card
+	8016  tDVR8016 16-chan video capture card
+	8032  tDVR8032 32-chan video capture card
+5853  XenSource, Inc.
+	0001  Xen Platform Device
+	c000  Citrix XenServer PCI Device for Windows Update
+	c110  Virtualized HID
+	c147  Virtualized Graphics Device
+	c200  XCP-ng Project PCI Device for Windows Update
+5854  GoTView
+5ace  Beholder International Ltd.
+6205  TBS Technologies (wrong ID)
+6209  TBS Technologies (wrong ID)
+631c  SmartInfra Ltd
+	1652  PXI-1652 Signal Generator
+	2504  PXI-2504 Signal Interrogator
+6356  UltraStor
+6374  c't Magazin fuer Computertechnik
+	6773  GPPCI
+6409  Logitec Corp.
+6549  Teradici Corp.
+	1200  TERA1200 PC-over-IP Host
+6590  TBS Technologies (wrong ID)
+6666  Decision Computer International Co.
+	0001  PCCOM4
+	0002  PCCOM8
+	0004  PCCOM2
+	0101  PCI 8255/8254 I/O Card
+	0200  12-bit AD/DA Card
+	0201  14-bit AD/DA Card
+	1011  Industrial Card
+	1021  8 photo couple 8 relay Card
+	1022  4 photo couple 4 relay Card
+	1025  16 photo couple 16 relay Card
+	4000  WatchDog Card
+6688  GUANGZHOU MAXSUN INFORMATION TECHNOLOGY CO., LTD.
+	1200  CooVox TDM Analog Module
+	1400  CooVOX TDM GSM Module
+	1600  CooVOX TDM E1/T1 Module
+	1800  CooVOX TDM BRI Module
+6704  TBS Technologies (wrong ID)
+6766  Glenfly Tech Co., Ltd.
+	3d00  Arise-GT-10C0
+	3d02  Arise1020
+	3d03  Arise-GT-1040
+	3d04  Arise1010
+	3d05  Arise2050
+	3d06  Arise-GT-10C0t
+	3d07  Arise2030
+	3d08  Arise2020
+	3d09  Arise2020C
+	3d0e  Arise10D0
+	3d40  GLF HDMI/DP Audio
+	3d41  GLF HDMI/DP Audio
+	3d42  GLF HDMI/DP Audio
+	3d43  GLF HDMI/DP Audio
+6899  ZT Systems
+
+6900  Red Hat, Inc.
+6903  TBS Technologies (wrong ID)
+6909  TBS Technologies (wrong ID)
+6910  TBS Technologies (wrong ID)
+6f67  NOVAIUM Technology
+7063  pcHDTV
+	2000  HD-2000
+	3000  HD-3000
+	5500  HD5500 HDTV
+7284  HT OMEGA Inc.
+7357  IOxOS Technologies SA
+	7910  7910 [Althea]
+7377  Shenzhen Colorful Yugong Technology and Development Co.
+7401  EndRun Technologies
+	e100  PTP3100 PCIe PTP Slave Clock
+7470  TP-LINK Technologies Co., Ltd.
+7526  HongQin (Beijing) Technology Co., Ltd.
+	0082  HQ SSD M.2
+	0083  HQ SSD 2TB M.2 NVMe
+7604  O.N. Electronic Co Ltd.
+78c0  Herrick Technology Laboratories, Inc. [HTL]
+	0000  HTLv-1 / HTLv-2 / HTLv-13 / HTLv-23
+	0011  HTLv-53
+7bde  MIDAC Corporation
+7fed  PowerTV
+8008  Quancom Electronic GmbH
+	0010  WDOG1 [PCI-Watchdog 1]
+	0011  PWDOG2 [PCI-Watchdog 2]
+	0015  Clock77/PCI & Clock77/PCIe (DCF-77 receiver)
+
+807d  Asustek Computer, Inc.
+8080  Chengdu Storeswift Technology Co., Ltd.
+	4016  CX4016A NVMe SSD Controller
+8086  Intel Corporation
+	0007  82379AB
+	0008  Extended Express System Support Controller
+	0039  21145 Fast Ethernet
+	0040  Core Processor DRAM Controller
+	0041  Core Processor PCI Express x16 Root Port
+	0042  Core Processor Integrated Graphics Controller
+	0043  Core Processor Secondary PCI Express Root Port
+	0044  Core Processor DRAM Controller
+		1025 0347  Aspire 7740G
+		1025 0487  TravelMate 5742
+		1028 040a  Latitude E6410
+		144d c06a  R730 Laptop
+		17c0 10d2  Medion Akoya E7214 Notebook PC [MD98410]
+		e4bf 50c1  PC1-GROOVE
+	0045  Core Processor PCI Express x16 Root Port
+		17c0 10d2  Medion Akoya E7214 Notebook PC [MD98410]
+	0046  Core Processor Integrated Graphics Controller
+		1028 040a  Latitude E6410
+		144d c06a  R730 Laptop
+		17c0 10d9  Medion Akoya E7214 Notebook PC [MD98410]
+		e4bf 50c1  PC1-GROOVE
+	0047  Core Processor Secondary PCI Express Root Port
+	0048  Core Processor DRAM Controller
+	0049  Core Processor PCI Express x16 Root Port
+	004a  Core Processor Integrated Graphics Controller
+	004b  Core Processor Secondary PCI Express Root Port
+	0050  Core Processor Thermal Management Controller
+	0069  Core Processor DRAM Controller
+	0082  Centrino Advanced-N 6205 [Taylor Peak]
+		8086 1301  Centrino Advanced-N 6205 AGN
+		8086 1306  Centrino Advanced-N 6205 ABG
+		8086 1307  Centrino Advanced-N 6205 BG
+		8086 1321  Centrino Advanced-N 6205 AGN
+		8086 1326  Centrino Advanced-N 6205 ABG
+	0083  Centrino Wireless-N 1000 [Condor Peak]
+		8086 1205  Centrino Wireless-N 1000 BGN
+		8086 1206  Centrino Wireless-N 1000 BG
+		8086 1225  Centrino Wireless-N 1000 BGN
+		8086 1226  Centrino Wireless-N 1000 BG
+		8086 1305  Centrino Wireless-N 1000 BGN
+		8086 1306  Centrino Wireless-N 1000 BG
+		8086 1325  Centrino Wireless-N 1000 BGN
+		8086 1326  Centrino Wireless-N 1000 BG
+	0084  Centrino Wireless-N 1000 [Condor Peak]
+		8086 1215  Centrino Wireless-N 1000 BGN
+		8086 1216  Centrino Wireless-N 1000 BG
+		8086 1315  Centrino Wireless-N 1000 BGN
+		8086 1316  Centrino Wireless-N 1000 BG
+	0085  Centrino Advanced-N 6205 [Taylor Peak]
+		8086 1311  Centrino Advanced-N 6205 (802.11a/b/g/n)
+		8086 1316  Centrino Advanced-N 6205 ABG
+	0087  Centrino Advanced-N + WiMAX 6250 [Kilmer Peak]
+		8086 1301  Centrino Advanced-N + WiMAX 6250 2x2 AGN
+		8086 1306  Centrino Advanced-N + WiMAX 6250 2x2 ABG
+		8086 1321  Centrino Advanced-N + WiMAX 6250 2x2 AGN
+		8086 1326  Centrino Advanced-N + WiMAX 6250 2x2 ABG
+	0089  Centrino Advanced-N + WiMAX 6250 [Kilmer Peak]
+		8086 1311  Centrino Advanced-N + WiMAX 6250 2x2 AGN
+		8086 1316  Centrino Advanced-N + WiMAX 6250 2x2 ABG
+	008a  Centrino Wireless-N 1030 [Rainbow Peak]
+		8086 5305  Centrino Wireless-N 1030 BGN
+		8086 5307  Centrino Wireless-N 1030 BG
+		8086 5325  Centrino Wireless-N 1030 BGN
+		8086 5327  Centrino Wireless-N 1030 BG
+	008b  Centrino Wireless-N 1030 [Rainbow Peak]
+		8086 5315  Centrino Wireless-N 1030 BGN
+		8086 5317  Centrino Wireless-N 1030 BG
+	0090  Centrino Advanced-N 6230 [Rainbow Peak]
+		8086 5211  Centrino Advanced-N 6230 AGN
+		8086 5215  Centrino Advanced-N 6230 BGN
+		8086 5216  Centrino Advanced-N 6230 ABG
+	0091  Centrino Advanced-N 6230 [Rainbow Peak]
+		8086 5201  Centrino Advanced-N 6230 AGN
+		8086 5205  Centrino Advanced-N 6230 BGN
+		8086 5206  Centrino Advanced-N 6230 ABG
+		8086 5207  Centrino Advanced-N 6230 BG
+		8086 5221  Centrino Advanced-N 6230 AGN
+		8086 5225  Centrino Advanced-N 6230 BGN
+		8086 5226  Centrino Advanced-N 6230 ABG
+	0100  2nd Generation Core Processor Family DRAM Controller
+		1028 04aa  XPS 8300
+		1043 844d  P8P67/P8H67 Series Motherboard
+		1734 11b9  Esprimo P510 D3171 motherboard
+		17aa 3070  ThinkCentre M91p
+		8086 200d  DH61CR motherboard
+	0101  Xeon E3-1200/2nd Generation Core Processor Family PCI Express Root Port
+		1028 04b2  Vostro 3350
+		106b 00dc  MacBookPro8,2 [Core i7, 15", 2011]
+		144d c652  NP300E5C series laptop
+	0102  2nd Generation Core Processor Family Integrated Graphics Controller
+		1028 04aa  XPS 8300
+		1043 0102  P8H67 Series Motherboard
+		1734 11b9  G640 [Sandy Bridge, HD Graphics] on Esprimo P510 D3171 motherboard
+		17aa 3070  ThinkCentre M91p
+	0104  2nd Generation Core Processor Family DRAM Controller
+		1028 04a3  Precision M4600
+		1028 04b2  Vostro 3350
+		1028 04da  Vostro 3750
+		106b 00dc  MacBookPro8,2 [Core i7, 15", 2011]
+		144d c652  NP300E5C series laptop
+		17aa 21cf  ThinkPad T520
+	0105  Xeon E3-1200/2nd Generation Core Processor Family PCI Express Root Port
+		106b 00dc  MacBookPro8,2 [Core i7, 15", 2011]
+	0106  2nd Generation Core Processor Family Integrated Graphics Controller
+	0108  Xeon E3-1200 Processor Family DRAM Controller
+	0109  Xeon E3-1200/2nd Generation Core Processor Family PCI Express Root Port
+	010a  Xeon E3-1200 Processor Family Integrated Graphics Controller
+	010b  Xeon E3-1200/2nd Generation Core Processor Family Integrated Graphics Controller
+	010c  Xeon E3-1200/2nd Generation Core Processor Family DRAM Controller
+	010d  Xeon E3-1200/2nd Generation Core Processor Family PCI Express Root Port
+	010e  Xeon E3-1200/2nd Generation Core Processor Family Integrated Graphics Controller
+	0112  2nd Generation Core Processor Family Integrated Graphics Controller
+	0116  2nd Generation Core Processor Family Integrated Graphics Controller
+		1028 04da  Vostro 3750
+		144d c652  integrated HD 3000 graphics controller on NP300E5C series laptop
+	0122  2nd Generation Core Processor Family Integrated Graphics Controller
+	0126  2nd Generation Core Processor Family Integrated Graphics Controller
+		1028 04cc  Vostro 3350
+		17aa 21ce  ThinkPad T420
+		17aa 21cf  ThinkPad T520
+	0150  Xeon E3-1200 v2/3rd Gen Core processor DRAM Controller
+		1043 84ca  P8 series motherboard
+		1458 d000  Ivy Bridge GT1 [HD Graphics]
+		15d9 0624  X9SCM-F Motherboard
+		1849 0150  Motherboard
+	0151  Xeon E3-1200 v2/3rd Gen Core processor PCI Express Root Port
+		1043 1477  N56VZ
+		1043 844d  P8 series motherboard
+		1043 84ca  P8H77-I Motherboard
+		8086 2010  Server Board S1200BTS
+	0152  Xeon E3-1200 v2/3rd Gen Core processor Graphics Controller
+		1043 84ca  P8H77-I Motherboard
+	0153  3rd Gen Core Processor Thermal Subsystem
+		1043 1517  Zenbook Prime UX31A
+	0154  3rd Gen Core processor DRAM Controller
+		1025 0806  Aspire E1-470G
+		1025 0813  Aspire R7-571
+		103c 17f6  ProBook 4540s
+		1043 108d  VivoBook X202EV
+		1043 1477  N56VZ
+		1043 1517  Zenbook Prime UX31A
+		10cf 16bf  LIFEBOOK E752
+	0155  Xeon E3-1200 v2/3rd Gen Core processor PCI Express Root Port
+		8086 2010  Server Board S1200BTS
+	0156  Ivy Bridge mobile GT1 [HD Graphics]
+		1043 108d  VivoBook X202EV
+	0158  Xeon E3-1200 v2/Ivy Bridge DRAM Controller
+		1043 844d  P8 series motherboard
+		8086 2010  Server Board S1200BT Family
+	0159  Xeon E3-1200 v2/3rd Gen Core processor PCI Express Root Port
+	015a  Xeon E3-1200 v2/Ivy Bridge Graphics Controller
+	015c  Xeon E3-1200 v2/3rd Gen Core processor DRAM Controller
+	015d  Xeon E3-1200 v2/3rd Gen Core processor PCI Express Root Port
+		1043 844d  P8 series motherboard
+	015e  Xeon E3-1200 v2/3rd Gen Core processor Graphics Controller
+	0162  IvyBridge GT2 [HD Graphics 4000]
+		1043 84ca  P8 series motherboard
+		1849 0162  Motherboard
+	0166  Ivy Bridge mobile GT2 [HD Graphics 4000]
+		1043 1517  Zenbook Prime UX31A
+		1043 2103  N56VZ
+		10cf 16c1  LIFEBOOK E752
+	016a  Xeon E3-1200 v2/3rd Gen Core processor Graphics Controller
+		1043 844d  P8B WS Motherboard
+	0172  Xeon E3-1200 v2/3rd Gen Core processor Graphics Controller
+	0176  3rd Gen Core processor Graphics Controller
+	0201  Arctic Sound
+	0284  400 Series Chipset Family On-Package PCH-LP Prem-U LPC/eSPI Controller
+		1028 09be  Latitude 7410
+	0285  400 Series Chipset Family On-Package PCH-LP Mainstream/Base U LPC/eSPI Controller
+	02a0  400 Series Chipset Family On-Package P2SB
+	02a1  400 Series Chipset Family On-Package PMC
+	02a3  400 Series Chipset Family On-Package SMBus
+		1028 09be  Latitude 7410
+	02a4  400 Series Chipset Family On-Package SPI (flash) Controller
+		1028 09be  Latitude 7410
+	02a6  400 Series Chipset Family On-Package Trace Hub
+	02a8  400 Series Chipset Family On-Package UART #0
+	02a9  400 Series Chipset Family On-Package UART #1
+	02aa  400 Series Chipset Family On-Package SPI #0
+	02ab  400 Series Chipset Family On-Package SPI #1
+	02b0  400 Series Chipset Family On-Package PCIe Root Port #9
+	02b1  400 Series Chipset Family On-Package PCIe Root Port #10
+	02b2  400 Series Chipset Family On-Package PCIe Root Port #11
+	02b3  400 Series Chipset Family On-Package PCIe Root Port #12
+	02b4  400 Series Chipset Family On-Package PCIe Root Port #13
+	02b5  400 Series Chipset Family On-Package PCIe Root Port #14
+	02b6  400 Series Chipset Family On-Package PCIe Root Port #15
+	02b7  400 Series Chipset Family On-Package PCIe Root Port #16
+	02b8  400 Series Chipset Family On-Package PCIe Root Port #1
+	02b9  400 Series Chipset Family On-Package PCIe Root Port #2
+	02ba  400 Series Chipset Family On-Package PCIe Root Port #3
+	02bb  400 Series Chipset Family On-Package PCIe Root Port #4
+	02bc  400 Series Chipset Family On-Package PCIe Root Port #5
+	02bd  400 Series Chipset Family On-Package PCIe Root Port #6
+	02be  400 Series Chipset Family On-Package PCIe Root Port #7
+	02bf  400 Series Chipset Family On-Package PCIe Root Port #8
+	02c4  400 Series Chipset Family On-Package eMMC
+	02c5  400 Series Chipset Family On-Package I2C #4
+		1028 09be  Latitude 7410
+	02c6  400 Series Chipset Family On-Package I2C #5
+	02c7  400 Series Chipset Family On-Package UART #2
+	02c8  400 Series Chipset Family On-Package HD Audio
+		1028 09be  Latitude 7410
+	02d3  400 Series Chipset Family On-Package SATA Controller (AHCI)
+	02d5  400 Series Chipset Family On-Package SATA Controller (RAID 0/1/5/10) no premium
+	02d7  400 Series Chipset Family On-Package SATA Controller (RAID 0/1/5/10) premium
+	02e0  400 Series Chipset Family On-Package MEI #1
+		1028 09be  Latitude 7410
+	02e1  400 Series Chipset Family On-Package MEI #2
+	02e2  400 Series Chipset Family On-Package IDE Redirection (IDER-R)
+	02e3  400 Series Chipset Family On-Package Keyboard and Text (KT) Redirection
+	02e4  400 Series Chipset Family On-Package MEI #3
+	02e5  400 Series Chipset Family On-Package MEI #4
+	02e8  400 Series Chipset Family On-Package I2C #0
+		1028 09be  Latitude 7410
+	02e9  400 Series Chipset Family On-Package I2C #1
+		1028 09be  Latitude 7410
+	02ea  400 Series Chipset Family On-Package I2C #2
+	02eb  400 Series Chipset Family On-Package I2C #3
+	02ed  400 Series Chipset Family On-Package USB 3.2 Gen 2x1 (10 Gbs) xHCI Host Controller
+		1028 09be  Latitude 7410
+	02ee  400 Series Chipset Family On-Package USB 3.2 Gen 1x1 (5 Gbs) Device Controller (xDCI)
+	02ef  400 Series Chipset Family On-Package Shared SRAM
+		1028 09be  Latitude 7410
+	02f0  400 Series Chipset Family On-Package CNVi WiFi
+		8086 0034  Dual Band Wi-Fi 5(802.11ac) Wireless-AC 9560 160MHz 2x2 [Jefferson Peak]
+		8086 0070  Dual Band Wi-Fi 6(802.11ax) AX201 160MHz 2x2 [Harrison Peak]
+		8086 0074  Dual Band Wi-Fi 6(802.11ax) AX201 160MHz 2x2 [Harrison Peak]
+		8086 0234  Dual Band Wi-Fi 5(802.11ac) Wireless-AC 9560 80MHz 2x2 [Jefferson Peak]
+		8086 0264  Dual Band Wi-Fi 5(802.11ac) Wireless-AC 9461 80MHz 1x1 [Jefferson Peak]
+		8086 02a4  Dual Band Wi-Fi 5(802.11ac) Wireless-AC 9462 80MHz 1x1 [Jefferson Peak]
+		8086 4070  Dual Band Wi-Fi 6(802.11ax) AX201 160MHz 2x2 [Harrison Peak]
+	02f5  400 Series Chipset Family On-Package SDXC
+	02f9  400 Series Chipset Family On-Package Thermal Subsystem
+		1028 09be  Latitude 7410
+	02fb  400 Series Chipset Family On-Package SPI #2
+	02fc  400 Series Chipset Family On-Package Integrated Sensor Hub
+		1028 09be  Latitude 7410
+	0309  80303 I/O Processor PCI-to-PCI Bridge
+	030d  80312 I/O Companion Chip PCI-to-PCI Bridge
+	0326  6700/6702PXH I/OxAPIC Interrupt Controller A
+		103c 3208  ProLiant DL140 G2
+		1775 1100  CR11/VR11 Single Board Computer
+	0327  6700PXH I/OxAPIC Interrupt Controller B
+		103c 3208  ProLiant DL140 G2
+		1775 1100  CR11/VR11 Single Board Computer
+	0329  6700PXH PCI Express-to-PCI Bridge A
+	032a  6700PXH PCI Express-to-PCI Bridge B
+	032c  6702PXH PCI Express-to-PCI Bridge A
+	0330  80332 [Dobson] I/O processor (A-Segment Bridge)
+	0331  80332 [Dobson] I/O processor (A-Segment IOAPIC)
+	0332  80332 [Dobson] I/O processor (B-Segment Bridge)
+	0333  80332 [Dobson] I/O processor (B-Segment IOAPIC)
+	0334  80332 [Dobson] I/O processor (ATU)
+	0335  80331 [Lindsay] I/O processor (PCI-X Bridge)
+	0336  80331 [Lindsay] I/O processor (ATU)
+	0340  41210 [Lanai] Serial to Parallel PCI Bridge (A-Segment Bridge)
+	0341  41210 [Lanai] Serial to Parallel PCI Bridge (B-Segment Bridge)
+	0370  80333 Segment-A PCIe Express to PCI-X bridge
+	0371  80333 A-Bus IOAPIC
+	0372  80333 Segment-B PCIe Express to PCI-X bridge
+	0373  80333 B-Bus IOAPIC
+	0374  80333 Address Translation Unit
+	0402  Xeon E3-1200 v3/4th Gen Core Processor Integrated Graphics Controller
+	0406  Haswell Integrated Graphics Controller
+	040a  Xeon E3-1200 v3 Processor Integrated Graphics Controller
+	0412  Xeon E3-1200 v3/4th Gen Core Processor Integrated Graphics Controller
+		1028 05d7  Alienware X51 R2
+		103c 18e7  ProDesk 600 G1
+		103c 1998  EliteDesk 800 G1
+		17aa 3098  ThinkCentre E73
+		17aa 309f  ThinkCentre M83
+	0416  4th Gen Core Processor Integrated Graphics Controller
+		17aa 220e  ThinkPad T440p
+	041a  Xeon E3-1200 v3 Processor Integrated Graphics Controller
+	041e  4th Generation Core Processor Family Integrated Graphics Controller
+	0434  DH89XXCC Series QAT
+	0435  DH895XCC Series QAT
+	0436  DH8900CC Null Device
+	0438  DH8900CC Series Gigabit Network Connection
+	043a  DH8900CC Series Gigabit Fiber Network Connection
+	043c  DH8900CC Series Gigabit Backplane Network Connection
+	0440  DH8900CC Series Gigabit SFP Network Connection
+	0442  DH89XXCC Series QAT Virtual Function
+	0443  DH895XCC Series QAT Virtual Function
+	0482  82375EB/SB PCI to EISA Bridge
+	0483  82424TX/ZX [Saturn] CPU to PCI bridge
+	0484  82378ZB/IB, 82379AB (SIO, SIO.A) PCI to ISA Bridge
+	0486  82425EX/ZX [Aries] PCIset with ISA bridge
+	04a3  82434LX/NX [Mercury/Neptune] Processor to PCI bridge
+	04d0  82437FX [Triton FX]
+	0500  E8870 Processor bus control
+	0501  E8870 Memory controller
+
+	0502  E8870 Scalability Port 0
+
+	0503  E8870 Scalability Port 1
+	0510  E8870IO Hub Interface Port 0 registers (8-bit compatibility port)
+	0511  E8870IO Hub Interface Port 1 registers
+	0512  E8870IO Hub Interface Port 2 registers
+	0513  E8870IO Hub Interface Port 3 registers
+	0514  E8870IO Hub Interface Port 4 registers
+	0515  E8870IO General SIOH registers
+	0516  E8870IO RAS registers
+	0530  E8870SP Scalability Port 0 registers
+	0531  E8870SP Scalability Port 1 registers
+	0532  E8870SP Scalability Port 2 registers
+	0533  E8870SP Scalability Port 3 registers
+	0534  E8870SP Scalability Port 4 registers
+	0535  E8870SP Scalability Port 5 registers
+
+	0536  E8870SP Interleave registers 0 and 1
+
+	0537  E8870SP Interleave registers 2 and 3
+	0600  RAID Controller
+		8086 0136  SRCU31L
+		8086 01af  SRCZCR
+		8086 01c1  ICP Vortex GDT8546RZ
+		8086 01f7  SCRU32
+
+	061f  80303 I/O Processor
+	0684  H470 Chipset LPC/eSPI Controller
+	0685  Z490 Chipset LPC/eSPI Controller
+	0687  Q470 Chipset LPC/eSPI Controller
+	068c  QM480 Chipset LPC/eSPI Controller
+	068d  HM470 Chipset LPC/eSPI Controller
+	068e  WM490 Chipset LPC/eSPI Controller
+	0697  W480 Chipset LPC/eSPI Controller
+	06a0  400 Series Chipset Family P2SB
+	06a1  400 Series Chipset Family PMC
+	06a3  400 Series Chipset Family SMBus
+	06a4  400 Series Chipset Family SPI (flash) Controller
+	06a6  400 Series Chipset Family Trace Hub
+	06a8  400 Series Chipset Family UART #0
+	06a9  400 Series Chipset Family UART #1
+	06aa  400 Series Chipset Family GSPI #0
+	06ab  400 Series Chipset Family GSPI #1
+	06ac  400 Series Chipset Family PCIe Root Port #21
+	06ad  400 Series Chipset Family PCIe Root Port #22
+	06ae  400 Series Chipset Family PCIe Root Port #23
+	06af  400 Series Chipset Family PCIe Root Port #24
+	06b0  400 Series Chipset Family PCIe Root Port #9
+	06b1  400 Series Chipset Family PCIe Root Port #10
+	06b2  400 Series Chipset Family PCIe Root Port #11
+	06b3  400 Series Chipset Family PCIe Root Port #12
+	06b4  400 Series Chipset Family PCIe Root Port #13
+	06b5  400 Series Chipset Family PCIe Root Port #14
+	06b6  400 Series Chipset Family PCIe Root Port #15
+	06b7  400 Series Chipset Family PCIe Root Port #16
+	06b8  400 Series Chipset Family PCIe Root Port #1
+	06b9  400 Series Chipset Family PCIe Root Port #2
+	06ba  400 Series Chipset Family PCIe Root Port #3
+	06bb  400 Series Chipset Family PCIe Root Port #4
+	06bc  400 Series Chipset Family PCIe Root Port #5
+	06bd  400 Series Chipset Family PCIe Root Port #6
+	06be  400 Series Chipset Family PCIe Root Port #7
+	06bf  400 Series Chipset Family PCIe Root Port #8
+	06c0  400 Series Chipset Family PCIe Root Port #17
+	06c1  400 Series Chipset Family PCIe Root Port #18
+	06c2  400 Series Chipset Family PCIe Root Port #19
+	06c3  400 Series Chipset Family PCIe Root Port #20
+	06c7  400 Series Chipset Family UART #2
+	06c8  400 Series Chipset Family HD Audio
+	06d2  400 Series Chipset Family SATA Controller (AHCI) (Desktop)
+	06d3  400 Series Chipset Family SATA Controller (AHCI) (Mobile)
+	06d5  400 Series Chipset Family SATA Controller (RAID 0/1/5/10) no premium (Mobile)
+	06d6  Comet Lake PCH-H RAID
+	06d7  400 Series Chipset Family SATA Controller (RAID 0/1/5/10) premium (Mobile)
+	06de  400 Series Chipset Family SATA Controller (AHCI) Optane Caching
+	06e0  400 Series Chipset Family HECI #1
+	06e1  400 Series Chipset Family HECI #2
+	06e2  400 Series Chipset Family IDE Redirection (IDE-R)
+	06e3  400 Series Chipset Family Keyboard and Text (KT) Redirection
+	06e4  400 Series Chipset Family HECI #3
+	06e5  400 Series Chipset Family HECI #4
+	06e8  400 Series Chipset Family I2C #0
+	06e9  400 Series Chipset Family I2C #1
+	06ea  400 Series Chipset Family I2C #2
+	06eb  400 Series Chipset Family I2C #3
+	06ed  400 Series Chipset Family USB 3.2 Gen 2x1 (10 Gbs) xHCI Host Controller
+	06ef  400 Series Chipset Family Shared SRAM
+	06f0  400 Series Chipset Family CNVi Wi-Fi
+		1a56 1651  Dual Band Wi-Fi 6(802.11ax) Killer AX1650s 160MHz 2x2 [Cyclone Peak]
+		1a56 1652  Dual Band Wi-Fi 6(802.11ax) Killer AX1650i 160MHz 2x2 [Cyclone Peak]
+		8086 0034  Dual Band Wi-Fi 5(802.11ac) Wireless-AC 9560 160MHz 2x2 [Jefferson Peak]
+		8086 0074  Dual Band Wi-Fi 6(802.11ax) AX201 160MHz 2x2 [Harrison Peak]
+		8086 02a4  Dual Band Wi-Fi 5(802.11ac) Wireless-AC 9462 80MHz 1x1 [Jefferson Peak]
+		8086 42a4  Dual Band Wi-Fi 5(802.11ac) Wireless-AC 9462 80MHz 1x1 [Jefferson Peak]
+	06f5  400 Series Chipset Family SCS3 SDXC
+	06f9  400 Series Chipset Family Thermal Subsystem
+	06fb  400 Series Chipset Family GSPI #2
+	06fc  400 Series Chipset Family Integrated Sensor Hub
+	0700  CE Media Processor A/V Bridge
+	0701  CE Media Processor NAND Flash Controller
+	0703  CE Media Processor Media Control Unit 1
+	0704  CE Media Processor Video Capture Interface
+	0707  CE Media Processor SPI Slave
+	0708  Atom Processor CE 4100
+	0709  Atom Processor CE 4200
+	0800  Moorestown SPI Ctrl 0
+	0801  Moorestown SPI Ctrl 1
+	0802  Moorestown I2C 0
+	0803  Moorestown I2C 1
+	0804  Moorestown I2C 2
+	0805  Moorestown Keyboard Ctrl
+	0806  Moorestown USB Ctrl
+	0807  Moorestown SD Host Ctrl 0
+	0808  Moorestown SD Host Ctrl 1
+	0809  Moorestown NAND Ctrl
+	080a  Moorestown Audio Ctrl
+	080b  Moorestown ISP
+	080c  Moorestown Security Controller
+	080d  Moorestown External Displays
+	080e  Moorestown SCU IPC
+	080f  Moorestown GPIO Controller
+	0810  Moorestown Power Management Unit
+	0811  Moorestown OTG Ctrl
+	0812  Moorestown SPI Ctrl 2
+	0813  Moorestown SC DMA
+	0814  Moorestown LPE DMA
+	0815  Moorestown SSP0
+	0817  Medfield Serial IO I2C Controller #3
+	0818  Medfield Serial IO I2C Controller #4
+	0819  Medfield Serial IO I2C Controller #5
+	081a  Medfield GPIO Controller [Core]
+	081b  Medfield Serial IO HSUART Controller #1
+	081c  Medfield Serial IO HSUART Controller #2
+	081d  Medfield Serial IO HSUART Controller #3
+	081e  Medfield Serial IO HSUART DMA Controller
+	081f  Medfield GPIO Controller [AON]
+	0820  Medfield SD Host Controller
+	0821  Medfield SDIO Controller #1
+	0822  Medfield SDIO Controller #2
+	0823  Medfield eMMC Controller #0
+	0824  Medfield eMMC Controller #1
+	0827  Medfield Serial IO DMA Controller
+	0828  Medfield Power Management Unit
+	0829  Medfield USB Device Controller (OTG)
+	082a  Medfield SCU IPC
+	082c  Medfield Serial IO I2C Controller #0
+	082d  Medfield Serial IO I2C Controller #1
+	082e  Medfield Serial IO I2C Controller #2
+	0885  Centrino Wireless-N + WiMAX 6150
+		8086 1305  Centrino Wireless-N + WiMAX 6150 BGN
+		8086 1307  Centrino Wireless-N + WiMAX 6150 BG
+		8086 1325  Centrino Wireless-N + WiMAX 6150 BGN
+		8086 1327  Centrino Wireless-N + WiMAX 6150 BG
+	0886  Centrino Wireless-N + WiMAX 6150
+		8086 1315  Centrino Wireless-N + WiMAX 6150 BGN
+		8086 1317  Centrino Wireless-N + WiMAX 6150 BG
+	0887  Centrino Wireless-N 2230
+		8086 4062  Centrino Wireless-N 2230 BGN
+		8086 4462  Centrino Wireless-N 2230 BGN
+	0888  Centrino Wireless-N 2230
+		8086 4262  Centrino Wireless-N 2230 BGN
+	088e  Centrino Advanced-N 6235
+		8086 4060  Centrino Advanced-N 6235 AGN
+		8086 4460  Centrino Advanced-N 6235 AGN
+	088f  Centrino Advanced-N 6235
+		8086 4260  Centrino Advanced-N 6235 AGN
+	0890  Centrino Wireless-N 2200
+		8086 4022  Centrino Wireless-N 2200 BGN
+		8086 4422  Centrino Wireless-N 2200 BGN
+		8086 4822  Centrino Wireless-N 2200 BGN
+	0891  Centrino Wireless-N 2200
+		8086 4222  Centrino Wireless-N 2200 BGN
+	0892  Centrino Wireless-N 135
+		8086 0062  Centrino Wireless-N 135 BGN
+		8086 0462  Centrino Wireless-N 135 BGN
+	0893  Centrino Wireless-N 135
+		8086 0262  Centrino Wireless-N 135 BGN
+	0894  Centrino Wireless-N 105
+		8086 0022  Centrino Wireless-N 105 BGN
+		8086 0422  Centrino Wireless-N 105 BGN
+		8086 0822  Centrino Wireless-N 105 BGN
+	0895  Centrino Wireless-N 105
+		8086 0222  Centrino Wireless-N 105 BGN
+	0896  Centrino Wireless-N 130
+		8086 5005  Centrino Wireless-N 130 BGN
+		8086 5007  Centrino Wireless-N 130 BG
+		8086 5025  Centrino Wireless-N 130 BGN
+		8086 5027  Centrino Wireless-N 130 BG
+	0897  Centrino Wireless-N 130
+		8086 5015  Centrino Wireless-N 130 BGN
+		8086 5017  Centrino Wireless-N 130 BG
+	08a7  Quark SoC X1000 SDIO / eMMC Controller
+	08ae  Centrino Wireless-N 100
+		8086 1005  Centrino Wireless-N 100 BGN
+		8086 1007  Centrino Wireless-N 100 BG
+		8086 1025  Centrino Wireless-N 100 BGN
+		8086 1027  Centrino Wireless-N 100 BG
+	08af  Centrino Wireless-N 100
+		8086 1015  Centrino Wireless-N 100 BGN
+		8086 1017  Centrino Wireless-N 100 BG
+	08b1  Wireless 7260
+		8086 4020  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 402a  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4060  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4062  Wireless-N 7260 [Wilkins Peak 2]
+		8086 406a  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4070  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4072  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4160  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4162  Wireless-N 7260 [Wilkins Peak 2]
+		8086 4170  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4420  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4460  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4462  Wireless-N 7260 [Wilkins Peak 2]
+		8086 446a  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4470  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4472  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4560  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4570  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 486e  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4870  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4a6c  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4a6e  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4a70  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4c60  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4c70  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 5070  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 5072  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 5170  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 5770  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 c020  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c02a  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c060  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c062  Wireless-N 7260 [Wilkins Peak 2]
+		8086 c06a  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c070  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 c072  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 c160  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c162  Wireless-N 7260 [Wilkins Peak 2]
+		8086 c170  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 c360  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c420  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c460  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c462  Wireless-N 7260 [Wilkins Peak 2]
+		8086 c470  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 c472  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 c560  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c570  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 c760  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c770  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 cc60  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 cc70  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+	08b2  Wireless 7260
+		8086 4220  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4260  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4262  Wireless-N 7260 [Wilkins Peak 2]
+		8086 426a  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4270  Wireless-N 7260 [Wilkins Peak 2]
+		8086 4272  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 4360  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 4370  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 c220  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c260  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c262  Wireless-N 7260 [Wilkins Peak 2]
+		8086 c26a  Dual Band Wireless-N 7260 [Wilkins Peak 2]
+		8086 c270  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 c272  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+		8086 c370  Dual Band Wireless-AC 7260 [Wilkins Peak 2]
+	08b3  Wireless 3160
+		8086 0060  Dual Band Wireless-N 3160 [Wilkins Peak 1]
+		8086 0062  Wireless-N 3160 [Wilkins Peak 1]
+		8086 0070  Dual Band Wireless-AC 3160 [Wilkins Peak 1]
+		8086 0072  Dual Band Wireless-AC 3160 [Wilkins Peak 1]
+		8086 0170  Dual Band Wireless-AC 3160 [Wilkins Peak 1]
+		8086 0172  Dual Band Wireless-AC 3160 [Wilkins Peak 1]
+		8086 0260  Dual Band Wireless-N 3160 [Wilkins Peak 1]
+		8086 0470  Dual Band Wireless-AC 3160 [Wilkins Peak 1]
+		8086 0472  Dual Band Wireless-AC 3160 [Wilkins Peak 1]
+		8086 1070  Dual Band Wireless-AC 3160 [Wilkins Peak 1]
+		8086 1170  Dual Band Wireless-AC 3160 [Wilkins Peak 1]
+		8086 8060  Dual Band Wireless N-3160 [Wilkins Peak 1]
+		8086 8062  Wireless N-3160 [Wilkins Peak 1]
+		8086 8070  Dual Band Wireless AC 3160 [Wilkins Peak 1]
+		8086 8072  Dual Band Wireless AC 3160 [Wilkins Peak 1]
+		8086 8170  Dual Band Wireless AC 3160 [Wilkins Peak 1]
+		8086 8172  Dual Band Wireless AC 3160 [Wilkins Peak 1]
+		8086 8470  Dual Band Wireless AC 3160 [Wilkins Peak 1]
+		8086 8570  Dual Band Wireless AC 3160 [Wilkins Peak 1]
+	08b4  Wireless 3160
+		8086 0270  Dual Band Wireless-AC 3160 [Wilkins Peak 1]
+		8086 0272  Dual Band Wireless-AC 3160 [Wilkins Peak 1]
+		8086 0370  Dual Band Wireless-AC 3160 [Wilkins Peak 1]
+		8086 8260  Dual Band Wireless AC 3160 [Wilkins Peak 1]
+		8086 8270  Dual Band Wireless AC 3160 [Wilkins Peak 1]
+		8086 8272  Dual Band Wireless AC 3160 [Wilkins Peak 1]
+		8086 8370  Dual Band Wireless AC 3160 [Wilkins Peak 1]
+
+	08cf  Atom Processor Z2760 Integrated Graphics Controller
+	0931  Atom Processor CE 2600 [Puma 6]
+	0934  Quark SoC X1000 I2C Controller and GPIO Controller
+	0935  Quark SoC X1000 SPI Controller
+	0936  Quark SoC X1000 HS-UART
+	0937  Quark SoC X1000 10/100 Ethernet MAC
+	0939  Quark SoC X1000 USB EHCI Host Controller / USB 2.0 Device
+	093a  Quark SoC X1000 USB OHCI Host Controller
+	093c  WiGig(802.11ad) wireless network connection
+	0953  PCIe Data Center SSD
+		8086 3702  DC P3700 SSD
+		8086 3703  DC P3700 SSD [2.5" SFF]
+		8086 3704  DC P3500 SSD [Add-in Card]
+		8086 3705  DC P3500 SSD [2.5" SFF]
+		8086 3709  DC P3600 SSD [Add-in Card]
+		8086 370a  DC P3600 SSD [2.5" SFF]
+		8086 370d  SSD 750 Series [Add-in Card]
+		8086 370e  SSD 750 Series [2.5" SFF]
+	0958  Quark SoC X1000 Host Bridge
+	095a  Wireless 7265
+		8086 1010  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 5000  Dual Band Wireless-N 7265 [Stone Peak 2 AGN]
+		8086 5002  Wireless-N 7265 [Stone Peak 2 BGN]
+		8086 500a  Dual Band Wireless-N 7265 [Stone Peak 2 AGN]
+		8086 5010  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 5012  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 5020  Dual Band Wireless-N 7265 [Stone Peak 2 AGN]
+		8086 502a  Dual Band Wireless-N 7265 [Stone Peak 2 AGN]
+		8086 5090  Dual Band Wireless-AC 7265 [Maple Peak AC]
+		8086 5100  Dual Band Wireless-AC 7265 [Stone Peak 2 AGN]
+		8086 5102  Wireless-N 7265 [Stone Peak 2 BGN]
+		8086 510a  Dual Band Wireless-AC 7265 [Stone Peak 2 AGN]
+		8086 5110  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 5112  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 5190  Dual Band Wireless-AC 7265 [Maple Peak AC]
+		8086 5400  Dual Band Wireless-AC 7265 [Stone Peak 2 AGN]
+		8086 5410  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 5412  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 5420  Dual Band Wireless-N 7265 [Stone Peak 2 AGN]
+		8086 5490  Dual Band Wireless-AC 7265 [Maple Peak AC]
+		8086 5510  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 5590  Dual Band Wireless-AC 7265 [Maple Peak AC]
+		8086 9000  Dual Band Wireless-AC 7265 [Stone Peak 2 AGN]
+		8086 900a  Dual Band Wireless-AC 7265 [Stone Peak 2 AGN]
+		8086 9010  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 9012  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 9110  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 9112  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 9210  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 9310  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 9400  Dual Band Wireless-AC 7265 [Stone Peak 2 AGN]
+		8086 9410  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 9510  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+	095b  Wireless 7265
+		8086 5200  Dual Band Wireless-N 7265 [Stone Peak 2 AGN]
+		8086 5202  Wireless-N 7265 [Stone Peak 2 BGN]
+		8086 520a  Dual Band Wireless-N 7265 [Stone Peak 2 AGN]
+		8086 5210  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 5212  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 5290  Dual Band Wireless-AC 7265 [Maple Peak AC]
+		8086 5302  Wireless-N 7265 [Stone Peak 2 BGN]
+		8086 5310  Dual Band Wireless-AC 7265 [Stone Peak 2 AC]
+		8086 9200  Dual Band Wireless-AC 7265 [Stone Peak 2 AGN]
+	095e  Quark SoC X1000 Legacy Bridge
+	0960  80960RP (i960RP) Microprocessor/Bridge
+	0962  80960RM (i960RM) Bridge
+	0964  80960RP (i960RP) Microprocessor/Bridge
+	0975  Optane NVME SSD H10 with Solid State Storage [Teton Glacier]
+	0998  Xeon 6900 6700 6500 Series with P-Cores Processors IEH
+	09a2  Xeon 6900 6700 6500 Series with P-Cores Processors VT-d
+	09a3  Xeon 6900 6700 6500 Series with P-Cores Processors RAS
+	09a4  Xeon 6900 6700 6500 Series with P-Cores Processors UFI
+	09a6  Xeon 6900 6700 6500 Series with P-Cores Processors MSM
+	09a7  Xeon 6900 6700 6500 Series with P-Cores Processors PMON MSM
+	09ab  RST VMD Managed Controller
+	09ad  Optane NVME SSD H20 with Solid State Storage [Pyramid Glacier]
+	09c4  PAC with Intel Arria 10 GX FPGA
+	0a03  Haswell-ULT Thermal Subsystem
+	0a04  Haswell-ULT DRAM Controller
+		17aa 2214  ThinkPad X240
+	0a06  Haswell-ULT Integrated Graphics Controller
+	0a0c  Haswell-ULT HD Audio Controller
+		17aa 2214  ThinkPad X240
+	0a16  Haswell-ULT Integrated Graphics Controller
+		17aa 2214  ThinkPad X240
+	0a22  Haswell-ULT Integrated Graphics Controller
+	0a26  Haswell-ULT Integrated Graphics Controller
+	0a2a  Haswell-ULT Integrated Graphics Controller
+	0a2e  Haswell-ULT Integrated Graphics Controller
+	0a53  DC P3520 SSD
+	0a54  NVMe Datacenter SSD [3DNAND, Beta Rock Controller]
+		1028 1fe1  Express Flash NVMe 1TB 2.5" U.2 (P4500)
+		1028 1fe2  Express Flash NVMe 2TB 2.5" U.2 (P4500)
+		1028 1fe3  Express Flash NVMe 4TB 2.5" U.2 (P4500)
+		1028 1fe4  Express Flash NVMe 4TB HHHL AIC (P4500)
+		1028 1fee  Express Flash NVMe 1.6TB 2.5" U.2 (P4610)
+		1028 1fef  Express Flash NVMe 3.2TB 2.5" U.2 (P4610)
+		1028 1ff0  Express Flash NVMe 6.4TB 2.5" U.2 (P4610)
+		1028 1fff  Express Flash NVMe 8.0TB 2.5" U.2 (P4510)
+		1028 2003  Express Flash NVMe 1.0 TB 2.5" U.2 (P4510)
+		1028 2004  Express Flash NVMe 2.0TB 2.5" U.2 (P4510)
+		1028 2005  Express Flash NVMe 4.0TB 2.5" U.2 (P4510)
+		108e 4870  NVMe PCIe 3.0 SSD 6.4TB AIC (P4608)
+		108e 4871  NVMe PCIe 3.0 SSD 6.4TB 2.5-inch (P4600)
+		108e 4879  NVMe PCIe 3.0 SSD v2 6.4TB AIC (P4618)
+		108e 487a  NVMe PCIe 3.0 SSD v2 6.4TB 2.5-inch (P4610)
+		1137 0227  NVMe Datacenter SSD [3DNAND] 1.6TB 2.5" U.2 (P4600)
+		1137 0228  NVMe Datacenter SSD [3DNAND] 2.0TB 2.5" U.2 (P4600)
+		1137 0229  NVMe Datacenter SSD [3DNAND] 3.2TB 2.5" U.2 (P4600)
+		1137 022b  NVMe Datacenter SSD [3DNAND] 1.0TB 2.5" U.2 (P4500)
+		1137 022c  NVMe Datacenter SSD [3DNAND] 2.0TB 2.5" U.2 (P4500)
+		1137 022d  NVMe Datacenter SSD [3DNAND] 4.0TB 2.5" U.2 (P4500)
+		1137 0231  NVMe Datacenter SSD [3DNAND] 0.5TB 2.5" U.2 (P4501)
+		1137 0232  NVMe Datacenter SSD [3DNAND] 1.0TB 2.5" U.2 (P4501)
+		1137 0233  NVMe Datacenter SSD [3DNAND] 2.0TB 2.5" U.2 (P4501)
+		1137 0258  NVMe Datacenter SSD [3DNAND] 1.6TB 2.5" U.2 (P4610)
+		1137 025a  NVMe Datacenter SSD [3DNAND] 3.2TB 2.5" U.2 (P4610)
+		1137 025b  NVMe Datacenter SSD [3DNAND] 1.0TB 2.5" U.2 (P4510)
+		1137 025c  NVMe Datacenter SSD [3DNAND] 2.0TB 2.5" U.2 (P4510)
+		1137 025d  NVMe Datacenter SSD [3DNAND] 4.0TB 2.5" U.2 (P4510)
+		1137 025e  NVMe Datacenter SSD [3DNAND] 8.0TB 2.5" U.2 (P4510)
+		1590 025d  NVMe Datacenter SSD [3DNAND] 1.0TB 2.5" U.2 (P4500)
+		1590 025e  NVMe Datacenter SSD [3DNAND] 2.0TB 2.5" U.2 (P4500)
+		1590 025f  NVMe Datacenter SSD [3DNAND] 4.0TB 2.5" U.2 (P4500)
+		1590 0262  NVMe Datacenter SSD [3DNAND] 1.6TB 2.5" U.2 (P4600)
+		1590 0264  NVMe Datacenter SSD [3DNAND] 3.2TB 2.5" U.2 (P4600)
+		1590 0265  NVMe Datacenter SSD [3DNAND] 6.4TB 2.5" U.2 (P4600)
+		1590 026c  NVMe Datacenter SSD [3DNAND] 4.0TB AIC (P4500)
+		1d49 4702  Thinksystem Intel P4500 NVMe U.2
+		1d49 4704  Thinksystem Intel P4500 NVMe AIC
+		1d49 4712  Thinksystem Intel P4600 NVMe U.2
+		1d49 4714  Thinksystem Intel P4600 NVMe AIC
+		1d49 4802  Thinksystem U.2 P4510 NVMe SSD
+		1d49 4812  Thinksystem U.2 P4610 NVMe SSD
+		8086 4308  SSD D5-P4320 and D5-P4326
+		8086 4702  NVMe Datacenter SSD [3DNAND] SE 2.5" U.2 (P4500)
+		8086 4704  NVMe Datacenter SSD [3DNAND] SE AIC (P4500)
+		8086 4712  NVMe Datacenter SSD [3DNAND] ME 2.5" U.2 (P4600)
+		8086 4714  NVMe Datacenter SSD [3DNAND] ME AIC (P4600)
+		8086 4802  NVMe Datacenter SSD [3DNAND] SE 2.5" U.2 (P4510)
+		8086 4804  NVMe Datacenter SSD [3DNAND] SE AIC (P4510)
+		8086 4805  NVMe Datacenter SSD [3DNAND] SE M.2 (P4511)
+		8086 4812  NVMe Datacenter SSD [3DNAND] ME 2.5" U.2 (P4610)
+		8086 4814  NVMe Datacenter SSD [3DNAND] ME AIC (P4610)
+	0a55  NVMe DC SSD [3DNAND, Beta Rock Controller]
+		1028 1fe5  Express Flash NVMe 1.6TB 2.5" U.2 (P4600)
+		1028 1fe6  Express Flash NVMe 2TB 2.5" U.2 (P4600)
+		1028 1fe7  Express Flash NVMe 3.2TB 2.5" U.2 (P4600)
+		1028 1fe8  Express Flash NVMe 2.0TB HHHL AIC (P4600)
+		1028 1fe9  Express Flash NVMe 4.0TB HHHL AIC (P4600)
+	0b00  Ice Lake CBDMA [QuickData Technology]
+	0b23  Xeon 6900 6700 6500 Series with P-Cores Processors IEH
+	0b25  Data Streaming Accelerator (DSA)
+	0b26  Thunderbolt 4 Bridge [Goshen Ridge 2020]
+	0b27  Thunderbolt 4 USB Controller [Goshen Ridge 2020]
+	0b2b  PAC with Intel Stratix 10 SX FPGA [FPGA PAC D5005]
+	0b60  NVMe DC SSD [3DNAND, Sentinel Rock Controller]
+		1028 2060  NVMe SED MU U.2 1.6TB (P5600)
+		1028 2061  NVMe SED MU U.2 3.2TB (P5600)
+		1028 2062  NVMe SED MU U.2 6.4TB (P5600)
+		1028 2064  NVMe SED RI U.2 1.92TB (P5500)
+		1028 2065  NVMe SED RI U.2 3.84TB (P5500)
+		1028 2066  NVMe SED RI U.2 7.68TB (P5500)
+		1028 209e  NVMe MU U.2 1.6TB (P5600)
+		1028 209f  NVMe MU U.2 3.2TB (P5600)
+		1028 2100  NVMe MU U.2 6.4TB (P5600)
+		1028 2102  NVMe RI U.2 1.92TB (P5500)
+		1028 2103  NVMe RI U.2 3.84TB (P5500)
+		1028 2104  NVMe RI U.2 7.68TB (P5500)
+		1028 219a  NVMe P5316 RI 15.36TB
+		1028 219b  NVMe P5316 RI 30.72TB
+		1028 219c  NVMe SED P5316 RI 15.36
+		1028 219d  NVMe SED P5316 RI 30.72
+		1028 219e  NVMe FIPS P5316 RI 15.36TB
+		1028 219f  NVMe FIPS P5316 RI 30.72
+		8086 8008  NVMe Datacenter SSD [3DNAND] SE 2.5" U.2 (P5510)
+		8086 8d08  NVMe Datacenter SSD [3DNAND] VE 2.5" U.2 (P5316)
+		8086 8d1d  NVMe Datacenter SSD [3DNAND] VE E1.L 9.5/18mm (P5316)
+		8086 c008  NVMe Datacenter SSD [3DNAND] SE U.2 15mm (P5530)
+	0b69  Ponte Vecchio XT (2 Tile) [Data Center GPU Max 1450]
+	0b6e  Ponte Vecchio XT (1 Tile) [Data Center GPU Max 1100C]
+	0bd0  Ponte Vecchio XL (2 Tile)
+	0bd4  Ponte Vecchio XT (2 Tile) [Data Center GPU Max 1550VG]
+	0bd5  Ponte Vecchio XT (2 Tile) [Data Center GPU Max 1550]
+	0bd6  Ponte Vecchio XT (2 Tile) [Data Center GPU Max 1550]
+	0bd7  Ponte Vecchio XT (2 Tile) [Data Center GPU Max 1350]
+	0bd8  Ponte Vecchio XT (2 Tile) [Data Center GPU Max 1350]
+	0bd9  Ponte Vecchio XT (1 Tile) [Data Center GPU Max 1100]
+	0bda  Ponte Vecchio XT (1 Tile) [Data Center GPU Max 1100]
+	0bdb  Ponte Vecchio XT (1 Tile) [Data Center GPU Max 1100]
+	0be0  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0be1  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+		105b 0d7c  D270S/D250S Motherboard
+	0be2  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0be3  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0be4  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0be5  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0be6  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0be7  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0be8  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0be9  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0bea  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0beb  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0bec  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0bed  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0bee  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0bef  Atom Processor D2xxx/N2xxx Integrated Graphics Controller
+	0bf0  Atom Processor D2xxx/N2xxx DRAM Controller
+	0bf1  Atom Processor D2xxx/N2xxx DRAM Controller
+	0bf2  Atom Processor D2xxx/N2xxx DRAM Controller
+	0bf3  Atom Processor D2xxx/N2xxx DRAM Controller
+	0bf4  Atom Processor D2xxx/N2xxx DRAM Controller
+	0bf5  Atom Processor D2xxx/N2xxx DRAM Controller
+		105b 0d7c  D270S/D250S Motherboard
+	0bf6  Atom Processor D2xxx/N2xxx DRAM Controller
+	0bf7  Atom Processor D2xxx/N2xxx DRAM Controller
+	0c00  4th Gen Core Processor DRAM Controller
+		1028 05d7  Alienware X51 R2
+		103c 1998  EliteDesk 800 G1
+		17aa 3098  ThinkCentre E73
+		17aa 309f  ThinkCentre M83
+	0c01  Xeon E3-1200 v3/4th Gen Core Processor PCI Express x16 Controller
+	0c04  Xeon E3-1200 v3/4th Gen Core Processor DRAM Controller
+		103c 1909  ZBook 15
+		17aa 220e  ThinkPad T440p
+	0c05  Xeon E3-1200 v3/4th Gen Core Processor PCI Express x8 Controller
+	0c08  Xeon E3-1200 v3 Processor DRAM Controller
+	0c09  Xeon E3-1200 v3/4th Gen Core Processor PCI Express x4 Controller
+	0c0c  Xeon E3-1200 v3/4th Gen Core Processor HD Audio Controller
+		103c 1998  EliteDesk 800 G1
+		17aa 220e  ThinkPad T440p
+		17aa 309f  ThinkCentre M83
+	0c40  Atom Processor CE 5300
+	0c46  Atom Processor S1200 PCI Express Root Port 1
+	0c47  Atom Processor S1200 PCI Express Root Port 2
+	0c48  Atom Processor S1200 PCI Express Root Port 3
+	0c49  Atom Processor S1200 PCI Express Root Port 4
+	0c4e  Atom Processor S1200 NTB Primary
+	0c50  Xeon E7 v4/Xeon E5 v4/Xeon E3 v4/Xeon D QuickData Technology Device
+	0c51  Xeon E7 v4/Xeon E5 v4/Xeon E3 v4/Xeon D QuickData Technology Device
+	0c52  Xeon E7 v4/Xeon E5 v4/Xeon E3 v4/Xeon D QuickData Technology Device
+	0c53  Xeon E7 v4/Xeon E5 v4/Xeon E3 v4/Xeon D QuickData Technology Device
+	0c54  Atom Processor S1200 Internal
+	0c55  Atom Processor S1200 DFX 1
+	0c56  Atom Processor S1200 DFX 2
+	0c59  Atom Processor S1200 SMBus 2.0 Controller 0
+	0c5a  Atom Processor S1200 SMBus 2.0 Controller 1
+	0c5b  Atom Processor S1200 SMBus Controller 2
+	0c5c  Atom Processor S1200 SMBus Controller 3
+	0c5d  Atom Processor S1200 SMBus Controller 4
+	0c5e  Atom Processor S1200 SMBus Controller 5
+	0c5f  Atom Processor S1200 UART
+	0c60  Atom Processor S1200 Integrated Legacy Bus
+	0c70  Atom Processor S1200 Internal
+	0c71  Atom Processor S1200 Internal
+	0c72  Atom Processor S1200 Internal
+	0c73  Atom Processor S1200 Internal
+	0c74  Atom Processor S1200 Internal
+	0c75  Atom Processor S1200 Internal
+	0c76  Atom Processor S1200 Internal
+	0c77  Atom Processor S1200 Internal
+	0c78  Atom Processor S1200 Internal
+	0c79  Atom Processor S1200 Internal
+	0c7a  Atom Processor S1200 Internal
+	0c7b  Atom Processor S1200 Internal
+	0c7c  Atom Processor S1200 Internal
+	0c7d  Atom Processor S1200 Internal
+	0c7e  Atom Processor S1200 Internal
+	0c7f  Atom Processor S1200 Internal
+	0cf8  Ethernet Controller X710 Intel(R) FPGA Programmable Acceleration Card N3000 for Networking
+		8086 0000  Ethernet Controller X710 Intel(R) FPGA Programmable Acceleration Card N3000 for Networking
+		8086 0001  Ethernet Controller X710 Intel(R) FPGA Programmable Acceleration Card N3000 for Networking
+	0cfe  In-Memory Analytics Accelerator (IAA)
+	0d00  Crystal Well DRAM Controller
+	0d01  Crystal Well PCI Express x16 Controller
+	0d03  Crystal Well Dynamic Platform and Thermal Framework Processor Participant
+	0d04  Crystal Well DRAM Controller
+	0d05  Crystal Well PCI Express x8 Controller
+	0d09  Crystal Well PCI Express x4 Controller
+	0d0c  Crystal Well HD Audio Controller
+	0d12  Crystal Well Integrated Graphics Controller
+	0d16  Crystal Well Integrated Graphics Controller
+	0d22  Crystal Well Integrated Iris Pro Graphics 5200
+	0d26  Crystal Well Integrated Graphics Controller
+	0d36  Crystal Well Integrated Graphics Controller
+	0d4c  400 Series Chipset Family GbE Controller (Corporate/vPro)
+	0d4d  400 Series Chipset Family GbE Controller (Consumer)
+		8086 0d4d  Ethernet Connection (11) I219-V
+	0d4e  400 Series Chipset Family On-Package GbE Controller (Corporate/vPro)
+	0d4f  400 Series Chipset Family On-Package GbE Controller (Consumer)
+	0d53  Ethernet Connection (12) I219-LM
+	0d55  Ethernet Connection (12) I219-V
+	0d58  Ethernet Controller XXV710 Intel(R) FPGA Programmable Acceleration Card N3000 for Networking
+		8086 0000  Ethernet Controller XXV710 Intel(R) FPGA Programmable Acceleration Card N3000 for Networking
+		8086 0001  Ethernet Controller XXV710 Intel(R) FPGA Programmable Acceleration Card N3000 for Networking
+	0d9f  Ethernet Controller I225-IT
+	0db0  Xeon 6900 6700 6500 Series with P-Cores Processors PCIe and CXL.io Root Port #0
+	0db1  Xeon 6900 6700 6500 Series with P-Cores Processors PCIe and CXL.io Root Port #1
+	0db2  Xeon 6900 6700 6500 Series with P-Cores Processors PCIe and CXL.io Root Port #2
+	0db3  Xeon 6900 6700 6500 Series with P-Cores Processors PCIe and CXL.io Root Port #3
+	0db4  Xeon 6900 6700 6500 Series with P-Cores Processors NTB
+	0db6  Xeon 6900 6700 6500 Series with P-Cores Processors PCIe and CXL.io Root Port #4
+	0db7  Xeon 6900 6700 6500 Series with P-Cores Processors PCIe and CXL.io Root Port #5
+	0db8  Xeon 6900 6700 6500 Series with P-Cores Processors PCIe and CXL.io Root Port #6
+	0db9  Xeon 6900 6700 6500 Series with P-Cores Processors PCIe and CXL.io Root Port #7
+	0dc5  Ethernet Connection (23) I219-LM
+		1028 0c06  Precision 3580
+	0dc6  Ethernet Connection (23) I219-V
+	0dc7  Ethernet Connection I219-LM
+	0dc8  Ethernet Connection I219-V
+	0dcd  Ethernet Connection C825-X
+	0dd2  Ethernet Network Adapter I710
+		1137 0000  I710T4LG 4x1 GbE RJ45 PCIe NIC
+		1137 02e3  I710T4LG 4x1 GbE RJ45 PCIe NIC
+		8086 0000  Ethernet Network Adapter I710-T4L
+		8086 000d  Ethernet Network Adapter I710-T4L
+		8086 0010  Ethernet Network Adapter I710-T4L for OCP 3.0
+		8086 401a  Ethernet Network Adapter I710-T4L
+		8086 401b  Ethernet Network Adapter I710-T4L for OCP 3.0
+	0dd5  Ethernet Adaptive Virtual Function
+	0dda  Ethernet Connection X722 for 10GbE SFP+
+		1bd4 0076  Ethernet Connection F102IX722 for 10GbE SFP
+		1bd4 0082  Ethernet Connection F102IX722 for 10GbE SFP
+	0e00  Xeon E7 v2/Xeon E5 v2/Core i7 DMI2
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	0e01  Xeon E7 v2/Xeon E5 v2/Core i7 PCI Express Root Port in DMI2 Mode
+	0e02  Xeon E7 v2/Xeon E5 v2/Core i7 PCI Express Root Port 1a
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+	0e03  Xeon E7 v2/Xeon E5 v2/Core i7 PCI Express Root Port 1b
+	0e04  Xeon E7 v2/Xeon E5 v2/Core i7 PCI Express Root Port 2a
+	0e05  Xeon E7 v2/Xeon E5 v2/Core i7 PCI Express Root Port 2b
+	0e06  Xeon E7 v2/Xeon E5 v2/Core i7 PCI Express Root Port 2c
+	0e07  Xeon E7 v2/Xeon E5 v2/Core i7 PCI Express Root Port 2d
+	0e08  Xeon E7 v2/Xeon E5 v2/Core i7 PCI Express Root Port 3a
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+	0e09  Xeon E7 v2/Xeon E5 v2/Core i7 PCI Express Root Port 3b
+	0e0a  Xeon E7 v2/Xeon E5 v2/Core i7 PCI Express Root Port 3c
+	0e0b  Xeon E7 v2/Xeon E5 v2/Core i7 PCI Express Root Port 3d
+	0e10  Xeon E7 v2/Xeon E5 v2/Core i7 IIO Configuration Registers
+	0e13  Xeon E7 v2/Xeon E5 v2/Core i7 IIO Configuration Registers
+	0e17  Xeon E7 v2/Xeon E5 v2/Core i7 IIO Configuration Registers
+	0e18  Xeon E7 v2/Xeon E5 v2/Core i7 IIO Configuration Registers
+	0e1c  Xeon E7 v2/Xeon E5 v2/Core i7 IIO Configuration Registers
+	0e1d  Xeon E7 v2/Xeon E5 v2/Core i7 R2PCIe
+	0e1e  Xeon E7 v2/Xeon E5 v2/Core i7 UBOX Registers
+	0e1f  Xeon E7 v2/Xeon E5 v2/Core i7 UBOX Registers
+	0e20  Xeon E7 v2/Xeon E5 v2/Core i7 Crystal Beach DMA Channel 0
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	0e21  Xeon E7 v2/Xeon E5 v2/Core i7 Crystal Beach DMA Channel 1
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	0e22  Xeon E7 v2/Xeon E5 v2/Core i7 Crystal Beach DMA Channel 2
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	0e23  Xeon E7 v2/Xeon E5 v2/Core i7 Crystal Beach DMA Channel 3
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	0e24  Xeon E7 v2/Xeon E5 v2/Core i7 Crystal Beach DMA Channel 4
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	0e25  Xeon E7 v2/Xeon E5 v2/Core i7 Crystal Beach DMA Channel 5
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	0e26  Xeon E7 v2/Xeon E5 v2/Core i7 Crystal Beach DMA Channel 6
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	0e27  Xeon E7 v2/Xeon E5 v2/Core i7 Crystal Beach DMA Channel 7
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	0e28  Xeon E7 v2/Xeon E5 v2/Core i7 VTd/Memory Map/Misc
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	0e29  Xeon E7 v2/Xeon E5 v2/Core i7 Memory Hotplug
+	0e2a  Xeon E7 v2/Xeon E5 v2/Core i7 IIO RAS
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+		15d9 066b  X9SRL-F
+	0e2c  Xeon E7 v2/Xeon E5 v2/Core i7 IOAPIC
+		15d9 066b  X9SRL-F
+	0e2e  Xeon E7 v2/Xeon E5 v2/Core i7 CBDMA
+	0e2f  Xeon E7 v2/Xeon E5 v2/Core i7 CBDMA
+	0e30  Xeon E7 v2/Xeon E5 v2/Core i7 Home Agent 0
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+	0e32  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link 0
+	0e33  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link 1
+	0e34  Xeon E7 v2/Xeon E5 v2/Core i7 R2PCIe
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+	0e36  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Ring Performance Ring Monitoring
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+	0e37  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Ring Performance Ring Monitoring
+	0e38  Xeon E7 v2/Xeon E5 v2/Core i7 Home Agent 1
+	0e3a  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link 2
+	0e3e  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Ring Performance Ring Monitoring
+	0e3f  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Ring Performance Ring Monitoring
+	0e40  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link 2
+	0e41  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Ring Registers
+	0e43  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link Reut 2
+	0e44  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link Reut 2
+	0e45  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link Agent Register
+	0e47  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link Agent Register
+	0e60  Xeon E7 v2/Xeon E5 v2/Core i7 Home Agent 1
+	0e68  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Target Address/Thermal Registers
+	0e6a  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel Target Address Decoder Registers
+	0e6b  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel Target Address Decoder Registers
+	0e6c  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel Target Address Decoder Registers
+	0e6d  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel Target Address Decoder Registers
+	0e71  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 RAS Registers
+	0e74  Xeon E7 v2/Xeon E5 v2/Core i7 R2PCIe
+	0e75  Xeon E7 v2/Xeon E5 v2/Core i7 R2PCIe
+	0e77  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Ring Registers
+	0e79  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 RAS Registers
+	0e7d  Xeon E7 v2/Xeon E5 v2/Core i7 UBOX Registers
+	0e7f  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Ring Registers
+	0e80  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link 0
+	0e81  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Ring Registers
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+	0e83  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link Reut 0
+	0e84  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link Reut 0
+	0e85  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link Agent Register
+	0e87  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Registers
+	0e90  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link 1
+	0e93  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link 1
+	0e94  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link Reut 1
+	0e95  Xeon E7 v2/Xeon E5 v2/Core i7 QPI Link Agent Register
+	0ea0  Xeon E7 v2/Xeon E5 v2/Core i7 Home Agent 0
+		1028 04f7  Xeon E5 v2 on PowerEdge R320 server
+	0ea8  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Target Address/Thermal Registers
+	0eaa  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel Target Address Decoder Registers
+	0eab  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel Target Address Decoder Registers
+	0eac  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel Target Address Decoder Registers
+	0ead  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel Target Address Decoder Registers
+	0eae  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO Registers
+	0eaf  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO Registers
+	0eb0  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel 0-3 Thermal Control 0
+	0eb1  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel 0-3 Thermal Control 1
+	0eb2  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel 0-3 ERROR Registers 0
+	0eb3  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel 0-3 ERROR Registers 1
+	0eb4  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel 0-3 Thermal Control 2
+	0eb5  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel 0-3 Thermal Control 3
+	0eb6  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel 0-3 ERROR Registers 2
+	0eb7  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 1 Channel 0-3 ERROR Registers 3
+	0ebc  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO Registers
+	0ebe  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO Registers
+	0ebf  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO Registers
+	0ec0  Xeon E7 v2/Xeon E5 v2/Core i7 Power Control Unit 0
+	0ec1  Xeon E7 v2/Xeon E5 v2/Core i7 Power Control Unit 1
+	0ec2  Xeon E7 v2/Xeon E5 v2/Core i7 Power Control Unit 2
+	0ec3  Xeon E7 v2/Xeon E5 v2/Core i7 Power Control Unit 3
+	0ec4  Xeon E7 v2/Xeon E5 v2/Core i7 Power Control Unit 4
+	0ec8  Xeon E7 v2/Xeon E5 v2/Core i7 System Address Decoder
+	0ec9  Xeon E7 v2/Xeon E5 v2/Core i7 Broadcast Registers
+	0eca  Xeon E7 v2/Xeon E5 v2/Core i7 Broadcast Registers
+	0ed8  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0ed9  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0edc  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0edd  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0ede  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0edf  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0ee0  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0ee1  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0ee2  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0ee3  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0ee4  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0ee5  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0ee6  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0ee7  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0ee8  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0ee9  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0eea  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0eeb  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0eec  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0eed  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0eee  Xeon E7 v2/Xeon E5 v2/Core i7 Unicast Registers
+	0ef0  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel 0-3 Thermal Control 0
+	0ef1  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel 0-3 Thermal Control 1
+	0ef2  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel 0-3 ERROR Registers 0
+	0ef3  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel 0-3 ERROR Registers 1
+	0ef4  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel 0-3 Thermal Control 2
+	0ef5  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel 0-3 Thermal Control 3
+	0ef6  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel 0-3 ERROR Registers 2
+	0ef7  Xeon E7 v2/Xeon E5 v2/Core i7 Integrated Memory Controller 0 Channel 0-3 ERROR Registers 3
+	0ef8  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0ef9  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0efa  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0efb  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0efc  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0efd  Xeon E7 v2/Xeon E5 v2/Core i7 DDRIO
+	0f00  Atom Processor Z36xxx/Z37xxx Series SoC Transaction Register
+	0f04  Atom Processor Z36xxx/Z37xxx Series High Definition Audio Controller
+	0f06  Atom Processor Z36xxx/Z37xxx Series LPIO1 DMA Controller
+	0f08  Atom Processor Z36xxx/Z37xxx Series LPIO1 PWM Controller
+	0f09  Atom Processor Z36xxx/Z37xxx Series LPIO1 PWM Controller
+	0f0a  Atom Processor Z36xxx/Z37xxx Series LPIO1 HSUART Controller #1
+	0f0c  Atom Processor Z36xxx/Z37xxx Series LPIO1 HSUART Controller #2
+	0f0e  Atom Processor Z36xxx/Z37xxx Series LPIO1 SPI Controller
+	0f12  Atom Processor E3800/CE2700 Series SMBus Controller
+	0f14  Atom Processor Z36xxx/Z37xxx Series SDIO Controller
+	0f15  Atom Processor Z36xxx/Z37xxx Series SDIO Controller
+	0f16  Atom Processor Z36xxx/Z37xxx Series SDIO Controller
+	0f18  Atom Processor Z36xxx/Z37xxx Series Trusted Execution Engine
+	0f1c  Atom Processor Z36xxx/Z37xxx Series Power Control Unit
+	0f20  Atom Processor E3800 Series SATA IDE Controller
+	0f21  Atom Processor E3800 Series SATA IDE Controller
+	0f22  Atom Processor E3800 Series SATA AHCI Controller
+	0f23  Atom Processor E3800 Series SATA AHCI Controller
+	0f28  Atom Processor Z36xxx/Z37xxx Series LPE Audio Controller
+	0f31  Atom Processor Z36xxx/Z37xxx Series Graphics & Display
+	0f34  Atom Processor Z36xxx/Z37xxx Series USB EHCI
+	0f35  Atom Processor Z36xxx/Z37xxx, Celeron N2000 Series USB xHCI
+		1025 0936  Aspire ES1
+	0f37  Atom Processor Z36xxx/Z37xxx Series OTG USB Device
+	0f38  Atom Processor Z36xxx/Z37xxx Series Camera ISP
+	0f40  Atom Processor Z36xxx/Z37xxx Series LPIO2 DMA Controller
+	0f41  Atom Processor Z36xxx/Z37xxx Series LPIO2 I2C Controller #1
+	0f42  Atom Processor Z36xxx/Z37xxx Series LPIO2 I2C Controller #2
+	0f43  Atom Processor Z36xxx/Z37xxx Series LPIO2 I2C Controller #3
+	0f44  Atom Processor Z36xxx/Z37xxx Series LPIO2 I2C Controller #4
+	0f45  Atom Processor Z36xxx/Z37xxx Series LPIO2 I2C Controller #5
+	0f46  Atom Processor Z36xxx/Z37xxx Series LPIO2 I2C Controller #6
+	0f47  Atom Processor Z36xxx/Z37xxx Series LPIO2 I2C Controller #7
+	0f48  Atom Processor E3800 Series PCI Express Root Port 1
+	0f4a  Atom Processor E3800 Series PCI Express Root Port 2
+	0f4c  Atom Processor E3800 Series PCI Express Root Port 3
+	0f4e  Atom Processor E3800 Series PCI Express Root Port 4
+	0f50  Atom Processor E3800 Series eMMC 4.5 Controller
+	1000  82542 Gigabit Ethernet Controller (Fiber)
+		0e11 b0df  NC6132 Gigabit Ethernet Adapter (1000-SX)
+		0e11 b0e0  NC6133 Gigabit Ethernet Adapter (1000-LX)
+		0e11 b123  NC6134 Gigabit Ethernet Adapter (1000-LX)
+		1014 0119  Netfinity Gigabit Ethernet SX Adapter
+		8086 1000  PRO/1000 Gigabit Server Adapter
+	1001  82543GC Gigabit Ethernet Controller (Fiber)
+		0e11 004a  NC6136 Gigabit Server Adapter
+		1014 01ea  Netfinity Gigabit Ethernet SX Adapter
+		8086 1002  PRO/1000 F Server Adapter
+		8086 1003  PRO/1000 F Server Adapter
+	1002  Pro 100 LAN+Modem 56 Cardbus II
+		8086 200e  Pro 100 LAN+Modem 56 Cardbus II
+		8086 2013  Pro 100 SR Mobile Combo Adapter
+		8086 2017  Pro 100 S Combo Mobile Adapter
+	1004  82543GC Gigabit Ethernet Controller (Copper)
+		0e11 0049  NC7132 Gigabit Upgrade Module
+		0e11 b1a4  NC7131 Gigabit Server Adapter
+		1014 10f2  Gigabit Ethernet Server Adapter
+		8086 1004  PRO/1000 T Server Adapter
+		8086 2004  PRO/1000 T Server Adapter
+	1008  82544EI Gigabit Ethernet Controller (Copper)
+		1014 0269  iSeries 1000/100/10 Ethernet Adapter
+		1028 011b  PowerEdge 1650/2550
+		1028 011c  PRO/1000 XT Network Connection
+		8086 1107  PRO/1000 XT Server Adapter
+		8086 2107  PRO/1000 XT Server Adapter
+		8086 2110  PRO/1000 XT Desktop Adapter
+		8086 3108  PRO/1000 XT Network Connection
+	1009  82544EI Gigabit Ethernet Controller (Fiber)
+		1014 0268  iSeries Gigabit Ethernet Adapter
+		8086 1109  PRO/1000 XF Server Adapter
+		8086 2109  PRO/1000 XF Server Adapter
+	100a  82540EM Gigabit Ethernet Controller
+	100c  82544GC Gigabit Ethernet Controller (Copper)
+		8086 1112  PRO/1000 T Desktop Adapter
+		8086 2112  PRO/1000 T Desktop Adapter
+	100d  82544GC Gigabit Ethernet Controller (LOM)
+		1028 0123  PRO/1000 XT Network Connection
+		1079 891f  82544GC Based Network Connection
+		4c53 1080  CT8 mainboard
+		8086 110d  82544GC Based Network Connection
+	100e  82540EM Gigabit Ethernet Controller
+		1014 0265  PRO/1000 MT Network Connection
+		1014 0267  PRO/1000 MT Network Connection
+		1014 026a  PRO/1000 MT Network Connection
+		1028 002e  Optiplex GX260
+		1028 0134  PowerEdge 600SC
+		1028 0151  Optiplex GX270
+		107b 8920  PRO/1000 MT Desktop Adapter
+		1af4 1100  QEMU Virtual Machine
+		8086 001e  PRO/1000 MT Desktop Adapter
+		8086 002e  PRO/1000 MT Desktop Adapter
+		8086 1376  PRO/1000 GT Desktop Adapter
+		8086 1476  PRO/1000 GT Desktop Adapter
+	100f  82545EM Gigabit Ethernet Controller (Copper)
+		1014 0269  iSeries 1000/100/10 Ethernet Adapter
+		1014 028e  PRO/1000 MT Network Connection
+		15ad 0750  PRO/1000 MT Single Port Adapter
+		8086 1000  PRO/1000 MT Network Connection
+		8086 1001  PRO/1000 MT Server Adapter
+	1010  82546EB Gigabit Ethernet Controller (Copper)
+		0e11 00db  NC7170 Gigabit Server Adapter
+		1014 027c  PRO/1000 MT Dual Port Network Adapter
+		15ad 0760  PRO/1000 MT Dual Port Adapter
+		18fb 7872  RESlink-X
+		1fc1 0026  Niagara 2260 Bypass Card
+		4c53 1080  CT8 mainboard
+		4c53 10a0  CA3/CR3 mainboard
+		8086 1011  PRO/1000 MT Dual Port Server Adapter
+		8086 1012  PRO/1000 MT Dual Port Server Adapter
+		8086 101a  PRO/1000 MT Dual Port Network Connection
+		8086 3424  SE7501HG2 Mainboard
+	1011  82545EM Gigabit Ethernet Controller (Fiber)
+		1014 0268  iSeries Gigabit Ethernet Adapter
+		8086 1002  PRO/1000 MF Server Adapter
+		8086 1003  PRO/1000 MF Server Adapter (LX)
+	1012  82546EB Gigabit Ethernet Controller (Fiber)
+		0e11 00dc  NC6170 Gigabit Server Adapter
+		8086 1012  PRO/1000 MF Dual Port Server Adapter
+	1013  82541EI Gigabit Ethernet Controller
+		8086 0013  PRO/1000 MT Network Connection
+		8086 1013  PRO/1000 MT Network Connection
+		8086 1113  PRO/1000 MT Desktop Adapter
+	1014  82541ER Gigabit Ethernet Controller
+		8086 0014  PRO/1000 MT Desktop Connection
+		8086 1014  PRO/1000 MT Network Connection
+	1015  82540EM Gigabit Ethernet Controller (LOM)
+		8086 1015  PRO/1000 MT Mobile Connection
+	1016  82540EP Gigabit Ethernet Controller (Mobile)
+		1014 052c  PRO/1000 MT Mobile Connection
+		1179 0001  PRO/1000 MT Mobile Connection
+		8086 1016  PRO/1000 MT Mobile Connection
+	1017  82540EP Gigabit Ethernet Controller
+		8086 1017  PR0/1000 MT Desktop Connection
+	1018  82541EI Gigabit Ethernet Controller
+		8086 1018  PRO/1000 MT Mobile Connection
+	1019  82547EI Gigabit Ethernet Controller
+		1458 1019  GA-8IPE1000 Pro2 motherboard (865PE)
+		1458 e000  Intel Gigabit Ethernet (Kenai II)
+		8086 1019  PRO/1000 CT Desktop Connection
+		8086 301f  D865PERL mainboard
+		8086 3025  D875PBZ motherboard
+		8086 302c  D865GBF Mainboard
+		8086 3427  S875WP1-E mainboard
+	101a  82547EI Gigabit Ethernet Controller (Mobile)
+		8086 101a  PRO/1000 CT Mobile Connection
+	101d  82546EB Gigabit Ethernet Controller
+		8086 1000  PRO/1000 MT Quad Port Server Adapter
+	101e  82540EP Gigabit Ethernet Controller (Mobile)
+		1014 0549  Thinkpad
+		1179 0001  PRO/1000 MT Mobile Connection
+		8086 101e  PRO/1000 MT Mobile Connection
+	101f  Ethernet Controller V710 for 5GBASE-T
+	1026  82545GM Gigabit Ethernet Controller
+		1028 0168  Precision Workstation 670 Mainboard
+		1028 0169  Precision 470
+		8086 1000  PRO/1000 MT Server Connection
+		8086 1001  PRO/1000 MT Server Adapter
+		8086 1002  PRO/1000 MT Server Adapter
+		8086 1003  PRO/1000 GT Server Adapter
+		8086 1026  PRO/1000 MT Server Connection
+	1027  82545GM Gigabit Ethernet Controller
+		103c 3103  NC310F PCI-X Gigabit Server Adapter
+		8086 1001  PRO/1000 MF Server Adapter(LX)
+		8086 1002  PRO/1000 MF Server Adapter(LX)
+		8086 1003  PRO/1000 MF Server Adapter(LX)
+		8086 1027  PRO/1000 MF Server Adapter
+	1028  82545GM Gigabit Ethernet Controller
+		8086 1028  PRO/1000 MB Server Connection
+	1029  82559 Ethernet Controller
+	1030  82559 InBusiness 10/100
+	1031  82801CAM (ICH3) PRO/100 VE (LOM) Ethernet Controller
+		1014 0209  ThinkPad A/T/X Series
+		104d 80e7  Vaio PCG-GR214EP/GR214MP/GR215MP/GR314MP/GR315MP
+		104d 813c  Vaio PCG-GRV616G
+		107b 5350  EtherExpress PRO/100 VE
+		1179 0001  EtherExpress PRO/100 VE
+		144d c000  EtherExpress PRO/100 VE
+		144d c001  EtherExpress PRO/100 VE
+		144d c003  EtherExpress PRO/100 VE
+		144d c006  vpr Matrix 170B4
+	1032  82801CAM (ICH3) PRO/100 VE Ethernet Controller
+	1033  82801CAM (ICH3) PRO/100 VM (LOM) Ethernet Controller
+	1034  82801CAM (ICH3) PRO/100 VM Ethernet Controller
+	1035  82801CAM (ICH3)/82562EH (LOM) Ethernet Controller
+	1036  82801CAM (ICH3) 82562EH Ethernet Controller
+	1037  82801CAM (ICH3) Chipset Ethernet Controller
+	1038  82801CAM (ICH3) PRO/100 VM (KM) Ethernet Controller
+		0e11 0098  Evo N600c
+	1039  82801DB PRO/100 VE (LOM) Ethernet Controller
+		1014 0267  NetVista A30p
+		114a 0582  PC8 onboard ethernet ETH1
+	103a  82801DB PRO/100 VE (CNR) Ethernet Controller
+	103b  82801DB PRO/100 VM (LOM) Ethernet Controller
+	103c  82801DB PRO/100 VM (CNR) Ethernet Controller
+	103d  82801DB PRO/100 VE (MOB) Ethernet Controller
+		1014 0522  ThinkPad R40
+		1028 2002  Latitude D500
+		8086 103d  82562EZ 10/100 Ethernet Controller
+	103e  82801DB PRO/100 VM (MOB) Ethernet Controller
+	1040  536EP Data Fax Modem
+		16be 1040  V.9X DSP Data Fax Modem
+	1043  PRO/Wireless LAN 2100 3B Mini PCI Adapter
+		103c 08b0  tc1100 tablet
+		8086 2522  Samsung X10/P30 integrated WLAN
+		8086 2527  MIM2000/Centrino
+		8086 2561  Dell Latitude D800
+		8086 2581  Toshiba Satellite M10
+	1048  82597EX 10GbE Ethernet Controller
+		8086 a01f  PRO/10GbE LR Server Adapter
+		8086 a11f  PRO/10GbE LR Server Adapter
+	1049  82566MM Gigabit Network Connection
+		103c 30c1  Compaq 6910p
+		17aa 20b9  ThinkPad T61/R61
+	104a  82566DM Gigabit Network Connection
+	104b  82566DC Gigabit Network Connection
+	104c  82562V 10/100 Network Connection
+	104d  82566MC Gigabit Network Connection
+	104e  Ethernet Controller X710 for 10 Gigabit SFP+
+	104f  Ethernet Controller X710 for 10 Gigabit backplane
+	1050  82562EZ 10/100 Ethernet Controller
+		1014 0287  ThinkCentre S50
+		1028 019d  Dimension 3000
+		1462 728c  865PE Neo2 (MS-6728)
+		1462 758c  MS-6758 (875P Neo)
+		8086 3020  D865PERL mainboard
+		8086 302f  Desktop Board D865GBF
+		8086 3427  S875WP1-E mainboard
+	1051  82801EB/ER (ICH5/ICH5R) integrated LAN Controller
+	1052  PRO/100 VM Network Connection
+	1053  PRO/100 VM Network Connection
+	1054  PRO/100 VE Network Connection
+	1055  PRO/100 VM Network Connection
+	1056  PRO/100 VE Network Connection
+	1057  PRO/100 VE Network Connection
+	1059  82551QM Ethernet Controller
+	105b  82546GB Gigabit Ethernet Controller (Copper)
+	105e  82571EB/82571GB Gigabit Ethernet Controller D0/D1 (copper applications)
+		103c 7044  NC360T PCI Express Dual Port Gigabit Server Adapter
+		103c 704e  Dual Port 1000Base-T (PCIe) [AD337A]
+		1775 1100  CR11/VR11 Single Board Computer
+		1775 6003  Telum GE-QT
+		18df 1214  2x 1GbE, PCIe x1, dual Intel 82571EB chips
+		8086 005e  PRO/1000 PT Dual Port Server Connection
+		8086 105e  PRO/1000 PT Dual Port Network Connection
+		8086 10d5  82571PT Gigabit PT Quad Port Server ExpressModule
+		8086 115e  PRO/1000 PT Dual Port Server Adapter
+		8086 125e  PRO/1000 PT Dual Port Server Adapter
+		8086 135e  PRO/1000 PT Dual Port Server Adapter
+	105f  82571EB Gigabit Ethernet Controller
+		103c 704f  Dual Port 1000Base-SX (PCIe) [AD338A]
+		8086 005a  PRO/1000 PF Dual Port Server Adapter
+		8086 115f  PRO/1000 PF Dual Port Server Adapter
+		8086 125f  PRO/1000 PF Dual Port Server Adapter
+		8086 135f  PRO/1000 PF Dual Port Server Adapter
+	1060  82571EB Gigabit Ethernet Controller
+		8086 0060  PRO/1000 PB Dual Port Server Connection
+		8086 1060  PRO/1000 PB Dual Port Server Connection
+	1064  82562ET/EZ/GT/GZ - PRO/100 VE (LOM) Ethernet Controller
+		1043 80f8  P5GD1-VW Mainboard
+	1065  82562ET/EZ/GT/GZ - PRO/100 VE Ethernet Controller
+	1066  82562 EM/EX/GX - PRO/100 VM (LOM) Ethernet Controller
+	1067  82562 EM/EX/GX - PRO/100 VM Ethernet Controller
+	1068  82562ET/EZ/GT/GZ - PRO/100 VE (LOM) Ethernet Controller Mobile
+		103c 30d5  530 Laptop
+	1069  82562EM/EX/GX - PRO/100 VM (LOM) Ethernet Controller Mobile
+	106a  82562G - PRO/100 VE (LOM) Ethernet Controller
+	106b  82562G - PRO/100 VE Ethernet Controller Mobile
+	1075  82547GI Gigabit Ethernet Controller
+		1028 0165  PowerEdge 750
+		8086 0075  PRO/1000 CT Network Connection
+		8086 1075  PRO/1000 CT Network Connection
+	1076  82541GI Gigabit Ethernet Controller
+		1028 0165  PRO/1000 MT Network Connection
+		1028 016d  PRO/1000 MT Network Connection
+		1028 019a  PRO/1000 MT Network Connection
+		1028 106d  PRO/1000 MT Network Connection
+		8086 0076  PRO/1000 MT Network Connection
+		8086 1076  PRO/1000 MT Network Connection
+		8086 1176  PRO/1000 MT Desktop Adapter
+		8086 1276  PRO/1000 MT Network Adapter
+	1077  82541GI Gigabit Ethernet Controller
+		1179 0001  PRO/1000 MT Mobile Connection
+		8086 0077  PRO/1000 MT Mobile Connection
+		8086 1077  PRO/1000 MT Mobile Connection
+	1078  82541ER Gigabit Ethernet Controller
+		8086 1078  82541ER-based Network Connection
+	1079  82546GB Gigabit Ethernet Controller
+		103c 12a6  Dual Port 1000Base-T [A9900A]
+		103c 12cf  Core Dual Port 1000Base-T [AB352A]
+		1775 10d0  V5D Single Board Computer Gigabit Ethernet
+		1775 ce90  CE9
+		1fc1 0027  Niagara 2261 Failover NIC
+		4c53 1090  Cx9 / Vx9 mainboard
+		4c53 10b0  CL9 mainboard
+		8086 0079  PRO/1000 MT Dual Port Network Connection
+		8086 1079  PRO/1000 MT Dual Port Network Connection
+		8086 1179  PRO/1000 MT Dual Port Server Adapter
+		8086 117a  PRO/1000 MT Dual Port Server Adapter
+	107a  82546GB Gigabit Ethernet Controller
+		103c 12a8  Dual Port 1000base-SX [A9899A]
+		8086 107a  PRO/1000 MF Dual Port Server Adapter
+		8086 127a  PRO/1000 MF Dual Port Server Adapter
+	107b  82546GB Gigabit Ethernet Controller
+		8086 007b  PRO/1000 MB Dual Port Server Connection
+		8086 107b  PRO/1000 MB Dual Port Server Connection
+	107c  82541PI Gigabit Ethernet Controller
+		8086 1376  PRO/1000 GT Desktop Adapter
+		8086 1476  PRO/1000 GT Desktop Adapter
+	107d  82572EI Gigabit Ethernet Controller (Copper)
+		8086 1082  PRO/1000 PT Server Adapter
+		8086 1084  PRO/1000 PT Server Adapter
+		8086 1092  PRO/1000 PT Server Adapter
+	107e  82572EI Gigabit Ethernet Controller (Fiber)
+		8086 1084  PRO/1000 PF Server Adapter
+		8086 1085  PRO/1000 PF Server Adapter
+		8086 1094  PRO/1000 PF Server Adapter
+	107f  82572EI Gigabit Ethernet Controller
+	1080  FA82537EP 56K V.92 Data/Fax Modem PCI
+	1081  631xESB/632xESB LAN Controller Copper
+	1082  631xESB/632xESB LAN Controller fiber
+	1083  631xESB/632xESB LAN Controller SERDES
+	1084  631xESB/632xESB IDE Redirection
+	1085  631xESB/632xESB Serial Port Redirection
+	1086  631xESB/632xESB IPMI/KCS0
+	1087  631xESB/632xESB UHCI Redirection
+	1089  631xESB/632xESB BT
+	108a  82546GB Gigabit Ethernet Controller
+		8086 108a  PRO/1000 P Dual Port Server Adapter
+		8086 118a  PRO/1000 P Dual Port Server Adapter
+	108b  82573V Gigabit Ethernet Controller (Copper)
+		1462 176c  on board on MSI 945P - NEO (MS-7176)
+	108c  82573E Gigabit Ethernet Controller (Copper)
+	108e  82573E KCS (Active Management)
+	108f  Active Management Technology - SOL
+	1091  PRO/100 VM Network Connection
+	1092  PRO/100 VE Network Connection
+		1071 8209  Medion MIM 2240 Notebook PC [MD98100]
+	1093  PRO/100 VM Network Connection
+	1094  PRO/100 VE Network Connection
+	1095  PRO/100 VE Network Connection
+	1096  80003ES2LAN Gigabit Ethernet Controller (Copper)
+		15d9 1096  Motherboard
+		15d9 8680  X7DVL-E-O motherboard
+		8086 3476  S5000PSLSATA Server Board
+	1097  631xESB/632xESB DPT LAN Controller (Fiber)
+	1098  80003ES2LAN Gigabit Ethernet Controller (Serdes)
+	1099  82546GB Gigabit Ethernet Controller (Copper)
+		8086 1099  PRO/1000 GT Quad Port Server Adapter
+	109a  82573L Gigabit Ethernet Controller
+		1179 ff10  PRO/1000 PL
+		17aa 2001  ThinkPad T60
+		17aa 207e  ThinkPad X60/X60s
+		8086 109a  PRO/1000 PL Network Connection
+		8086 309c  Desktop Board D945GTP
+		8086 30a5  Desktop Board D975XBX
+	109b  82546GB PRO/1000 GF Quad Port Server Adapter
+	109e  82597EX 10GbE Ethernet Controller
+		8086 a01f  PRO/10GbE CX4 Server Adapter
+		8086 a11f  PRO/10GbE CX4 Server Adapter
+	10a0  82571EB PRO/1000 AT Quad Port Bypass Adapter
+	10a1  82571EB PRO/1000 AF Quad Port Bypass Adapter
+	10a4  82571EB Gigabit Ethernet Controller
+		8086 10a4  PRO/1000 PT Quad Port Server Adapter
+		8086 11a4  PRO/1000 PT Quad Port Server Adapter
+	10a5  82571EB Gigabit Ethernet Controller (Fiber)
+		8086 10a5  PRO/1000 PF Quad Port Server Adapter
+		8086 10a6  PRO/1000 PF Quad Port Server Adapter
+	10a6  82599EB 10-Gigabit Dummy Function
+	10a7  82575EB Gigabit Network Connection
+		15d9 10a7  AOC-SG-i2
+		8086 10a8  82575EB Gigabit Riser Card
+	10a9  82575EB Gigabit Backplane Connection
+	10b0  82573L PRO/1000 PL Network Connection

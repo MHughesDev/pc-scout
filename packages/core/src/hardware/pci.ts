@@ -140,3 +140,20 @@ export function lookupPciId(index: PciIdsIndex, raw: string): PciLookup {
   if (parents.some(key => !records.has(key))) return { status: 'unknown', provenance };
   return { status: 'matched', entry, provenance };
 }
+
+export interface PciReference extends PciName {
+  vendor?: PciName;
+  controller?: PciName;
+  subsystemVendor?: PciName;
+  review: boolean;
+}
+
+export interface PciPage {
+  namespace: 'PCI';
+  release: PciIdsIndex['provenance'] & { project: string; credit: string; committed: string; rawSha256: string };
+  coverage: Record<PciLookup['status'], number> & { keys: number; kinds: Record<PciName['kind'], number> };
+  status: PciLookup['status'] | 'search';
+  total: number;
+  offset: number;
+  items: PciReference[];
+}
