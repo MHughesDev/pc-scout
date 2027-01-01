@@ -1,10 +1,9 @@
-import { readFile, rename, unlink, writeFile } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
-import { repository, csvFile, buildArchive, serialize } from './auction-archive.mjs';
+import { installEdition } from './install-auction-archive.mjs';
+import { repository, csvFile, buildArchive } from './auction-archive.mjs';
 
 const [mode, revision, ...extra] = process.argv.slice(2);
-if (!['--check', '--write'].includes(mode) || !revision || !/^[a-f0-9]{40}$/.test(revision) || extra.length) {
-  throw new Error('Usage: node scripts/refresh-auction-archive.mjs --check|--write <reviewed GovAuctions commit SHA>');
+if (!['--check', '--preview', '--write'].includes(mode) || !revision || !/^[a-f0-9]{40}$/.test(revision) || extra.length) {
+  throw new Error('Usage: node scripts/refresh-auction-archive.mjs --check|--preview|--write <reviewed GovAuctions commit SHA>');
 }
 
 // Explicit CLI only. Pin all three public files to the same immutable revision.
@@ -33,16 +32,7 @@ const license = await download('LICENSE', 32_000);
 const manifest = JSON.parse(await download('manifest.json', 64_000));
 const csv = await download(csvFile, 24_000_000);
 const archive = buildArchive(csv, manifest, license, revision);
-const output = serialize(archive);
 const destination = new URL('../apps/web/src/data/gsa-archive.json', import.meta.url);
-if (mode === '--check') {
-  const existing = await readFile(destination, 'utf8');
-  if (existing.replaceAll('\r\n', '\n') !== output) throw new Error('The bundled snapshot differs from this revision');
-} else {
-  const staged = new URL('./gsa-' + randomUUID() + '.tmp', destination);
-  await writeFile(staged, output, { flag: 'wx' });
-  try { await rename(staged, destination); }
-  catch (error) { await unlink(staged); throw error; }
-}
+const delta = await installEdition(destination, archive, mode);
 const { lots, ...summary } = archive;
-console.log(JSON.stringify({ mode, ...summary, included: lots.length }, null, 2));
+console.log(JSON.stringify({ mode, delta, ...summary, included: lots.length }, null, 2));

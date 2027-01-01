@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildArchive, columns, serialize } from '../../../scripts/auction-archive.mjs';
+import { buildArchive, columns, compareEditions, serialize } from '../../../scripts/auction-archive.mjs';
 import {
   defaultBidFilters, lotUrl, matchingLots, sourceUrl, type AuctionArchiveData,
 } from '../src/lib/auction-history.js';
@@ -98,4 +98,51 @@ test('lot search combines region, title, group and ceiling without changing the 
   assert.deepEqual(matchingLots(lots, { ...filter, group: 'Desktops' }), []);
   assert.deepEqual(matchingLots(lots, { ...filter, query: 'gsa-test-1' }).map(l => l.page), ['1']);
   assert.deepEqual(matchingLots(lots, defaultBidFilters).map(l => l.page), ['1', '2', '3', '4']);
+});
+
+test('a new edition accounts for every prior identity, link and reported bid before promotion', () => {
+  const before = parse([row(1), row(2)]);
+  const after = { ...parse([row(3), row(2), row(1)]), generated: '2026-09-01', revision: 'b'.repeat(40) };
+  assert.deepEqual(compareEditions(before, after),
+    { added: 1, unchanged: 2, missing: 0, changed: 0, replay: false, canReplace: true });
+  assert.equal(compareEditions(before, before).replay, true);
+  assert.equal(compareEditions(after, before).canReplace, false);
+  assert.equal(compareEditions(before, { ...after, generated: before.generated }).canReplace, false);
+  assert.equal(compareEditions(before, { ...after, revision: before.revision }).canReplace, false);
+  const edited = { ...after, lots: [{ ...after.lots[0], usd: 1 }, ...after.lots.slice(1)] };
+  assert.equal(compareEditions(before, edited).changed, 1);
+  assert.equal(compareEditions(before, edited).canReplace, false);
+  const removed = { ...after, ...parse([row(2), row(3), row(4)]), generated: after.generated, revision: after.revision };
+  assert.equal(compareEditions(before, removed).missing, 1);
+  assert.equal(compareEditions(before, removed).canReplace, false);
+  assert.throws(() => compareEditions({ ...before, sourceRows: 7 }, after), /Unreconciled/);
+  assert.throws(() => compareEditions(before, { ...after, lots: [after.lots[0], ...after.lots.slice(0, 2)] }),
+    /Ambiguous lot identity/);
+});
+
+test('preview is read-only, concurrent attempts stop, and failed refresh preserves last good evidence', async t => {
+  const { mkdtemp, readFile, rm, writeFile, unlink } = await import('node:fs/promises');
+  const { pathToFileURL } = await import('node:url');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { installEdition } = await import('../../../scripts/install-auction-archive.mjs');
+  const folder = await mkdtemp(join(tmpdir(), 'scout-auctions-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const destination = pathToFileURL(join(folder, 'gsa-archive.json'));
+  const stage = new URL('./gsa-archive.pending', destination);
+  const before = parse([row(1)]);
+  const after = { ...parse([row(1), row(2)]), generated: '2026-09-01', revision: 'b'.repeat(40) };
+  await writeFile(destination, serialize(before));
+  assert.equal((await installEdition(destination, after, '--preview')).added, 1);
+  await assert.rejects(installEdition(destination, after, '--check'), /differs/);
+  await writeFile(stage, 'another writer');
+  await assert.rejects(installEdition(destination, after, '--write'), /EEXIST/);
+  assert.equal(await readFile(stage, 'utf8'), 'another writer');
+  assert.equal(await readFile(destination, 'utf8'), serialize(before));
+  await unlink(stage);
+  await installEdition(destination, after, '--write');
+  await assert.rejects(installEdition(destination, before, '--write'), /non-cumulative/);
+  assert.equal((await installEdition(destination, after, '--write')).replay, true);
+  await installEdition(destination, after, '--check');
+  assert.equal(await readFile(destination, 'utf8'), serialize(after));
 });
