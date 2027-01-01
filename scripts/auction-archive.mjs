@@ -51,7 +51,18 @@ function* records(text) {
   }
 }
 
-function classify(title) {
+function positive(value) {
+  return /^\d{1,9}(?:\.\d{1,2})?$/.test(value) && Number(value) > 0;
+}
+
+function classify(title, category) {
+  // Some titles describe accessories, furniture or medical devices.
+  if (/\b(?:cubicles?|risers?|server cabinets?|flexible module servers?|copy holders?|desktop\/counter|hospitals?|analyzers?|power supplies catalyst|marine monitors?)\b/i.test(title)) return;
+  if (category === 'electronics') {
+    if (/^(?:DELL|HPE?) (?:PowerEdge|ProLiant) [\w-]+ rack servers?$/i.test(title)) return 'Servers';
+    if (/^(?:Smart-UPS rack-mountable )?uninterruptible power suppl(?:y|ies)(?: units?)?$/i.test(title) ||
+        /^(?:Lot of (?:\d+ )?)?uninterruptible power supplies \(UPS\)$/i.test(title)) return 'Power backup';
+  }
   if (/\b(?:bags?|cases?|locks?|lockers?|stands?|mounts?|carts?|mounting|tables?|sleeves?|batter(?:ies|y)|racks?|brackets?|adapt[eo]rs?|platforms?|phones?|shredding|room|food|catering|missions?|handheld|beckman|carrying|projection|furniture|beds?|bagpacks?|pens?|scanners?|printers?|holders?|straps?|hutches|hutch|lamp|desk[s]?|drawers?|docking|cables?|chargers?|charging|medical|vital|monitors?-recorder|shredders?|projectors?)\b/i.test(title)) return;
   const laptop = /\b(?:laptops?|macbooks?|chromebooks?|thinkpads?|probooks?|elitebooks?)\b/i.test(title);
   const desktop = /\b(?:desktops?|optiplex|elitedesks?|prodesks?|imacs?|mac mini|mac pro|mini pcs?|tower computers?|computer towers?|thin clients?)\b/i.test(title);
@@ -59,10 +70,21 @@ function classify(title) {
   if (Number(laptop) + Number(desktop) + Number(server) > 1) return 'Mixed';
   if (laptop) return 'Laptops';
   if (server) return 'Servers';
+  if (desktop && /\bdesktop computer\b.*\bmonitor\b/i.test(title)) return 'Mixed';
   if (/\b(?:desktop|computer|dell|viewsonic|acer|asus|lg|hp|lenovo|samsung|apple|lcd|nec|eizo)\b.*\bmonitors?\b/i.test(title)) return 'Monitors';
+  if (/\bcisco desktop switch\b/i.test(title)) return 'Networking';
   if (desktop) return 'Desktops';
   if (/\b(?:graphics cards?|video cards?|motherboards?|solid state drives?|ssds?|hard drives?|ddr[345]|gpus?)\b/i.test(title)) return 'Components';
   if (/\b(?:ethernet|network|cisco)\b.*\b(?:switch(?:es)?|routers?)\b/i.test(title)) return 'Networking';
+  if (category === 'electronics') {
+    if (/\b(?:dell|hp|lenovo)\b.*\bworkstations?\b|\bdell precision [a-z]?\d+ tower\b/i.test(title)) return 'Workstations';
+    if (/\b(?:brocade|dell|aruba networks?|hp|wifi|gigabit|sd-wan)\b.*\b(?:switch(?:es)?|routers?)\b/i.test(title) ||
+        /\bcisco\b.*\b(?:access points?|catalyst|fiber transceiver modules?|fabric interconnect|switchs)\b/i.test(title)) return 'Networking';
+    if (/\b(?:dell|hp|hpe)\b.*\b(?:nas|storage arrays?|tape backup|storage librar(?:y|ies))\b/i.test(title)) return 'Storage systems';
+    if (/\b(?:computer mice|computer mouse|computer speakers?|keyboards?)\b/i.test(title) &&
+        !/\b(?:computers|ipads?|tablets?|monitors?|pianos?|musical|synthesizers?)\b/i.test(title)) return 'Peripherals';
+    if (/\btangent\b.*\bcomputer\b/i.test(title)) return 'Other PCs';
+  }
   if (/\bcomputers\b|\b(?:hp|dell|lenovo|acer|asus)\b.*\bcomputer\b/i.test(title)) return 'Other PCs';
 }
 
@@ -85,16 +107,18 @@ export function buildArchive(csv, manifest, license, revision, today = new Date(
   const pages = new Set();
   const excluded = { other: 0, noBid: 0, date: 0, invalid: 0 };
   const lots = [];
-  for (const [id, rawTitle, , , seller, state, , , currency, , bid, bids, , , ended, link] of data) {
+  const openings = [];
+  for (const [id, rawTitle, category, condition, seller, state, rawCity, , currency, starting, bid, bids, , , ended, link] of data) {
     check(seen.size < limit && /^gsa-[A-Za-z0-9-]{1,100}$/.test(id) && !seen.has(id), 'Duplicate or missing ID');
     seen.add(id);
     const title = rawTitle.trim().replace(/\s+/g, ' ');
-    const group = classify(title);
+    const group = classify(title, category);
     if (!group || seller !== 'federal') { excluded.other++; continue; }
     // A date without a closing time is historical only after the day has elapsed.
     if (!validDay(ended) || ended >= generated) { excluded.date++; continue; }
     // Never substitute a starting bid or interpret the publisher's inferred sold flag as a sale.
-    if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(bid) || Number(bid) <= 0 || !/^[1-9]\d{0,6}$/.test(bids)) {
+    const openingOnly = bid === '' && bids === '0' && positive(starting);
+    if (!openingOnly && (!positive(bid) || !/^[1-9]\d{0,6}$/.test(bids))) {
       excluded.noBid++;
       continue;
     }
@@ -106,21 +130,28 @@ export function buildArchive(csv, manifest, license, revision, today = new Date(
     }
     check(!pages.has(page), 'Duplicate listing reference');
     pages.add(page);
-    lots.push({ id, page, title, group, state, ended, usd: Number(bid), bids: Number(bids) });
+    const lot = { id, page, title, group, state, ended };
+    const city = rawCity.trim().replace(/\s+/g, ' ');
+    if (/^[a-z][a-z .'-]{1,54}$/i.test(city)) lot.city = city;
+    if (condition === 'As-is') lot.condition = condition;
+    // No inference from a default premium, reserve or the publisher's sold flag.
+    if (openingOnly) openings.push({ ...lot, openingUsd: Number(starting), bids: 0 });
+    else lots.push({ ...lot, usd: Number(bid), bids: Number(bids) });
   }
   check(seen.size === manifest.rowCount, 'Incomplete CSV');
-  check(lots.length > 0 && lots.length <= 15_000, 'Unexpected selected count');
-  lots.sort((a, b) => (a.ended === b.ended ? Number(a.page) - Number(b.page) : a.ended < b.ended ? 1 : -1));
+  check(lots.length > 0 && lots.length + openings.length <= 15_000, 'Unexpected selected count');
+  for (const group of [lots, openings]) group.sort((a, b) => (a.ended === b.ended ? Number(a.page) - Number(b.page) : a.ended < b.ended ? 1 : -1));
   return {
     attribution: 'GovAuctions (https://govauctions.app) · U.S. Government (GSA) Surplus Auction Dataset · Filtered and categorized by PC Scout',
     license: 'https://creativecommons.org/licenses/by/4.0/',
-    revision, generated, sourceRows: seen.size, excluded, lots,
+    revision, generated, sourceRows: seen.size, excluded, lots, openings,
   };
 }
 
-export function serialize({ lots, ...summary }) {
+export function serialize({ lots, openings = [], ...summary }) {
+  const list = rows => rows.map(row => JSON.stringify(row)).join(',\n    ');
   return JSON.stringify(summary, null, 2).slice(0, -2) + ',\n  "lots": [\n    ' +
-    lots.map(row => JSON.stringify(row)).join(',\n    ') + '\n  ]\n}\n';
+    list(lots) + '\n  ],\n  "openings": [\n    ' + list(openings) + '\n  ]\n}\n';
 }
 
 /** A cumulative publication may grow. An edit to a previously shipped bid,
@@ -129,13 +160,16 @@ export function compareEditions(previous, candidate) {
   function index(edition) {
     check(validDay(edition?.generated) && /^[0-9a-f]{40}$/.test(edition.revision) &&
       Number.isSafeInteger(edition.sourceRows) && Array.isArray(edition.lots) &&
-      edition.lots.length > 0 && edition.lots.length <= limit, 'Invalid edition');
+      Array.isArray(edition.openings) && edition.lots.length > 0 && edition.lots.length + edition.openings.length <= limit, 'Invalid edition');
     const excluded = ['other', 'noBid', 'date', 'invalid'].map(key => edition.excluded?.[key]);
     check(excluded.every(n => Number.isSafeInteger(n) && n >= 0) &&
-      edition.lots.length + excluded.reduce((a, b) => a + b, 0) === edition.sourceRows, 'Unreconciled edition');
+      edition.lots.length + edition.openings.length + excluded.reduce((a, b) => a + b, 0) === edition.sourceRows, 'Unreconciled edition');
     const ids = new Map();
     const pages = new Set();
-    for (const lot of edition.lots) {
+    for (const group of ['lots', 'openings']) for (const lot of edition[group]) {
+      check(group === 'lots'
+        ? Number.isSafeInteger(lot.bids) && lot.bids > 0 && Number.isFinite(lot.usd) && lot.usd > 0 && !('openingUsd' in lot)
+        : lot.bids === 0 && Number.isFinite(lot.openingUsd) && lot.openingUsd > 0 && !('usd' in lot), 'Mixed price evidence');
       check(lot.id && lot.page && !ids.has(lot.id) && !pages.has(lot.page), 'Ambiguous lot identity');
       ids.set(lot.id, lot);
       pages.add(lot.page);
@@ -144,7 +178,7 @@ export function compareEditions(previous, candidate) {
   }
   const prior = index(previous);
   const next = index(candidate);
-  const fields = ['page', 'title', 'group', 'state', 'ended', 'usd', 'bids'];
+  const fields = ['page', 'title', 'group', 'state', 'ended', 'usd', 'bids', 'openingUsd', 'condition', 'city'];
   let missing = 0, changed = 0, added = 0;
   for (const [id, old] of prior) {
     const row = next.get(id);

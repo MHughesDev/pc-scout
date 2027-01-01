@@ -1,21 +1,26 @@
 // Deliberately distinct from Listing. A historic lot bid is not an offer
 // that can be bought, a verified sale or a single-unit valuation input.
-export interface HistoricalLot {
+interface Lot {
   id: string;
   page: string;
   title: string;
   group: string;
   state: string;
   ended: string;
-  usd: number;
+  city?: string;
+  condition?: string;
   bids: number;
 }
+
+export interface HistoricalLot extends Lot { usd: number }
+export interface OpeningLot extends Lot { openingUsd: number }
 
 export interface AuctionArchiveData {
   generated: string;
   revision: string;
   sourceRows: number;
   lots: HistoricalLot[];
+  openings: OpeningLot[];
 }
 
 export interface BidFilters {
