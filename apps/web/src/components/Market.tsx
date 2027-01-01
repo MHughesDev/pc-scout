@@ -7,7 +7,9 @@ import type { MarketPage, PriceHistory, PriceRow } from '../lib/market.js';
 import { catalogCategories, catalogFilters, catalogUrl } from '../lib/catalog.js';
 import type { CatalogPage } from '../lib/catalog.js';
 import { CatalogProduct } from './CatalogProduct.js';
+import { HddIndex } from './HddIndex.js';
 import './market.css';
+import './hdd-index.css';
 
 function Trend({ values }: { values: (number | null)[] }) {
   return <svg className="market-line" viewBox="0 0 100 28" role="img" aria-label={'Monday to Sunday lows, ' + values.map(price).join(', ')}>
@@ -232,7 +234,8 @@ export function Market() {
       <button type="button" id="catalog-toggle" aria-pressed={source === 'catalog'} onClick={() => setSource('catalog')}>Newegg catalog</button>
       <button type="button" id="regional-toggle" aria-pressed={source === 'regional'} onClick={() => setSource('regional')}>US regional prices</button>
       <button type="button" id="storage-toggle" aria-pressed={source === 'storage'} onClick={() => setSource('storage')}>Storage and RAM</button>
+      <button type="button" aria-pressed={source === 'hdd'} onClick={() => setSource('hdd')}>HDD price index</button>
     </nav>
-    {source === 'catalog' ? <Catalog /> : source === 'regional' ? <RegionalPrices /> : source === 'storage' ? <StoragePrices /> : <Prices />}
+    {source === 'hdd' ? <HddIndex /> : source === 'catalog' ? <Catalog /> : source === 'regional' ? <RegionalPrices /> : source === 'storage' ? <StoragePrices /> : <Prices />}
   </main>;
 }

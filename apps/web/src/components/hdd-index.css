@@ -1,0 +1,10 @@
+.hdd-index .market-controls { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 300px)); margin: 18px 0; }
+.hdd-index summary { cursor: pointer; line-height: 1.6; }
+.hdd-coverage { margin: 10px 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.hdd-table { margin-top: 14px; overflow: auto; max-height: 65vh; }
+.hdd-table table { width: 100%; min-width: 670px; text-align: left; border-collapse: collapse; }
+.hdd-table th, .hdd-table td { padding: 12px; vertical-align: top; border-bottom: 1px solid var(--border); }
+.hdd-table thead th { position: sticky; top: 0; background: var(--panel-2); font-size: 13px; }
+.hdd-table td small { display: block; margin-top: 4px; font-size: 12px; }
+.hdd-table td:last-child { width: 32%; overflow-wrap: anywhere; }
+.hdd-table details p { font-size: 12px; }
