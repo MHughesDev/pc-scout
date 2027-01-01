@@ -4,12 +4,26 @@ on:
     branches: [Main]
   push:
     branches: [Main]
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: Run the million-observation synthetic rehearsal
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+concurrency:
+  group: offline-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      PC_SCOUT_DB: ':memory:'
+      PC_SCOUT_MODE: fixtures
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,6 +31,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm verify
+      - name: Install pinned toolchain and dependencies
+        run: |
+          corepack enable
+          node --version
+          pnpm --version
+          pnpm install --frozen-lockfile
+      - name: Typecheck, test offline (including migrations and recovery), and build
+        run: pnpm verify
