@@ -12,7 +12,7 @@ export function targetedKeyword(value: unknown): value is string {
  * Missing capability declarations remain unconstrained for legacy adapters. */
 export function supportsListingFilters(
   source: Pick<ProviderDefinition, 'listingTypes' | 'unsupportedFilters' | 'requiresKeyword'>,
-  query: Pick<SearchQuery, 'q' | 'listingTypes' | 'endingWithinHours' | 'excludeLots' | 'radiusKm' | 'hasImages' | 'listedWithinHours'>,
+  query: Pick<SearchQuery, 'q' | 'listingTypes' | 'endingWithinHours' | 'excludeLots' | 'radiusKm' | 'hasImages' | 'localPickupOnly' | 'listedWithinHours'>,
 ) {
   if (source.requiresKeyword && !targetedKeyword(query.q)) return false;
   const { listingTypes, unsupportedFilters } = source;

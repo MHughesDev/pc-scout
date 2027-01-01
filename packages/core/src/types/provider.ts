@@ -61,7 +61,7 @@ export interface ProviderDefinition {
   /** Restriction for providers which cannot serve other listing formats. */
   listingTypes?: ListingType[];
   /** Query constraints this adapter can never satisfy from its evidence. */
-  unsupportedFilters?: ('excludeLots' | 'endingWithinHours' | 'listedWithinHours' | 'radiusKm' | 'hasImages')[];
+  unsupportedFilters?: ('excludeLots' | 'endingWithinHours' | 'listedWithinHours' | 'radiusKm' | 'hasImages' | 'localPickupOnly')[];
   /** Bounded public hardware terms only. Blank or unscoped requests are ineligible. */
   requiresKeyword?: boolean;
   nativeFacets: NativeFacet[];
