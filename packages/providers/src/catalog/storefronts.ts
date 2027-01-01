@@ -1,3 +1,4 @@
+import { collectPages } from '../runtime/pages.js';
 import { defineProvider } from './define.js';
 import { fetchShopifyProducts } from '../transports/shopify.js';
 
@@ -33,10 +34,10 @@ export const storefrontProviders = [
       },
       fixtureCount: 15,
       async fetch(ctx) {
-        const { items } = await fetchShopifyProducts({
-          domain: s.domain, providerId: s.id, rateLimit: { rps: 1, burst: 3 }, query: ctx.query.q, signal: ctx.signal,
-        });
-        return items;
+        return collectPages(ctx, (page, limit) => fetchShopifyProducts({
+          domain: s.domain, providerId: s.id, rateLimit: { rps: 1, burst: 3 },
+          query: ctx.query.q, signal: ctx.signal, page, limit,
+        }));
       },
     }),
   ),

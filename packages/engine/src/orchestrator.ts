@@ -182,6 +182,10 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
       }));
 
       status.fetched = result.listings.length;
+      status.rawReceived = result.rawReceived;
+      status.rejected = result.rejected;
+      status.truncated = result.truncated || providerController.signal.aborted;
+      if (status.truncated) status.phase = 'partial';
       // Feed raw observations to storage unchanged. Never mutate an emitted
       // batch while scoring or grouping later. Page overlaps share an ID.
       const fresh: Listing[] = [];
@@ -193,6 +197,7 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
       }
       const matchedIds = filterListings(fresh, opts.query).map((l) => l.id);
       status.kept = matchedIds.length;
+      status.postFiltered = fresh.length - matchedIds.length;
       status.pages = result.pages ?? 1;
       status.elapsedMs = Date.now() - startedAtP;
       status.state = providerController.signal.aborted ? 'timeout' : 'done';
@@ -202,6 +207,8 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
       if (result.listings.length) opts.onEvent({ type: 'results.batch', providerId: id, listings: result.listings, matchedIds });
     } catch (err) {
       status.state = providerController.signal.aborted ? 'timeout' : classifyError(err);
+      status.fetched = 0;
+      if (status.pages > 0) status.truncated = true;
       // A provider error may contain credential-bearing URLs. Expose only the classification.
       status.error = status.state === 'error' ? 'Provider request failed' : status.state;
       status.elapsedMs = Date.now() - startedAtP;
@@ -242,6 +249,7 @@ export async function runSearch(opts: RunSearchOptions): Promise<SearchStats> {
   for (const [id, status] of statuses) {
     const kept = counts.get(id) ?? 0;
     if (status.kept !== kept) {
+      status.postFiltered = (status.postFiltered ?? 0) + status.kept - kept;
       status.kept = kept;
       emitStatus(id);
     }

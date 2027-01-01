@@ -75,7 +75,17 @@ export type ProviderState =
   | 'error' | 'timeout' | 'rate_limited' | 'needs_credentials'
   | 'not_applicable' | 'circuit_open' | 'skipped' | 'disabled';
 
-export interface ProviderRunStatus {
+/** Counts at the adapter-to-normalizer boundary. Missing means unmeasured. */
+export interface NormalizationCounts {
+  /** Rows offered to the normalizer after page overlap removal and the configured cap. */
+  rawReceived?: number;
+  /** Invalid identities, invalid links or unparseable rows dropped at normalization. */
+  rejected?: number;
+  /** An adapter limit, incomplete later page or deadline curtailed collection. */
+  truncated?: boolean;
+}
+
+export interface ProviderRunStatus extends NormalizationCounts {
   providerId: string;
   name: string;
   tier: AccessTier;
@@ -103,12 +113,11 @@ export interface SearchContext {
   progress?: (p: { phase?: string; fetched?: number; pages?: number }) => void;
 }
 
-export interface ProviderResult {
+export interface ProviderResult extends NormalizationCounts {
   listings: Listing[];
   /** Facets the provider could not apply; the engine post-filters these. */
   residualFacets?: string[];
   pages?: number;
-  truncated?: boolean;
 }
 
 export interface Provider {
