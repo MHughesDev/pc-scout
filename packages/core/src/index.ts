@@ -8,3 +8,4 @@ export * from './dedupe/index.js';
 export * from './rank/index.js';
 export * from './filter/index.js';
 export * from './facets/index.js';
+export * from './lifecycle.js';

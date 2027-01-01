@@ -1,3 +1,4 @@
+import { availabilitySignal } from '../lifecycle.js';
 import { parseCondition } from '../taxonomy/condition.js';
 import type { Condition } from '../taxonomy/condition.js';
 import type { ListingKind, PartCategory, SystemType } from '../taxonomy/categories.js';
@@ -34,6 +35,7 @@ export interface RawListing {
   listingType?: ListingType;
   auction?: { bids?: number; endsAt?: string; currentBid?: Money | number | string; buyItNow?: Money | number | string };
   quantity?: number;
+  availability?: Listing['availability'];
   seller?: Parameters<typeof normalizeSeller>[0];
   location?: Location;
   postedAt?: string | number | Date;
@@ -161,6 +163,7 @@ export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listi
     condition,
     conditionRaw: raw.condition,
     quantity: raw.quantity,
+    availability: availabilitySignal(raw.availability),
     listingType,
     auction: listingType === 'auction' && raw.auction
       ? {

@@ -1,7 +1,8 @@
 import { qualityReport } from './quality-report.js';
 import { qualityWriter } from './quality.js';
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
-import type { Listing, ProviderRunStatus } from '@pc-scout/core';
+import { assessLifecycle, parseFreshnessMinutes } from '@pc-scout/core';
+import type { FreshnessPolicy, Listing, ProviderRunStatus } from '@pc-scout/core';
 import { openDatabase, transaction } from './database.js';
 import { observation } from './observation.js';
 import { ProductCatalog } from './catalog.js';
@@ -37,7 +38,7 @@ function cursor(before: string): [number, number] {
   return [time!, id];
 }
 
-const PARSER_VERSION = 2;
+const PARSER_VERSION = 3;
 
 /** Single-writer, local inventory. Each completed or failed live search is one atomic unit. */
 export class Ledger {
@@ -45,7 +46,10 @@ export class Ledger {
   readonly catalog: ProductCatalog;
   private readonly sources: ReadonlySet<string>;
 
-  constructor(file: string, liveSources: ReadonlySet<string>) {
+  constructor(
+    file: string, liveSources: ReadonlySet<string>,
+    private readonly freshness: FreshnessPolicy = parseFreshnessMinutes(process.env.PC_SCOUT_FRESHNESS_MINUTES),
+  ) {
     this.db = openDatabase(file);
     this.sources = new Set(liveSources);
     this.catalog = new ProductCatalog(this.db);
@@ -136,16 +140,16 @@ export class Ledger {
     return rows.map(row => ({ ...row, providers: sources.all(row.id!) }));
   }
 
-  inventory(filters: PageFilters = {}) {
-    return this.page(undefined, filters);
+  inventory(filters: PageFilters = {}, asOfMs = Date.now()) {
+    return this.page(undefined, filters, asOfMs);
   }
 
-  history(offerId: number, filters: PageFilters = {}) {
+  history(offerId: number, filters: PageFilters = {}, asOfMs = Date.now()) {
     if (!Number.isSafeInteger(offerId) || offerId < 1) throw new RangeError('Invalid offer');
-    return this.page(offerId, filters);
+    return this.page(offerId, filters, asOfMs);
   }
 
-  private page(offerId: number | undefined, filters: PageFilters) {
+  private page(offerId: number | undefined, filters: PageFilters, asOfMs: number) {
     const limit = filters.limit ?? 30;
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new RangeError('Invalid limit');
     const history = offerId !== undefined;
@@ -167,8 +171,12 @@ export class Ledger {
     const rows = this.db.prepare(`
       SELECT o.id AS offerId, o.provider, o.external_id AS externalId,
              o.first_ms AS firstSeenMs, o.last_ms AS lastSeenMs, s.observed_ms AS observedMs,
-             s.id AS observationId, s.run_id AS runId, s.snapshot
+             s.id AS observationId, s.run_id AS runId, s.snapshot, o.latest,
+             r.started_ms, r.finished_ms, r.outcome, p.state, q.requests, q.cache_hits, q.unreconciled, q.layout_errors
       FROM offers o JOIN observations s ON ${history ? 's.offer_id = o.id' : 'o.latest = s.id'}
+      JOIN runs r ON r.id = s.run_id
+      LEFT JOIN provider_runs p ON p.run_id = s.run_id AND p.provider = o.provider
+      LEFT JOIN provider_quality q ON q.run_id = s.run_id AND q.provider = o.provider
       WHERE ${where.join(' AND ')} ORDER BY ${byTime} DESC, ${byId} DESC LIMIT ?
     `).all(...args, limit + 1);
     const last = rows[limit - 1];
@@ -176,12 +184,23 @@ export class Ledger {
       ? String(last.observedMs) + ':' + String(history ? last.observationId : last.offerId)
       : null;
     return {
-      items: rows.slice(0, limit).map(({ snapshot, ...row }) => ({
-        offerId: Number(row.offerId), provider: String(row.provider), externalId: String(row.externalId),
-        firstSeenMs: Number(row.firstSeenMs), lastSeenMs: Number(row.lastSeenMs), observedMs: Number(row.observedMs),
-        observationId: Number(row.observationId), runId: String(row.runId),
-        data: JSON.parse(String(snapshot)) as NonNullable<ReturnType<typeof observation>>['snapshot'],
-      })),
+      items: rows.slice(0, limit).map(row => {
+        const data = JSON.parse(String(row.snapshot)) as NonNullable<ReturnType<typeof observation>>['snapshot'];
+        const observedMs = Number(row.observedMs);
+        // Older history entries retain their source signals without suggesting current availability.
+        const lifecycle = row.latest === row.observationId ? assessLifecycle(data, {
+          observedMs, startedMs: Number(row.started_ms), finishedMs: Number(row.finished_ms),
+          completed: row.state === 'done' && row.outcome === 'completed',
+          requests: row.requests == null ? null : Number(row.requests),
+          cacheHits: row.cache_hits == null ? null : Number(row.cache_hits),
+          inconsistent: Boolean(row.unreconciled || row.layout_errors),
+        }, asOfMs, this.freshness) : undefined;
+        return {
+          offerId: Number(row.offerId), provider: String(row.provider), externalId: String(row.externalId),
+          firstSeenMs: Number(row.firstSeenMs), lastSeenMs: Number(row.lastSeenMs), observedMs,
+          observationId: Number(row.observationId), runId: String(row.runId), data, lifecycle,
+        };
+      }),
       next,
     };
   }

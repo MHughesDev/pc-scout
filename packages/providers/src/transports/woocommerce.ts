@@ -50,6 +50,7 @@ export async function fetchWooProducts(opts: {
       images: Array.isArray(p.images) ? p.images.map((i) => i?.src) : [],
       price, originalPrice: minorUnits(prices.regular_price, prices.currency_minor_unit),
       currency: prices.currency_code, identifiers: { sku: p.sku },
+      availability: p.is_in_stock === true && p.is_purchasable === true ? 'active' : undefined,
       quantity: p.is_in_stock === false || p.is_purchasable === false ? 0 : undefined,
       seller: { name: opts.domain, type: 'retailer' },
     });

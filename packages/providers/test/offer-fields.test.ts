@@ -20,7 +20,7 @@ test('Shopify has stable variant links and IDs, matching variant prices and stoc
     id: 10, handle: 'ram', title: 'DDR5 kit', vendor: 'Sample',
     variants: [
       { id: 11, title: '16GB', price: '79.99', available: false },
-      { id: 12, title: '32GB', price: '123.45', compare_at_price: '149', sku: 'RAM32', barcode: '012345678912' },
+      { id: 12, available: true, title: '32GB', price: '123.45', compare_at_price: '149', sku: 'RAM32', barcode: '012345678912' },
       { id: 13, price: '' },
     ],
   }];
@@ -33,6 +33,8 @@ test('Shopify has stable variant links and IDs, matching variant prices and stoc
     assert.equal(a?.externalId, '10:11');
     assert.equal(b?.externalId, '10:12');
     assert.equal(b?.quantity, undefined);
+    assert.equal(a?.availability, undefined);
+    assert.equal(b?.availability, 'active');
     assert.equal(b?.price, 123.45);
     assert.equal(b?.originalPrice, 149);
     assert.equal(b?.currency, 'CAD');
@@ -57,7 +59,7 @@ test('WooCommerce scales integer minor units and skips undefined variants and ma
   await mockStore([
     { ...row, is_in_stock: false }, { ...row, id: 3, type: 'variable' }, { ...row, id: 4, prices: null },
     { ...row, id: 5, prices: { ...row.prices, price: '' } },
-    { ...row, id: 6, prices: { ...row.prices, currency_minor_unit: 0, currency_code: 'JPY' } },
+    { ...row, id: 6, is_in_stock: true, is_purchasable: true, prices: { ...row.prices, currency_minor_unit: 0, currency_code: 'JPY' } },
   ], async () => {
     const { items } = await fetchWooProducts(options);
     assert.equal(items.length, 2);
@@ -65,13 +67,14 @@ test('WooCommerce scales integer minor units and skips undefined variants and ma
     assert.equal(items[0]?.originalPrice, 140);
     assert.equal(items[0]?.quantity, 0);
     assert.equal(items[1]?.price, 12345);
+    assert.equal(items[1]?.availability, 'active');
     assert.equal(items[1]?.currency, 'JPY');
   });
 });
 
 test('JSON-LD rejects unsupported low prices and preserves distinct sellers and relative links', () => {
   const offers = [
-    { price: '120', priceCurrency: 'USD', seller: { name: 'A' }, url: '/a' },
+    { price: '120', priceCurrency: 'USD', seller: { name: 'A' }, url: '/a', availability: 'https://schema.org/InStock' },
     { price: '95', priceCurrency: 'USD', seller: { name: 'B' }, url: '/b', availability: 'https://schema.org/OutOfStock' },
     { price: '99' }, { lowPrice: '1', priceCurrency: 'USD' }, { price: 3, priceCurrency: 'USD', url: 'javascript:void(0)' },
   ];
@@ -80,6 +83,9 @@ test('JSON-LD rejects unsupported low prices and preserves distinct sellers and 
   const found = jsonLdToListings(parsed!, 'https://merchant.example.org/gpu');
   assert.equal(found.length, 2);
   assert.equal(found[0]?.price, 120);
+  assert.equal(found[0]?.availability, 'active');
+  const ambiguous = jsonLdToListings({ name: 'GPU', offers: { ...offers[0], availability: 'NotInStock' } }, 'https://merchant.example.org/gpu');
+  assert.equal(ambiguous[0]?.availability, undefined);
   assert.equal(found[0]?.url, 'https://merchant.example.org/a');
   assert.equal(found[1]?.quantity, 0);
   assert.notEqual(found[0]?.externalId, found[1]?.externalId);

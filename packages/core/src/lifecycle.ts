@@ -1,0 +1,98 @@
+import type { Listing } from './types/listing.js';
+
+export function availabilitySignal(input: unknown): Listing['availability'] {
+  if (input === 'active' || input === 'removed' || input === 'unavailable') return input;
+}
+
+export function unavailableOffer(offer: Pick<Listing, 'availability' | 'quantity'>) {
+  return offer.quantity === 0 || offer.availability === 'unavailable' || offer.availability === 'removed';
+}
+
+export type FreshnessPolicy = ReadonlyMap<string, number>;
+
+/** Comma-separated market=minutes overrides. Fail fast on invalid or ambiguous configuration. */
+export function parseFreshnessMinutes(input = ''): FreshnessPolicy {
+  const values = new Map<string, number>();
+  if (!input.trim()) return values;
+  for (const pair of input.split(',')) {
+    const match = /^([A-Z]{2}|\*)=(\d{1,2})$/.exec(pair.trim().toUpperCase());
+    const minutes = Number(match?.[2]);
+    if (!match || values.has(match[1]!) || minutes < 1 || minutes > 60) {
+      throw new RangeError('Expected unique PC_SCOUT_FRESHNESS_MINUTES entries such as US=10,CA=15,*=5 (1–60 minutes)');
+    }
+    values.set(match[1]!, minutes);
+  }
+  return values;
+}
+
+const states = {
+  explicit_active: 'verified_active',
+  explicit_removal: 'removed',
+  explicit_unavailability: 'unavailable',
+  zero_quantity: 'unavailable',
+  elapsed_deadline: 'ended',
+  expired_window: 'stale',
+  invalid_time: 'unknown',
+  cache_possible: 'unknown',
+  incomplete_read: 'unknown',
+  unmeasured_read: 'unknown',
+  conflicting_signals: 'unknown',
+  missing_signal: 'unknown',
+} as const;
+
+export type LifecycleEvidence = keyof typeof states;
+export interface OfferLifecycle {
+  state: typeof states[LifecycleEvidence];
+  evidence: LifecycleEvidence;
+  region: string;
+  windowMinutes: number;
+  verifiedAtMs: number | null;
+}
+
+interface ObservationRead {
+  startedMs: number;
+  observedMs: number;
+  finishedMs: number;
+  completed: boolean;
+  requests: number | null;
+  cacheHits: number | null;
+  inconsistent: boolean;
+}
+
+type Signals = Pick<Listing, 'quantity' | 'availability' | 'endsAt'> & { region?: string };
+
+/** Only the observation's own provider attempt is evidence. Later search misses are irrelevant. */
+export function assessLifecycle(
+  offer: Signals, read: ObservationRead, asOfMs: number, policy: FreshnessPolicy = new Map(),
+): OfferLifecycle {
+  const region = /^[A-Z]{2}$/.test(offer.region ?? '') ? offer.region! : '*';
+  const windowMinutes = policy.get(region) ?? policy.get('*') ?? (region === '*' ? 5 : 15);
+  const result = (evidence: LifecycleEvidence): OfferLifecycle => ({
+    state: states[evidence], evidence, region, windowMinutes,
+    verifiedAtMs: evidence === 'explicit_active' ? read.observedMs : null,
+  });
+
+  const { startedMs, observedMs, finishedMs } = read;
+  if (![startedMs, observedMs, finishedMs, asOfMs].every(t => Number.isSafeInteger(t) && t >= 0) ||
+      startedMs > observedMs || observedMs > finishedMs || finishedMs > asOfMs) return result('invalid_time');
+  if (offer.endsAt !== undefined) {
+    const deadline = Date.parse(offer.endsAt);
+    if (!Number.isFinite(deadline)) return result('invalid_time');
+    if (deadline <= asOfMs) return result('elapsed_deadline');
+  }
+
+  // The response may predate normalization by several pages. Use the earliest possible read.
+  if (asOfMs - startedMs >= windowMinutes * 60_000) return result('expired_window');
+  if (!read.completed || read.inconsistent) return result('incomplete_read');
+  // Cache attribution is per attempt. A mixed run cannot verify any individual row.
+  if (read.cacheHits !== null && read.cacheHits > 0) return result('cache_possible');
+  if (read.cacheHits !== 0 || read.requests === null || !Number.isSafeInteger(read.requests) || read.requests < 1) return result('unmeasured_read');
+
+  if (offer.quantity !== undefined && (!Number.isSafeInteger(offer.quantity) || offer.quantity < 0)) {
+    return result('conflicting_signals');
+  }
+  if (offer.availability === 'removed') return result(offer.quantity ? 'conflicting_signals' : 'explicit_removal');
+  if (offer.availability === 'unavailable') return result('explicit_unavailability');
+  if (offer.quantity === 0) return result(offer.availability === 'active' ? 'conflicting_signals' : 'zero_quantity');
+  return result(offer.availability === 'active' ? 'explicit_active' : 'missing_signal');
+}

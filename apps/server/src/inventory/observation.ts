@@ -1,3 +1,4 @@
+import { availabilitySignal } from '@pc-scout/core';
 import type { Listing, Money } from '@pc-scout/core';
 
 function amount(value?: Money): Money | undefined {
@@ -43,6 +44,7 @@ export function observation(l: Listing) {
       title: l.title.slice(0, 500), url, kind: l.kind, category: l.category, systemType: l.systemType,
       condition: ('conditionKnown' in l && l.conditionKnown === false) ? undefined : l.condition,
       listingType: l.listingType, quantity: l.quantity,
+      availability: availabilitySignal(l.availability),
       price, originalPrice: amount(l.originalPrice), shipping, shippingCost: shipping === 'known' ? cost : undefined,
       delivered, bids: l.auction?.bids, currentBid: amount(l.auction?.currentBid),
       buyItNow: amount(l.auction?.buyItNow), endsAt: l.endsAt ?? l.auction?.endsAt,
