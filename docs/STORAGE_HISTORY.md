@@ -1,0 +1,30 @@
+# US storage and memory asks
+
+Open **Market → Storage and RAM** for prices by sample day, published seller, category, package capacity and title. Search for `KF548C38BBK2-32` on January 1, 2027. The sample shows a Kingston Fury Beast 32 GB DDR5 kit at $429.99 including listed shipping ($13.44 per GB). Expand the same seller and title for 17 sample days. The first two have a $399.99 asking price. No evidence here establishes a sale, stock or a currently honored price.
+
+PC Scout adapts [1TB.us, Storage price per terabyte index](https://1tb.us/data/), January 1, 2027, retrieved January 1 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [publisher methodology](https://1tb.us/methodology/). This is a sample of new retail asks in USD. Prices include listed shipping and exclude tax. Shipping cannot be split out, and the sample gives no destination guarantee. Storage rates use decimal TB. RAM rates divide by the capacity of the whole package in GB. The source does not supply a stable seller SKU, exact capture time per price, store URL or manufacturer-verified kit composition in this file. No third-party series, latest-price export or affiliate links are ingested.
+
+## Evidence and transformations
+
+The snapshot archive spans 32 days, December 1, 2026 through January 1, 2027. The 843,923-byte CSV contained 6,543 rows. The bundled gzip in Base64 preserves the downloaded CSV bytes, SHA-256 `3efdb538fc791eb17c63bbf8ed2188e95d4de14799333ff770ae035b8c2f30e4`. The digest is computed locally for reproducibility. The publisher does not provide an independent checksum.
+
+- Removed 9 exact repeated rows. Withheld all 20 distinct prices on 10 indistinguishable seller, title, capacity, category and date combinations.
+- Withheld 31 inconsistent records. These include 11 dual-size DDR4 options, 11 ambiguous portable SSDs, 7 microSD selectors, a SATA-only SSD under NVMe, and a 4 TB row whose [Seagate STKR8000400 part number](https://www.seagate.com/support/external-hard-drives/desktop-hard-drives/expansion-desktop-software/) identifies an 8 TB device. Never correct a price by guessing which option the seller intended.
+- Retained **6,483** asks across 1,260 exact seller/category/title/capacity groups. The sample contains 17 seller labels overall and 8 in the last 248 accepted rows on January 1. A label may include a marketplace intermediary. Grouping is for viewing, independent of the canonical catalog and of live verification.
+- The category totals are 2,256 NVMe SSD, 336 SATA SSD, 625 external SSD, 915 internal HDD, 415 external HDD, 663 microSD, 695 DDR5 and 578 DDR4. This selected panel has no measured denominator for the overall market.
+
+## Refresh and recovery
+
+The earlier 403 on the policy endpoint had cleared at the January 1 check. At 19:00:51 UTC the command completed a fresh policy check, verified the public dataset metadata and downloaded the historical CSV. Its computed digest matched the bundle exactly. Zero rows were added. A second invocation skipped as expected. Run this command from the repository root after installing dependencies.
+
+```sh
+pnpm --filter @pc-scout/server exec node --import tsx src/market/storage/cli.ts
+```
+
+Run explicitly or via an OS schedule once a day after publication. No scheduling is enabled by default. Use the server's local account and the same `PC_SCOUT_MARKET_DIR`. The dedicated storage folder defaults to `~/.pc-scout/market/storage`. Back it up separately from private inventory. A local SQLite reservation permits one attempt per UTC day, including failed or interrupted attempts. A challenge or policy refusal stops collection. Recheck the publisher's supported distribution before changing access. No key or merchant access is used.
+
+Each run allows 45 seconds and three fixed requests with no redirects. Limits are 512 KiB for policy and metadata, then 8 MiB and 100,000 rows for the full CSV. Only a complete series with unchanged prior bytes and later days is installed. New rows appended to an older date, a shortened history, date gaps and publisher corrections require review. A temporary file is flushed and atomically renamed under the writer lock. If an installation is damaged, keep the file for diagnosis and restore a known good backup. A failed read shows a warning and serves the last validated in-memory history or the bundle after restart.
+
+## Read API
+
+`GET /api/market/storage?category=ram-ddr5&gb=32&q=2x16GB&seller=Amazon&date=2027-01-01` performs a local read. An omitted date selects the latest day. Results give the exact filtered total and up to 25 rows starting at `offset`. Each matching group includes up to 90 prices through the selected day. For older prices select an earlier date. Missing days stay missing. Publication time and first collection of the stored release are distinct from individual observation dates. Replaying a file does not advance its stored timestamp or create provider activity.

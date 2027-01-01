@@ -95,3 +95,45 @@ test('refresh is repeat-safe and never replaces an earlier price, including afte
   assert.throws(() => installStorage(extension(), folder));
   assert.equal(readFileSync(path, 'utf8'), 'broken');
 });
+
+import Fastify from 'fastify';
+import { registerStorage } from '../src/market/storage/routes.js';
+
+test('store, date, kit and capacity filters use seller-specific histories and never reach forward', async t => {
+  const app = Fastify();
+  t.after(() => app.close());
+  registerStorage(app, null);
+  const path = '/api/market/storage?';
+  const query = path + 'q=DDR5+2%C3%9716GB+KF548C38BBK2-32&gb=32&seller=Amazon&category=ram-ddr5';
+  const latest = (await app.inject(query)).json();
+  assert.equal(latest.total, 1);
+  assert.deepEqual([latest.coverage.observations, latest.coverage.labels, latest.coverage.includesListedShipping,
+    latest.coverage.includesTax], [6483, 1260, true, false]);
+  assert.deepEqual([latest.items[0].cents, latest.items[0].unitCents, latest.items[0].unit], [42999, 1344, 'GB']);
+  const earlier = (await app.inject(query + '&date=2026-12-17')).json();
+  assert.deepEqual(earlier.items[0].history, [{ date: '2026-12-17', cents: 39999 }, { date: '2026-12-16', cents: 39999 }]);
+  assert.equal((await app.inject(query.replace('Amazon', 'Walmart'))).json().total, 0);
+  assert.equal((await app.inject(query.replace('gb=32', 'gb=16'))).json().total, 0);
+  assert.equal((await app.inject(path + 'date=2026-11-01')).statusCode, 404);
+  assert.equal((await app.inject(path + 'offset=-1')).statusCode, 400);
+});
+
+test('Market reloads a new complete storage publication and warns while serving the last good copy on corruption', async t => {
+  t.mock.method(Date, 'now', () => testTime);
+  const folder = mkdtempSync(join(tmpdir(), 'pcs-storage-api-'));
+  const app = Fastify();
+  t.after(async () => { await app.close(); rmSync(folder, { recursive: true, force: true }); });
+  registerStorage(app, folder);
+  const read = async () => (await app.inject('/api/market/storage')).json();
+  assert.equal((await read()).date, '2027-01-01');
+  installStorage(extension(), folder);
+  const next = await read();
+  assert.equal(next.date, '2027-01-02');
+  assert.equal(next.total, 1);
+  assert.equal(next.coverage.observations, 6484);
+  const { renameSync } = await import('node:fs');
+  const path = join(folder, 'replacement.json');
+  writeFileSync(path, 'damaged');
+  renameSync(path, join(folder, 'snapshots.json'));
+  assert.deepEqual(await read(), { ...next, unavailable: true });
+});

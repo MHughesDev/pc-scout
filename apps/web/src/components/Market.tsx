@@ -1,3 +1,4 @@
+import { StoragePrices } from './StoragePrices.js';
 import { useEffect, useState } from 'react';
 import { useReport } from './useMarketReport.js';
 import { RegionalPrices } from './RegionalPrices.js';
@@ -213,7 +214,8 @@ export function Market() {
       <button type="button" aria-pressed={source === 'pricify'} onClick={() => setSource('pricify')}>Pricify history</button>
       <button type="button" id="catalog-toggle" aria-pressed={source === 'catalog'} onClick={() => setSource('catalog')}>Newegg catalog</button>
       <button type="button" id="regional-toggle" aria-pressed={source === 'regional'} onClick={() => setSource('regional')}>US regional prices</button>
+      <button type="button" id="storage-toggle" aria-pressed={source === 'storage'} onClick={() => setSource('storage')}>Storage and RAM</button>
     </nav>
-    {source === 'catalog' ? <Catalog /> : source === 'regional' ? <RegionalPrices /> : <Prices />}
+    {source === 'catalog' ? <Catalog /> : source === 'regional' ? <RegionalPrices /> : source === 'storage' ? <StoragePrices /> : <Prices />}
   </main>;
 }
