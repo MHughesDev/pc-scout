@@ -1,14 +1,15 @@
 import { Sources } from './components/Sources.js';
 import { observedAt, readInventory } from './lib/inventory.js';
 import { Market } from './components/Market.js';
-import { Benchmarks } from './components/Benchmarks.js';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Inventory } from './components/Inventory.js';
 import type { SearchQuery } from '@pc-scout/core';
 import { SearchPanel } from './components/SearchPanel.js';
 import { StatusRail } from './components/StatusRail.js';
 import { ResultsView } from './components/ResultsView.js';
 import { useSearch } from './hooks/useSearch.js';
+
+const Benchmarks = lazy(() => import('./components/Benchmarks.js').then(module => ({ default: module.Benchmarks })));
 
 const tabs = [['market', 'Market'], ['search', 'Search'], ['inventory', 'Inventory'], ['benchmarks', 'Benchmarks'], ['sources', 'Sources']] as const;
 
@@ -39,7 +40,9 @@ export default function App() {
       {view === 'sources' && <Sources open={setView} />}
       {view === 'market' && <Market />}
       {view === 'inventory' && <Inventory />}
-      {view === 'benchmarks' && <Benchmarks />}
+      {view === 'benchmarks' && <Suspense fallback={<p role="status">Loading benchmark sample…</p>}>
+        <Benchmarks />
+      </Suspense>}
       <div className="app-body" style={view !== 'search' ? { display: 'none' } : undefined}>
         <aside className="app-sidebar">
           <SearchPanel onSearch={(q: Partial<SearchQuery>) => run(q)} running={state.status === 'running'} />

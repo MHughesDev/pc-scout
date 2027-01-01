@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { observedAt, readInventory } from '../lib/inventory.js';
-import { blender } from '../lib/blender.js';
+import { blender, snapshotDate } from '../lib/blender.js';
 import { efficiencyLabel, referenceResults, type BenchmarkReport, type BenchmarkRow } from '../lib/benchmarks.js';
 import './benchmarks.css';
 
@@ -10,26 +10,30 @@ const number = (n: number) => n.toLocaleString(undefined, { maximumSignificantDi
 function Reference() {
   const [search, setSearch] = useState('');
   const [version, setVersion] = useState('');
-  const rows = referenceResults(search, version);
+  const [offset, setOffset] = useState(0);
+  const rows = useMemo(() => referenceResults(search, version), [search, version]);
+  const pageSize = 40;
+  const visible = rows.slice(offset, offset + pageSize);
   return (
     <section aria-labelledby="blender-heading">
       <h2 id="blender-heading">Blender Open Data</h2>
-      <p>Individual public submissions under <a href="https://opendata.blender.org/download/" target="_blank" rel="noopener noreferrer">CC0</a>.
-        Scene selection and exact product variants are unconfirmed, so these scores stay outside the price rankings.</p>
+      <p>Selected public submissions from the {snapshotDate} snapshot under <a href="https://opendata.blender.org/download/" target="_blank" rel="noopener noreferrer">CC0</a>.
+        Each score adds samples per minute across Monster, Junkshop and Classroom on one device.
+        Versions, systems and configurations vary. These scores stay outside the price rankings.</p>
       <div className="bench-controls">
         <label>Device, OS or backend<input type="search" value={search} maxLength={100}
-          placeholder="RTX 4090, Ryzen, Linux…" onChange={e => setSearch(e.target.value)} /></label>
-        <label>Blender version<select value={version} onChange={e => setVersion(e.target.value)}>
+          placeholder="RTX 4090, Ryzen, Linux…" onChange={e => { setSearch(e.target.value); setOffset(0); }} /></label>
+        <label>Blender version<select value={version} onChange={e => { setVersion(e.target.value); setOffset(0); }}>
           <option value="">All versions</option>
           {versions.map(v => <option key={v}>{v}</option>)}
         </select></label>
         <span role="status">{rows.length} of {blender.length} submissions</span>
       </div>
       {!rows.length ? <p>No matching submissions in this snapshot.</p> :
-        <div className="bench-table" tabIndex={0} role="region" aria-label="Individual Blender submissions">
+        <div className="bench-table" key={offset} tabIndex={0} role="region" aria-label="Individual Blender submissions">
           <table>
             <thead><tr><th>Device</th><th>Blender</th><th>Platform</th><th>Score</th><th>Submitted · UTC</th></tr></thead>
-            <tbody>{rows.map(r => (
+            <tbody>{visible.map(r => (
               <tr key={r.link}>
                 <td><a href={r.link} target="_blank" rel="noopener noreferrer">{r.device}</a></td>
                 <td>{r.version}</td><td>{r.backend} · {r.os}</td><td>{number(r.score)}</td>
@@ -38,6 +42,13 @@ function Reference() {
             ))}</tbody>
           </table>
         </div>}
+      {rows.length > pageSize && <div className="bench-controls">
+        <button type="button" disabled={offset === 0}
+          onClick={() => setOffset(offset - pageSize)}>Previous</button>
+        <span aria-live="polite">{offset + 1}–{offset + visible.length} of {rows.length}</span>
+        <button type="button" disabled={offset + visible.length >= rows.length}
+          onClick={() => setOffset(offset + pageSize)}>Next</button>
+      </div>}
     </section>
   );
 }
