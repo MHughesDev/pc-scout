@@ -1,0 +1,25 @@
+# Local inventory
+
+Run the Fastify server on Node 22.13+ with `pnpm dev`. The default path is `~/.pc-scout/inventory.sqlite` for the account running the server. Override it with an absolute `PC_SCOUT_DB` path or use `:memory:` for ephemeral tests. All modes can read an existing inventory. Only searches started in explicit live mode can append observations from registered network adapters. A fresh install has no real observations.
+
+## Collection semantics
+
+Every completed live search records its ID and provider outcomes. A failed search can still store batches already received. The server records provider-scoped external IDs and one snapshot per offer per run, before user-specific filtering and grouping. This preserves other usable offers for later investigation. A repeated page counts once. An older delivery can extend history but cannot replace a more recent price. A provider timeout, an empty search or absence from the current page says nothing about whether a previous offer sold.
+
+`observedMs` is the time the app normalized an offer. HTTP cache reuse is possible. Consecutive observations may share a price and are not independent confirmations from the seller. Unknown shipping stays unknown. Delivered amounts exclude tax and fees and are omitted without comparable shipping evidence. Published titles and selected hardware fields are retained. The ledger omits the user's query, raw response, description, seller name and error text. Only a small set of public item selectors is retained on URLs.
+
+The search stream carries a terminal `inventory` status for live runs. Check `/api/health` for `inventory.writeFailures` if a write rolls back. Storage errors do not discard the live results. An inaccessible path or unsupported newer schema prevents startup rather than silently using a fresh database.
+
+## Read API
+
+Start with `GET /api/collection/summary`. Use `GET /api/collection/runs` for the last ten live runs and counts per source. The counts start at normalized provider output. A rejection here means a normalized row could not be safely stored. No estimate of total marketplace inventory is implied.
+
+- `GET /api/inventory?kind=part&category=memory&q=DDR5&limit=20` lists the latest observation of each offer, newest first.
+- `GET /api/inventory/42/history?limit=20` returns successive observations of local offer 42, newest first.
+- Both support `q` (literal title substring), `provider`, `kind`, `category`, `condition`, `format`, `since` and `until` (inclusive epoch milliseconds). Pass the returned `next` as `before` without changing filters to read the next page. Page size is 1–100, default 30. Refresh from the beginning when the inventory changes.
+
+## Operation and recovery
+
+Use a private local folder with space for SQLite's WAL and shared memory files. This is a single-user server with no user accounts. Keep both the API and the Vite proxy on loopback. Do not expose the inventory to an untrusted network. `PC_SCOUT_HOST` overrides the API bind address only for deployments with separate access controls.
+
+There is no automatic expiry in this milestone. Monitor disk use. Stop the server before backing up or restoring. With no open writers, copy the entire inventory folder, including any SQLite sidecars, to private storage. To rehearse a restore, point `PC_SCOUT_DB` to a separate copy, start in fixture mode and compare the summary and a known timeline. Never replace an active database or mix sidecars from different copies. To reset, stop the server and move the old folder aside before restarting.

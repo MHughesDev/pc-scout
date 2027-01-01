@@ -11,7 +11,8 @@
     "dev:web": "pnpm --filter @pc-scout/web dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "test": "pnpm --filter @pc-scout/server exec node ../../scripts/test.mjs",
+    "verify": "pnpm typecheck && pnpm test && pnpm build",
     "doctor": "pnpm --filter @pc-scout/server doctor"
   },
   "devDependencies": {

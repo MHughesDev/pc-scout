@@ -72,7 +72,8 @@ app.post('/api/search', async (req, reply) => {
     const output = inventory ? { ...event, inventory } : event;
     session.push(output);
   };
-  void runSearch({ searchId, query, budgetMs: query.budgetMs, onEvent: deliver }).catch(() => {
+  const search = { searchId, query, budgetMs: query.budgetMs, onEvent: deliver };
+  void runSearch(search).catch(() => {
     deliver({ type: 'search.error', message: 'Search failed', fatal: true });
   });
 

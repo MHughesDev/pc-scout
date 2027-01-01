@@ -16,23 +16,17 @@ Start with the [master build plan](MASTER_BUILD_PLAN.md) for the implementation 
 
 ## Quick start
 
+Use Node.js 22.13 or newer (built-in SQLite) with the pinned pnpm version. Install once, then run the offline checks.
+
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
+pnpm verify
 pnpm dev            # server on :8787, web on :5173
 ```
 
-Open http://localhost:5173. By default the system runs in **fixture mode**
-(`PC_SCOUT_MODE=fixtures`, the default) so the entire pipeline — fan-out,
-normalization, spec parsing, dedupe, ranking, streaming — works with zero
-network access and zero credentials, generating a realistic, deterministic
-corpus across the full provider catalog. Real provider credentials (all
-free — see `docs/PROVIDERS.md`) can be set via env vars to enable live
-adapters; set `PC_SCOUT_MODE=live` to use them.
+Open http://localhost:5173. Demo mode generates examples and never writes observations. For live searches set `PC_SCOUT_MODE=live` in the server environment before starting. The [provider guide](docs/PROVIDERS.md) explains how to check configuration offline with `pnpm doctor` or probe a specific adapter in live mode.
 
-```bash
-pnpm doctor                        # probe every provider's reachability
-pnpm doctor --provider=ebay-us      # probe one
-```
+Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [inventory operations](docs/INVENTORY.md) for the HTTP API, backups and privacy. This server is intended for one trusted user on loopback.
 
 ## Status
 

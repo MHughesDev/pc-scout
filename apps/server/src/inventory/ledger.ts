@@ -163,7 +163,10 @@ export class Ledger {
       : null;
     return {
       items: rows.slice(0, limit).map(({ snapshot, ...row }) => ({
-        ...row, data: JSON.parse(String(snapshot)) as NonNullable<ReturnType<typeof observation>>['snapshot'],
+        offerId: Number(row.offerId), provider: String(row.provider), externalId: String(row.externalId),
+        firstSeenMs: Number(row.firstSeenMs), lastSeenMs: Number(row.lastSeenMs), observedMs: Number(row.observedMs),
+        observationId: Number(row.observationId), runId: String(row.runId),
+        data: JSON.parse(String(snapshot)) as NonNullable<ReturnType<typeof observation>>['snapshot'],
       })),
       next,
     };
