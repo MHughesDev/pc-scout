@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { transaction } from './database.js';
+import { Specifications } from './specifications.js';
 import { conflicts, identityOf, type Identity, type Snapshot } from './identity.js';
 
 export interface CatalogPage { after?: number; limit?: number }
@@ -21,6 +22,7 @@ interface Evidence {
 /** Append-only decisions retain the previous product and observation. Only the
  * active marker changes, and a partial unique index permits one link per offer. */
 export class ProductCatalog {
+  readonly specs: Specifications;
   private readonly lookup;
   private readonly product;
   private readonly alias;
@@ -29,6 +31,7 @@ export class ProductCatalog {
   private readonly decision;
 
   constructor(private readonly db: DatabaseSync) {
+    this.specs = new Specifications(db);
     this.lookup = db.prepare(`
       SELECT p.id, p.identity FROM product_keys k JOIN products p ON p.id = k.product_id WHERE k.alias = ?
     `);

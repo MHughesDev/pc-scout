@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { seedHardware } from './specifications.js';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
@@ -86,6 +87,33 @@ const migrations = [
   CREATE INDEX product_review ON product_decisions(id)
     WHERE active = 1 AND product_id IS NULL AND reason != 'operator_removed';
   `,
+  `
+  CREATE TABLE hardware_releases (
+    version TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    source TEXT NOT NULL,
+    loaded_ms INTEGER NOT NULL
+  ) STRICT;
+  CREATE TABLE hardware_models (
+    version TEXT NOT NULL REFERENCES hardware_releases(version),
+    model_id TEXT NOT NULL,
+    data TEXT NOT NULL CHECK(json_valid(data)),
+    PRIMARY KEY(version, model_id)
+  ) STRICT;
+  CREATE TABLE product_specifications (
+    id INTEGER PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    field TEXT NOT NULL,
+    value TEXT NOT NULL CHECK(json_valid(value)),
+    source TEXT NOT NULL,
+    license TEXT NOT NULL,
+    verified_ms INTEGER NOT NULL,
+    recorded_ms INTEGER NOT NULL,
+    confidence REAL NOT NULL CHECK(confidence BETWEEN 0 AND 1),
+    UNIQUE(product_id, field, value, source, license, verified_ms, confidence)
+  ) STRICT;
+  CREATE INDEX product_specs_read ON product_specifications(product_id, id);
+  `,
 ];
 
 /** A migration and its version marker are committed together, even after an interrupted upgrade. */
@@ -103,6 +131,7 @@ export function openDatabase(file: string): DatabaseSync {
         db.exec(migrations[i]!);
         db.exec('PRAGMA user_version = ' + (i + 1));
       }
+      seedHardware(db);
     });
     return db;
   } catch (error) {

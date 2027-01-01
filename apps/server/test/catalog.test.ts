@@ -86,3 +86,29 @@ test('catalog writes roll back atomically with collection', (t) => {
   assert.equal(db.record({ ...run('demo', 'alpha'), mode: 'fixtures' }).observed, 0);
   assert.deepEqual(db.catalog.products(), []);
 });
+
+test('versioned reference hints are separate from operator-verified claims and preserve disagreements', (t) => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  const specs = db.catalog.specs;
+  const ref = specs.reference('gpu', 'rtx-5090');
+  assert.equal(ref?.model.name, 'RTX 5090');
+  assert.equal(ref?.verified, false);
+  assert.equal(ref?.license, null);
+  assert.equal(specs.reference('cpu', 'i9-14900kf')?.model.name, 'i9-14900KF');
+  assert.equal(specs.reference('cpu', 'i9-14900k')?.model.name, 'i9-14900K');
+  assert.equal(specs.reference('cpu', 'i9-14900k', 'earlier-version'), null);
+  db.record(run('a', 'alpha'));
+  assert.deepEqual(specs.fields(1), []);
+  const claim = { field: 'memory.speedMTs', value: 4800, verifiedMs: at, confidence: 0.95,
+    source: 'https://manufacturer.example/spec/kit', license: 'LicenseRef-TestFixture' };
+  assert.equal(specs.attest(1, claim), true);
+  assert.equal(specs.attest(1, claim), false);
+  assert.equal(specs.fields(1)[0]!.conflict, false);
+  assert.equal(specs.attest(1, { ...claim, source: 'https://archive.example/kit', value: 5200 }), true);
+  assert.deepEqual(specs.fields(1).map(x => [x.value, x.conflict]), [[4800, true], [5200, true]]);
+  assert.equal(specs.fields(1, 0, 1)[0]!.conflict, true);
+  assert.throws(() => specs.attest(1, { ...claim, license: '' }), RangeError);
+  assert.throws(() => specs.attest(1, { ...claim, source: claim.source + '?apikey=test' }), RangeError);
+  assert.throws(() => specs.attest(1, { ...claim, confidence: 2 }), RangeError);
+});
