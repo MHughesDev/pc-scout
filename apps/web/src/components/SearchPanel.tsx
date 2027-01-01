@@ -1,62 +1,14 @@
 import { useState } from 'react';
-import type { Condition, ConditionGroup, PartCategory, SearchQuery, SystemType } from '@pc-scout/core';
-import { CONDITION_GROUPS, PART_CATEGORY_GROUPS, SYSTEM_TYPE_LABELS } from '@pc-scout/core';
-
-export interface DraftQuery {
-  mode: 'pc' | 'part';
-  q: string;
-  category?: PartCategory;
-  priceMin?: number;
-  priceMax?: number;
-  conditionGroups: ConditionGroup[];
-  systemTypes: SystemType[];
-  cpuBrands: string[];
-  gpuBrands: string[];
-  vramMinGB?: number;
-  ramMinGB?: number;
-  gpuTierMin?: number;
-  untestedOk: boolean;
-  excludeLots: boolean;
-  localPickupOnly: boolean;
-}
-
-export const DEFAULT_DRAFT: DraftQuery = {
-  mode: 'pc', q: '', conditionGroups: ['new', 'refurbished', 'used', 'broken'],
-  systemTypes: [], cpuBrands: [], gpuBrands: [], untestedOk: true, excludeLots: true, localPickupOnly: false,
-};
-
-function toSearchQuery(d: DraftQuery): Partial<SearchQuery> {
-  const common = {
-    q: d.q || undefined,
-    priceMin: d.priceMin, priceMax: d.priceMax,
-    conditionGroups: d.conditionGroups,
-    excludeLots: d.excludeLots,
-    localPickupOnly: d.localPickupOnly || undefined,
-    limit: 300,
-    budgetMs: 20_000,
-  };
-  if (d.mode === 'pc') {
-    return {
-      ...common, mode: 'pc',
-      systemTypes: d.systemTypes.length ? d.systemTypes : undefined,
-      cpuBrands: d.cpuBrands.length ? d.cpuBrands : undefined,
-      gpuBrands: d.gpuBrands.length ? d.gpuBrands : undefined,
-      vramMinGB: d.vramMinGB, ramMinGB: d.ramMinGB, gpuTierMin: d.gpuTierMin,
-      untestedOk: d.untestedOk,
-    } as Partial<SearchQuery>;
-  }
-  return {
-    ...common, mode: 'part', category: d.category,
-    gpuBrands: d.gpuBrands.length ? d.gpuBrands : undefined,
-    vramMinGB: d.vramMinGB, gpuTierMin: d.gpuTierMin,
-  } as Partial<SearchQuery>;
-}
+import type { DraftQuery } from '../lib/query.js';
+import { DEFAULT_DRAFT, SORTS, toSearchQuery } from '../lib/query.js';
+import type { ConditionGroup, ListingType, SearchQuery, MemoryFormFactor, MemoryType, PartCategory, SortMode, SystemType } from '@pc-scout/core';
+import { CONDITION_GROUPS, MEMORY_TYPES, MEMORY_FORM_FACTORS, PART_CATEGORY_GROUPS, SYSTEM_TYPE_LABELS } from '@pc-scout/core';
 
 function Section({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="facet-section">
-      <button type="button" className="facet-section-header" onClick={() => setOpen(!open)}>
+      <button type="button" aria-expanded={open} className="facet-section-header" onClick={() => setOpen(!open)}>
         <span>{title}</span><span className="chev">{open ? '−' : '+'}</span>
       </button>
       {open && <div className="facet-section-body">{children}</div>}
@@ -82,7 +34,7 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
       </div>
 
       <input
-        className="query-input"
+        className="query-input" aria-label="Search products"
         placeholder={d.mode === 'pc' ? 'e.g. RTX 4070 gaming PC' : 'e.g. RTX 4070, DDR5 32GB...'}
         value={d.q}
         onChange={(e) => set('q', e.target.value)}
@@ -90,7 +42,7 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
 
       {d.mode === 'part' && (
         <Section title="Category">
-          <select value={d.category ?? ''} onChange={(e) => set('category', (e.target.value || undefined) as PartCategory)}>
+          <select aria-label="Part category" value={d.category ?? ''} onChange={(e) => set('category', (e.target.value || undefined) as PartCategory)}>
             <option value="">All categories</option>
             {PART_CATEGORY_GROUPS.map((g) => (
               <optgroup key={g.label} label={g.label}>
@@ -101,13 +53,52 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
         </Section>
       )}
 
-      <Section title="Price">
+      <label className="field-row order-by">
+        Rank by
+        <select value={d.sort} onChange={(e) => set('sort', e.target.value as SortMode)}>
+          {SORTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+      </label>
+      <Section title="Price · USD">
         <div className="range-row">
-          <input type="number" placeholder="Min $" value={d.priceMin ?? ''} onChange={(e) => set('priceMin', e.target.value ? Number(e.target.value) : undefined)} />
+          <input type="number" min="0" step=".01" aria-label="Minimum price" placeholder="Min $" value={d.priceMin ?? ''} onChange={(e) => set('priceMin', e.target.value ? Number(e.target.value) : undefined)} />
           <span>–</span>
-          <input type="number" placeholder="Max $" value={d.priceMax ?? ''} onChange={(e) => set('priceMax', e.target.value ? Number(e.target.value) : undefined)} />
+          <input type="number" min={d.priceMin ?? 0} step=".01" aria-label="Maximum price" placeholder="Max $" value={d.priceMax ?? ''} onChange={(e) => set('priceMax', e.target.value ? Number(e.target.value) : undefined)} />
         </div>
+        <label className="checkbox-row">
+          <input type="checkbox" checked={d.includeShippingInPrice}
+            onChange={(e) => set('includeShippingInPrice', e.target.checked)} /> Apply limits to item + known shipping
+        </label>
       </Section>
+
+      {d.mode === 'part' && d.category === 'memory' && (
+        <Section title="Memory kit">
+          <label className="field-row">
+            Memory type
+            <select value={d.memoryTypes[0] ?? ''} onChange={(e) => set('memoryTypes', e.target.value ? [e.target.value as MemoryType] : [])}>
+              <option value="">Any</option>
+              {MEMORY_TYPES.map((v) => <option key={v}>{v}</option>)}
+            </select>
+          </label>
+          <label className="field-row">
+            Form factor
+            <select value={d.memoryFormFactors[0] ?? ''} onChange={(e) => set('memoryFormFactors', e.target.value ? [e.target.value as MemoryFormFactor] : [])}>
+              <option value="">Any</option>
+              {MEMORY_FORM_FACTORS.map((v) => <option key={v}>{v}</option>)}
+            </select>
+          </label>
+          {([
+            ['moduleCount', 'Module count'], ['memoryTotalMinGB', 'Min kit size (GB)'],
+            ['memoryTotalMaxGB', 'Max kit size (GB)'], ['memorySpeedMin', 'Min speed (MT/s)'], ['casMax', 'Max CAS latency'],
+          ] as const).map(([key, label]) => (
+            <label key={key} className="field-row">
+              {label}
+              <input type="number" min={key === 'memoryTotalMaxGB' ? d.memoryTotalMinGB ?? 1 : 1}
+                value={d[key] ?? ''} onChange={(e) => set(key, e.target.value ? Number(e.target.value) : undefined)} />
+            </label>
+          ))}
+        </Section>
+      )}
 
       <Section title="Condition">
         <div className="chip-row">
@@ -121,7 +112,7 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
             </button>
           ))}
         </div>
-        {d.conditionGroups.includes('broken') && (
+        {d.mode === 'pc' && d.conditionGroups.includes('broken') && (
           <label className="checkbox-row">
             <input type="checkbox" checked={d.untestedOk} onChange={(e) => set('untestedOk', e.target.checked)} /> Include untested
           </label>
@@ -131,7 +122,7 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
       {d.mode === 'pc' && (
         <Section title="System type" defaultOpen={false}>
           <div className="chip-row wrap">
-            {(Object.keys(SYSTEM_TYPE_LABELS) as SystemType[]).slice(0, 10).map((t) => (
+            {(Object.keys(SYSTEM_TYPE_LABELS) as SystemType[]).map((t) => (
               <button type="button" key={t} className={`chip ${d.systemTypes.includes(t) ? 'chip-active' : ''}`}
                 onClick={() => set('systemTypes', toggleInArray(d.systemTypes, t))}>
                 {SYSTEM_TYPE_LABELS[t]}
@@ -141,16 +132,16 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
         </Section>
       )}
 
-      <Section title="CPU" defaultOpen={false}>
+      {(d.mode === 'pc' || d.category === 'cpu') && <Section title="CPU" defaultOpen={false}>
         <div className="chip-row">
           {['Intel', 'AMD', 'Apple'].map((b) => (
             <button type="button" key={b} className={`chip ${d.cpuBrands.includes(b) ? 'chip-active' : ''}`}
               onClick={() => set('cpuBrands', toggleInArray(d.cpuBrands, b))}>{b}</button>
           ))}
         </div>
-      </Section>
+      </Section>}
 
-      <Section title="GPU" defaultOpen={d.mode === 'part' && d.category === 'gpu'}>
+      {(d.mode === 'pc' || d.category === 'gpu') && <Section title="GPU" defaultOpen={d.mode === 'part' && d.category === 'gpu'}>
         <div className="chip-row">
           {['NVIDIA', 'AMD', 'Intel'].map((b) => (
             <button type="button" key={b} className={`chip ${d.gpuBrands.includes(b) ? 'chip-active' : ''}`}
@@ -165,7 +156,7 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
           Min GPU tier <span className="hint">("3060+" ≈ 28)</span>
           <input type="number" min={0} max={100} value={d.gpuTierMin ?? ''} onChange={(e) => set('gpuTierMin', e.target.value ? Number(e.target.value) : undefined)} />
         </label>
-      </Section>
+      </Section>}
 
       {d.mode === 'pc' && (
         <Section title="Memory" defaultOpen={false}>
@@ -176,7 +167,22 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
         </Section>
       )}
 
-      <Section title="Listing" defaultOpen={false}>
+      <Section title="Listing">
+        <label className="field-row">Sale format
+          <select value={d.listingTypes[0] ?? ''} onChange={(e) => set('listingTypes', e.target.value ? [e.target.value as ListingType] : [])}>
+            <option value="">Any</option>
+            <option value="fixed">Fixed price</option>
+            <option value="auction">Auction</option>
+            <option value="best_offer">Best offer</option>
+            <option value="classified">Classified</option>
+          </select>
+        </label>
+        {d.listingTypes[0] === 'auction' && (
+          <label className="field-row">Ends within (hours)
+            <input type="number" min="1" value={d.endingWithinHours ?? ''}
+              onChange={(e) => set('endingWithinHours', e.target.value ? Number(e.target.value) : undefined)} />
+          </label>
+        )}
         <label className="checkbox-row">
           <input type="checkbox" checked={d.excludeLots} onChange={(e) => set('excludeLots', e.target.checked)} /> Exclude bulk lots
         </label>

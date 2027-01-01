@@ -25,7 +25,7 @@ export function StatusRail({
   return (
     <div className="status-rail">
       <div className="status-summary">
-        <strong>{totalKept.toLocaleString()}</strong> listings ·{' '}
+        <strong>{totalKept.toLocaleString()}</strong> matching offers ·{' '}
         <strong>{progress.done}/{progress.total}</strong> sources ·{' '}
         {(progress.elapsedMs / 1000).toFixed(1)}s
         <div className="progress-track"><div className="progress-fill" style={{ width: `${pct}%` }} /></div>
@@ -35,7 +35,7 @@ export function StatusRail({
           const st = statusById[p.providerId];
           const state = st?.state ?? 'queued';
           return (
-            <div key={p.providerId} className={`provider-chip ${STATE_CLASS[state] ?? ''}`} title={st?.error ?? state}>
+            <div key={p.providerId} className={`provider-chip ${STATE_CLASS[state] ?? ''}`} title={st?.error ?? (st ? `${st.kept} matched of ${st.fetched} fetched · ${st.elapsedMs} ms` : state)}>
               <span className="pc-icon">{STATE_ICON[state] ?? '?'}</span>
               <span className="pc-name">{p.name}</span>
               {st && st.kept > 0 && <span className="pc-count">{st.kept}</span>}

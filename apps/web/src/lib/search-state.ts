@@ -55,3 +55,11 @@ export function reduceSearch(state: SearchState, event: SearchEvent): SearchStat
       return state;
   }
 }
+
+/** Expand only the authoritative groups in this result page, respecting its limit. */
+export function visibleRows(rows: ResultRow[], grouped: boolean, limit: number): ResultRow[] {
+  if (grouped) return rows;
+  return rows.flatMap((row) => 'primary' in row
+    ? [row.primary, ...row.sources.filter((source) => source.id !== row.primary.id)]
+    : [row]).slice(0, limit);
+}
