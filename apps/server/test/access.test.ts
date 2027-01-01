@@ -145,3 +145,25 @@ test('active searches are bounded, then cancelled and recorded before shutdown c
   assert.equal(cancelled, 4);
   assert.equal(stored, 4);
 });
+
+test('browser search and SSE replay work over a real loopback HTTP socket', async t => {
+  const { app } = fixture(t);
+  const origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  const signal = AbortSignal.timeout(5000);
+  const start = await fetch(origin + search.url, {
+    method: 'POST', headers: { origin, 'content-type': 'application/json' },
+    body: JSON.stringify(search.payload), signal,
+  });
+  assert.equal(start.status, 202);
+  const { searchId } = await start.json() as { searchId: string };
+  const cookie = start.headers.get('set-cookie')!.split(';')[0]!;
+  const response = await fetch(origin + '/api/search/' + searchId + '/stream', {
+    headers: { origin, cookie }, signal,
+  });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type')!, /text\/event-stream/);
+  const frames = (await response.text()).trim().split('\n\n').map(s => JSON.parse(s.slice(6)));
+  assert.equal(frames[0].searchId, searchId);
+  assert.equal(frames.at(-2).type, 'results.snapshot');
+  assert.equal(frames.at(-1).type, 'search.completed');
+});
