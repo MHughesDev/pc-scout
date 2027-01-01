@@ -57,6 +57,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
   let lastErr: unknown;
 
   for (let attempt = 0; attempt <= retries; attempt++) {
+    opts.signal?.throwIfAborted();
     try {
       await bucket.acquire(opts.signal);
       opts.signal?.throwIfAborted();
@@ -66,6 +67,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
       opts.signal?.addEventListener('abort', onParentAbort, { once: true });
 
       let res: Response;
+      let text = '';
       try {
         res = await fetch(url, {
           method: opts.method ?? 'GET',
@@ -73,6 +75,9 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
           headers: { 'User-Agent': DEFAULT_UA, Accept: 'application/json, text/html, */*', ...opts.headers },
           signal: controller.signal,
         });
+        // Keep cancellation and the HTTP timeout active through the body read.
+        if (res.ok) text = await res.text();
+        else void res.body?.cancel().catch(() => {});
       } finally {
         clearTimeout(timeout);
         opts.signal?.removeEventListener('abort', onParentAbort);
@@ -80,12 +85,16 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
 
       if (res.status === 429 || res.status === 503) {
         bucket.penalize();
-        const retryAfter = Number(res.headers.get('retry-after')) || Math.min(2 ** attempt * 500, 8000);
-        if (attempt < retries) { await sleepJittered(retryAfter); continue; }
+        const minimum = retryAfterMs(res.headers.get('retry-after'));
+        // A delay too large for Node timers must never wrap to an immediate retry.
+        if (attempt < retries && (minimum ?? 0) <= 60_000) {
+          await waitForRetry(2 ** attempt * 500, opts.signal, minimum);
+          continue;
+        }
         throw new ProviderHttpError(`rate limited (${res.status})`, res.status, true);
       }
       if (res.status >= 500) {
-        if (attempt < retries) { await sleepJittered(2 ** attempt * 400); continue; }
+        if (attempt < retries) { await waitForRetry(2 ** attempt * 400, opts.signal); continue; }
         breaker.recordFailure();
         throw new ProviderHttpError(`server error ${res.status}`, res.status, true);
       }
@@ -94,15 +103,15 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
         throw new ProviderHttpError(`http ${res.status}`, res.status, false);
       }
 
-      const text = await res.text();
       breaker.recordSuccess();
       if (cacheable) globalCache.set(cacheKey, { status: res.status, text }, opts.cacheTtlMs);
       return { status: res.status, text, headers: res.headers };
     } catch (err) {
       lastErr = err;
+      opts.signal?.throwIfAborted();
       if (err instanceof ProviderHttpError) throw err;
       if ((err as Error)?.name === 'AbortError') throw err;
-      if (attempt < retries) { await sleepJittered(2 ** attempt * 400); continue; }
+      if (attempt < retries) { await waitForRetry(2 ** attempt * 400, opts.signal); continue; }
       breaker.recordFailure();
     }
   }
@@ -114,7 +123,27 @@ export async function providerFetchJson<T>(url: string, opts: FetchOptions): Pro
   return JSON.parse(text) as T;
 }
 
-function sleepJittered(baseMs: number): Promise<void> {
-  const jitter = baseMs * (0.5 + Math.random());
-  return new Promise((r) => setTimeout(r, jitter));
+/** RFC 9110 Retry-After is either delay seconds or an HTTP date. */
+export function retryAfterMs(value: string | null, now = Date.now()): number | undefined {
+  if (!value?.trim()) return undefined;
+  const input = value.trim();
+  if (/^\d+$/.test(input)) return Number(input) * 1000;
+  const at = Date.parse(input);
+  return Number.isFinite(at) ? Math.max(0, at - now) : undefined;
+}
+
+function waitForRetry(baseMs: number, signal?: AbortSignal, minimum = 0): Promise<void> {
+  const ms = Math.max(minimum, Math.ceil(baseMs * (0.5 + Math.random())));
+  return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
+    const abort = () => {
+      clearTimeout(timer);
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', abort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', abort, { once: true });
+  });
 }

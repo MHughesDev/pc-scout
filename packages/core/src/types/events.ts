@@ -15,6 +15,12 @@ export interface ProviderPlanEntry {
 export interface SearchStats {
   durationMs: number;
   providersPlanned: number;
+  coverage?: {
+    registered: number;
+    eligible: number;
+    attempted: number;
+    skipped: ProviderPlanEntry[];
+  };
   providersSucceeded: number;
   providersFailed: number;
   totalFetched: number;
