@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { SearchQuery } from '@pc-scout/core';
+import type { FreshnessPolicy, SearchQuery } from '@pc-scout/core';
 import { transaction } from '../inventory/database.js';
 import type { Ledger, CollectionRun } from '../inventory/ledger.js';
+import { dueSearches, dueSource, prioritySchema, rememberPriority } from './priority.js';
 import { validateQuery } from './validation.js';
 import { jitter, MAX_SAVED_SEARCHES } from './repository.js';
 
@@ -30,7 +31,10 @@ export function requestLimits(env = process.env): Limits {
 }
 
 export class CollectionQueue {
-  constructor(private readonly db: DatabaseSync, private readonly ledger: Pick<Ledger, 'record'>) {}
+  constructor(private readonly db: DatabaseSync, private readonly ledger: Pick<Ledger, 'record'>,
+    private readonly policy: FreshnessPolicy = new Map()) {
+    transaction(db, () => db.exec(prioritySchema));
+  }
 
   /** Point-in-time schedule counts across workers. No identifiers or filters. */
   summary(now: number) {
@@ -51,15 +55,12 @@ export class CollectionQueue {
 
   claim(now: number): Job | undefined {
     const db = this.db;
-    const due = db.prepare(`
-      SELECT * FROM saved_searches WHERE enabled = 1 AND owner = 'local' AND next_ms <= ?
-        AND (lease_ms IS NULL OR lease_ms <= ?) ORDER BY next_ms, id LIMIT 1
-    `);
-    if (!due.get(now, now)) return;
-    const claimNext = (): Job | null | undefined => {
-      const row = due.get(now, now);
-      if (!row) return;
-      const searchId = String(row.id);
+    if (!db.prepare(`SELECT 1 FROM saved_searches WHERE enabled = 1 AND owner = 'local' AND next_ms <= ?
+      AND (lease_ms IS NULL OR lease_ms <= ?) LIMIT 1`).get(now, now)) return;
+    const times = { now, old: now - 15 * 60_000 };
+    const read = db.prepare('SELECT * FROM saved_searches WHERE id = ?');
+    const claimNext = (searchId: string): Job | null => {
+      const row = read.get(searchId)!;
       const disable = () => {
         // Quarantine a broken schedule instead of retrying the same head of the queue forever.
         db.prepare(`UPDATE saved_searches SET enabled = 0, status = 'invalid', revision = revision + 1,
@@ -84,9 +85,7 @@ export class CollectionQueue {
         if (saved.length !== query.includeProviders!.length ||
           saved.some(s => !query.includeProviders!.includes(String(s.provider)))) return disable();
       }
-      const task = db.prepare(`
-        SELECT * FROM saved_sources WHERE search_id = ? AND retry_ms <= ? ORDER BY retry_ms, provider LIMIT 1
-      `).get(searchId, now);
+      const task = db.prepare(dueSource).get({ ...times, id: searchId });
       if (!task || !String(task.run_id).trim() || !Number.isSafeInteger(task.attempts) ||
           Number(task.attempts) < 0 || Number(task.attempts) >= 3 ||
           db.prepare('SELECT 1 FROM runs WHERE id = ?').get(task.run_id!)) return disable();
@@ -99,8 +98,9 @@ export class CollectionQueue {
     // Each null removes one invalid row from the indexed due set. Quarantine
     // and lease an eligible neighbor atomically, without spending a job slot.
     return transaction(db, () => {
-      for (let i = 0; i < MAX_SAVED_SEARCHES; i++) {
-        const job = claimNext();
+      const due = db.prepare(dueSearches).all({ ...times, cap: MAX_SAVED_SEARCHES });
+      for (const candidate of due) {
+        const job = claimNext(String(candidate.id));
         if (job !== null) return job;
       }
     });
@@ -147,7 +147,12 @@ export class CollectionQueue {
   }
 
   defer(job: Job, now: number, until: number) {
-    transaction(this.db, () => this.advance(job, now, 'deferred', until, 0));
+    transaction(this.db, () => {
+      this.advance(job, now, 'deferred', until, 0);
+      this.db.prepare(`INSERT INTO scheduled_priorities_v1(search_id, provider, waiting_ms)
+        VALUES(?, ?, ?) ON CONFLICT(search_id, provider) DO UPDATE SET
+        waiting_ms = coalesce(waiting_ms, excluded.waiting_ms)`).run(job.searchId, job.provider, now);
+    });
   }
 
   finish(job: Job, run: CollectionRun, retryAfter = 0, random = Math.random, matched?: ReadonlySet<string>) {
@@ -163,7 +168,15 @@ export class CollectionQueue {
     const result = this.ledger.record({ ...run, id: retry ? randomUUID() : job.runId }, () => {
       this.advance(job, run.finishedMs, state, at, 1);
     }, matched && status.kept === matched.size && status.state === 'done'
-      ? { searchId: job.searchId, provider: job.provider, matched } : undefined);
+      ? { searchId: job.searchId, provider: job.provider, matched } : undefined, () => {
+      if (matched && status.kept === matched.size && status.state === 'done' && !status.truncated &&
+          run.outcome === 'completed' && status.quality?.requests && status.quality.cacheHits === 0) {
+        rememberPriority(this.db, job, matched, run.finishedMs, this.policy);
+      } else {
+        this.db.prepare('UPDATE scheduled_priorities_v1 SET waiting_ms=NULL WHERE search_id=? AND provider=?')
+          .run(job.searchId, job.provider);
+      }
+    });
     return { ...result, state };
   }
 

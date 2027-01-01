@@ -103,7 +103,7 @@ export class Ledger {
     this.writer = prepareWriter(this.db);
     this.changes = this.db.prepare('SELECT total_changes() AS local, data_version AS other FROM pragma_data_version');
     this.alerts = new Alerts(this.db, this.freshness);
-    this.queue = new CollectionQueue(this.db, this);
+    this.queue = new CollectionQueue(this.db, this, this.freshness);
     this.saved = new SavedSearches(this.db);
     this.sources = new Set(liveSources);
     this.catalog = new ProductCatalog(this.db);
@@ -113,7 +113,7 @@ export class Ledger {
 
   close(): void { this.db.close(); }
 
-  record(run: CollectionRun, checkpoint?: () => void, alerts?: AlertContext) {
+  record(run: CollectionRun, checkpoint?: () => void, alerts?: AlertContext, afterWrite?: () => void) {
     const imported = run.mode === 'import' && run.id.startsWith('import:') &&
       run.providers.every(s => s.providerId.startsWith('import-') && !s.quality);
     if (run.mode !== 'live' && !imported) return { status: 'skipped' as const, observed: 0, rejected: 0 };
@@ -171,6 +171,7 @@ export class Ledger {
       if (alerts && run.mode === 'live' && run.outcome === 'completed' && observed) {
         this.alerts.observe(alerts, run.id, run.finishedMs);
       }
+      afterWrite?.();
       return { status: 'stored' as const, observed, rejected };
     });
   }
