@@ -1,0 +1,174 @@
+import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
+import type { Listing, ProviderRunStatus } from '@pc-scout/core';
+import { openDatabase, transaction } from './database.js';
+import { observation } from './observation.js';
+
+export interface CollectionRun {
+  id: string;
+  mode: 'live' | 'fixtures';
+  kind: 'pc' | 'part';
+  startedMs: number;
+  finishedMs: number;
+  outcome: 'completed' | 'error';
+  providers: ProviderRunStatus[];
+  batches: Map<string, Listing[]>;
+}
+
+export interface PageFilters {
+  q?: string;
+  provider?: string;
+  kind?: string;
+  category?: string;
+  condition?: string;
+  format?: string;
+  since?: number;
+  until?: number;
+  before?: string;
+  limit?: number;
+}
+
+function cursor(before: string): [number, number] {
+  if (!/^\d{1,15}:\d{1,16}$/.test(before)) throw new RangeError('Invalid cursor');
+  const [time, id] = before.split(':').map(Number);
+  if (!Number.isSafeInteger(id) || !id) throw new RangeError('Invalid cursor');
+  return [time!, id];
+}
+
+const PARSER_VERSION = 1;
+
+/** Single-writer, local inventory. Each completed or failed live search is one atomic unit. */
+export class Ledger {
+  private readonly db: DatabaseSync;
+  private readonly sources: ReadonlySet<string>;
+
+  constructor(file: string, liveSources: ReadonlySet<string>) {
+    this.db = openDatabase(file);
+    this.sources = new Set(liveSources);
+  }
+
+  close(): void { this.db.close(); }
+
+  record(run: CollectionRun) {
+    if (run.mode !== 'live') return { status: 'skipped' as const, observed: 0, rejected: 0 };
+    const db = this.db;
+    return transaction(db, () => {
+      const inserted = db.prepare(`
+        INSERT INTO runs(id, started_ms, finished_ms, outcome, kind, parser_version)
+        VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING
+      `).run(run.id, run.startedMs, run.finishedMs, run.outcome, run.kind, PARSER_VERSION);
+      if (!inserted.changes) return { status: 'replay' as const, observed: 0, rejected: 0 };
+
+      const offer = db.prepare(`
+        INSERT INTO offers(provider, external_id, first_ms, last_ms) VALUES(?, ?, ?, ?)
+        ON CONFLICT(provider, external_id) DO UPDATE SET
+          first_ms = min(offers.first_ms, excluded.first_ms),
+          last_ms = max(offers.last_ms, excluded.last_ms)
+        RETURNING id
+      `);
+      const append = db.prepare(`
+        INSERT INTO observations(offer_id, run_id, observed_ms, title, kind, category, condition, format, amount, currency, snapshot)
+        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      const advance = db.prepare('UPDATE offers SET latest = ? WHERE id = ? AND last_ms = ?');
+      const outcome = db.prepare(`
+        INSERT INTO provider_runs(run_id, provider, state, pages, elapsed_ms, normalized, observed, rejected, repeated)
+        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      let observed = 0, rejected = 0;
+      for (const status of run.providers) {
+        const source = status.providerId;
+        const listings = run.batches.get(source) ?? [];
+        const seen = new Set<string>();
+        let bad = 0, repeated = 0;
+        for (const listing of listings) {
+          if (!this.sources.has(source) || source !== listing.provider.id || listing.kind !== run.kind) {
+            bad++;
+            continue;
+          }
+          const normalized = observation(listing);
+          if (!normalized) { bad++; continue; }
+          if (seen.has(listing.externalId)) { repeated++; continue; }
+          const { observedMs, snapshot: s } = normalized;
+          const id = offer.get(source, listing.externalId, observedMs, observedMs)!.id!;
+          const row = append.run(id, run.id, observedMs, s.title, s.kind, s.category ?? null, s.condition ?? null,
+            s.listingType, s.price.amount, s.price.currency, JSON.stringify(s));
+          advance.run(row.lastInsertRowid, id, observedMs);
+          seen.add(listing.externalId);
+        }
+        outcome.run(run.id, source, status.state, status.pages, status.elapsedMs, listings.length, seen.size, bad, repeated);
+        observed += seen.size;
+        rejected += bad;
+      }
+      return { status: 'stored' as const, observed, rejected };
+    });
+  }
+
+  summary() {
+    return this.db.prepare(`
+      SELECT (SELECT count(*) FROM offers) AS offers, (SELECT count(*) FROM observations) AS observations,
+             (SELECT count(*) FROM runs) AS runs, (SELECT max(finished_ms) FROM runs) AS lastRunMs
+    `).get();
+  }
+
+  recentRuns(limit = 10) {
+    const rows = this.db.prepare(`
+      SELECT id, started_ms AS startedMs, finished_ms AS finishedMs, outcome, kind, parser_version AS parserVersion
+      FROM runs ORDER BY finished_ms DESC, id DESC LIMIT ?
+    `).all(Math.max(1, Math.min(50, limit)));
+    const sources = this.db.prepare(`
+      SELECT provider, state, pages, elapsed_ms AS elapsedMs, normalized, observed, rejected, repeated
+      FROM provider_runs WHERE run_id = ? ORDER BY provider
+    `);
+    return rows.map(row => ({ ...row, providers: sources.all(row.id!) }));
+  }
+
+  inventory(filters: PageFilters = {}) {
+    return this.page(undefined, filters);
+  }
+
+  history(offerId: number, filters: PageFilters = {}) {
+    if (!Number.isSafeInteger(offerId) || offerId < 1) throw new RangeError('Invalid offer');
+    return this.page(offerId, filters);
+  }
+
+  private page(offerId: number | undefined, filters: PageFilters) {
+    const limit = filters.limit ?? 30;
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new RangeError('Invalid limit');
+    const history = offerId !== undefined;
+    const byTime = history ? 's.observed_ms' : 'o.last_ms';
+    const byId = history ? 's.id' : 'o.id';
+    const where: string[] = ['1=1'];
+    const args: SQLInputValue[] = [];
+    const add = (sql: string, ...values: SQLInputValue[]) => { where.push(sql); args.push(...values); };
+    if (history) add('s.offer_id = ?', offerId);
+    if (filters.before) add('(' + byTime + ', ' + byId + ') < (?, ?)', ...cursor(filters.before));
+    if (filters.since !== undefined) add(byTime + ' >= ?', filters.since);
+    if (filters.until !== undefined) add(byTime + ' <= ?', filters.until);
+    if (filters.provider) add('o.provider = ?', filters.provider);
+    if (filters.kind) add('s.kind = ?', filters.kind);
+    if (filters.category) add('s.category = ?', filters.category);
+    if (filters.condition) add('s.condition = ?', filters.condition);
+    if (filters.format) add('s.format = ?', filters.format);
+    if (filters.q) add('instr(lower(s.title), lower(?)) > 0', filters.q.trim());
+    const rows = this.db.prepare(`
+      SELECT o.id AS offerId, o.provider, o.external_id AS externalId,
+             o.first_ms AS firstSeenMs, o.last_ms AS lastSeenMs, s.observed_ms AS observedMs,
+             s.id AS observationId, s.run_id AS runId, s.snapshot
+      FROM offers o JOIN observations s ON ${history ? 's.offer_id = o.id' : 'o.latest = s.id'}
+      WHERE ${where.join(' AND ')} ORDER BY ${byTime} DESC, ${byId} DESC LIMIT ?
+    `).all(...args, limit + 1);
+    const last = rows[limit - 1];
+    const next = rows.length > limit && last
+      ? String(last.observedMs) + ':' + String(history ? last.observationId : last.offerId)
+      : null;
+    return {
+      items: rows.slice(0, limit).map(({ snapshot, ...row }) => ({
+        offerId: Number(row.offerId), provider: String(row.provider), externalId: String(row.externalId),
+        firstSeenMs: Number(row.firstSeenMs), lastSeenMs: Number(row.lastSeenMs), observedMs: Number(row.observedMs),
+        observationId: Number(row.observationId), runId: String(row.runId),
+        data: JSON.parse(String(snapshot)) as NonNullable<ReturnType<typeof observation>>['snapshot'],
+      })),
+      next,
+    };
+  }
+}
