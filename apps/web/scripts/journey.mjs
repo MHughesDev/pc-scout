@@ -117,7 +117,9 @@ export async function check() {
     await until('no fixture pollution', () => all('.dh-metrics strong').length === 4 &&
       all('.dh-metrics strong').every(n => n.textContent === '0'));
     await until('separate public evidence', () => one('.dh table')?.textContent.includes('24,478') &&
-      one('.dh table').textContent.includes('9,262'));
+      one('.dh table').textContent.includes('9,262') &&
+      one('.dh table').textContent.includes('43,056') && one('.dh table').textContent.includes('24,017') &&
+      one('.dh table').textContent.includes('7,999') && one('.dh table').textContent.includes('29,015'));
     all('.dh-tabs button').find(b => b.textContent === 'Provider matrix').click();
     (await find('.dh-matrix input[type=checkbox]')).click();
     await until('registered source matrix', () => all('.dh-matrix tbody tr').length >= 178);

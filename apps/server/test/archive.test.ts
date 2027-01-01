@@ -133,3 +133,18 @@ test('ordinary compaction preserves the latest row but invalidates an older enro
   assert.equal(save().inventory.counts.observations, 1);
   assert.equal(recover(store,dest).inventory.counts.observations, 1);
 });
+
+test('archive includes reference releases added after enrollment and excludes raw device summaries', t => {
+  const { store, dest, save, input } = scenario(t);
+  const groups = ['components/data/usb/0.ids', 'energy/display-data/0.jsonl', 'market/hddhunt/index-data.json',
+    'storage-models/data/NVMe.jsonl'];
+  for (const path of groups) {
+    const dir = join(input, path.slice(0, path.lastIndexOf('/')));
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(input,path),'public');
+    writeFileSync(join(dir,'raw.md'),'omitted');
+  }
+  assert.equal(save().files, 4 + groups.length);
+  recover(store,dest);
+  for (const path of groups) assert.equal(readFileSync(join(dest,'published',path),'utf8'),'public');
+});
