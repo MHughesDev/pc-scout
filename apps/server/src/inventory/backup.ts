@@ -2,6 +2,7 @@ import { closeSync, fsyncSync, linkSync, lstatSync, mkdtempSync, openSync, rmSyn
 import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { isDeepStrictEqual } from 'node:util';
+import { inventoryExtensions } from './extensions.js';
 
 export interface InventorySnapshot {
   schemaVersion: number;
@@ -31,9 +32,10 @@ function inspect(db: DatabaseSync): InventorySnapshot {
   }
   if (db.prepare('PRAGMA foreign_key_check').get()) throw new Error('Inventory foreign key check failed');
   const counts: Record<string, number> = {};
-  for (const table of tablesByVersion.slice(0, schemaVersion).flat()) {
+  const required = tablesByVersion.slice(0, schemaVersion).flat();
+  for (const table of [...required, ...inventoryExtensions(db, 'all')]) {
     // Only names from the fixed list above enter SQL.
-    counts[table] = Number(db.prepare('SELECT count(*) AS n FROM ' + table).get()!.n);
+    counts[table] = Number(db.prepare('SELECT count(*) AS n FROM main.' + table).get()!.n);
   }
   return { schemaVersion, counts };
 }
