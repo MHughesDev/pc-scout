@@ -1,0 +1,18 @@
+.auction-archive { scroll-margin-top: 100px; }
+.auction-archive a { color: var(--text); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.auction-archive a:hover { color: var(--accent); }
+.auction-tools { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr) auto; gap: 10px; align-items: end; margin: 18px 0; }
+.auction-tools label { display: grid; min-width: 0; gap: 5px; }
+.auction-tools input, .auction-tools select { width: 100%; min-width: 0; height: 38px; padding: 0 9px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 7px; }
+.auction-pages { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.auction-pages strong { margin-right: auto; }
+.auction-pages button[disabled] { opacity: .5; cursor: default; }
+.auction-archive table { width: 100%; text-align: left; font-size: 13px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.auction-archive th, .auction-archive td { border-bottom: 1px solid var(--border); padding: 11px 8px; white-space: nowrap; }
+.auction-archive th { font-size: 12px; color: var(--text-dim); }
+.auction-archive td:first-child { white-space: normal; min-width: 220px; }
+.auction-archive td:first-child small { margin-top: 4px; }
+.auction-archive tr > :nth-last-child(-n+2) { text-align: right; }
+.auction-archive td:last-child { font-weight: 650; }
+@media(max-width: 920px) { .auction-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media(max-width: 580px) { .auction-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

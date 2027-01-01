@@ -6,6 +6,7 @@ import type { ObservedOffer, Summary } from '../lib/inventory.js';
 import { formatPrice, offerDetails, safeOutboundUrl } from '../lib/format.js';
 import { Valuation } from './Valuation.js';
 import { SourceQuality } from './SourceQuality.js';
+import { AuctionArchive } from './AuctionArchive.js';
 import './inventory.css';
 
 function Totals({ refresh }: { refresh: number }) {
@@ -156,6 +157,7 @@ export function Inventory() {
         <Totals refresh={refresh} />
       </div>
       <SourceQuality />
+      <AuctionArchive />
       <form className="inv-filter" onReset={() => reload('')} onSubmit={event => {
         event.preventDefault();
         const params = new URLSearchParams();
