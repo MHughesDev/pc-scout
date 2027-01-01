@@ -1,12 +1,7 @@
 import { defineProvider } from './define.js';
 import { fetchShopifyProducts } from '../transports/shopify.js';
-import { fetchWooProducts } from '../transports/woocommerce.js';
 
-/**
- * The free-reach engine (docs/SPEC.md §2.2): one Shopify/Woo adapter, and
- * every store below becomes a fully independent, structured, zero-credential
- * provider. Adding another store is a one-line entry, not a new adapter.
- */
+/** Candidates with Shopify adapters. Network coverage still needs verification. */
 const SHOPIFY_STORES: Array<{ id: string; name: string; domain: string; region: string }> = [
   { id: 'shop-nzxt-bld', name: 'NZXT BLD', domain: 'nzxt.com', region: 'US' },
   { id: 'shop-originpc', name: 'Origin PC', domain: 'originpc.com', region: 'US' },
@@ -19,12 +14,13 @@ const SHOPIFY_STORES: Array<{ id: string; name: string; domain: string; region: 
   { id: 'shop-thermaltake', name: 'Thermaltake', domain: 'thermaltakeusa.com', region: 'US' },
   { id: 'shop-fractal', name: 'Fractal Design', domain: 'fractal-design.com', region: 'US' },
   { id: 'shop-lianli', name: 'Lian Li', domain: 'lian-li.com', region: 'US' },
-  { id: 'shop-blackview', name: 'Modding & repair shop (sample)', domain: 'jonsplumbingsupply-pc.myshopify.com', region: 'US' },
 ];
 
-const WOO_STORES: Array<{ id: string; name: string; domain: string; region: string }> = [
-  { id: 'woo-pc-repair-shop', name: 'Local PC Repair Co-op (sample)', domain: 'example-pc-repair.com', region: 'US' },
-  { id: 'woo-refurb-shop-uk', name: 'UK Refurb Shop (sample)', domain: 'example-refurb.co.uk', region: 'GB' },
+// No network destinations for illustrative examples.
+const SAMPLES = [
+  { id: 'shop-blackview', name: 'Modding & repair shop (sample)', region: 'US' },
+  { id: 'woo-pc-repair-shop', name: 'Local PC Repair Co-op (sample)', region: 'US' },
+  { id: 'woo-refurb-shop-uk', name: 'UK Refurb Shop (sample)', region: 'GB' },
 ];
 
 export const storefrontProviders = [
@@ -44,20 +40,14 @@ export const storefrontProviders = [
       },
     }),
   ),
-  ...WOO_STORES.map((s) =>
+  ...SAMPLES.map((s) =>
     defineProvider({
       definition: {
         id: s.id, name: s.name, tier: 'T4', cost: 'free_open', category: 'boutique',
         regions: [s.region], kinds: ['pc', 'part'], nativeFacets: ['q'],
-        rateLimit: { rps: 1, burst: 3 }, notes: 'WooCommerce Store API endpoint.',
+        rateLimit: { rps: 1 }, notes: 'Example storefront for demo searches only.',
       },
       fixtureCount: 12,
-      async fetch(ctx) {
-        const { items } = await fetchWooProducts({
-          domain: s.domain, providerId: s.id, rateLimit: { rps: 1, burst: 3 }, query: ctx.query.q, signal: ctx.signal,
-        });
-        return items;
-      },
     }),
   ),
 ];

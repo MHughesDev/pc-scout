@@ -61,6 +61,8 @@ export interface ProviderDefinition {
   credentials?: ProviderCredentialSpec;
   /** Disabled entries still appear in the UI with the reason shown. */
   enabled: boolean;
+  /** An executable live adapter is registered. This does not assert reachability. */
+  hasLiveFetch?: boolean;
   disabledReason?: string;
   /** Docs/notes shown in the provider inspector. */
   notes?: string;
@@ -112,12 +114,21 @@ export interface ProviderResult {
 export interface Provider {
   definition: ProviderDefinition;
   /**
-   * Returns null when this provider cannot serve the query at all
+   * Returns false when this provider cannot serve the query at all
    * (wrong category, wrong region, unsupported kind) so the engine can skip
    * it without burning budget.
    */
   supports(query: SearchQuery): boolean;
   search(ctx: SearchContext): Promise<ProviderResult>;
-  /** Optional cheap reachability probe used by `scout doctor`. */
-  probe?(signal: AbortSignal): Promise<{ ok: boolean; detail?: string; tier?: AccessTier }>;
+  /** A successful live probe requires at least one usable, normalized row. */
+  probe?(signal: AbortSignal): Promise<ProviderProbe>;
+}
+
+export interface ProviderProbe {
+  ok: boolean;
+  detail?: string;
+  tier?: AccessTier;
+  state?: 'disabled' | 'fixture_only' | 'needs_credentials' | 'unprobed' | 'empty' | 'rejected' | 'usable' | 'failed';
+  received?: number;
+  usable?: number;
 }
