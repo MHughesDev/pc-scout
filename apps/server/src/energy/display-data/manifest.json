@@ -1,0 +1,24 @@
+{
+  "project": "https://github.com/linuxhw/EDID",
+  "credit": "Linux Hardware project, EDID summaries",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "losses": {
+    "invalidCode": 28,
+    "invalidResolution": 9,
+    "invalidInches": 6,
+    "invalidYear": 69
+  },
+  "parts": [
+    "629ddd640ae37db91579ba003296ad5b8a73580d460b0780c1ae6542ff1f8eb1",
+    "2197b84ddfc2531a51056d12e0345a19110f7a161599f303a0eaa2de986bf12e",
+    "55d95ff4095ab3c2549bf69d916f144b4766bd09ce2693ce78c91b58a035f9dd",
+    "c06ce938f503d626c37ccebfe04500b7522d50c91ef34c6ece85276f9e6f03d3",
+    "60fc2e8ea0a47184111f4a37441664e70b48d091d272c90a48cd810c82bdd1bc",
+    "a10c65de2a330767ef99c8da9b87d57170ec3a452f4a7b724ef23199b5169ec7",
+    "91180a9046888956a0bee7b90cb4e7daf3fb8ec7943ef81f98b13de6a8a26385",
+    "1574b32cc90bba99a2caed62b7ad7e64d4f674cdccd332241a206d074537b7e9",
+    "5d39a1af18cde46005ce48378a53089a6bc1397ec18fd4244e11e63a47960882",
+    "65e8e46fc3f7f1d4bfc16f7d0fae2cb932a0dcd27da8aa5184867c3e19b23b90",
+    "cf0896676c1e84f78e430fbd1e7b24f713284f5315a38457c891ee47c6553a45"
+  ]
+}
