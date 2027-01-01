@@ -8,6 +8,8 @@ import { assessLifecycle, parseFreshnessMinutes } from '@pc-scout/core';
 import type { FreshnessPolicy, Listing, ProviderRunStatus } from '@pc-scout/core';
 import { openDatabase, transaction } from './database.js';
 import { observation } from './observation.js';
+import { report, type Comparison } from '../valuation/report.js';
+import { ValuationInputs } from '../valuation/inputs.js';
 import { ProductCatalog } from './catalog.js';
 
 export interface CollectionRun {
@@ -49,6 +51,7 @@ export class Ledger {
   readonly queue: CollectionQueue;
   readonly saved: SavedSearches;
   readonly catalog: ProductCatalog;
+  readonly valuations: ValuationInputs;
   private readonly sources: ReadonlySet<string>;
 
   constructor(
@@ -60,6 +63,7 @@ export class Ledger {
     this.saved = new SavedSearches(this.db);
     this.sources = new Set(liveSources);
     this.catalog = new ProductCatalog(this.db);
+    this.valuations = new ValuationInputs(this.db);
   }
 
   close(): void { this.db.close(); }
@@ -124,6 +128,10 @@ export class Ledger {
       }
       return { status: 'stored' as const, observed, rejected };
     });
+  }
+
+  compare(offerId: number, query: Comparison) {
+    return report(this.db, this.valuations, this.freshness, offerId, query);
   }
 
   summary() {

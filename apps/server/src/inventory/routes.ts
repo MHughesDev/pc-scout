@@ -1,4 +1,7 @@
 import type { FastifyInstance } from 'fastify';
+import { precision } from '../valuation/cost.js';
+import { destinationPattern } from '../valuation/inputs.js';
+import type { Comparison } from '../valuation/report.js';
 import type { Ledger, PageFilters } from './ledger.js';
 
 const filters = {
@@ -32,6 +35,32 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger) {
       },
     },
   }, async (req) => ledger.history(req.params.id, req.query));
+
+  app.get<{ Params: { id: number }; Querystring: Comparison }>('/api/inventory/:id/valuation', {
+    schema: {
+      params: { type: 'object', required: ['id'], properties: {
+        id: { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER },
+      } },
+      querystring: {
+        type: 'object', additionalProperties: false,
+        required: ['currency', 'destination', 'quantity', 'from', 'through'],
+        properties: {
+          currency: { type: 'string', pattern: '^[A-Z]{3}$' },
+          destination: { type: 'string', pattern: destinationPattern.source },
+          quantity: { type: 'integer', minimum: 1, maximum: 1000 },
+          from: { type: 'integer', minimum: 0, maximum: 8640000000000000 },
+          through: { type: 'integer', minimum: 0, maximum: 8640000000000000 },
+        },
+      },
+    },
+  }, async (req, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    if (req.query.from > req.query.through || precision(req.query.currency) === null) {
+      return reply.code(400).send({ error: 'Invalid currency or time window' });
+    }
+    const result = ledger.compare(req.params.id, req.query);
+    return result ?? reply.code(404).send({ error: 'Unknown offer' });
+  });
 
   app.get<{ Querystring: { days?: number } }>('/api/collection/quality', {
     schema: { querystring: {

@@ -4,6 +4,7 @@ import { useInventory } from '../hooks/useInventory.js';
 import { changeLabel, observedAt, observedStatus, priceKind, readInventory, shippingLabel } from '../lib/inventory.js';
 import type { ObservedOffer, Summary } from '../lib/inventory.js';
 import { formatPrice, safeOutboundUrl } from '../lib/format.js';
+import { Valuation } from './Valuation.js';
 import { SourceQuality } from './SourceQuality.js';
 import './inventory.css';
 
@@ -94,7 +95,7 @@ function Timeline({ offer }: { offer: ObservedOffer }) {
               const delta = changeLabel(point, rows[i + 1]);
               return (
                 <tr key={point.observationId}>
-                  <td>{observedAt(point.observedMs)}</td>
+                  <td>{observedAt(point.observedMs)} · #{point.observationId}</td>
                   <td>{priceKind(item)}</td>
                   <td>{formatPrice(item.price)} {item.price.currency}</td>
                   <td>{delta ?? '—'}</td>
@@ -111,6 +112,7 @@ function Timeline({ offer }: { offer: ObservedOffer }) {
       {result.page && !rows.length && <p>No observations remain for this offer.</p>}
       <PageControls result={result} />
       <p>Changes compare adjacent prices in the same currency and format. Shipping totals exclude fees and tax. Observations may come from cached responses.</p>
+      <Valuation offer={offer} />
     </section>
   );
 }
