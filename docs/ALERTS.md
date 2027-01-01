@@ -14,7 +14,7 @@ Only recorded, matching offers from a successful, measured, uncached scheduled r
 - When several price or stock conditions coincide, the inbox records one reason in priority order of restock, target, drop, then new match. Cooldowns apply per search, offer and reason.
 - **Auction lead** schedules one separate local reminder per exact closing time. A date without an exact time does not qualify. A bid change cannot create a price drop. The reminder retains the amount observed when scheduled. Later matching checks can cancel outstanding reminders on withdrawal or a changed deadline. The recorded end can change before the next check. Confirm it at the source.
 
-Blank numeric alert thresholds turn those signals off. Quiet hours use UTC in whole minutes and can span midnight. A notice during that window is held until the end. A reminder delayed past the close is skipped. This is a local history of observed facts. Newer observations, expiration and withdrawal can supersede one. The inbox includes no purchase actions.
+Blank numeric alert thresholds turn those signals off. Quiet hours use UTC in whole minutes and can span midnight. A notice during that window is held until the end. A reminder delayed past the close is skipped. This is a local history of observed facts. Newer observations, expiration and withdrawal can supersede one. The inbox links to the latest stored listing for the same offer ID. A historic alert can have a different price than the latest listing. [BidProwl](BIDPROWL.md) notices quote the entire lot. The inbox includes no purchase actions.
 
 ## Storage and API
 

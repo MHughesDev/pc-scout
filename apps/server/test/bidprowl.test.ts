@@ -114,21 +114,25 @@ test('scheduled part searches retain changing bids across restart, never infer s
   const open = () => new Ledger(join(dir, 'bids.sqlite'), new Set(['bidprowl']));
   let db = open();
   t.after(() => { db.close(); rmSync(dir, { recursive: true, force: true }); });
-  let now = Date.now();
+  const start = Date.now();
   const watch = db.saved.save({
     name: 'Graphics', intervalMinutes: 60, enabled: true,
     query: { ...query, mode: 'part', q: 'RTX', category: 'gpu' },
-  }, undefined, now, () => 0);
-  now = watch.nextRunMs!;
+  }, undefined, start, () => 0);
+  const settings = db.alerts.settings(watch.id);
+  db.alerts.configure(watch.id, { ...settings, rule: { ...settings.rule, enabled: true } });
+  let offset = 0;
   async function tick() {
-    const worker = new CollectionWorker(db.queue, { now: () => now });
+    const worker = new CollectionWorker(db.queue, { now: () => Date.now() + offset });
     assert.equal(await worker.tick(), true);
     assert.equal(await worker.tick(), false);
   }
   await tick();
   db.close();
   db = open();
-  now += 3600_000;
+  assert.equal(db.alerts.page().items[0]?.latestUrl, row.bidprowl_url);
+  assert.equal(db.alerts.page().items[0]?.change.basis, 'bid');
+  offset += 3600_000;
   gpu.current_bid_cents = 11150;
   await tick();
   assert.equal(calls.mock.callCount(), 2);

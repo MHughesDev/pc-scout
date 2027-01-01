@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { evidenceLabel, localAlerts, timeInput, utcMinutes, type Inbox, type Notice, type Settings } from '../lib/alerts.js';
 import type { SavedSearch } from '../lib/saved.js';
-import { formatPrice } from '../lib/format.js';
+import { formatPrice, safeOutboundUrl } from '../lib/format.js';
 
 const labels = {
   new: 'New match', target: 'Target reached', restock: 'Stock returned', drop: 'Price dropped', deadline: 'Auction deadline',
@@ -15,6 +15,15 @@ function PriceChange({ change }: Pick<Notice, 'change'>) {
     {price(change.amount)} {change.currency} · {bases[change.basis]}
     {change.deadline !== undefined && <> · Scheduled end {new Date(change.deadline).toLocaleString()}</>}
   </div>;
+}
+
+function ListingLink({ item }: { item: Notice }) {
+  const link = safeOutboundUrl(item.latestUrl);
+  return <>
+    {item.title}
+    {item.provider === 'bidprowl' && ' · Whole lot'}
+    {link && <> · <a href={link} target="_blank" rel="noreferrer noopener">Latest listing ↗</a></>}
+  </>;
 }
 
 function InboxPage() {
@@ -54,7 +63,7 @@ function InboxPage() {
         <strong>{labels[item.change.kind]}</strong> · {item.name}
         {!item.read && <button type="button" onClick={() => void read(item.id)}>Mark read</button>}
       </div>
-      {item.title}
+      <ListingLink item={item} />
       <PriceChange change={item.change} />
       <small>{item.provider} · {new Date(item.observedMs).toLocaleString()} · {evidenceLabel(item)}</small>
     </article>)}
