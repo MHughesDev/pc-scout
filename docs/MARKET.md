@@ -8,15 +8,36 @@ Each price covers a new product. Models can drop out between weeks. A missing lo
 
 ## Updates
 
-The server reads the bundle and validated updates on the first market request. To load a new release, run `pnpm market:refresh` from the project root, then restart the server. This explicit public-data download calls GitHub once to pin the publication and requests a fixed set of JSON files from that commit. No retail sites or user search terms are involved. The default local update directory is `~/.pc-scout/market`. Set `PC_SCOUT_MARKET_DIR` to use a dedicated directory shared by the server and the command.
+Run from the repository root. The commands download only public GitHub releases. They send no user queries, visit no retailers and need no credentials. The default update directory is `~/.pc-scout/market`. Set `PC_SCOUT_MARKET_DIR` to the same dedicated local directory for the server and the command. Refresh the Market view after an update. The API detects atomic installations on the next request without a server restart.
 
-To reproduce an older release, supply its ISO week and optionally the full upstream commit, for example
+```sh
+pnpm market:refresh --catch-up
+```
+
+Catch-up checks the newest 26 published weeks back to 2026-W41. It installs up to three missing releases per run, newest first, including any newer revision of the latest week. A pin to one upstream commit covers the whole run. Each validated file serves as a checkpoint. A failure stops the command with a nonzero exit and names the affected week. Correct the error and rerun to resume. The JSON summary lists installed weeks, measured daily lows and any remaining work. No changes means a check of the current commit and latest manifest only. Catch-up skips older weeks already present, so use the single-week command for a publisher correction to one of those weeks.
+
+For unattended updates, schedule the same command using the local OS scheduler under the server's account. A daily check also recovers missed weekly runs. For example, a crontab entry for 06:15 local time follows. Substitute the actual repository and pnpm paths and ensure Node is on the scheduler's PATH. No jobs are installed by default.
+
+```cron
+15 6 * * * cd /absolute/path/to/pc-scout && /absolute/path/to/pnpm market:refresh --catch-up
+```
+
+Use `pnpm market:refresh` to fetch the latest week explicitly. Both modes accept an optional full upstream commit after the week or `--catch-up`. For a reproducible single release, run
 
 ```sh
 pnpm market:refresh 2026-W52 9da85f23a3f9847f5141842992456ae1d9aedae0
 ```
 
-Run once per missing week. Refresh enforces a time budget, host, byte limit, attribution, currency, date and consistency checks. Updates use one temporary file and an atomic rename. The latest 26 downloaded week files supplement or supersede bundled weeks. A download with an older publication time cannot replace a newer release of that week. The loader skips outdated or corrupt updates with a warning. A failed download preserves the last valid file. The price archive is public reference material. It is separate from personal inventory backups.
+### Integrity and limits
+
+- Each run uses fixed hosts and filenames, refuses redirects and checks the publication license, dates, site counts and SHA-256 digests against the pinned manifest. Older upstream revisions without digests are unsupported. Currency, product identity, stock and price checks apply before installation and when loading downloaded files.
+- A single week has a 60-second network deadline. Catch-up allows 120 seconds and at most 35 requests (one revision, up to four manifests and 30 feeds). The limits are 100,000 bytes for each metadata response, 1,000,000 for each feed and 5,000,000 for a stored week.
+- Downloads run outside the writer lock. An independent SQLite lock file in the update directory serializes recency checks and atomic renames. An older release or a different price at the same publication time cannot overwrite newer evidence. Repeating a validated release leaves its file intact.
+- The server loads the newest 26 valid downloaded weeks alongside the bundle, checking at most 52 files. Older files remain on disk. The API reports loaded and omitted files in `coverage.retention` and invalid files in `coverage.ignored`. The Market view warns about omissions. Public reference data stays separate from personal inventory backups and live listings.
+
+### Release check
+
+On January 1, 2027, catch-up resolved the [upstream revision](https://github.com/pricify-ai/pc-hardware-prices/tree/9da85f23a3f9847f5141842992456ae1d9aedae0) above. The latest week was 2026-W52 and no week was missing. An explicit refresh into an isolated directory verified all ten feed digests and reproduced the bundled release exactly, including 1,000 product IDs, 6,839 measured daily lows and 161 missing daily prices. These matched existing history and added no new observations. This check did not test live inventory.
 
 ## Read API
 

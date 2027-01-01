@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Fastify from 'fastify';
 import { createMarket, registerMarket } from '../src/market/index.js';
-import { refreshWeek, loadWeeks } from '../src/market/refresh.mjs';
+import { catchUp, refreshWeek, loadWeeks } from '../src/market/refresh.mjs';
 
 test('all packaged weeks reconcile repeated products, missing prices and real retailer lows', () => {
   const { weeks } = loadWeeks(null);
@@ -68,18 +68,20 @@ test('query a real kit by MPN, inspect dates, exclude unknown closings and sort 
 });
 
 const revision = 'a'.repeat(40);
-function mockRequest(issue = ''): typeof fetch {
+function mockRequest(issue = '', release = '2026-W52', first = '2026-12-21'): typeof fetch {
+  const date = (n: number) => new Date(Date.parse(first) + n * 86_400_000).toISOString().slice(0, 10);
+  const dates = Array.from({ length: 7 }, (_, i) => date(i));
+  const publication = date(7) + (issue === 'early' ? 'T04:59:59Z' : issue === 'stale' ? 'T05:00:00Z' :
+    issue === 'newer' ? 'T09:00:00Z' : 'T07:00:00Z');
   const documents = ['cpu', 'hdd', 'psu', 'rams', 'rtx', 'ssd', 'vga', 'ecc', 'motherboards', 'pccase'].map((name, index) => {
     const site = name + '.live';
     const bad = index === 9;
-    const dates = Array.from({ length: 7 }, (_, i) => '2026-12-' + (21 + i));
     return {
       dataset: 'Pricify weekly PC hardware prices', license: bad && issue === 'license' ? 'unspecified' : 'CC BY 4.0',
       attribution: 'Pricify (pricify.ai)', currency: 'USD', timezone: 'America/New_York',
-      site, week: '2026-W52', generated: issue === 'early' ? '2026-12-28T04:59:59Z' :
-        issue === 'stale' ? '2026-12-28T05:00:00Z' : '2026-12-28T07:00:00Z', from: dates[0], to: dates[6],
+      site, week: release, generated: publication, from: dates[0], to: dates[6],
       products: [{
-        product_id: 900000 + index, name: 'Test item', maker: 'Lab', part_number: 'ABC', upc: null,
+        product_id: 900000 + index, name: issue === 'conflict' ? 'Different item' : 'Test item', maker: 'Lab', part_number: 'ABC', upc: null,
         category: ['cpu','hdd','psu','ram','gpu','ssd','gpu','ram','mobo','case'][index],
         url: bad && issue === 'url' ? 'https://store.example.com/1' : 'https://' + site + '/abc',
         typical_price_end: 22.055, week_close: 20, prev_week_close: bad && issue === 'baseline' ? -1 : null,
@@ -101,8 +103,9 @@ function mockRequest(issue = ''): typeof fetch {
     assert.equal(init?.redirect, 'error');
     assert.equal(init?.credentials, 'omit');
     const root = '/pricify-ai/pc-hardware-prices/' + revision + '/';
-    if (url.pathname === root + 'latest/manifest.json') return Response.json(manifest);
-    assert.ok(url.pathname.startsWith(root + 'data/2026/W52/json/'));
+    const dated = root + 'data/' + release.replace('-', '/') + '/';
+    if ([root + 'latest/manifest.json', dated + 'manifest.json'].includes(url.pathname)) return Response.json(manifest);
+    assert.ok(url.pathname.startsWith(dated + 'json/'));
     const site = url.pathname.split('/').at(-1)!.slice(0, -5);
     if (site === 'pccase.live' && issue === 'down') return new Response(null, { status: 503 });
     if (site === 'pccase.live' && issue === 'corrupt') return Response.json({ products: [] });
@@ -120,7 +123,7 @@ test('one pin for all feeds, repeat-safe update and recovery from invalid local 
   assert.equal(latest.total, 10);
   const path = join(folder, '2026-W52.json');
   const saved = readFileSync(path);
-  for (const issue of ['license', 'url', 'amount', 'down', 'stale', 'early', 'baseline', 'corrupt']) {
+  for (const issue of ['license', 'url', 'amount', 'down', 'stale', 'early', 'baseline', 'corrupt', 'conflict']) {
     await assert.rejects(sync(issue));
     assert.deepEqual(readFileSync(path), saved);
   }
@@ -128,4 +131,98 @@ test('one pin for all feeds, repeat-safe update and recovery from invalid local 
   const fallback = createMarket(folder).list();
   assert.equal(fallback.coverage.ignored, 1);
   assert.equal(fallback.total, 1000);
+});
+
+function futureWeek(n: number) {
+  const week = n === 0 ? '2026-W53' : '2027-W' + String(n).padStart(2, '0');
+  const monday = new Date(Date.UTC(2026, 11, 28 + n * 7)).toISOString().slice(0,10);
+  return { week, monday };
+}
+
+test('bounded catch-up pins once, resumes after partial failure and reloads the running API across New Year', async t => {
+  t.mock.method(Date, 'now', () => Date.parse('2027-02-02T12:00Z'));
+  const folder = mkdtempSync(join(tmpdir(), 'pc-scout-catchup-'));
+  const app = Fastify();
+  t.after(async () => { await app.close(); rmSync(folder, { force: true, recursive: true }); });
+  registerMarket(app, folder);
+  const page = async () => (await app.inject('/api/market')).json();
+  assert.equal((await page()).coverage.through, '2026-12-27');
+
+  let failure = true;
+  const calls: string[] = [];
+  const request: typeof fetch = async (url, init) => {
+    calls.push(String(url));
+    if (String(url) === 'https://api.github.com/repos/pricify-ai/pc-hardware-prices/git/ref/heads/main') {
+      return Response.json({ object: { sha: revision } });
+    }
+    const week = String(url).includes('/latest/') ? 4 :
+      String(url).includes('/W53/') ? 0 : Number(String(url).match(/2027\/W(\d+)/)?.[1]);
+    const { week: label, monday } = futureWeek(week);
+    return mockRequest(week === 3 && failure ? 'down' : '', label, monday)(url, init);
+  };
+  await assert.rejects(catchUp({ folder, request }), /Could not install 2027-W03.*2027-W04/);
+  const saved = join(folder, '2027-W04.json');
+  const first = statSync(saved, { bigint: true });
+  assert.equal((await page()).coverage.through, '2027-01-31');
+  assert.equal((await page()).coverage.retention.loaded, 1);
+  assert.equal((await app.inject('/api/market/900000')).json().weeks.length, 1);
+  assert.equal(calls.filter(url => url.includes('api.github.com')).length, 1);
+
+  calls.length = 0;
+  failure = false;
+  const result = await catchUp({ folder, request });
+  assert.deepEqual(result.installed.map(r => r.week), ['2027-W03', '2027-W02', '2027-W01']);
+  assert.deepEqual(result.remaining, ['2026-W53']);
+  assert.equal(calls.length, 35);
+  assert.equal(result.installed[0]?.observations, 70);
+  assert.equal((await page()).coverage.retention.loaded, 4);
+  assert.deepEqual((await catchUp({ folder, request, revision })).installed.map(r => r.week), ['2026-W53']);
+  assert.equal((await app.inject('/api/market/900000')).json().weeks.length, 5);
+  calls.length = 0;
+  const complete = await catchUp({ folder, request });
+  assert.deepEqual([complete.installed, complete.remaining], [[], []]);
+  assert.equal(calls.length, 2);
+  assert.equal(statSync(saved, { bigint: true }).mtimeNs, first.mtimeNs);
+  await assert.rejects(catchUp({ folder, request, revision: '../../bad' }), /Invalid price source revision/);
+  assert.equal(calls.length, 2);
+});
+
+test('a late download cannot replace a newer publication for the same week', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'pc-scout-race-'));
+  t.after(() => rmSync(folder, { force: true, recursive: true }));
+  const ready = Promise.withResolvers<void>();
+  const resume = Promise.withResolvers<void>();
+  const old = mockRequest();
+  const request: typeof fetch = async (url, init) => {
+    if (String(url).endsWith('pccase.live.json')) {
+      ready.resolve();
+      await resume.promise;
+    }
+    return old(url, init);
+  };
+  const late = refreshWeek({ folder, revision, request });
+  await ready.promise;
+  try {
+    await refreshWeek({ folder, revision, request: mockRequest('newer') });
+  } finally { resume.resolve(); }
+  await assert.rejects(late, /Older price publication/);
+  assert.equal(loadWeeks(folder).weeks.at(-1)?.feeds[0]?.generated, '2026-12-28T09:00:00Z');
+});
+
+test('invalid weeks do not evict good prices and older files retain overwrite protection outside the read window', async t => {
+  t.mock.method(Date, 'now', () => Date.parse('2027-08-01T12:00Z'));
+  const folder = mkdtempSync(join(tmpdir(), 'pc-scout-retention-'));
+  t.after(() => rmSync(folder, { force: true, recursive: true }));
+  for (let n = 0; n < 27; n++) {
+    const { week, monday } = futureWeek(n);
+    await refreshWeek({ folder, revision, week, request: mockRequest('newer', week, monday) });
+  }
+  writeFileSync(join(folder, '2027-W27.json'), '{broken');
+  const loaded = loadWeeks(folder);
+  assert.equal(loaded.ignored, 1);
+  assert.deepEqual(loaded.retention, { loaded: 26, omitted: 1, limit: 26 });
+  assert.ok(!loaded.weeks.some(w => w.week === '2026-W53'));
+  const { week, monday } = futureWeek(0);
+  await assert.rejects(refreshWeek({ folder, revision, week, request: mockRequest('', week, monday) }),
+    /Older price publication/);
 });
