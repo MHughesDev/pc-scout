@@ -1,3 +1,4 @@
+import { qualityWriter } from './quality.js';
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import type { Listing, ProviderRunStatus } from '@pc-scout/core';
 import { openDatabase, transaction } from './database.js';
@@ -77,6 +78,7 @@ export class Ledger {
         INSERT INTO provider_runs(run_id, provider, state, pages, elapsed_ms, normalized, observed, rejected, repeated)
         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
+      const writeQuality = qualityWriter(db);
       let observed = 0, rejected = 0;
       for (const status of run.providers) {
         const source = status.providerId;
@@ -102,6 +104,7 @@ export class Ledger {
           seen.add(listing.externalId);
         }
         outcome.run(run.id, source, status.state, status.pages, status.elapsedMs, listings.length, seen.size, bad, repeated);
+        if (this.sources.has(source)) writeQuality(run.id, status, listings.length);
         observed += seen.size;
         rejected += bad;
       }

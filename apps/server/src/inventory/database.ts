@@ -114,6 +114,29 @@ const migrations = [
   ) STRICT;
   CREATE INDEX product_specs_read ON product_specifications(product_id, id);
   `,
+  `
+  CREATE TABLE provider_quality (
+    run_id TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    requests INTEGER NOT NULL,
+    cache_hits INTEGER NOT NULL,
+    source_rows INTEGER NOT NULL,
+    extraction_rejected INTEGER NOT NULL,
+    duplicates INTEGER NOT NULL,
+    capped INTEGER NOT NULL,
+    raw_received INTEGER NOT NULL,
+    normalization_rejected INTEGER NOT NULL,
+    unavailable INTEGER NOT NULL,
+    post_filtered INTEGER NOT NULL,
+    matched INTEGER NOT NULL,
+    layout_errors INTEGER NOT NULL,
+    partial INTEGER NOT NULL CHECK(partial IN (0, 1)),
+    unreconciled INTEGER NOT NULL CHECK(unreconciled IN (0, 1)),
+    reasons TEXT NOT NULL CHECK(json_valid(reasons)),
+    PRIMARY KEY (run_id, provider),
+    FOREIGN KEY (run_id, provider) REFERENCES provider_runs(run_id, provider) ON DELETE CASCADE
+  ) STRICT;
+  `,
 ];
 
 /** A migration and its version marker are committed together, even after an interrupted upgrade. */

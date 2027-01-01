@@ -1,0 +1,55 @@
+import { QUALITY_REASONS, type ProviderRunStatus } from '@pc-scout/core';
+import type { DatabaseSync } from 'node:sqlite';
+
+/** Only measurements for attempted, instrumented adapters belong here.
+ * Unmeasured attempts are never silently converted into zero-row reads.
+ * Every value is copied explicitly. Never serialize a provider-supplied object. */
+export function qualityWriter(db: DatabaseSync) {
+  const insert = db.prepare(`
+    INSERT INTO provider_quality(
+      run_id, provider, requests, cache_hits, source_rows, extraction_rejected, duplicates, capped,
+      raw_received, normalization_rejected, unavailable, post_filtered, matched, layout_errors,
+      partial, unreconciled, reasons
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  return (runId: string, status: ProviderRunStatus, normalized: number) => {
+    const q = status.quality;
+    if (!q) return;
+    let invalid = false;
+    const count = (value: number) => {
+      if (Number.isSafeInteger(value) && value >= 0 && value <= 1_000_000_000) return value;
+      invalid = true;
+      return 0;
+    };
+    const reasons: Record<string, number> = {};
+    let explained = 0;
+    for (const code of QUALITY_REASONS) {
+      const n = count(q.reasons?.[code] ?? 0);
+      if (n) reasons[code] = n;
+      explained += n;
+    }
+    const requests = count(q.requests);
+    const cacheHits = count(q.cacheHits);
+    const source = count(q.sourceRows);
+    const excluded = count(q.extractionRejected);
+    const duplicates = count(q.duplicates);
+    const capped = count(q.capped);
+    const rejected = count(status.rejected ?? 0);
+    const input = count(status.rawReceived ?? (status.fetched + rejected));
+    const unavailable = count(q.unavailable);
+    const filtered = count(status.postFiltered ?? 0);
+    const kept = count(status.kept);
+    const layouts = count(q.layoutErrors);
+    // Normalized duplicates can reach the storage stage. Display filters only
+    // see unique offers. Explicitly unavailable offers remain in inventory.
+    const inconsistent = invalid || source !== excluded + duplicates + capped + input ||
+      input !== rejected + normalized || status.fetched !== normalized ||
+      explained !== excluded + rejected + layouts || unavailable > normalized ||
+      kept + filtered > normalized;
+
+    insert.run(runId, status.providerId, requests, cacheHits, source, excluded, duplicates, capped,
+      input, rejected, unavailable, filtered, kept, layouts, Number(!!status.truncated),
+      Number(inconsistent), JSON.stringify(reasons));
+  };
+}
