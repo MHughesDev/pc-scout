@@ -307,3 +307,61 @@ test('background pump runs independently of interactive sessions and stops clean
     await worker.stop();
   }
 });
+
+test('a multi-hour source cooldown never throttles healthy siblings in later windows', async t => {
+  const f = fixture(t);
+  const db = f.open();
+  db.saved.save(input([first, second]), undefined, start, zero);
+  f.respond(async url => url.endsWith(first)
+    ? new Response(null, { status: 503, headers: { 'Retry-After': '10800' } })
+    : Response.json({}));
+  for (let hour = 0; hour < 3; hour++) {
+    f.clock.ms = start + hour * HOUR;
+    const worker = f.worker(db);
+    assert.ok(await worker.tick());
+    assert.ok(await worker.tick());
+    assert.equal(await worker.tick(), false);
+    assert.equal(db.saved.list().items[0]?.status, 'partial');
+    assert.equal(db.saved.list().items[0]?.nextRunMs, f.now() + HOUR);
+  }
+  assert.equal(f.calls.filter(url => url.endsWith(first)).length, 1);
+  assert.equal(f.calls.filter(url => url.endsWith(second)).length, 3);
+  assert.equal(db.summary()!.observations, 3);
+});
+
+test('a malformed restored checkpoint cannot starve the next due search', async t => {
+  const f = fixture(t);
+  const db = f.open();
+  const bad = db.saved.save(input(), undefined, start, zero);
+  const job = db.queue.claim(start)!;
+  db.queue.release(job);
+  const raw = new DatabaseSync(f.file);
+  raw.exec('DELETE FROM saved_sources');
+  raw.close();
+  db.saved.save(input([first]), undefined, ++f.clock.ms, zero);
+  const worker = f.worker(db);
+  assert.equal(await worker.tick(), false);
+  assert.equal(db.saved.list().items.find(row => row.id === bad.id)?.status, 'invalid');
+  assert.ok(await worker.tick());
+  assert.equal(db.summary()!.observations, 1);
+  assert.equal(f.calls.length, 1);
+});
+
+test('a late response from an expired worker cannot commit after the replacement worker', async t => {
+  const f = fixture(t);
+  const a = f.open(), b = f.open();
+  a.saved.save(input(), undefined, start, zero);
+  const entered = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<Response>();
+  f.respond(async () => { entered.resolve(); return release.promise; });
+  const slow = f.worker(a).tick();
+  await entered.promise;
+  f.clock.ms += LEASE_MS;
+  f.respond(async () => Response.json({}));
+  try { assert.ok(await f.worker(b).tick()); }
+  finally { release.resolve(Response.json({})); }
+  await slow;
+  assert.equal(a.summary()!.runs, 1);
+  assert.equal(a.summary()!.observations, 1);
+  assert.equal(a.saved.list().items[0]?.status, 'completed');
+});

@@ -141,7 +141,7 @@ function Manager({ draft, close, onLoad }: { draft: DraftQuery; close: () => voi
       {page?.items.map(item => {
         const copy = copyFilters(item.query);
         return <article key={item.id}>
-          <strong>{item.name}</strong> · {item.enabled ? item.status : 'Paused'} · every {item.intervalMinutes} min
+          <strong>{item.name}</strong> · {item.status === 'invalid' ? 'Disabled (check filters and sources)' : item.enabled ? item.status : 'Paused'} · every {item.intervalMinutes} min
           <div>Last run {time(item.lastRunMs)} · Next due {time(item.nextRunMs)}</div>
           <div>{item.query.includeProviders?.join(', ')}</div>
           <div className="saved-row">

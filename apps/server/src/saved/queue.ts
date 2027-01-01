@@ -43,26 +43,34 @@ export class CollectionQueue {
       const row = due.get(now, now);
       if (!row) return;
       const searchId = String(row.id);
+      const disable = () => {
+        // Quarantine a broken schedule instead of retrying the same head of the queue forever.
+        db.prepare(`UPDATE saved_searches SET enabled = 0, status = 'invalid', revision = revision + 1,
+          next_ms = NULL, token = NULL, lease_ms = NULL WHERE id = ?`).run(searchId);
+        return undefined;
+      };
       let query: SearchQuery;
       try {
         if (row.format !== 1) throw new Error();
         query = validateQuery(JSON.parse(String(row.query)));
       } catch {
         // Invalid restored filters or a withdrawn adapter may never broaden collection.
-        db.prepare(`UPDATE saved_searches SET enabled = 0, status = 'invalid', revision = revision + 1,
-          next_ms = NULL, token = NULL, lease_ms = NULL WHERE id = ?`).run(searchId);
-        return;
+        return disable();
       }
       if (row.window_ms == null) {
         db.prepare('DELETE FROM saved_sources WHERE search_id = ?').run(searchId);
         const insert = db.prepare(`INSERT INTO saved_sources(search_id, provider, run_id, retry_ms, state)
           VALUES(?, ?, ?, ?, 'pending')`);
         for (const provider of query.includeProviders!) insert.run(searchId, provider, randomUUID(), now);
+      } else {
+        const saved = db.prepare('SELECT provider FROM saved_sources WHERE search_id = ? LIMIT 21').all(searchId);
+        if (saved.length !== query.includeProviders!.length ||
+          saved.some(s => !query.includeProviders!.includes(String(s.provider)))) return disable();
       }
       const task = db.prepare(`
         SELECT * FROM saved_sources WHERE search_id = ? AND retry_ms <= ? ORDER BY retry_ms, provider LIMIT 1
       `).get(searchId, now);
-      if (!task || !query.includeProviders!.includes(String(task.provider))) throw new Error('Invalid checkpoint');
+      if (!task) return disable();
       const token = randomUUID();
       db.prepare(`UPDATE saved_searches SET window_ms = coalesce(window_ms, ?),
         token = ?, lease_ms = ?, status = 'running' WHERE id = ?`).run(now, token, now + LEASE_MS, searchId);
@@ -121,7 +129,8 @@ export class CollectionQueue {
     const retry = job.attempt < 3 && !partial &&
       ['timeout', 'error', 'rate_limited', 'circuit_open'].includes(status.state);
     const at = retry ? Math.max(retryAfter, run.finishedMs + 30_000 * 2 ** (job.attempt - 1) + jitter(random)) : null;
-    const state = status.state === 'done' && !status.truncated ? 'done' : partial ? 'partial' : status.state;
+    const state = status.state === 'done' ? (status.truncated ? 'partial' : 'done')
+      : partial ? 'partial' : status.state;
     // Empty failed attempts retain their own diagnostic record. Only the final
     // attempt can write prices, under the stable per-source window ID.
     this.ledger.record({ ...run, id: retry ? randomUUID() : job.runId }, () => {
@@ -132,13 +141,20 @@ export class CollectionQueue {
   private advance(job: Job, now: number, state: string, at: number | null, increment: number) {
     const db = this.db;
     if (!this.owns(job, now)) throw new Error('Lease lost');
+    // A distant source cooldown must not hold healthy siblings behind it across
+    // later windows. The shared cooldown and reservations remain in force.
+    if (at != null) {
+      const window = db.prepare('SELECT window_ms + interval_min * 60000 AS end FROM saved_searches WHERE id = ?')
+        .get(job.searchId)!;
+      if (at >= Number(window.end)) at = null;
+    }
     const updated = db.prepare(`UPDATE saved_sources SET state = ?, attempts = attempts + ?, retry_ms = ?
       WHERE search_id = ? AND provider = ? AND run_id = ? AND retry_ms IS NOT NULL`)
       .run(state, increment, at, job.searchId, job.provider, job.runId);
     if (!updated.changes) throw new Error('Checkpoint lost');
     const progress = db.prepare(`
       SELECT min(retry_ms) AS next, sum(state = 'done') AS ok, sum(state = 'partial') AS partial,
-        count(*) AS total FROM saved_sources WHERE search_id = ?
+        sum(state = 'deferred') AS deferred, count(*) AS total FROM saved_sources WHERE search_id = ?
     `).get(job.searchId)!;
     if (progress.next != null) {
       db.prepare(`UPDATE saved_searches SET next_ms = ?, token = NULL, lease_ms = NULL, status = ? WHERE id = ?`)
@@ -147,9 +163,11 @@ export class CollectionQueue {
       return;
     }
     // Coalesce downtime into one window. Never enqueue a burst of missed slots.
-    const outcome = progress.ok === progress.total ? 'completed' : progress.ok || progress.partial ? 'partial' : 'failed';
-    db.prepare(`UPDATE saved_searches SET token = NULL, lease_ms = NULL, last_ms = ?, status = ?,
+    const outcome = progress.ok === progress.total ? 'completed'
+      : progress.deferred === progress.total ? 'deferred'
+      : progress.ok || progress.partial ? 'partial' : 'failed';
+    db.prepare(`UPDATE saved_searches SET token = NULL, lease_ms = NULL, last_ms = coalesce(?, last_ms), status = ?,
       next_ms = CASE WHEN window_ms + interval_min * 60000 > ? THEN window_ms ELSE ? END + interval_min * 60000,
-      window_ms = NULL WHERE id = ?`).run(now, outcome, now, now, job.searchId);
+      window_ms = NULL WHERE id = ?`).run(outcome === 'deferred' ? null : now, outcome, now, now, job.searchId);
   }
 }
