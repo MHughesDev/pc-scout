@@ -215,3 +215,14 @@ test('the January edition reconciles every earlier bid, including reviewed exclu
   assert.equal(createHash('sha256').update(JSON.stringify(prior)).digest('hex'),
     '3c7c42a251cda392d16e9fe88d5d2f82b264ed843a09f25538141efbf34c666f');
 });
+
+test('price evidence filters never compare opening amounts with actual bids, even on mixed input', () => {
+  const only = { current_or_final_bid: '', bid_count: '0', city: 'Kansas City' };
+  const a = parse([row(1), row(2, only), row(3, { ...only, starting_bid: '10' })]);
+  const all = [...a.openings, ...a.lots];
+  assert.deepEqual(matchingLots(all, defaultBidFilters).map(x => x.page), ['1']);
+  const open = { ...defaultBidFilters, evidence: 'opening' as const, query: 'Laptop KANSAS city', order: 'ascending' as const };
+  assert.deepEqual(matchingLots(all, open).map(x => x.page), ['3', '2']);
+  assert.deepEqual(matchingLots(all, { ...open, maximum: '10' }).map(x => x.page), ['3']);
+  assert.deepEqual(matchingLots(all, { ...open, order: 'descending' }).map(x => x.page), ['2', '3']);
+});

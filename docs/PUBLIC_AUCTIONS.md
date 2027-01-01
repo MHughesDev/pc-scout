@@ -1,26 +1,38 @@
-# PC-21 · Historical government auction bids
+# US federal computer auctions
 
-In **Inventory**, expand **U.S. government auction history**. Search titles or lot IDs, choose a hardware group and state, cap the bid in USD or order by latest close or bid amount. Each link points to the reported original GSA auction page. Some links may have expired. Opening the panel loads a local read-only snapshot. It does not need a key, login or marketplace traffic.
+In **Inventory**, expand **U.S. government auction history** and select a price series. Search by title, city or lot ID, choose a hardware group and state, cap the USD amount or order by latest close or price. The table links to each original GSA auction page. Some links may have expired. Opening the archive reads a local snapshot without contacting a marketplace.
 
-This is a historical reference. The bid covers the **entire lot**, which can include multiple computers, mixed hardware or scrap. No unit cost can be inferred without a manifest. Closing dates have UTC day precision. Bid counts refer to the reported activity, independent of the lot size. There is no stock signal, shipping quote, premium calculation, tax or delivered total. Do not treat an observed bid as the hammer price or a completed sale. We keep these records separate from the offer ledger, alerts, live search, seller rankings and per-unit valuation.
+| Price series | Source evidence | January 1 edition |
+| --- | --- | ---: |
+| Reported bids | Positive `current_or_final_bid` and positive integer bid count. Covers May 6 through December 30, 2026. | 1,013 |
+| Opening only | Positive `starting_bid`, blank `current_or_final_bid` and exactly zero reported bids. Covers September 7 through December 28, 2026. | 169 |
+
+Each amount applies to the whole lot, which can include many computers, mixed hardware or scrap. An opening amount is an ask. A reported bid cannot establish a final sale, and zero reported bids cannot prove a failed sale. The archive keeps separate arrays and amount fields, defaults to reported bids and never combines both types in price filters or sorting. Neither enters live offers, stock, alerts, seller rankings or per-unit valuations. There is no reliable unit count, premium, tax or shipping quote. Dates have UTC day precision.
 
 ## Evidence and attribution
 
 Source — [GovAuctions](https://govauctions.app), [U.S. Government (GSA) Surplus Auction Dataset](https://github.com/benswork-space/us-government-surplus-dataset/tree/c8428c51a7b1bedc7d414817a42db8f5aaf32821), generated 2027-01-01. Copyright © GovAuctions. Released under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). [Publisher's license](https://github.com/benswork-space/us-government-surplus-dataset/blob/c8428c51a7b1bedc7d414817a42db8f5aaf32821/LICENSE). This derivative omits columns, selects records, normalizes whitespace, classifies titles and orders lots by closing date. Preserve this credit and the in-app attribution when redistributing the data. No affiliation or endorsement is implied.
 
-The January snapshot came from the full public CSV and its matching license and manifest, retrieved via GitHub. Filtering produced the following counts.
+PC-46 reprocessed the January 1 CSV at this same pinned revision (SHA-256 `8779ad919cb50259101071920d4d13d86d8f82c2880f5640035baab84873c005`). The two result sets have distinct IDs and distinct original auction links.
 
 | Stage | Count |
 | --- | ---: |
-| Published records | 22,892 |
-| Excluded by title or seller type | 21,362 |
-| Remaining candidates missing an acceptable positive bid and bid count | 562 |
-| Included lots | 968 |
-| State and territory codes represented | 48 |
+| Published rows | 22,892 |
+| Excluded for title or seller type | 21,298 |
+| Missing qualifying price and count evidence | 412 |
+| Included with bid evidence | 1,013 |
+| Included with only an opening amount | 169 |
+| Total included | 1,182 |
 
-All 824 lots from the December edition retained their IDs, destinations, titles, dates, classifications, states and bid evidence. The January edition added 144 lots. A second download reproduced all 968 records byte for byte.
+All 1,182 selected lots have an allowable location label, a two-letter state or territory code and an explicit **As-is** condition. There are 49 distinct state or territory codes. A location can name a facility, and condition alone cannot establish that equipment works. The importer retains only bounded location text and the exact known condition. It discards ZIP codes, unrecognized conditions, descriptions, inferred sale flags and unverified premium defaults.
 
-Selected lots closed between 2026-05-06 and 2026-12-30. They include 334 laptop, 312 desktop, 92 monitor, 82 server, 62 networking, 58 other computer, 24 mixed and four component lots. The source's inferred sale flag and starting bids are discarded. The archive requires an explicit `current_or_final_bid` and positive `bid_count`, federal seller type, USD, a past close date relative to publication, a two-letter state or territory and a numeric GSA preview link. The parser rejects duplicate identities and ambiguous input layouts. It ignores free-form descriptions, ZIP codes and personal data. Grouping uses title heuristics and can miss equipment or misclassify mixed lots. No individual lot or final sale has been independently verified.
+### Reconciliation with the earlier 968 bids
+
+The [regression test](../apps/web/test/auction-history.test.ts) reconstructs and checks the digest of the prior 968 records. It preserves the original ID, link, title, group, close date, state, bid and bid count for 962 lots. Six titles lacked reliable evidence of the original class. Three server cabinets and a Philips flexible module were included as servers, a monitor riser as a monitor and cubicle desktops as desktop PCs. These six IDs remain documented in the regression test and are excluded from hardware price results.
+
+The revised title rules add **51 bids** including rack servers, storage systems, workstations, peripherals, networking equipment and backup power. Of the 1,013 bids, 334 are classified as laptops, 311 desktops, 91 monitors, 81 networking, 79 servers, 61 other PCs, 24 mixed, 15 peripherals, five backup power and four each components, storage systems and workstations. These title-based groups can miss relevant hardware and can include other items sold with it. No model identity, individual sale or final price has been independently confirmed.
+
+The same-date selection change was reviewed separately from ordinary publisher updates. A second retrieval of all three source files matched every one of the 1,182 records. The automatic replacement rules still refuse changes to earlier evidence, including shifts between openings and bids.
 
 ## Reproducible refresh
 
@@ -30,6 +42,6 @@ Run from the repository root with Node 22.13 or newer. This optional one-time ch
 node scripts/refresh-auction-archive.mjs --check c8428c51a7b1bedc7d414817a42db8f5aaf32821
 ```
 
-For a later edition, review the upstream license, schema and publication date, then inspect the proposed change with `node scripts/refresh-auction-archive.mjs --preview <sha>`. Supply the same full reviewed upstream commit SHA to `node scripts/refresh-auction-archive.mjs --write <sha>`. The command validates the response before replacing only `apps/web/src/data/gsa-archive.json`. An identical edition is a no-op. An older or same-day replacement, a smaller publication, or a missing or changed historical record stops the write for manual review. The command holds an exclusive `gsa-archive.pending` file during replacement. If a crash leaves this file behind, verify no writer is running before removing it. Inspect the diff, update the edition and counts in this guide, re-run the check with the same SHA, and run `pnpm verify` before publishing. Network access is confined to the explicit refresh command. CI uses the committed snapshot and offline test inputs.
+For a later edition, review the upstream license, schema and publication date, then inspect the proposed change with `node scripts/refresh-auction-archive.mjs --preview <sha>`. Supply the same full reviewed upstream commit SHA to `node scripts/refresh-auction-archive.mjs --write <sha>`. The command validates the response before replacing only `apps/web/src/data/gsa-archive.json`. An identical edition is a no-op. An older or same-day replacement, a smaller publication, or a missing or changed historical record in either series stops the write for manual review. The command holds an exclusive `gsa-archive.pending` file during replacement. If a crash leaves this file behind, verify no writer is running before removing it. Inspect the diff, update the edition and counts in this guide, re-run the check with the same SHA, and run `pnpm verify` before publishing. Network access is confined to the explicit refresh command. CI uses the committed snapshot and offline test inputs.
 
 For current auctions, see the separately configured [GSA API](GSA.md). Those access requirements remain unchanged.
