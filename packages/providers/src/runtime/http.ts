@@ -1,13 +1,11 @@
-import { boundedText, checkRetailPolicy } from './retail-policy.js';
+import { boundedText } from './retail-policy.js';
 import { countQuality, invalidLayout } from './quality.js';
 import { deferRetry, guarded, RequestDenied, retryAfterMs, transportFetch } from './request-guard.js';
 export { retryAfterMs } from './request-guard.js';
 import { bucketFor } from './rate-limiter.js';
 import { breakerFor } from './circuit-breaker.js';
 import { globalCache } from './cache.js';
-import { robotsAllows, type RobotsPolicy } from './robots.js';
-
-const DEFAULT_UA = 'PCScoutBot/0.1 (+https://github.com/MHughesDev/pc-scout)';
+import { DEFAULT_UA, robotsAllows, type RobotsPolicy } from './robots.js';
 
 export class ProviderHttpError extends Error {
   constructor(message: string, public status?: number, public retryable = false) { super(message); }
@@ -64,13 +62,11 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
   }
 
   if (opts.checkRobots) {
-    const allowed = opts.strictOrigin
-      ? await checkRetailPolicy(target, bucket, DEFAULT_UA, opts.signal)
-      : await robotsAllows(url, opts.robotsPolicy ?? 'enforce', opts.signal);
+    const allowed = await robotsAllows(url, opts.robotsPolicy, opts.signal, bucket, opts.strictOrigin);
     if (!allowed) throw new ProviderHttpError('disallowed by robots.txt', undefined, false);
   }
 
-  const retries = opts.retries ?? (opts.strictOrigin ? 0 : 2);
+  const retries = opts.retries ?? (opts.strictOrigin || opts.checkRobots ? 0 : 2);
   let lastErr: unknown;
 
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -89,13 +85,13 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
         res = await transportFetch(url, {
           method: opts.method ?? 'GET',
           body: opts.body,
-          // Strict and authenticated requests must never forward credentials to a different URL.
-          redirect: cacheable ? undefined : 'error',
+          // A second target would bypass its access policy and request accounting.
+          redirect: 'error',
           headers: { 'User-Agent': DEFAULT_UA, Accept: 'application/json, text/html, */*', ...opts.headers },
           signal: controller.signal,
         });
         // Keep cancellation and the HTTP timeout active through the body read.
-        if (res.ok) text = opts.strictOrigin ? await boundedText(res, 8 * 1024 * 1024) : await res.text();
+        if (res.ok) text = opts.strictOrigin || opts.checkRobots ? await boundedText(res, 8 * 1024 * 1024) : await res.text();
         else void res.body?.cancel().catch(() => {});
       } finally {
         clearTimeout(timeout);

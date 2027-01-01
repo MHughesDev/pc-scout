@@ -4,14 +4,14 @@ Every live offer has a first and last observation. Inventory evaluates the lates
 
 | Status | What it means |
 | --- | --- |
-| Verified active | The listing explicitly reported availability on a recent, successful, measured request with no reported cache use or accounting issue. This is point-in-time evidence. Verify stock at checkout. |
+| Verified active | The listing explicitly reported availability on a recent, successful, measured request with no reported listing cache use or accounting issue. This is point-in-time evidence. Verify stock at checkout. |
 | Ended | The published deadline passed. That does not prove a sale. |
 | Removed | The source explicitly marked the offer removed in a qualifying observation. |
 | Unavailable | The source reported unavailability or zero quantity in a qualifying observation. |
 | Stale | The last observed search began outside the configured freshness window. |
 | Unknown | Evidence is missing, conflicting, unmeasured, potentially cached, inconsistent with the clock or from an incomplete read. |
 
-An outage, an empty result or a narrower search cannot mark older inventory as sold. A later explicit observation can supersede an earlier removal. Older observations arriving late extend the price history without taking precedence. The measurement is conservative across a provider attempt. Even a cache hit for a different page can leave availability unknown.
+An outage, an empty result or a narrower search cannot mark older inventory as sold. A later explicit observation can supersede an earlier removal. Older observations arriving late extend the price history without taking precedence. The measurement is conservative across a provider attempt. Reusing an access policy does not affect listing freshness. Reusing an offer response excludes that provider attempt from new history, leaving the previous observation to age normally. Earlier releases combined cached access policies and cached listings in the same counter. Where those measurements are ambiguous the inventory still reports unknown availability.
 
 ## Freshness policy
 

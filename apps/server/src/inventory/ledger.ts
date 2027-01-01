@@ -127,6 +127,9 @@ export class Ledger {
         const source = status.providerId;
         const listings = run.batches.get(source) ?? [];
         const seen = new Set<string>();
+        // Cache attribution is per provider attempt. A mixed page set has no
+        // reliable per-offer timestamps, so retain its diagnostics only.
+        const replay = Boolean(status.quality?.cacheHits);
         let bad = 0, repeated = 0;
         for (const listing of listings) {
           if (!this.sources.has(source) || source !== listing.provider.id || listing.kind !== run.kind) {
@@ -135,7 +138,7 @@ export class Ledger {
           }
           const normalized = observation(listing);
           if (!normalized) { bad++; continue; }
-          if (seen.has(listing.externalId)) { repeated++; continue; }
+          if (replay || seen.has(listing.externalId)) { repeated++; continue; }
           const { observedMs, snapshot: s } = normalized;
           const current = lookup.get(source, listing.externalId);
           const id = current ? Number(current.id) : offerId++;

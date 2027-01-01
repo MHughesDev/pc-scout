@@ -40,6 +40,7 @@ test('a past auction deadline is never a sale, and inconsistent times cannot ver
 });
 
 test('only explicit, uncached signals can verify current availability or removal', () => {
+  assert.equal(assessLifecycle(active, { ...read, cacheHits: 1 }, at).evidence, 'cache_possible');
   assert.equal(assessLifecycle({ quantity: 1 }, read, at).state, 'unknown');
   assert.equal(assessLifecycle({ quantity: 0 }, read, at).state, 'unavailable');
   assert.equal(assessLifecycle({ availability: 'unavailable' }, read, at).state, 'unavailable');
@@ -108,7 +109,7 @@ test('outages and misses never change the latest offer, and reappearance superse
   assert.equal(history[1]?.lifecycle, undefined);
 });
 
-test('cache use, legacy reads, and clock rollback are visible in the inventory API', t => {
+test('cache replays cannot refresh legacy reads or hide clock rollback in the inventory API', t => {
   const db = new Ledger(':memory:', new Set(['shop']));
   t.after(() => db.close());
   const legacy = collect('legacy', at, 'active');
@@ -117,7 +118,10 @@ test('cache use, legacy reads, and clock rollback are visible in the inventory A
   assert.equal(db.inventory({}, at + 5).items[0]?.lifecycle?.evidence, 'unmeasured_read');
   const mixed = collect('mixed', at + 10, 'active');
   mixed.providers[0]!.quality!.cacheHits = 1;
-  db.record(mixed);
-  assert.equal(db.inventory({}, at + 20).items[0]?.lifecycle?.evidence, 'cache_possible');
-  assert.equal(db.inventory({}, at + 9).items[0]?.lifecycle?.evidence, 'invalid_time');
+  assert.equal(db.record(mixed).observed, 0);
+  const item = db.inventory({}, at + 20).items[0]!;
+  assert.equal(item.lifecycle?.evidence, 'unmeasured_read');
+  assert.equal(item.lastSeenMs, at);
+  assert.equal(db.inventory({}, at - 1).items[0]?.lifecycle?.evidence, 'invalid_time');
+  assert.equal(db.quality(1, at + 20).providers[0]!.current.repeated, 1);
 });

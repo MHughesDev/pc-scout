@@ -14,7 +14,7 @@ export async function boundedText(res: Response, limit: number) {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) return text + decoder.decode();
-      if ((total += value.byteLength) > limit) throw new Error('Retail response too large');
+      if ((total += value.byteLength) > limit) throw new Error('Provider response too large');
       text += decoder.decode(value, { stream: true });
     }
   } finally {
@@ -67,10 +67,12 @@ export function retailAllowed(policy: string, target: URL) {
   return true;
 }
 
-/** Separate cache namespace from best-effort transports. No redirects,
- * fallback probes or requests after a missing/invalid policy. */
-export async function checkRetailPolicy(target: URL, bucket: TokenBucket, agent: string, signal?: AbortSignal) {
-  const key = 'retail-policy:' + target.origin;
+/** Reuse only the policy text, then check this exact target on every read.
+ * A warm policy tells us nothing about the age of a listing response. */
+export async function checkAccessPolicy(
+  target: URL, bucket: TokenBucket, agent: string, strict: boolean, signal?: AbortSignal,
+) {
+  const key = 'robots-policy:' + target.origin;
   let policy = globalCache.get<string>(key);
   if (policy === undefined) {
     await bucket.acquire(signal);
@@ -83,10 +85,10 @@ export async function checkRetailPolicy(target: URL, bucket: TokenBucket, agent:
     if (res.status !== 200) {
       if (res.status === 429 || res.status === 503) deferRetry(retryAfterMs(res.headers.get('retry-after')));
       void res.body?.cancel().catch(() => {});
-      return false;
+      return !strict && (res.status === 404 || res.status === 410);
     }
     policy = await boundedText(res, 512 * 1024);
     globalCache.set(key, policy, 15 * 60_000);
-  } else countQuality('cacheHits');
+  } else countQuality('policyCacheHits');
   return retailAllowed(policy, target);
 }

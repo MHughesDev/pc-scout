@@ -38,19 +38,21 @@ One attempt is one instrumented provider execution, regardless of requests, retr
 
 Compare usable attempts divided by all measured attempts against the same fraction in the preceding period. The UI shows the change in percentage points. No attempts means there is no fraction. Changing the search terms or the credentials can move these rates without any change in the provider.
 
-The **Sources** page uses a separate `networkMatches` count. Each qualifying run needs at least one saved observation and a match on a completed, reconciled request without cache hits, errors, truncation or storage rejections. A cached robots policy can disqualify the entire run, so treat the count as a conservative measure. Neither this count nor the stored-observation rate verifies current stock.
+The **Sources** page uses a separate `networkMatches` count. Each qualifying run needs at least one saved observation and a match on a completed, reconciled request without cache hits, errors, truncation or storage rejections. A reused access policy permits a newly fetched listing page to qualify. Measurements collected before PC-28 combine policy and listing cache hits and remain conservative. Neither this count nor the stored-observation rate verifies current stock.
 
 ### Checking a provider
 
 | Stage | How to reconcile it |
 | --- | --- |
-| Fetch | Requests count instrumented HTTP attempts, including retries, robots lookups and any shared eBay token request by the initiating provider. Cache hits include reuse of robots policies. Pages count successful adapter reads. |
+| Fetch | Requests count instrumented HTTP attempts, including retries, robots lookups and any shared eBay token request by the initiating provider. The persisted cache-hit counter covers listing responses. Provider events report any access-policy reuse separately as `policyCacheHits` for the current execution. Pages count successful adapter reads. |
 | Extraction | Source rows = extraction exclusions + page duplicates + capped rows + rows entering normalization. A variant can be its own input. These are counts from accessed pages only. |
 | Normalization | Rows entering normalization = rejected rows + normalized offers. Unavailable offers are a subset of the normalized total. |
 | Search | Unique normalized IDs are matched or filtered. A matched offer can still be grouped or fall outside the display limit. |
-| Storage | Normalized offers = observations saved + storage rejections + repeated IDs. A matched offer is not required for storage. |
+| Storage | Normalized offers = observations saved + storage rejections + repeated rows. Repeated rows include duplicate IDs and valid rows held out because the provider reused listing data. A matched offer is not required for storage. |
 | Diagnostics | A complete read with zero source rows and no layout failure counts as empty. Rejections and layout errors use fixed reason codes. A partial capture or an unreconciled attempt deserves inspection before drawing conclusions. |
 
 For example, a measured run with seven source rows can contain two extraction exclusions, a duplicate page row and a capped row. That leaves three candidates. If normalization rejects one and the two survivors share an ID, the ledger records one observation and one repeat. It has no evidence of a second seller.
+
+The **Search** coverage summary names providers that reused listing data. Cached listings can still appear in search results. Inventory excludes that provider's entire attempt, including mixed fresh and cached pages, because page-level evidence cannot identify which returned rows are fresh. Other providers in the same search can still add observations. The ledger records the attempt and the number of repeats even when no price was saved.
 
 Only numeric counters and an allowlisted set of reasons enter the quality table. Provider error text, request arguments and response payloads are excluded. Replaying a run cannot double its counts. Each measurement commits in the same transaction as the observations. No historical measurement is inferred during a database upgrade.
