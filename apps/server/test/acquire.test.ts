@@ -111,3 +111,47 @@ test('weekly failures survive restart and an unreadable archive never appears em
   assert.equal(status.reports[0]!.observations, undefined);
   assert.equal(attempts, 1);
 });
+
+test('offline measurement separates seller identifiers and technical group prices from dated asks', async t => {
+  const root = place(t);
+  const { reports, ok } = await acquire(selection([])!, { root, now: () => at });
+  assert.equal(ok, true);
+  assert.deepEqual(reports.map(r => [r.source, r.observations, r.requests]), [
+    ['catalog', 209, 0], ['storage', 6483, 0], ['identifiers', 241, 0], ['histories', 2005, 0], ['weekly', 68376, 0],
+  ]);
+  const { raw, observations, conflicts, discovery, missingMethod, duplicates } = reports[3]!;
+  assert.equal(raw, observations + conflicts + discovery + missingMethod + duplicates);
+  assert.equal(reports[2]!.distinct, 240);
+  assert.equal(reports[2]!.withheld, 7);
+  assert.ok(!existsSync(root));
+});
+
+test('seller collection waits for today, publisher throttles suppress related traffic after restart', async t => {
+  const root = place(t);
+  const calls: string[] = [];
+  const options = { root, now: () => at, request: async (url: URL | Request | string) => {
+    calls.push(String(url));
+    return new Response(null, { status: 429, headers: { 'Retry-After': '7200' } });
+  } };
+  const report = await acquire(plan('--run=histories,identifiers,catalog'), options);
+  assert.equal(report.ok, false);
+  assert.deepEqual(report.reports.map(row => row.requests), [1, 0, 0]);
+  assert.deepEqual(report.reports.map(row => row.responses2xx), [0, 0, 0]);
+  assert.equal(report.reports[1]?.reason, 'awaiting_storage_day');
+  assert.equal(report.reports[2]?.reason, 'publisher_cooldown');
+  const later = await acquire(plan('--run=histories'), options);
+  assert.equal(later.reports[0]?.schedule?.retryAfter, at + 7_200_000);
+  assert.deepEqual(calls, ['https://techfuelhq.com/robots.txt']);
+});
+
+test('a policy block consumes only the selected history reservation and requires no CSV requests', async t => {
+  const root = place(t);
+  const testRun = () => acquire(plan('--run=histories'), { root, now: () => at,
+    request: async () => new Response('User-agent: *\nDisallow: /data/') });
+  const pass = await testRun();
+  assert.equal(pass.ok, false);
+  assert.equal(pass.reports[0]!.requests, 1);
+  assert.equal(pass.reports[0]!.responses2xx, 1);
+  assert.equal(pass.reports[0]!.observations, 2005);
+  assert.equal((await testRun()).reports[0]!.requests, 0);
+});

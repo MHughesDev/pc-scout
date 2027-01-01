@@ -9,7 +9,7 @@ process.on('SIGTERM', cancel);
 process.on('SIGINT', cancel);
 try {
   if (!plan) {
-    console.log(JSON.stringify({ error: 'invalid_arguments', example: '--run=catalog,storage,weekly' }));
+    console.log(JSON.stringify({ error: 'invalid_arguments', example: '--run=catalog,storage,identifiers,histories,weekly' }));
     process.exitCode = 2;
   } else {
     do {
