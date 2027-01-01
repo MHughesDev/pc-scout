@@ -1,11 +1,13 @@
 import { XMLParser } from 'fast-xml-parser';
 import type { RawListing, RateLimitConfig } from '@pc-scout/core';
+import { askingPrice } from './asking-price.js';
 import { providerFetch } from '../runtime/http.js';
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' });
 
 /** RSS/Atom feed transport (T5). Craigslist, deal blogs, forum FS sections. */
 export async function fetchRssItems(opts: {
+  region?: string; query?: string; classified?: boolean;
   url: string; providerId: string; rateLimit: RateLimitConfig; signal?: AbortSignal;
 }): Promise<RawListing[]> {
   const { text } = await providerFetch(opts.url, {
@@ -18,35 +20,50 @@ export async function fetchRssItems(opts: {
   const rawItems: unknown[] = Array.isArray(channelItems) ? channelItems : channelItems ? [channelItems]
     : Array.isArray(atomEntries) ? atomEntries : atomEntries ? [atomEntries] : [];
 
-  return rawItems.map((raw) => rssItemToListing(raw as Record<string, unknown>)).filter((x): x is RawListing => x !== null);
+  return rawItems.flatMap((raw) => {
+    const row = rssItemToListing(raw as Record<string, unknown>, opts.region, opts.classified);
+    return row && matchesQuery(row, opts.query) ? [row] : [];
+  });
 }
 
-function text(v: unknown): string | undefined {
-  if (v === undefined || v === null) return undefined;
-  if (typeof v === 'string') return v;
-  if (typeof v === 'object' && '#text' in (v as object)) return String((v as Record<string, unknown>)['#text']);
-  return String(v);
+function matchesQuery(row: RawListing, query?: string): boolean {
+  const haystack = [row.title, row.description].join(' ').toLowerCase();
+  return !query || query.toLowerCase().split(/\s+/).every((term) => haystack.includes(term));
 }
 
-function rssItemToListing(item: Record<string, unknown>): RawListing | null {
-  const title = text(item.title);
-  const link = text(item.link) ?? (typeof item.link === 'object' ? (item.link as Record<string, unknown>)['@_href'] as string : undefined);
+function text(value: unknown): string | undefined {
+  if (typeof value === 'string' || typeof value === 'number') return String(value).trim() || undefined;
+  if (value && typeof value === 'object' && '#text' in value) return text(value['#text']);
+}
+
+function outbound(value: unknown): string | undefined {
+  for (const link of Array.isArray(value) ? value : [value]) {
+    if (link?.['@_rel'] && link['@_rel'] !== 'alternate') continue;
+    const href = text(link?.['@_href']) ?? text(link);
+    if (!href) continue;
+    try {
+      const url = new URL(href);
+      if (/^https?:$/.test(url.protocol) && !url.username && !url.password) return url.href;
+    } catch { /* Discard malformed feed links. */ }
+  }
+}
+
+/** Accept explicit asks only. Do not treat percentages or coupon values as prices. */
+export function rssItemToListing(item: Record<string, unknown>, region = '*', classified = false): RawListing | null {
+  const title = text(item?.title);
+  const link = outbound(item?.link);
   if (!title || !link) return null;
   const description = text(item.description) ?? text(item['content:encoded']) ?? text(item.summary);
   const guid = text(item.guid) ?? text(item.id) ?? link;
   const pubDate = text(item.pubDate) ?? text(item.published) ?? text(item.updated);
-
-  // Craigslist-style feeds embed a price in the title ("$450 - Gaming PC ...").
-  const priceMatch = title.match(/\$[\d,.]+/);
-
+  const price = askingPrice(title, region);
+  if (!price) return null;
   return {
-    externalId: hashId(guid),
-    url: link,
-    title: title.replace(/^\$[\d,.]+\s*[-–—]?\s*/, ''),
+    externalId: hashId(guid), url: link, title,
     description: description?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
-    price: priceMatch?.[0],
-    postedAt: pubDate,
-    seller: { type: 'private' },
+    price, currency: price.currency, postedAt: pubDate,
+    listingType: classified ? 'classified' : 'fixed',
+    seller: { type: classified ? 'private' : 'unknown' },
   };
 }
 

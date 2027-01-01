@@ -17,13 +17,14 @@ function craigslistCity(subdomain: string, cityName: string) {
       id: `craigslist-${subdomain}`, name: `Craigslist (${cityName})`, tier: 'T5', cost: 'free_open',
       category: 'classifieds', regions: [subdomain === 'toronto' || subdomain === 'vancouver' ? 'CA' : 'US'],
       kinds: ['pc', 'part'], nativeFacets: ['q'], rateLimit: { rps: 1, burst: 2 },
-      notes: 'Officially published ?format=rss search feed.',
+      notes: 'Candidate RSS feed. Current availability requires verification.',
     },
     fixtureCount: 18,
     async fetch(ctx) {
-      const cat = ctx.query.mode === 'pc' ? 'sya' : 'sya'; // "systems" — computers for sale
-      const url = `https://${subdomain}.craigslist.org/search/${cat}?format=rss&query=${encodeURIComponent(ctx.query.q ?? 'computer')}`;
-      return fetchRssItems({ url, providerId: `craigslist-${subdomain}`, rateLimit: { rps: 1, burst: 2 }, signal: ctx.signal });
+      const cat = ctx.query.mode === 'pc' ? 'sya' : 'sss';
+      const query = ctx.query.q?.trim() || (ctx.query.mode === 'part' ? ctx.query.category?.replaceAll('_', ' ') : '') || 'computer';
+      const url = `https://${subdomain}.craigslist.org/search/${cat}?format=rss&query=${encodeURIComponent(query)}`;
+      return fetchRssItems({ url, region: ['toronto', 'vancouver'].includes(subdomain) ? 'CA' : 'US', classified: true, providerId: `craigslist-${subdomain}`, rateLimit: { rps: 1, burst: 2 }, signal: ctx.signal });
     },
   });
 }

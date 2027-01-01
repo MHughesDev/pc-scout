@@ -41,6 +41,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
   // Authenticated responses depend on credentials and marketplace headers.
   // Never share them across callers, regions or consecutive auction checks.
   const cacheable = (!opts.method || opts.method === 'GET')
+    && ![...new URL(url).searchParams.keys()].some((k) => /^(api_?key|access_token|token)$/i.test(k))
     && !Object.keys(opts.headers ?? {}).some((k) => k.toLowerCase() === 'authorization');
   const cacheKey = `${opts.providerId}:${url}`;
   if (cacheable) {

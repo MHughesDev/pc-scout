@@ -12,12 +12,12 @@ export const dealsProviders = DEAL_FEEDS.map((f) =>
   defineProvider({
     definition: {
       id: f.id, name: f.name, tier: 'T5', cost: 'free_open', category: 'deals',
-      regions: [f.region], kinds: ['pc', 'part'], nativeFacets: ['q'],
+      regions: [f.region], kinds: ['pc', 'part'], nativeFacets: [],
       rateLimit: { rps: 1, burst: 2 }, notes: 'Published RSS feed.',
     },
     fixtureCount: 15,
     async fetch(ctx) {
-      return fetchRssItems({ url: f.url, providerId: f.id, rateLimit: { rps: 1, burst: 2 }, signal: ctx.signal });
+      return fetchRssItems({ url: f.url, region: f.region, query: ctx.query.q, providerId: f.id, rateLimit: { rps: 1, burst: 2 }, signal: ctx.signal });
     },
   }),
 );
