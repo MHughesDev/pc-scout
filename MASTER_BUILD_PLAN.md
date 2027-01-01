@@ -442,6 +442,16 @@ PC-48 and PC-49 share queue files and run in order. Source work 50, 51, 54, 58 a
 | PC-58 · Full benchmark import · 36 | Accept a locally supplied permitted Blender ZIP, stream checked public measurements and checkpoint the release. | Paginate device/workload summaries and compare with the preserved sample. | No duplicate submission ID, hardware guess, account payload or automatic restricted download. Report actual eligible rows loaded. |
 | PC-59 · Auction statistics · 30 | Validate [BidProwl research](https://bidprowl.com/research) aggregate files separately from the targeted search adapter. | Show dated geography, category, sample count and published quantiles with attribution. | Reconcile published cells without counting a single aggregate as a SKU, individual sale, live offer or price point on a specific device. |
 
+## Additional identifier and index sources
+
+The first expansion exposed two remaining gaps. A valid controller number can still lack a searchable device name. Public drive indexes can show changes by capacity even when an offer has vanished. Keep each publication independent of the canonical product and selling-price tables. PC-60 and PC-62 can proceed in parallel. The numbered tasks in each row are separate commits on a single implementation PR.
+
+| Milestone and dependencies | Task 1 | Task 2 | Measurable acceptance |
+| --- | --- | --- | --- |
+| PC-60 · PCI reference catalog · 47, 51 | Verify [PCI ID Repository](https://github.com/pciutils/pciids) origin, version and redistribution terms. Bundle a bounded, inspectable attributed snapshot if allowed. | Expose exact vendor, controller and subsystem lookups with measured lookup outcomes and searchable names. | Reconcile raw keys against matched, ambiguous and unknown totals. No fallback from an unknown subsystem and zero automatic SKU merges. |
+| PC-61 · USB reference catalog · 60 | Verify upstream permissions, class boundaries and endpoint availability. Implement a separate vendor/product parser with conflict checks. | Show USB namespace, provenance, measured totals and explicit unknowns in the reference lookup. | Never join numerically identical PCI and USB keys. Demonstrate replay, revision handling and collision quarantine. |
+| PC-62 · Capacity-tier market index · 45 | Verify [HDDHunt](https://github.com/AdamDudley/hddhunt-price-index) data license, native currency, geography, effective dates, tier methodology and overlaps. | Validate daily tiers and show comparable changes and gaps separately from individual sellers. | Reconcile source rows, revisions, missing dates and withheld comparisons. Index cells add no independent offers, individual transaction prices or products. |
+
 ## Release checks
 
 For a realistic first release, run a saved DDR5 2×16 GB desktop memory search, a whole PC search with a discrete GPU and mixed drives, and a damaged-machine auction search. Verify source links, regional prices, module counts, shipping, deadline, duplicate grouping, retained history and stale behavior. Reconcile the final UI with the engine and the observation ledger. Publish actual coverage, latency, missing-field rates and exclusions alongside the release. Keep unverified endpoints out of claims about working live coverage.
