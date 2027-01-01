@@ -1,4 +1,4 @@
-import type { Listing } from '@pc-scout/core';
+import { hardwareFields, type Listing } from '@pc-scout/core';
 
 /** Live facet counts for the left panel (e.g. "RTX 4070 (38)"). */
 export function computeFacetCounts(listings: Listing[]): Record<string, Record<string, number>> {
@@ -18,6 +18,17 @@ export function computeFacetCounts(listings: Listing[]): Record<string, Record<s
       bump('cpuFamily', l.specs.cpu?.family);
     } else if (l.specs.kind === 'part') {
       bump('category', l.specs.category);
+      const part = l.specs;
+      if (part.category) {
+        // Fixed-cardinality counters. Never emit product identifiers as buckets.
+        for (const field of Object.keys(hardwareFields(part.category))) {
+          const key = 'hardware.' + part.category + '.' + field;
+          counts[key] ??= { structured: 0, title: 0, description: 0, unknown: 0, conflict: 0 };
+          const source = l.provenance?.[field]?.source;
+          bump(key, part.attributeConflicts?.includes(field) ? 'conflict'
+            : part.attributes?.[field] === undefined || !source || source === 'inferred' ? 'unknown' : source);
+        }
+      }
       bump('gpuSeries', l.specs.gpu?.series);
       bump('cpuFamily', l.specs.cpu?.family);
     }

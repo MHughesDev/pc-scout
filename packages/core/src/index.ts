@@ -9,3 +9,8 @@ export * from './rank/index.js';
 export * from './filter/index.js';
 export * from './facets/index.js';
 export * from './lifecycle.js';
+export * from './hardware/schema.js';
+export * from './hardware/attributes.js';
+export * from './hardware/pci.js';
+export * from './compatibility/index.js';
+export * from './hardware/filters.js';

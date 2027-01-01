@@ -70,7 +70,7 @@ export const BRANDS: BrandDef[] = [
   b('be_quiet', 'be quiet!', ['be quiet', 'bequiet'], ['part']),
   b('arctic', 'Arctic', ['arctic', 'arctic cooling'], ['part']),
   b('deepcool', 'DeepCool', ['deepcool'], ['part']),
-  b('thermalright', 'Thermaltake', ['thermalright'], ['part']),
+  b('thermalright', 'Thermalright', ['thermalright'], ['part']),
   b('thermaltake', 'Thermaltake', ['thermaltake'], ['part']),
   b('cooler_master', 'Cooler Master', ['cooler master', 'coolermaster'], ['part']),
   b('lian_li', 'Lian Li', ['lian li', 'lianli', 'o11'], ['part']),
@@ -109,7 +109,7 @@ export function findBrand(text: string, kind?: 'pc' | 'part'): BrandDef | null {
   const hay = ` ${text.toLowerCase().replace(/[^a-z0-9+!. ]+/g, ' ').replace(/\s+/g, ' ')} `;
   for (const alias of ALIASES_BY_LENGTH) {
     if (alias.length < 2) continue;
-    if (!hay.includes(` ${alias} `) && !hay.includes(` ${alias}`)) continue;
+    if (!hay.includes(` ${alias} `)) continue;
     const brand = ALIAS_INDEX.get(alias)!;
     if (kind && !brand.kinds.includes(kind)) continue;
     return brand;

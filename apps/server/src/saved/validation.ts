@@ -1,7 +1,7 @@
 import {
   CONDITIONS, CONDITION_GROUPS, FAULT_TYPES, MB_FORM_FACTORS, MEMORY_FORM_FACTORS, MEMORY_TYPES,
   OPERATING_SYSTEMS, PANEL_TYPES, PART_CATEGORIES, PC_INCLUDES, PSU_EFFICIENCY, PSU_MODULARITY,
-  SORT_MODES, STORAGE_FORM_FACTORS, STORAGE_MEDIA, SYSTEM_TYPES, knownCurrency,
+  SORT_MODES, STORAGE_FORM_FACTORS, STORAGE_MEDIA, SYSTEM_TYPES, knownCurrency, validAttributeFilters,
   type PartQuery, type PcQuery, type SearchQuery,
 } from '@pc-scout/core';
 import { defaultRegistry } from '@pc-scout/providers';
@@ -68,7 +68,9 @@ const pc = {
 } satisfies Partial<Record<keyof PcQuery, Check>>;
 
 const part = {
-  ...shared, category: oneOf(PART_CATEGORIES), mpn: term, tdpMax: measure, requireIgpu: flag, unlockedOnly: flag,
+  ...shared, attributeFilters: v => Boolean(v) && typeof v === 'object' && Object.values(v as object)
+    .every(value => typeof value !== 'string' || term(value)),
+  category: oneOf(PART_CATEGORIES), mpn: term, tdpMax: measure, requireIgpu: flag, unlockedOnly: flag,
   gpuLengthMaxMm: measure, excludeMiningCards: flag, gpuSegment: choices(['consumer', 'workstation', 'datacenter']),
   chipsets: terms, mbFormFactors: choices(MB_FORM_FACTORS), memorySlotsMin: count, m2SlotsMin: count,
   sataPortsMin: count, requireWifi: flag, memoryTypes: choices(MEMORY_TYPES),
@@ -104,6 +106,7 @@ export function validateQuery(input: unknown): SearchQuery {
     }
   }
   const query = fields as SearchQuery;
+  if (query.mode === 'part' && 'attributeFilters' in query && !validAttributeFilters(query.category, query.attributeFilters)) invalid();
   if (!query.includeProviders?.length || Buffer.byteLength(JSON.stringify(query)) > 16_384) invalid();
   for (const id of query.includeProviders) {
     // Capability is stable across demo/live and missing credentials. Readiness is checked on each run.

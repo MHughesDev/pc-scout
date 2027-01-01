@@ -163,3 +163,16 @@ test('transport failures and missing snapshots never signal success', async (t) 
     else Reflect.deleteProperty(globalThis, 'EventSource');
   }
 });
+
+test('schema predicates reconcile streamed and final results and count missing evidence', async () => {
+  const { events, late } = await replay({
+    mode: 'part', category: 'memory', attributeFilters: { 'memory.modules': 2, 'memory.ecc': null },
+  }, provider('one', [offer('kit', 125)]));
+  assert.equal(late.rows.length, 1);
+  const facets = events.find(e => e.type === 'facets.updated');
+  assert.equal(facets?.counts['hardware.memory.memory.modules']?.title, 1);
+  assert.equal(facets?.counts['hardware.memory.memory.ecc']?.unknown, 1);
+  const other = await replay({ mode: 'part', category: 'memory',
+    attributeFilters: { 'memory.modules': 4 } }, provider('one', [offer('kit', 125)]));
+  assert.equal(other.late.rows.length, 0);
+});

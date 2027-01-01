@@ -86,7 +86,9 @@ export class Specifications {
         ) AS conflicting
       FROM product_specifications a WHERE a.product_id = ? AND a.id > ? ORDER BY a.id LIMIT ?
     `).all(productId, after, limit).map(({ value, conflicting, ...row }) => ({
-      ...row, conflict: Boolean(conflicting), value: JSON.parse(String(value)) as VerifiedField['value'],
+      ...row, id: Number(row.id), field: String(row.field), source: String(row.source),
+      license: String(row.license), verifiedMs: Number(row.verifiedMs), confidence: Number(row.confidence),
+      conflict: Boolean(conflicting), value: JSON.parse(String(value)) as VerifiedField['value'],
     }));
   }
 }

@@ -1,3 +1,5 @@
+import { hardwareFields } from '../hardware/attributes.js';
+import { PART_CATEGORIES, type PartCategory } from '../taxonomy/categories.js';
 import { CONDITION_GROUPS, CONDITION_LABELS } from '../taxonomy/condition.js';
 import { SYSTEM_TYPE_LABELS, PART_CATEGORY_GROUPS, PART_CATEGORY_LABELS } from '../taxonomy/categories.js';
 import { CPU_FAMILIES, SOCKETS } from '../taxonomy/cpu.js';
@@ -13,6 +15,8 @@ export interface FacetOption { value: string; label: string }
 
 export interface FacetField {
   key: string;
+  /** Dotted keys in this group live under PartQuery.attributeFilters. */
+  attributeKind?: 'number' | 'boolean' | 'text';
   label: string;
   type: FieldType;
   options?: FacetOption[];
@@ -193,10 +197,24 @@ export const PART_FACETS_BY_CATEGORY: Record<string, FacetField[]> = {
   ],
 };
 
+export function hardwareFacets(category: PartCategory): FacetField[] {
+  return Object.entries(hardwareFields(category)).map(([key, field]) => ({
+    key, label: field.label, group: 'hardware', attributeKind: field.kind,
+    type: field.kind === 'number' ? 'range' : field.kind === 'boolean' || field.options ? 'select' : 'text',
+    unit: field.unit, min: field.min, max: field.max, step: field.unit === '' ? 1 : undefined,
+    options: field.kind === 'boolean' ? [{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }]
+      : field.options ? opts(field.options) : undefined,
+  }));
+}
+
+for (const category of PART_CATEGORIES) {
+  (PART_FACETS_BY_CATEGORY[category] ??= []).push(...hardwareFacets(category));
+}
+
 export const PART_CATEGORY_OPTIONS = PART_CATEGORY_GROUPS;
 export { PART_CATEGORY_LABELS };
 
 export function facetsForQuery(mode: 'pc' | 'part', category?: string): FacetField[] {
   if (mode === 'pc') return [...COMMON_FACETS, ...PC_FACETS];
-  return [...COMMON_FACETS, ...(category ? PART_FACETS_BY_CATEGORY[category] ?? [] : [])];
+  return [...COMMON_FACETS, ...(category && Object.hasOwn(PART_FACETS_BY_CATEGORY, category) ? PART_FACETS_BY_CATEGORY[category]! : [])];
 }

@@ -1,3 +1,4 @@
+import { HardwareEvidence, type Installation } from './HardwareEvidence.js';
 import type { Listing, ListingGroup, OfferRelation, ResultRow } from '@pc-scout/core';
 import { groupPrice, relationText } from '../lib/offer-groups.js';
 import { CONDITION_LABELS } from '@pc-scout/core';
@@ -80,8 +81,8 @@ function RelatedOffer({ relation, live }: { relation: OfferRelation; live: boole
   );
 }
 
-export function ListingCard({ row, view, live, relation }: {
-  row: ResultRow; view: 'grid' | 'list'; live: boolean; relation?: OfferRelation;
+export function ListingCard({ row, view, live, relation, installation }: {
+  row: ResultRow; view: 'grid' | 'list'; live: boolean; relation?: OfferRelation; installation?: Installation;
 }) {
   const listing = 'primary' in row ? row.primary : row;
   const img = live ? safeOutboundUrl(listing.images[0]?.url) : undefined;
@@ -107,6 +108,7 @@ export function ListingCard({ row, view, live, relation }: {
           {delta !== undefined && delta > 8 && <span className="value-tag">{delta}% below median</span>}
           <span>{shippingText(listing)}</span>
         </div>
+        <HardwareEvidence listing={listing} installation={installation} />
         {'primary' in row && <SourceComparison group={row} live={live} />}
         {relation && <RelatedOffer relation={relation} live={live} />}
       </div>

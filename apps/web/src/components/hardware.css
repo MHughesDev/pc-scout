@@ -1,0 +1,32 @@
+.hardware-filters, .hardware-field, .fit-fields label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.hardware-filters { gap: 12px; font-size: 13px; }
+.hardware-label { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+.hardware-label button {
+  background: none; border: 0; padding: 2px; cursor: pointer; color: var(--accent); font-size: 12px;
+}
+.hardware-label button[aria-pressed="true"] {
+  color: var(--text); background: var(--panel-2); border-radius: 4px; outline: 1px solid var(--accent);
+}
+.hardware-filters > input, .hardware-field > input, .fit-panel input, .fit-panel select {
+  min-width: 0; width: 100%; padding: 7px 8px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+}
+.hardware-filters small, .hardware-hint, .hardware-evidence small, .fit-panel p {
+  color: var(--text-dim); line-height: 1.45;
+}
+.fit-panel, .hardware-evidence { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.fit-panel { padding: 12px; margin: 10px 0; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+.fit-panel > label { display: block; max-width: 320px; }
+.fit-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; margin: 14px 0; }
+.fit-fields label { align-content: end; }
+.hardware-evidence { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.fit-panel summary, .hardware-evidence summary { color: var(--text); font-weight: 600; cursor: pointer; }
+.hardware-evidence small { display: block; }
+.evidence-item { margin: 6px 0; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.hardware-evidence .compatible { color: var(--good); }
+.hardware-evidence .incompatible { color: var(--bad); }
+.hardware-evidence .unknown { color: var(--text-dim); }

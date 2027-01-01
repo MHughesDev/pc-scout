@@ -1,4 +1,4 @@
-import type { ConditionGroup, ListingType, MemoryFormFactor, MemoryType, PartCategory, SearchQuery, SortMode, SystemType } from '@pc-scout/core';
+import type { AttributeFilters, ConditionGroup, ListingType, MemoryFormFactor, MemoryType, PartCategory, SearchQuery, SortMode, SystemType } from '@pc-scout/core';
 
 export const SORTS: Array<[SortMode, string]> = [
   ['relevance', 'Relevance'], ['best_value', 'Best value'], ['price_asc', 'Lowest item price'],
@@ -11,6 +11,8 @@ export interface DraftQuery {
   mode: 'pc' | 'part';
   q: string;
   category?: PartCategory;
+  attributeFilters?: AttributeFilters;
+  specMode?: 'strict' | 'loose';
   listingTypes: ListingType[];
   endingWithinHours?: number;
   includeShippingInPrice: boolean;
@@ -72,7 +74,11 @@ export function toSearchQuery(d: DraftQuery): Partial<SearchQuery> {
       untestedOk: d.untestedOk,
     } as Partial<SearchQuery>;
   }
-  const part = { ...common, mode: 'part' as const, category: d.category };
+  const part = {
+    ...common, mode: 'part' as const, category: d.category,
+    ...(d.category && d.attributeFilters && Object.keys(d.attributeFilters).length && { attributeFilters: d.attributeFilters }),
+    ...(d.category && d.specMode && { specMode: d.specMode }),
+  };
   if (d.category === 'memory') {
     return {
       ...part,
