@@ -242,3 +242,18 @@ test('HTTP success is per transport attempt and distinct from cache, denial or u
   assert.equal(q.snapshot().successfulRequests, 1);
   assert.equal(q.snapshot().requests, 3);
 });
+
+test('a pending reservation cannot send early, run after cancellation or bypass a rejected reservation', async t => {
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => { calls++; return Response.json({}); });
+  const controller = new AbortController();
+  const pending = Promise.withResolvers<void>();
+  const send = () => transportFetch('https://guard-status.invalid/', { signal: controller.signal });
+  await assert.rejects(withRequestGuard(async () => { throw new Error('blocked'); }, send), RequestDenied);
+  const result = withRequestGuard(() => pending.promise, send);
+  assert.equal(calls, 0);
+  controller.abort();
+  pending.resolve();
+  await assert.rejects(result, { name: 'AbortError' });
+  assert.equal(calls, 0);
+});

@@ -374,3 +374,52 @@ test('a late response from an expired worker cannot commit after the replacement
   assert.equal(a.summary()!.observations, 1);
   assert.equal(a.saved.list().items[0]?.status, 'completed');
 });
+
+test('temporary contention after one HTTP response retries only the write and preserves the completion clock', async t => {
+  const f = fixture(t);
+  const db = f.open(), locker = new DatabaseSync(f.file);
+  t.after(() => locker.close());
+  db.saved.save(input(), undefined, start, zero);
+  let released = false;
+  f.respond(async () => {
+    locker.exec('BEGIN IMMEDIATE');
+    // The synchronous busy timeout must elapse before this callback can run.
+    // Releasing during the asynchronous backoff lets the same response commit.
+    setTimeout(() => {
+      f.clock.ms += 2000;
+      locker.exec('ROLLBACK');
+      released = true;
+    }, 0);
+    return Response.json({});
+  });
+  assert.ok(await f.worker(db).tick());
+  assert.equal(released, true);
+  assert.equal(f.calls.length, 1);
+  assert.equal(locker.prepare('SELECT count(*) AS n FROM scheduled_requests').get()!.n, 1);
+  assert.equal(db.summary().observations, 1);
+  assert.equal(db.recentRuns()[0]!.finishedMs, start);
+});
+
+test('lease expiry during the writer wait blocks both a new reservation and stale completion', async t => {
+  const f = fixture(t);
+  const db = f.open(), locker = new DatabaseSync(f.file);
+  t.after(() => locker.close());
+  db.saved.save(input(), undefined, start, zero);
+  const job = db.queue.claim(start)!;
+  job.clock = () => start + LEASE_MS;
+  assert.throws(() => db.queue.reserve(job, { global: 1, source: 1 }, start), /Lease lost/);
+  assert.throws(() => db.queue.defer(job, start, start + HOUR), /Lease lost/);
+  db.queue.release(job);
+  f.respond(async () => {
+    locker.exec('BEGIN IMMEDIATE');
+    setTimeout(() => {
+      f.clock.ms += LEASE_MS;
+      locker.exec('ROLLBACK');
+    }, 0);
+    return Response.json({});
+  });
+  await f.worker(db).tick();
+  assert.equal(f.calls.length, 1);
+  assert.equal(db.summary().observations, 0);
+  assert.equal(db.queue.claim(f.now())!.runId, job.runId);
+});

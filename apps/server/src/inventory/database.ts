@@ -197,8 +197,19 @@ export function openDatabase(file: string): DatabaseSync {
   }
 }
 
+// Preserve the original SQLite error for other callers. Only a failed
+// BEGIN guarantees that none of this transaction's work has executed.
+const busyAtBegin = new WeakSet<Error>();
+export function writerUnavailable(error: unknown) {
+  return error instanceof Error && busyAtBegin.has(error);
+}
+
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
-  db.exec('BEGIN IMMEDIATE');
+  try { db.exec('BEGIN IMMEDIATE'); }
+  catch (error) {
+    if (error instanceof Error && Reflect.get(error, 'errcode') === 5) busyAtBegin.add(error);
+    throw error;
+  }
   try {
     const result = fn();
     db.exec('COMMIT');
