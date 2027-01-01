@@ -1,4 +1,6 @@
 import { countQuality, invalidLayout } from './quality.js';
+import { deferRetry, guarded, RequestDenied, retryAfterMs, transportFetch } from './request-guard.js';
+export { retryAfterMs } from './request-guard.js';
 import { bucketFor } from './rate-limiter.js';
 import { breakerFor } from './circuit-breaker.js';
 import { globalCache } from './cache.js';
@@ -41,7 +43,8 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
 
   // Authenticated responses depend on credentials and marketplace headers.
   // Never share them across callers, regions or consecutive auction checks.
-  const cacheable = (!opts.method || opts.method === 'GET')
+  // A scheduled observation must come from a fresh response.
+  const cacheable = !guarded() && (!opts.method || opts.method === 'GET')
     && ![...new URL(url).searchParams.keys()].some((k) => /^(api_?key|access_token|token)$/i.test(k))
     && !Object.keys(opts.headers ?? {}).some((k) => k.toLowerCase() === 'authorization');
   const cacheKey = `${opts.providerId}:${url}`;
@@ -54,7 +57,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
   }
 
   if (opts.checkRobots) {
-    const allowed = await robotsAllows(url, opts.robotsPolicy ?? 'enforce');
+    const allowed = await robotsAllows(url, opts.robotsPolicy ?? 'enforce', opts.signal);
     if (!allowed) throw new ProviderHttpError('disallowed by robots.txt', undefined, false);
   }
 
@@ -74,8 +77,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
       let res: Response;
       let text = '';
       try {
-        countQuality('requests');
-        res = await fetch(url, {
+        res = await transportFetch(url, {
           method: opts.method ?? 'GET',
           body: opts.body,
           headers: { 'User-Agent': DEFAULT_UA, Accept: 'application/json, text/html, */*', ...opts.headers },
@@ -93,7 +95,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
         bucket.penalize();
         const minimum = retryAfterMs(res.headers.get('retry-after'));
         // A delay too large for Node timers must never wrap to an immediate retry.
-        if (attempt < retries && (minimum ?? 0) <= 60_000) {
+        if (!deferRetry(minimum) && attempt < retries && (minimum ?? 0) <= 60_000) {
           await waitForRetry(2 ** attempt * 500, opts.signal, minimum);
           continue;
         }
@@ -115,7 +117,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
     } catch (err) {
       lastErr = err;
       opts.signal?.throwIfAborted();
-      if (err instanceof ProviderHttpError) throw err;
+      if (err instanceof ProviderHttpError || err instanceof RequestDenied) throw err;
       if ((err as Error)?.name === 'AbortError') throw err;
       if (attempt < retries) { await waitForRetry(2 ** attempt * 400, opts.signal); continue; }
       breaker.recordFailure();
@@ -131,15 +133,6 @@ export async function providerFetchJson<T>(url: string, opts: FetchOptions): Pro
   } catch {
     invalidLayout('Invalid JSON response', 'parse_drift');
   }
-}
-
-/** RFC 9110 Retry-After is either delay seconds or an HTTP date. */
-export function retryAfterMs(value: string | null, now = Date.now()): number | undefined {
-  if (!value?.trim()) return undefined;
-  const input = value.trim();
-  if (/^\d+$/.test(input)) return Number(input) * 1000;
-  const at = Date.parse(input);
-  return Number.isFinite(at) ? Math.max(0, at - now) : undefined;
 }
 
 function waitForRetry(baseMs: number, signal?: AbortSignal, minimum = 0): Promise<void> {
