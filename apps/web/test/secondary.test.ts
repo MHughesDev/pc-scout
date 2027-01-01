@@ -34,3 +34,11 @@ test('pickup queries require a complete location and round-trip through saved fi
   assert.equal(copyFilters({ ...query, mode: 'pc' })?.pickupCountry, 'US');
   assert.equal(toSearchQuery({ ...draft, pickupCountry: undefined }).postalCode, undefined);
 });
+
+test('read warnings take priority over the active flag on every offer card', async () => {
+  const { stockLabel } = await import('../src/lib/format.js');
+  assert.match(stockLabel({ availability: 'active', readWarning: 'cached' })!, /Cached result · stock unverified/);
+  assert.match(stockLabel({ availability: 'active', readWarning: 'incomplete' })!, /Incomplete read · stock unverified/);
+  assert.match(stockLabel({ availability: 'active' })!, /reported available/);
+  assert.equal(stockLabel({}), undefined);
+});

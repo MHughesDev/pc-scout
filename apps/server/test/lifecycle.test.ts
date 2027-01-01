@@ -125,3 +125,36 @@ test('cache replays cannot refresh legacy reads or hide clock rollback in the in
   assert.equal(db.inventory({}, at - 1).items[0]?.lifecycle?.evidence, 'invalid_time');
   assert.equal(db.quality(1, at + 20).providers[0]!.current.repeated, 1);
 });
+
+test('an exact provider window overrides the region and wildcard without changing other providers', t => {
+  const policy = parseFreshnessMinutes('US=5,@SHOP=1,@ebay-us=3,*=4');
+  const db = new Ledger(':memory:', new Set(['shop']), policy);
+  t.after(() => db.close());
+  db.record(collect('fresh', at, 'active'));
+  assert.equal(db.inventory({}, at + minute - 1).items[0]?.lifecycle?.state, 'verified_active');
+  assert.equal(db.history(1, {}, at + minute).items[0]?.lifecycle?.state, 'stale');
+  assert.equal(assessLifecycle(active, { ...read, provider: 'ebay-us' }, at, policy).windowMinutes, 3);
+  assert.equal(assessLifecycle(active, { ...read, provider: 'ebay-ca' }, at, policy).windowMinutes, 5);
+  for (const value of ['@=1', '@s=0', '@s=65', '@S=2,@s=3', '@s %=1', '@*=1', '@-test=3']) {
+    assert.throws(() => parseFreshnessMinutes(value), RangeError);
+  }
+});
+
+test('partial reads and storage failures retain historical prices but cannot verify stock', t => {
+  const db = new Ledger(':memory:', new Set(['shop']));
+  t.after(() => db.close());
+  const partial = collect('partial', at, 'active');
+  partial.providers[0]!.truncated = true;
+  db.record(partial);
+  assert.equal(db.history(1, {}, at + 5).items[0]?.lifecycle?.evidence, 'incomplete_read');
+  const failed = collect('failed', at + 10, 'active');
+  const source = failed.providers[0]!;
+  source.fetched = source.rawReceived = source.quality!.sourceRows = 2;
+  source.postFiltered = 1;
+  const batch = failed.batches.get('shop')!;
+  batch.push({ ...batch[0]!, externalId: 'bad', url: 'javascript:void(0)' });
+  assert.equal(db.record(failed).rejected, 1);
+  assert.equal(db.inventory({}, at + 20).items[0]?.lifecycle?.evidence, 'incomplete_read');
+  assert.equal(db.history(1).items.length, 2);
+  assert.equal(db.quality(1, at + 20).providers[0]?.current.networkMatches, 0);
+});

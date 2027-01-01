@@ -34,6 +34,7 @@ function offerUrl(input: string): string | undefined {
 
 export function observation(l: Listing) {
   const url = offerUrl(l.url);
+  if (!l.fetchedAt || l.readWarning === 'cached') return;
   const observedMs = Date.parse(l.fetchedAt);
   const price = amount(l.price);
   if (!url || !price || !Number.isFinite(observedMs) || !l.title.trim() || !l.externalId.trim() ||

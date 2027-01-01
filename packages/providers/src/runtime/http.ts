@@ -29,6 +29,16 @@ export interface FetchOptions {
   retries?: number;
 }
 
+// RFC 9111 §5.1 includes Age: 0. An absent header does not establish
+// an origin read either, so honor explicit intermediary hit signals too.
+// Count a response once irrespective of the number of cache hops.
+function reused(headers: Headers) {
+  return headers.has('age') ||
+    /;\s*hit(?:=\?1)?\s*(?=[;,]|$)/i.test(headers.get('cache-status') ?? '') ||
+    ['cf-cache-status', 'x-cache', 'x-cache-status', 'x-vercel-cache'].some(name =>
+      /(?:^|[,\s_-])(?:hit|stale|updating|refreshhit|revalidated)(?=$|[,\s_-])/i.test(headers.get(name) ?? ''));
+}
+
 /**
  * The one function every transport calls. Applies: per-host rate limiting,
  * robots.txt (when asked), retry/backoff on 429/5xx, circuit breaker,
@@ -119,7 +129,11 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
       }
 
       breaker.recordSuccess();
-      if (cacheable) globalCache.set(cacheKey, { status: res.status, text }, opts.cacheTtlMs);
+      if (reused(res.headers)) countQuality('cacheHits');
+      else if (cacheable && !res.headers.has('vary') &&
+        !/(?:^|,)\s*(?:no-store|no-cache|private|max-age\s*=\s*0)\b/i.test(res.headers.get('cache-control') ?? '')) {
+        globalCache.set(cacheKey, { status: res.status, text }, opts.cacheTtlMs);
+      }
       return { status: res.status, text, headers: res.headers };
     } catch (err) {
       lastErr = err;

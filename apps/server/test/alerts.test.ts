@@ -33,7 +33,7 @@ function fixture(t: TestContext) {
   return join(dir, 'inventory.sqlite');
 }
 
-function collect(db: Ledger, slot: number, rows: Partial<RawListing>[], matches = true, cached = false) {
+function collect(db: Ledger, slot: number, rows: Partial<RawListing>[], matches = true, cached = false, truncated = false) {
   const now = at + slot * interval;
   const job = db.queue.claim(now)!;
   assert.ok(job);
@@ -49,7 +49,7 @@ function collect(db: Ledger, slot: number, rows: Partial<RawListing>[], matches 
     id: job.runId, kind: 'part', mode: 'live', startedMs: now, finishedMs: now, outcome: 'completed',
     batches: new Map([[provider, listings]]),
     providers: [{
-      providerId: provider, name: 'Store', tier: 'T1', cost: 'free_open', state: 'done',
+      providerId: provider, name: 'Store', tier: 'T1', cost: 'free_open', state: 'done', truncated,
       fetched: rows.length, kept: matched.size, postFiltered: rows.length - matched.size,
       elapsedMs: 1, pages: 1, rawReceived: rows.length, rejected: 0,
       quality: { requests: 1, cacheHits: Number(cached), sourceRows: rows.length, extractionRejected: 0,
@@ -154,4 +154,19 @@ test('quiet hours, search consent and deletion are enforced across backups and p
     assert.deepEqual(book.alerts.page(undefined, now).items, []);
     assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(), []);
   } finally { sql.close(); book.close(); }
+});
+
+test('partial stock cannot create a new alert or change the reference for a later drop', t => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  setup(db, { cooldownMinutes: 0 });
+  collect(db, 0, [{ price: 200 }], true, false, true);
+  assert.deepEqual(db.alerts.page(undefined, at).items, []);
+  collect(db, 1, [{ price: 175 }]);
+  collect(db, 2, [{ price: 90 }], true, false, true);
+  assert.equal(db.alerts.page(undefined, at + 2 * interval).items[0]?.evidence, 'incomplete_read');
+  collect(db, 3, [{ price: 120 }]);
+  const events = db.alerts.page(undefined, at + 3 * interval).items;
+  assert.deepEqual(events.map(item => item.change.kind), ['drop', 'new']);
+  assert.equal(events[0]?.change.prior, 175);
 });

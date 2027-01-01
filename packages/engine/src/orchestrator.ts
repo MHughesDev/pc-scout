@@ -212,10 +212,17 @@ async function execute(opts: RunSearchOptions, startedAt: number, fxAsOf?: numbe
       status.rejected = result.rejected;
       status.truncated = result.truncated || providerController.signal.aborted;
       if (status.truncated) status.phase = 'partial';
-      // Feed raw observations to storage unchanged. Never mutate an emitted
-      // batch while scoring or grouping later. Page overlaps share an ID.
+      // Cache evidence covers the entire attempt. Never give a cached preview
+      // or grouped source the time at which an old page was normalized again.
+      const q = status.quality;
+      const readWarning: Listing['readWarning'] = !q ? undefined : q.cacheHits ? 'cached'
+        : status.truncated || q.layoutErrors ? 'incomplete' : !q.requests ? 'unmeasured' : undefined;
+      const listings = !readWarning ? result.listings : result.listings.map(listing => ({
+        ...listing, readWarning, fetchedAt: readWarning === 'cached' ? undefined : listing.fetchedAt,
+      }));
+      // Never mutate an emitted batch while scoring or grouping later.
       const fresh: Listing[] = [];
-      for (const listing of result.listings) {
+      for (const listing of listings) {
         if (allListings.has(listing.id)) continue;
         const copy = { ...listing };
         allListings.set(listing.id, copy);
@@ -230,7 +237,7 @@ async function execute(opts: RunSearchOptions, startedAt: number, fxAsOf?: numbe
       totalFetched += result.listings.length;
       totalKept += status.kept;
       emitStatus(id);
-      if (result.listings.length) opts.onEvent({ type: 'results.batch', providerId: id, listings: result.listings, matchedIds });
+      if (listings.length) opts.onEvent({ type: 'results.batch', providerId: id, listings, matchedIds });
     } catch (err) {
       status.state = providerController.signal.aborted ? 'timeout' : classifyError(err);
       if (quality) status.quality = quality.snapshot();

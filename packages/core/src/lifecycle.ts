@@ -17,17 +17,18 @@ export function offerCandidate(offer: Pick<Listing, 'quantity' | 'availability' 
 
 export type FreshnessPolicy = ReadonlyMap<string, number>;
 
-/** Comma-separated market=minutes overrides. Fail fast on invalid or ambiguous configuration. */
+/** Comma-separated market=minutes and @provider=minutes overrides. Fail fast on invalid or ambiguous configuration. */
 export function parseFreshnessMinutes(input = ''): FreshnessPolicy {
   const values = new Map<string, number>();
   if (!input.trim()) return values;
   for (const pair of input.split(',')) {
-    const match = /^([A-Z]{2}|\*)=(\d{1,2})$/.exec(pair.trim().toUpperCase());
+    const match = /^([a-z]{2}|\*|@[a-z0-9][a-z0-9_-]{0,99})=(\d{1,2})$/i.exec(pair.trim());
+    const key = match?.[1]?.startsWith('@') ? match[1].toLowerCase() : match?.[1]?.toUpperCase();
     const minutes = Number(match?.[2]);
-    if (!match || values.has(match[1]!) || minutes < 1 || minutes > 60) {
-      throw new RangeError('Expected unique PC_SCOUT_FRESHNESS_MINUTES entries such as US=10,CA=15,*=5 (1–60 minutes)');
+    if (!key || values.has(key) || minutes < 1 || minutes > 60) {
+      throw new RangeError('Expected unique PC_SCOUT_FRESHNESS_MINUTES entries such as US=10,@ebay-us=5,*=5 (1–60 minutes)');
     }
-    values.set(match[1]!, minutes);
+    values.set(key, minutes);
   }
   return values;
 }
@@ -57,6 +58,7 @@ export interface OfferLifecycle {
 }
 
 interface ObservationRead {
+  provider?: string;
   startedMs: number;
   observedMs: number;
   finishedMs: number;
@@ -84,7 +86,8 @@ export function assessLifecycle(
   offer: Signals, read: ObservationRead, asOfMs: number, policy: FreshnessPolicy = new Map(),
 ): OfferLifecycle {
   const region = /^[A-Z]{2}$/.test(offer.region ?? '') ? offer.region! : '*';
-  const windowMinutes = policy.get(region) ?? policy.get('*') ?? (region === '*' ? 5 : 15);
+  const specific = read.provider ? policy.get('@' + read.provider.toLowerCase()) : undefined;
+  const windowMinutes = specific ?? policy.get(region) ?? policy.get('*') ?? (region === '*' ? 5 : 15);
   const result = (evidence: LifecycleEvidence): OfferLifecycle => ({
     state: states[evidence], evidence, region, windowMinutes,
     verifiedAtMs: evidence === 'explicit_active' ? read.observedMs : null,

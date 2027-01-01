@@ -100,3 +100,43 @@ test('warm policy permits a fresh scheduled alert and an older cached listing ca
     assert.equal(reopened.quality().providers[0]?.current.networkMatches, 1);
   } finally { reopened.close(); }
 });
+
+test('an upstream hit cannot acquire a new capture time in the stream, ledger or diagnostics', async t => {
+  const prior = process.env.PC_SCOUT_MODE;
+  process.env.PC_SCOUT_MODE = 'live';
+  const db = new Ledger(':memory:', new Set(['edge']));
+  t.after(() => {
+    db.close();
+    if (prior === undefined) delete process.env.PC_SCOUT_MODE;
+    else process.env.PC_SCOUT_MODE = prior;
+  });
+  t.mock.method(globalThis, 'fetch', async () => new Response('99', { headers: { Age: '0', 'X-Cache': 'HIT' } }));
+  const registry = new ProviderRegistry([defineProvider({
+    definition: { id: 'edge', name: 'Fixture', category: 'deals', tier: 'T5', cost: 'free_open',
+      regions: ['US'], kinds: ['part'], nativeFacets: [], rateLimit: { rps: 10 } },
+    async fetch() {
+      const { text } = await providerFetch('https://edge.invalid/ram', { providerId: 'edge', rps: 10 });
+      return [{ externalId: 'kit', title: 'DDR5 32GB RAM', url: 'https://store.merchant.org/ram',
+        price: Number(text), currency: 'USD', availability: 'active' }];
+    },
+  })]);
+  const collect = collectRun(db, { id: 'test', kind: 'part', mode: 'live', startedMs: Date.now() },
+    () => assert.fail('Ledger error'));
+  const seen: string[] = [];
+  const stats = await runSearch({ registry, query: { mode: 'part' }, onEvent(event) {
+    collect(event);
+    const item = event.type === 'results.batch' ? event.listings[0]
+      : event.type === 'results.snapshot' ? event.rows[0] : undefined;
+    if (item && 'price' in item) {
+      assert.equal(item.fetchedAt, undefined);
+      assert.equal(item.readWarning, 'cached');
+      seen.push(event.type);
+    }
+  } });
+  assert.deepEqual(seen, ['results.batch', 'results.snapshot']);
+  assert.equal(stats.byProvider[0]?.quality?.cacheHits, 1);
+  assert.equal(db.summary().observations, 0);
+  assert.equal(db.sourceActivity().measurements.get('edge')?.lastOutcome, 'cached');
+  assert.equal(db.quality().providers[0]?.current.repeated, 1);
+  assert.equal(db.quality().providers[0]?.current.networkMatches, 0);
+});

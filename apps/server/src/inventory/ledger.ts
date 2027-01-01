@@ -1,3 +1,4 @@
+import { readEvidence, storedLifecycle } from './freshness.js';
 import { Alerts, type AlertContext } from '../alerts/inbox.js';
 import { CollectionQueue } from '../saved/queue.js';
 import { SavedSearches } from '../saved/repository.js';
@@ -6,7 +7,7 @@ import { sourceActivity } from './source-activity.js';
 import { qualityReport } from './quality-report.js';
 import { qualityWriter } from './quality.js';
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
-import { assessLifecycle, parseFreshnessMinutes } from '@pc-scout/core';
+import { parseFreshnessMinutes } from '@pc-scout/core';
 import type { FreshnessPolicy, Listing, ProviderRunStatus } from '@pc-scout/core';
 import { openDatabase, transaction } from './database.js';
 import { observation } from './observation.js';
@@ -137,9 +138,10 @@ export class Ledger {
             bad++;
             continue;
           }
+          if (replay) { repeated++; continue; }
           const normalized = observation(listing);
           if (!normalized) { bad++; continue; }
-          if (replay || seen.has(listing.externalId)) { repeated++; continue; }
+          if (seen.has(listing.externalId)) { repeated++; continue; }
           const { observedMs, snapshot: s } = normalized;
           const current = lookup.get(source, listing.externalId);
           const id = current ? Number(current.id) : offerId++;
@@ -247,7 +249,7 @@ export class Ledger {
       SELECT o.id AS offerId, o.provider, o.external_id AS externalId,
              o.first_ms AS firstSeenMs, o.last_ms AS lastSeenMs, s.observed_ms AS observedMs,
              s.id AS observationId, s.run_id AS runId, s.snapshot, o.latest,
-             r.started_ms, r.finished_ms, r.outcome, p.state, q.requests, q.cache_hits, q.unreconciled, q.layout_errors
+             ${readEvidence}
       FROM offers o JOIN observations s ON ${history ? 's.offer_id = o.id' : 'o.latest = s.id'}
       JOIN runs r ON r.id = s.run_id
       LEFT JOIN provider_runs p ON p.run_id = s.run_id AND p.provider = o.provider
@@ -263,13 +265,7 @@ export class Ledger {
         const data = JSON.parse(String(row.snapshot)) as NonNullable<ReturnType<typeof observation>>['snapshot'];
         const observedMs = Number(row.observedMs);
         // Older history entries retain their source signals without suggesting current availability.
-        const lifecycle = row.latest === row.observationId ? assessLifecycle(data, {
-          observedMs, startedMs: Number(row.started_ms), finishedMs: Number(row.finished_ms),
-          completed: row.state === 'done' && row.outcome === 'completed',
-          requests: row.requests == null ? null : Number(row.requests),
-          cacheHits: row.cache_hits == null ? null : Number(row.cache_hits),
-          inconsistent: Boolean(row.unreconciled || row.layout_errors),
-        }, asOfMs, this.freshness) : undefined;
+        const lifecycle = row.latest === row.observationId ? storedLifecycle(data, row, observedMs, asOfMs, this.freshness) : undefined;
         return {
           offerId: Number(row.offerId), provider: String(row.provider), externalId: String(row.externalId),
           firstSeenMs: Number(row.firstSeenMs), lastSeenMs: Number(row.lastSeenMs), observedMs,
