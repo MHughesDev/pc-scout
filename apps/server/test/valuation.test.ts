@@ -115,3 +115,20 @@ test('missing rates never use a static fallback or a later observation to comple
   assert.equal(report.groups[0]!.missing['stale-fx'], 1);
   assert.equal(report.points[0]!.conversion.fxAgeMs, 4 * 86400000);
 });
+
+test('an impossible delivery stays out of delivered statistics even with a complete entered quote', t => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  db.record(run('pickup', { localPickupOnly: true }));
+  db.record(run('limited', { quantity: 1 }));
+  db.record(run('no-deadline', { listingType: 'auction', auction: { buyItNow: 80 } }));
+  db.valuations.record({ quotes: [quote(1), quote(2, { quantity: 2 }), quote(3, { kind: 'buy_now' })] });
+  const single = db.compare(1, query)!;
+  assert.equal(single.cheapest, null);
+  assert.equal(single.groups[0]?.item.count, 2);
+  assert.equal(single.groups[0]?.delivered.count, 0);
+  assert.equal(single.groups[1]?.delivered.count, 0);
+  const two = db.compare(1, { ...query, quantity: 2 })!;
+  assert.equal(two.groups[0]?.delivered.count, 0);
+  assert.equal(two.cheapest, null);
+});

@@ -136,13 +136,21 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
         if (quote && quote.currency !== original.currency) { exclude('charge currency mismatch'); continue; }
         const fx = inputs.rate(original.currency, q.currency, at);
         const conversion = deliveredCost(original.amount, original.currency, charges, q.currency, at, fx, maxAgeMs);
+        const issue = s.shipping === 'pickup' ? 'pickup-only' :
+          kind === 'sale' ? (q.quantity > 1 ? 'single-sale-only' : null) :
+          (s.quantity ?? 1) < q.quantity ? 'insufficient-stock' :
+          s.availability === 'unavailable' || s.availability === 'removed' ? 'unavailable' :
+          kind === 'buy_now' && (!s.endsAt || !(Date.parse(s.endsAt) > at)) ? 'unverified-auction-deadline' : null;
+        if (issue) {
+          conversion.reasons.push(issue);
+          if (conversion.status !== 'invalid') conversion.status = 'incomplete';
+          conversion.totalMinor = conversion.minMinor = conversion.maxMinor = null;
+        }
         const ineligible = unavailable ?? (kind === 'sale' || kind === 'bid' ? 'historical only' :
           row.latest !== row.id ? 'superseded' :
           row.sold_ms != null && Number(row.sold_ms) <= q.through ? 'verified sale recorded' :
           lifecycle.state !== 'verified_active' ? lifecycle.state :
-          s.shipping === 'pickup' ? 'pickup only' :
-          (s.quantity ?? 1) < q.quantity ? 'insufficient stock' :
-          conversion.status !== 'complete' ? conversion.status : null);
+          issue ?? (conversion.status !== 'complete' ? conversion.status : null));
         points.push({
           id: String(id).padStart(16, '0') + '-' + kind, observationId: id, decisionId: Number(row.decision),
           offerId: Number(row.offer), provider: String(row.provider), run: String(row.run_id), at, kind,
