@@ -56,3 +56,5 @@ jobs:
           pnpm --filter @pc-scout/server exec tsx bench/scale.ts 1000000
       - name: Exercise synthetic SQLite scale and check query plans
         run: pnpm bench:scale ${{ inputs.scale && '1000000' || '10000' }}
+      - name: Measure synthetic search latency and retained event memory
+        run: pnpm bench:events
