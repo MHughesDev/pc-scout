@@ -4,7 +4,7 @@ import {
   SORT_MODES, STORAGE_FORM_FACTORS, STORAGE_MEDIA, SYSTEM_TYPES, knownCurrency, validAttributeFilters, supportsListingFilters,
   type PartQuery, type PcQuery, type SearchQuery,
 } from '@pc-scout/core';
-import { defaultRegistry } from '@pc-scout/providers';
+import { defaultRegistry, retailProfiles } from '@pc-scout/providers';
 
 type Check = (value: unknown) => boolean;
 const flag: Check = v => typeof v === 'boolean';
@@ -111,7 +111,10 @@ export function validateQuery(input: unknown, context: 'save' | 'restore' = 'sav
   for (const id of query.includeProviders) {
     // Capability is stable across demo/live and missing credentials. Readiness is checked on each run.
     const d = defaultRegistry.get(id)?.definition;
-    if (!d?.enabled || !d.hasLiveFetch || !['free_open', 'free_key', 'free_quota'].includes(d.cost)
+    // An installed retailer can lose its grant between checkpoints or on restart.
+    // Preserve the explicit list. The worker rechecks readiness before every fetch.
+    const gatedRetail = context === 'restore' && retailProfiles.some(p => p.id === id);
+    if (!d?.enabled || (!d.hasLiveFetch && !gatedRetail) || !['free_open', 'free_key', 'free_quota'].includes(d.cost)
       || d.credentials?.free === false || !d.kinds.includes(query.mode)
       || (query.mode === 'part' && query.category && d.categories?.length && !d.categories.includes(query.category))
       // Additional capability facts must not disable every source in an older schedule.

@@ -25,7 +25,7 @@ test('concurrent guards stay isolated and scheduled results cannot be served fro
   assert.equal(grants, 1);
   assert.equal(fresh, '2');
   assert.equal(cached, '1');
-  assert.deepEqual(redirects, [undefined, 'manual']);
+  assert.deepEqual(redirects, ['error', 'manual']);
 });
 
 test('robots and listing have separate reservations and a denied policy check never fails open', async (t) => {
@@ -111,4 +111,75 @@ test('OAuth and each page share a budget and a blocked follow-up page preserves 
   assert.equal(attempts, 3);
   assert.equal(result.listings.length, 1);
   assert.equal(result.truncated, true);
+});
+
+test('interactive and scheduled feeds stop at unavailable, malformed, delayed and disallowing policies', async t => {
+  const blocked = [
+    () => new Response(null, { status: 301, headers: { Location: '/elsewhere' } }),
+    () => new Response(null, { status: 403 }),
+    () => new Response(null, { status: 503 }),
+    () => { throw new Error('offline'); },
+    () => new Response('<html>request refused</html>'),
+    () => new Response('User-agent: *\nCrawl-delay: 2'),
+    () => new Response('User-agent: PCScoutBot\nUser-agent: Other\nDisallow: /feeds/*?q=*'),
+    () => new Response('User-agent: *\nDisallow: /%66eeds'),
+    () => new Response('User-agent: *\n' + '#'.repeat(512 * 1024)),
+  ];
+  const calls: { url: string; redirect?: RequestRedirect }[] = [];
+  let response: () => Response;
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    calls.push({ url, redirect: init.redirect });
+    return response();
+  });
+  let reservations = 0;
+  for (const guarded of [false, true]) {
+    for (const [i, policy] of blocked.entries()) {
+      response = policy;
+      const origin = 'https://guard-' + Number(guarded) + '-' + i + '.invalid';
+      const read = () => providerFetch(origin + '/feeds/list?q=DDR5', { ...options, checkRobots: true });
+      const before = calls.length;
+      await assert.rejects(guarded ? withRequestGuard(() => { reservations++; }, read) : read());
+      assert.deepEqual(calls.slice(before), [{ url: origin + '/robots.txt', redirect: guarded ? 'manual' : 'error' }]);
+    }
+  }
+  assert.equal(reservations, blocked.length);
+});
+
+test('absent feed policies permit a bounded request, while redirects never leave the approved URL', async t => {
+  const calls: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    calls.push(url);
+    const u = new URL(url);
+    if (u.pathname === '/robots.txt') return new Response(null, { status: Number(u.hostname.split('.')[0]) });
+    if (init.redirect !== 'error') throw new Error('Automatic redirect allowed');
+    return new Response(null, { status: 302, headers: { Location: 'https://other.invalid/' } });
+  });
+  for (const code of [404, 410]) {
+    const origin = 'https://' + code + '.invalid';
+    await assert.rejects(providerFetch(origin + '/feed', { ...options, checkRobots: true }), /http 302/);
+    assert.deepEqual(calls.splice(0), [origin + '/robots.txt', origin + '/feed']);
+  }
+});
+
+test('warm policies recheck each path without marking fresh feed or retail bodies as cached', async t => {
+  let sent = 0;
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    sent++;
+    return new Response(url.endsWith('robots.txt') ? 'User-agent: *\nDisallow: /blocked' : 'fresh');
+  });
+  for (const strictOrigin of [false, true]) {
+    const base = 'https://warm-policy-' + Number(strictOrigin) + '.invalid/';
+    const opts = { ...options, strictOrigin, checkRobots: true };
+    const meter = startProviderQuality();
+    await meter.run(async () => {
+      await providerFetch(base + 'first', opts);
+      await assert.rejects(providerFetch(base + 'blocked', opts), /disallowed/);
+      await providerFetch(base + 'second', opts);
+    });
+    const q = meter.snapshot();
+    assert.equal(q.requests, 3);
+    assert.equal(q.cacheHits, 0);
+    assert.equal(q.policyCacheHits, 2);
+  }
+  assert.equal(sent, 6);
 });
