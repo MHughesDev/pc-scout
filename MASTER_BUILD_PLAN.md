@@ -353,6 +353,46 @@ Depends on PC-16, PC-24 and PC-31.
 
 Accept each route only with usable current results, reproducible source attribution and explicit limits. A candidate list alone does not satisfy this milestone.
 
+## Wave 7 · Keep collecting between visits
+
+The January 1 checks produced narrow live auction matches, working single-use price lookups and an intact public price archive. A lookup is not a license to run a collector. Prioritize unattended operation on permitted routes and make gaps visible. Preserve the delivery contract above.
+
+### PC-35 · Automatic public price updates
+Depends on PC-29.
+
+1. Add a separately enabled, bounded periodic catch-up to the live server. Keep it off in fixtures, on a default install and in tests.
+2. Coordinate local processes, persist last attempt, progress and failure status, and recover after interruption without overlapping downloads.
+3. Surface recent status without exposing file paths. Test restarts, conflicting workers, failures, retry and shutdown. Document operation.
+
+Accept when a scheduled public release can reach a running Market view and an outage preserves history without a retry storm.
+
+### PC-36 · Expand the public benchmark sample
+Depends on PC-19.
+
+1. Build a reproducible, size-bounded extractor for a dated CC0 Blender release. Minimize stored fields and isolate reports from pricing.
+2. Expand the linked CPU and GPU sample using real submissions with explicit selection rules, retaining earlier valid samples. Keep the browser responsive.
+3. Test provenance, duplicate handling, malformed submissions and interpretation limits. Publish measured counts and a repeatable check.
+
+Accept when an operator can reproduce linked submissions without copying machine details or treating unmatched hardware as a price comparison.
+
+### PC-37 · Run saved collection independently of the web server
+Depends on PC-10, PC-28 and PC-32.
+
+1. Expose a bounded command that runs due, already authorized searches against a named persistent local database. Keep existing live and scheduling gates, limits, leases, checkpoints and cancellation.
+2. Report work and outstanding problems without printing saved terms, credentials or listings. Avoid serving HTTP or starting other background downloads.
+3. Test no consent, restart, concurrent workers, budgets and graceful stop. Document OS scheduling and run a controlled rehearsal.
+
+Accept when a local scheduled task can collect while the web server is down and overlapping processes cannot manufacture a duplicate observation.
+
+### PC-38 · Diagnose missing live coverage
+Depends on PC-22 and PC-28.
+
+1. Expose last attempt, last successful network match and recent outcome per source from persisted evidence. Keep imports, cache replays, empty reads and partial scans distinct.
+2. Explain stale or missing results and practical next steps in Sources, separate from grant status. Bound reads and avoid exposing search details.
+3. Test age boundaries, outages after success, restart and unconfigured sources. Document measurement windows and limitations.
+
+Accept when a user can tell whether a configured provider is returning useful data, when it last did so and why a recent run did not qualify.
+
 ## Release checks
 
 For a realistic first release, run a saved DDR5 2×16 GB desktop memory search, a whole PC search with a discrete GPU and mixed drives, and a damaged-machine auction search. Verify source links, regional prices, module counts, shipping, deadline, duplicate grouping, retained history and stale behavior. Reconcile the final UI with the engine and the observation ledger. Publish actual coverage, latency, missing-field rates and exclusions alongside the release. Keep unverified endpoints out of claims about working live coverage.
