@@ -72,3 +72,23 @@ test('January publication reconciles every cell, no manufactured lot or product 
   }
   assert.equal(electronics.cells.filter((x: {state: string | null}) => x.state == null).length, 4);
 });
+
+test('drill-downs preserve units, publisher counts, gaps and partial months without pooling raw sales', async () => {
+  const { researchRows, displayCents } = await import('../src/lib/auction-statistics.js');
+  const data = JSON.parse(readFileSync(new URL('../src/data/bidprowl-statistics.json', import.meta.url), 'utf8'));
+  const regional = researchRows(data, true, 'MO', '');
+  assert.equal(regional.rows.length, 4);
+  assert.ok(regional.rows[0]?.partial);
+  assert.equal(regional.rows[0]?.count, 5);
+  assert.equal(regional.rows[1]?.partial, false);
+  assert.equal(regional.rows[1]?.month, '2026-12');
+  assert.equal(displayCents(regional.rows[1]!.median), '$10.00');
+  assert.equal(researchRows(data, true, 'Region unspecified', '').rows.length, 4);
+  assert.equal(researchRows(data, true, 'AK', '2027-01').rows.length, 0);
+  assert.equal(researchRows(data, false, '', '').labels.length, 8);
+  const tracked = researchRows(data, false, 'Computer monitor', '2026-10');
+  assert.equal(tracked.rows.length, 1);
+  assert.equal(tracked.rows[0]?.median, 4200);
+  assert.ok(tracked.rows[0] && !('p25' in tracked.rows[0]));
+  assert.equal(researchRows(data, false, 'Computer monitor', '2027-01').rows.length, 0);
+});

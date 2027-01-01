@@ -42,3 +42,5 @@ On January 1, 2027, four targeted checks of the PC-27.2 adapter ran through the 
 | 18:13:45 | Memory · DDR5 | 10 | 10 | 0 | 0 | 0 | No | 3,987 |
 
 All 11 retained observations had an attributed URL, city, current bid, bid count and deadline. Two had a lot size. None had a known condition, premium, opening bid or buy-now price. No storage rejects or accounting discrepancies occurred. Two complete reads qualified for the seven-day network match counter. The partial Optiplex read and empty DDR5 result did not. The temporary databases were removed. No raw responses or live listings ship in the repository. Offline tests use synthetic responses for malformed payloads, query scope, price semantics, scheduler recovery, link attribution and history.
+
+For monthly US electronics percentiles and computer family medians from the separately licensed research files, see [auction statistics](AUCTION_STATISTICS.md). Their group counts stay outside the live listing ledger.
