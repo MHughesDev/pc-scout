@@ -53,14 +53,7 @@ export function transportFetch(url: string, init: RequestInit): Promise<Response
   return send();
 }
 
-/** RFC 9110 Retry-After is either delay seconds or an HTTP date. */
-export function retryAfterMs(value: string | null, now = Date.now()): number | undefined {
-  if (!value?.trim()) return undefined;
-  const input = value.trim();
-  if (/^\d+$/.test(input)) return Number(input) * 1000;
-  const at = Date.parse(input);
-  return Number.isFinite(at) ? Math.max(0, at - now) : undefined;
-}
+export { retryAfterMs } from './response-policy.mjs';
 
 /** Return true when the worker has taken responsibility for the delay.
  * Do not sleep on a lease or immediately retry if persistence fails. */
