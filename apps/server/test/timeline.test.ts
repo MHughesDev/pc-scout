@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import test from 'node:test';
 import Fastify from 'fastify';
@@ -137,4 +138,22 @@ test('long synthetic histories stop at the declared limit and leave earlier reco
   assert.equal(report.verified, 2048);
   assert.equal(report.priceChangedMs.ask, null);
   assert.equal(db.history(1, { until: at }).items[0]!.data.price.amount, 50);
+});
+
+test('older snapshots without variant metadata preserve readable history while stopping comparisons', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'scout-legacy-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, 'inventory.sqlite');
+  const db = new Ledger(path, sources);
+  try {
+    db.record(capture(0));
+    db.record(capture(1, { price: 90 }));
+    const legacy = new DatabaseSync(path);
+    try {
+      legacy.exec("UPDATE observations SET snapshot=json_remove(snapshot, '$.flags', '$.specs') WHERE id=1");
+    } finally { legacy.close(); }
+    assert.equal(db.timeline(1)!.boundary, 'new_series');
+    assert.equal(db.timeline(1)!.priceChangedMs.ask, null);
+    assert.equal(db.history(1).items.length, 2);
+  } finally { db.close(); }
 });

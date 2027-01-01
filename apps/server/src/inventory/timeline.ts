@@ -66,7 +66,10 @@ export function timeline(db: DatabaseSync, offerId: number, now: number, policy:
         priceChangedMs: { ask: null, bid: null, buy_now: null },
         considered: 0, verified: 0, boundary: null,
       };
-    } else if (!comparable(latest!, data) || conflicts(identityOf(latest!), identityOf(data))) {
+    } else if (!latest?.specs || !data.specs || !Array.isArray(latest.flags) || !Array.isArray(data.flags) ||
+               !comparable(latest, data) || conflicts(identityOf(latest), identityOf(data))) {
+      // Earlier snapshots can predate variant metadata. Leave their prices
+      // pageable without treating them as proof of a comparable variant.
       result.boundary = 'new_series';
       return result;
     }
