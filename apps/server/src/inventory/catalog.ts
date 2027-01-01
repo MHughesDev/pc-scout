@@ -28,6 +28,7 @@ export class ProductCatalog {
   private readonly product;
   private readonly alias;
   private readonly current;
+  private readonly priorIdentity;
   private readonly supersede;
   private readonly decision;
 
@@ -39,6 +40,12 @@ export class ProductCatalog {
     this.product = db.prepare(`INSERT INTO products(id, created_from, identity) VALUES(${nextId('products')}, ?, ?)`);
     this.alias = db.prepare('INSERT INTO product_keys(alias, product_id) VALUES(?, ?)');
     this.current = db.prepare('SELECT * FROM product_decisions WHERE offer_id = ? AND active = 1');
+    // Extract only what an incoming observation needs. Leave the full
+    // evidence (including manual decisions) intact for correct() and audit.
+    this.priorIdentity = db.prepare(`
+      SELECT product_id, reason, json_extract(evidence, '$.identity') AS identity
+      FROM product_decisions WHERE offer_id = ? AND active = 1
+    `);
     this.supersede = db.prepare('UPDATE product_decisions SET active = 0 WHERE offer_id = ? AND active = 1');
     this.decision = db.prepare(`
       INSERT INTO product_decisions(id, offer_id, observation_id, product_id, reason, evidence, decided_ms, active)
@@ -49,11 +56,8 @@ export class ProductCatalog {
   /** Only called by Ledger.record and backfill inside their write transaction. */
   observe(offerId: number, observationId: number, s: Snapshot) {
     const identity = identityOf(s);
-    const previous = this.current.get(offerId);
-    if (previous) {
-      const prior = JSON.parse(String(previous.evidence)) as Evidence;
-      if (JSON.stringify(prior.identity) === JSON.stringify(identity)) return;
-    }
+    const previous = this.priorIdentity.get(offerId);
+    if (previous?.identity === JSON.stringify(identity)) return;
     const matches = new Map<number, Identity>();
     for (const key of identity.keys) {
       const row = this.lookup.get(key);

@@ -148,6 +148,14 @@ const migrations = [
   CREATE INDEX product_origin ON products(created_from);
   `,
   savedSchema,
+  `
+  -- Child key for retention/erasure. Every observation delete otherwise scans all offers.
+  CREATE INDEX offers_latest ON offers(latest);
+  -- Keep literal substring matching and SQLite's existing lower() semantics.
+  -- A miss can now skip history snapshots entirely, including for upgraded rows.
+  ALTER TABLE offers ADD COLUMN title_lower TEXT;
+  UPDATE offers SET title_lower = (SELECT lower(title) FROM observations WHERE id = offers.latest);
+  `,
 ];
 
 export const INVENTORY_SCHEMA_VERSION = migrations.length;

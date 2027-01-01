@@ -354,7 +354,7 @@ async function fetchEbay(id: string, region: string, locale: string, ctx: Search
   return [...rows.values()];
 }
 
-export function ebayMarket(id: string, name: string, region: string, locale: string) {
+export function ebayMarket(id: string, name: string, region: string, locale = 'en-' + region) {
   return defineProvider({
     definition: {
       id, name, tier: 'T1', cost: 'free_key', category: 'marketplace', regions: [region],

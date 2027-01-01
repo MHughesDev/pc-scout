@@ -120,7 +120,7 @@ function Timeline({ offer }: { offer: ObservedOffer }) {
       <p>Changes compare adjacent prices in the same currency and format. Shipping totals exclude fees and tax. Observations may come from cached responses.</p>
       {offer.data.isLot || offer.data.flags?.includes('lot')
         ? <p>Whole-lot price history is excluded from single-unit valuations.</p>
-        : <Valuation offer={offer} />
+        : <Valuation offer={offer} />}
     </section>
   );
 }

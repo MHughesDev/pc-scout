@@ -181,6 +181,8 @@ test('upgrade from inventory v1 preserves histories and supports small replay-sa
         DROP TABLE scheduled_requests;
         DROP TABLE saved_sources;
         DROP TABLE saved_searches;
+        ALTER TABLE offers DROP COLUMN title_lower;
+        DROP INDEX offers_latest;
         DROP INDEX history_expiry;
         DROP TABLE deletion_watermarks;
         DROP TABLE provider_quality;
@@ -195,6 +197,7 @@ test('upgrade from inventory v1 preserves histories and supports small replay-sa
     } finally { fixture.close(); }
     const upgraded = new Ledger(file, sources);
     try {
+      assert.equal(upgraded.inventory({ q: 'DDR5' }).items.length, 2);
       assert.deepEqual(upgraded.catalog.products(), []);
       assert.throws(() => upgraded.catalog.backfill(0), RangeError);
       assert.equal(upgraded.catalog.backfill(1), 1);
