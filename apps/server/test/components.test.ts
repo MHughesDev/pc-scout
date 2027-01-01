@@ -45,3 +45,51 @@ test('bad partition, citation, duplicate ID, dates, dangling links and prices re
     assert.throws(() => validate('techapi', [{ ...row, ...patch }]));
   }
 });
+
+import { componentBook, registerComponents } from '../src/components/routes.js';
+import { localServer } from '../src/access.js';
+
+test('source-wide reference matrix scopes the denominator before search and exposes unmapped fields', () => {
+  const book = componentBook(rows);
+  const page = book({ group: 'motherboard', source: 'techfuel', q: 'B650' });
+  assert.ok(page.total > 0 && page.total < 16);
+  assert.equal(page.categories.length, 31);
+  assert.equal(page.categories.filter(c => c.techapi || c.techfuel).length, 8);
+  assert.equal(page.categories.find(c => c.category === 'memory')!.techfuel, 13);
+  assert.equal(page.categories.find(c => c.category === 'motherboard')!.techapi, 0);
+  assert.equal(page.categories.find(c => c.category === 'laptop_parts')!.techapi, 0);
+  const board = page.coverage.find(c => c.group === 'motherboard')!;
+  assert.equal(board.rows, 16);
+  assert.equal(board.cited, 11);
+  assert.equal(board.publisherVerified, null);
+  assert.equal(board.hardware.find(f => f.key === 'motherboard.socket')!.present, 16);
+  assert.equal(board.hardware.find(f => f.key === 'motherboard.biosVersion')!.present, 0);
+  assert.equal(page.coverage.reduce((n,c) => n + c.cells, 0), 128348);
+  assert.equal(page.coverage.flatMap(c => c.fields).length, 141);
+  assert.equal(page.coverage.flatMap(c => c.hardware).reduce((n,c) => n + c.present, 0), 41967);
+  assert.equal(book({ evidence: 'verified' }).total, 10856);
+  assert.equal(book({ evidence: 'empty' }).total, 2298);
+  assert.equal(book({ evidence: 'verified', source: 'techfuel' }).total, 0);
+  assert.equal(book({ evidence: 'cited', source: 'techfuel' }).total, 97);
+  for (const t of [cpu, second]) assert.ok(book({ q: 'Core i9 14900K' }).items.includes(t));
+});
+
+test('local API distinguishes each release, rejects invalid controls and pages across variants', async t => {
+  const app = localServer();
+  t.after(() => app.close());
+  registerComponents(app);
+  const get = (query: string) => app.inject('/api/component-specifications?' + query);
+  const response = await get('group=laptop');
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers['cache-control'], 'no-store');
+  const page = response.json();
+  assert.equal(page.total, 6514);
+  assert.equal(page.releases.techapi.license, 'CC BY-SA 4.0');
+  assert.equal(page.releases.techfuel.license, 'CC BY 4.0');
+  const next = (await get('group=laptop&offset=15')).json();
+  assert.equal(new Set([...page.items, ...next.items].map(r => r.id)).size, 30);
+  assert.equal((await get('offset=18551')).json().items.length, 1);
+  for (const query of ['q=' + 'a'.repeat(101), 'source=bad', 'evidence=__proto__', 'group=../', 'offset=-1']) {
+    assert.equal((await get(query)).statusCode, 400);
+  }
+});

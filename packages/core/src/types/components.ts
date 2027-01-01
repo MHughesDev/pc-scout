@@ -14,3 +14,19 @@ export interface ComponentReference {
   publisherCheckDate?: string;
   fields: Record<string, string | boolean | number | (string | number)[] | Record<string, number>>;
 }
+
+export interface ComponentPage {
+  releases: Record<ReferenceSource, {
+    credit: string; url: string; license: string; terms: string; commit: string; committed: string;
+  }>;
+  coverage: {
+    source: ReferenceSource; group: string; rows: number; populated: number; cited: number;
+    publisherVerified: number | null; cells: number;
+    fields: { key: string; present: number }[];
+    hardware: { key: string; label: string; from?: string; present: number }[];
+  }[];
+  categories: { category: string; label: string; fields: number; techapi: number; techfuel: number }[];
+  items: ComponentReference[];
+  total: number;
+  offset: number;
+}
