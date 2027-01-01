@@ -156,9 +156,17 @@ async function exercise(jobs) {
     for (let i = 0; i < jobs; i++) save((i < cap ? 'hot ' : 'cold ') + i, seed);
     for (let i = 0; i < jobs; i++) write(writer, writer.queue.claim(seed), seed);
     assert.equal(count.get().n, jobs + 1);
+    // Capture the actual lease commit order across processes. Reservation
+    // happens in a later transaction, so completion order is insufficient.
+    const trace = new DatabaseSync(path(root));
+    try {
+      trace.exec(`CREATE TABLE synthetic_claims (seq INTEGER PRIMARY KEY, name TEXT) STRICT;
+        CREATE TRIGGER synthetic_order AFTER UPDATE OF token ON saved_searches WHEN NEW.token IS NOT NULL
+        BEGIN INSERT INTO synthetic_claims(name) VALUES (NEW.name); END;`);
+    } finally { trace.close(); }
     const results = [0,0], wins = new Set(), claims = [], samples = [], waves = [];
     let busy = { claim: 0, reserve: 0, defer: 0, finish: 0 }, deferred = 0;
-    for (let i = 1; i <= 8; i++) {
+    for (let i = 1; i <= 9 && wins.size < jobs; i++) {
       const now = seed + hour * i;
       observer.exec('BEGIN');
       const baseline = count.get().n;
@@ -195,21 +203,28 @@ async function exercise(jobs) {
       });
       waves.push({ ms: Math.ceil(performance.now() - begin), hot: replies.filter(q => q.startsWith('hot ')).length, distinct: wins.size });
     }
-    assert.equal(waves[0].hot, cap);
+    const firstClaims = observer.prepare('SELECT name FROM synthetic_claims ORDER BY seq LIMIT ?').all(cap);
+    const urgentClaims = firstClaims.filter(row => row.name.startsWith('hot ')).length;
+    assert.equal(urgentClaims, cap);
+    // At most one of two workers can still hold an earlier unreserved
+    // claim when its peer spends the final slot. Allow the same race in
+    // the eighth wave and require the displaced job to win in the ninth.
+    assert.ok(waves[0].hot >= cap - 1);
+    assert.ok(waves[7].distinct >= jobs - 1);
     assert.equal(wins.size, jobs);
-    assert.equal(claims.length, jobs * 8);
-    assert.equal(deferred, jobs * 7);
+    assert.equal(claims.length, jobs * waves.length);
+    assert.equal(deferred, (jobs - cap) * waves.length);
     assert.ok(results.every(n => n > 0));
     await Promise.all(workers.map(proc => call(proc, { action: 'close' })));
     observer.close(); observer = undefined;
     writer.close(); writer = undefined;
     observer = new DatabaseSync(path(root), { readOnly: true });
     const row = observer.prepare('SELECT count(*) AS observations, count(DISTINCT run_id) AS uniqueRuns FROM observations').get();
-    assert.equal(row.observations, 1 + 2 * jobs);
+    assert.equal(row.observations, 1 + jobs + cap * waves.length);
     assert.equal(row.uniqueRuns, row.observations);
     assert.equal(observer.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
     assert.equal(observer.prepare('PRAGMA foreign_key_check').get(), undefined);
-    console.log(JSON.stringify({ node: process.version, jobs, cap, workers: results, waves, busy, deferred,
+    console.log(JSON.stringify({ node: process.version, jobs, cap, urgentClaims, workers: results, waves, busy, deferred,
       claimMs: latency(claims), readerMs: latency(samples), afterReopen: row }));
   } finally {
     for (const p of workers) if (p.connected) p.kill();
