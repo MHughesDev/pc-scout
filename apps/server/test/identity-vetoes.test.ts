@@ -1,3 +1,7 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { passesQuery, type RawListing } from '@pc-scout/core';
@@ -86,4 +90,65 @@ test('structured pack size and conflicting package evidence survive normalizatio
     assert.equal(db.catalog.review()[0]!.reason, 'variant_conflict');
     assert.equal(db.catalog.members(1).length, 1);
   } finally { db.close(); }
+});
+
+test('bounded legacy recheck keeps seller histories, skips manual links and rolls back an interrupted page', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'pc-scout-veto-'));
+  const file = join(dir, 'test.sqlite');
+  const db = new Ledger(file, sources);
+  const raw = new DatabaseSync(file);
+  t.after(() => { raw.close(); db.close(); rmSync(dir, { recursive: true, force: true }); });
+  for (const id of ['a', 'b', 'c', 'd']) db.record(entry(id, {}));
+  const manual = db.catalog.correct(3, db.catalog.decisions(3)[0]!.decisionId, 1);
+  // Emulate earlier decisions that lacked the retained variant and lot flags.
+  raw.exec(`
+    UPDATE observations SET snapshot=json_set(snapshot,'$.specs.attributes."product.revision"','A') WHERE id IN (2,3);
+    UPDATE observations SET snapshot=json_set(snapshot,'$.lotSize',3) WHERE id=4;
+  `);
+  const first = db.catalog.recheck({ limit: 2 });
+  assert.equal(first.nextAfter, 2);
+  assert.deepEqual(first.flagged.map(f => [f.offerId, f.reason, f.reviewId]), [[2, 'variant_conflict', null]]);
+  const next = db.catalog.recheck({ after: first.nextAfter! });
+  assert.equal(next.checked, 1);
+  assert.equal(next.nextAfter, null);
+  assert.equal(next.flagged[0]?.reason, 'mixed_offer');
+  assert.throws(() => db.catalog.recheck({ limit: 101 }), RangeError);
+  assert.equal(db.catalog.members(1).length, 4);
+  raw.exec(`CREATE TRIGGER interrupt_recheck BEFORE INSERT ON product_decisions WHEN NEW.offer_id = 4
+    BEGIN SELECT RAISE(ABORT, 'interrupted'); END;`);
+  assert.throws(() => db.catalog.recheck({}, true), /interrupted/);
+  assert.equal(db.catalog.members(1).length, 4);
+  raw.exec('DROP TRIGGER interrupt_recheck');
+  const result = db.catalog.recheck({}, true);
+  assert.equal(result.checked, 3);
+  assert.deepEqual(result.flagged.map(f => f.offerId), [2, 4]);
+  assert.equal(db.catalog.recheck({}, true).flagged.length, 0);
+  assert.equal(db.catalog.members(1).length, 2);
+  assert.equal(db.catalog.review().length, 2);
+  assert.equal(db.catalog.decisions(2).length, 2);
+  assert.equal(db.history(2).items.length, 1);
+  assert.throws(() => db.catalog.correct(2, result.flagged[0]!.decisionId, 1), /Stale/);
+  db.catalog.correct(2, result.flagged[0]!.reviewId!, 1);
+  assert.equal(db.catalog.members(1).length, 3);
+  db.record(entry('c-confirmed', { externalId: 'c', ...revision('A') }, at + 300));
+  // Same evidence under a newer parser alone does not supersede a correction.
+  assert.equal(db.catalog.decisions(3).at(-1)!.decisionId, manual);
+  db.record(entry('c-update', { externalId: 'c', ...revision('B') }, at + 600));
+  assert.equal(db.catalog.decisions(3).at(-1)!.reason, 'operator_evidence_changed');
+});
+
+test('a legacy key born from a mixed lot cannot attract more automatic members', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'pc-scout-origin-'));
+  const file = join(dir, 'test.sqlite');
+  const db = new Ledger(file, sources);
+  const raw = new DatabaseSync(file);
+  t.after(() => { raw.close(); db.close(); rmSync(dir, { recursive: true, force: true }); });
+  db.record(entry('a', {}));
+  raw.exec("UPDATE observations SET snapshot=json_set(snapshot,'$.isLot',json('true')) WHERE id=1");
+  db.record(entry('b', {}));
+  assert.equal(db.catalog.members(1).length, 1);
+  assert.equal(db.catalog.review()[0]!.reason, 'origin_evidence_changed');
+  db.catalog.recheck({}, true);
+  assert.equal(db.catalog.members(1).length, 0);
+  assert.equal(db.history(1).items.length, 1);
 });

@@ -20,6 +20,14 @@ interface Evidence {
   candidates: number[];
 }
 
+// The key may have been assigned before a variant or lot veto existed.
+// Check the retained origin before accepting any new member on that key.
+function changedOrigin(product: Identity, snapshot: string) {
+  const original = identityOf(JSON.parse(snapshot) as Snapshot);
+  return !!original.problem || conflicts(product, original) || original.keys.length !== product.keys.length ||
+    original.keys.some(key => !product.keys.includes(key));
+}
+
 /** Append-only decisions retain the previous product and observation. Only the
  * active marker changes, and a partial unique index permits one link per offer. */
 export class ProductCatalog {
@@ -35,7 +43,8 @@ export class ProductCatalog {
   constructor(private readonly db: DatabaseSync) {
     this.specs = new Specifications(db);
     this.lookup = db.prepare(`
-      SELECT p.id, p.identity FROM product_keys k JOIN products p ON p.id = k.product_id WHERE k.alias = ?
+      SELECT p.id, p.identity, s.snapshot FROM product_keys k JOIN products p ON p.id = k.product_id
+      JOIN observations s ON s.id = p.created_from WHERE k.alias = ?
     `);
     this.product = db.prepare(`INSERT INTO products(id, created_from, identity) VALUES(${nextId('products')}, ?, ?)`);
     this.alias = db.prepare('INSERT INTO product_keys(alias, product_id) VALUES(?, ?)');
@@ -43,7 +52,7 @@ export class ProductCatalog {
     // Extract only what an incoming observation needs. Leave the full
     // evidence (including manual decisions) intact for correct() and audit.
     this.priorIdentity = db.prepare(`
-      SELECT product_id, reason, json_extract(evidence, '$.identity') AS identity
+      SELECT observation_id, product_id, reason, json_extract(evidence, '$.identity') AS identity
       FROM product_decisions WHERE offer_id = ? AND active = 1
     `);
     this.supersede = db.prepare('UPDATE product_decisions SET active = 0 WHERE offer_id = ? AND active = 1');
@@ -57,18 +66,30 @@ export class ProductCatalog {
   observe(offerId: number, observationId: number, s: Snapshot) {
     const identity = identityOf(s);
     const previous = this.priorIdentity.get(offerId);
-    if (previous?.identity === JSON.stringify(identity)) return;
+    const manual = previous && String(previous.reason).startsWith('operator_');
+    if (!manual && previous?.identity === JSON.stringify(identity)) return;
+    if (manual) {
+      // A richer parser alone must not supersede an operator's correction.
+      const prior = this.db.prepare('SELECT snapshot FROM observations WHERE id = ?').get(previous.observation_id!);
+      if (prior && JSON.stringify(identityOf(JSON.parse(String(prior.snapshot)))) === JSON.stringify(identity)) return;
+    }
     const matches = new Map<number, Identity>();
+    let changed = false;
     for (const key of identity.keys) {
       const row = this.lookup.get(key);
-      if (row) matches.set(Number(row.id), JSON.parse(String(row.identity)) as Identity);
+      if (row && !matches.has(Number(row.id))) {
+        const product = JSON.parse(String(row.identity)) as Identity;
+        matches.set(Number(row.id), product);
+        changed ||= changedOrigin(product, String(row.snapshot));
+      }
     }
     const evidence = { identity, candidates: [...matches.keys()] };
     const match = evidence.candidates[0];
     const product = match && matches.get(match);
     let reason = identity.problem;
-    if (previous && String(previous.reason).startsWith('operator_')) reason = 'operator_evidence_changed';
+    if (manual) reason = 'operator_evidence_changed';
     else if (!reason && matches.size > 1) reason = 'conflicting_aliases';
+    else if (!reason && changed) reason = 'origin_evidence_changed';
     else if (!reason && product && conflicts(product, identity)) reason = 'variant_conflict';
     else if (!reason && product && identity.keys.some(key => !product.keys.includes(key))) reason = 'unconfirmed_alias';
     else if (!reason && previous?.product_id && previous.product_id !== match) reason = 'identity_changed';
@@ -160,6 +181,45 @@ export class ProductCatalog {
     `).all(checked(offerId), ...bounds(page)).map(({ evidence, ...row }) => ({
       ...row, decisionId: Number(row.decisionId), evidence: JSON.parse(String(evidence)) as Evidence,
     }));
+  }
+
+  /** Reassess only existing automatic links. Scan a bounded offer page even
+   * when most offers are unlinked. Applying always reads again under the
+   * same write lock as the append, never trusts IDs returned by a preview. */
+  recheck(page: CatalogPage = {}, apply = false) {
+    const scan = () => {
+      const [after, limit] = bounds(page);
+      const batch = this.db.prepare(`
+        WITH batch AS MATERIALIZED (SELECT id, latest FROM offers WHERE id > ? ORDER BY id LIMIT ?)
+        SELECT o.id, o.latest, d.id AS decision, d.product_id, p.identity,
+               s.snapshot, origin.snapshot AS original
+        FROM batch o LEFT JOIN product_decisions d ON d.offer_id=o.id AND d.active=1
+          AND d.reason IN ('checked_gtin','manufacturer_mpn') AND d.product_id IS NOT NULL
+        LEFT JOIN products p ON p.id=d.product_id
+        LEFT JOIN observations origin ON origin.id=p.created_from
+        LEFT JOIN observations s ON s.id=o.latest AND d.id IS NOT NULL
+        ORDER BY o.id
+      `).all(after, limit);
+      let checked = 0;
+      const flagged = [];
+      for (const row of batch) {
+        if (row.decision == null) continue;
+        checked++;
+        const identity = identityOf(JSON.parse(String(row.snapshot)) as Snapshot);
+        const product = JSON.parse(String(row.identity)) as Identity;
+        const reason = identity.problem ?? (changedOrigin(product, String(row.original)) ? 'origin_evidence_changed' :
+          conflicts(product, identity) ? 'variant_conflict' :
+          identity.keys.some(k => !product.keys.includes(k)) ? 'unconfirmed_alias' : null);
+        if (!reason) continue;
+        const offerId = Number(row.id), productId = Number(row.product_id);
+        const reviewId = apply ? this.replace(offerId, Number(row.latest), null, reason,
+          { identity, candidates: [productId] }) : null;
+        flagged.push({ offerId, productId, decisionId: Number(row.decision), reason, reviewId });
+      }
+      return { scanned: batch.length, checked, flagged, applied: apply,
+        nextAfter: batch.length < limit ? null : Number(batch.at(-1)!.id) };
+    };
+    return apply ? transaction(this.db, scan) : scan();
   }
 
   /** Explicitly migrate old observations in short, replay-safe transactions. */

@@ -24,6 +24,8 @@ Replace the last command argument to inspect or update the catalog. Read pages r
 | `fields productId [after]` | Individually sourced specifications with conflict flags | id |
 | `reference gpu rtx-5090` or `reference cpu i9-14900k` | Exact core model lookup | — |
 | `backfill [limit]` | Process up to 1–100 old offers, default 50 | — |
+| `recheck [after]` | Preview previously automatic links that need review under current evidence rules | nextAfter (offer ID) |
+| `recheck-apply [after]` | Re-evaluate the same page under a write lock and append review decisions where necessary | nextAfter (offer ID) |
 | `correct offerId decisionId productId` | Link the offer to an existing product of the same kind | — |
 | `correct offerId decisionId none` | Remove a link or dismiss a review item | — |
 
@@ -36,6 +38,24 @@ Review the evidence and candidate products before changing a link. A correction 
 Automatic links use a check-digit-valid GTIN, or a structured manufacturer and exact part number with a digit. UPC-A and EAN aliases normalize to a 14-digit representation. A valid checksum cannot verify ownership. Part numbers retain punctuation and suffixes. Store SKUs, ASINs and title similarity alone cannot establish a match.
 
 The catalog keeps available model, revision, pack size, hardware variants and provider region. Region describes the marketplace. It does not prove the hardware's country of manufacture. Stock quantity never determines pack size. Variant differences, including a missing variant detail on one side, send the offer to review. Other review reasons include inconsistent GTINs, bundles, unknown identifiers, contradictory keys and a new alias on an existing product. Missing identifiers are common. Unmatched offers still retain full inventory histories.
+
+### Reassess older automatic matches
+
+Use `recheck` to preview 30 offers at a time. Pass the same cursor to `recheck-apply` to act on that page. The first page takes no cursor. Follow `nextAfter` until it is null, even if the page contained no automatic matches. Each application runs against the latest local evidence in one transaction. It can move an outdated automatic link into review. It never creates another product, changes manual links, migrates a global key or removes an observation. Repeating an applied page leaves its review decisions intact. Use `correct` with the active review ID to reverse a change.
+
+The check compares the retained origin and latest snapshot to the product identity, including single-letter revisions, package size, explicit lot evidence, RAM layout, XMP, EXPO and on-die ECC. Checksum failures, multiple incompatible identifiers, contradictory attributes and wildcard board revisions are held for review. A product born from conflicting evidence cannot accept another automatic member. Earlier collectors may have discarded fields. Reassessment cannot recover evidence absent from those snapshots. Start with `backfill` for offers without any decision. A parser upgrade never launches a full-database reassessment on startup.
+
+### Controlled identity trial
+
+The [cross-provider regression set](../apps/server/test/identity-vetoes.test.ts) has six compatible pairs and 19 pairs requiring separation. All records are generated. The two providers have independent histories. Compatible controls include an equivalent EAN, case differences, differing in-stock quantities, an identical revision, equivalent kit layout and the same hardware in refurbished condition. Refurbished prices stay outside the new-price comparison. Negative controls include bundles, lots, alternate part suffixes, disputed identifiers, mismatched modules, packs, profiles and revisions.
+
+| Automatic result | Main at 14aa5ba | PC-47 |
+|---|---:|---:|
+| Linked compatible pairs | 6 / 6 | 6 / 6 |
+| Incorrectly linked veto pairs | 12 / 19 | 0 / 19 |
+| Veto pairs kept separate | 7 / 19 | 19 / 19 |
+
+This deliberately adversarial set measures the specific rules above. It provides no estimate of accuracy across unseen sellers or products.
 
 ## Specification evidence
 
