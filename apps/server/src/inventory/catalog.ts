@@ -1,3 +1,4 @@
+import { nextId } from './local-ids.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { transaction } from './database.js';
 import { Specifications } from './specifications.js';
@@ -35,13 +36,13 @@ export class ProductCatalog {
     this.lookup = db.prepare(`
       SELECT p.id, p.identity FROM product_keys k JOIN products p ON p.id = k.product_id WHERE k.alias = ?
     `);
-    this.product = db.prepare('INSERT INTO products(created_from, identity) VALUES(?, ?)');
+    this.product = db.prepare(`INSERT INTO products(id, created_from, identity) VALUES(${nextId('products')}, ?, ?)`);
     this.alias = db.prepare('INSERT INTO product_keys(alias, product_id) VALUES(?, ?)');
     this.current = db.prepare('SELECT * FROM product_decisions WHERE offer_id = ? AND active = 1');
     this.supersede = db.prepare('UPDATE product_decisions SET active = 0 WHERE offer_id = ? AND active = 1');
     this.decision = db.prepare(`
-      INSERT INTO product_decisions(offer_id, observation_id, product_id, reason, evidence, decided_ms, active)
-      VALUES(?, ?, ?, ?, ?, ?, 1)
+      INSERT INTO product_decisions(id, offer_id, observation_id, product_id, reason, evidence, decided_ms, active)
+      VALUES(${nextId('product_decisions')}, ?, ?, ?, ?, ?, ?, 1)
     `);
   }
 

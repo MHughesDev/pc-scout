@@ -1,10 +1,11 @@
-import type { Condition, ListingType, Money, Specs } from '@pc-scout/core';
+import type { Condition, LifecycleEvidence, ListingType, Money, OfferLifecycle, Specs } from '@pc-scout/core';
 import { formatPrice } from './format.js';
 
 export interface ObservedOffer {
   offerId: number;
   provider: string;
   externalId: string;
+  lifecycle?: OfferLifecycle;
   observationId: number;
   firstSeenMs: number;
   lastSeenMs: number;
@@ -67,7 +68,24 @@ export function pageReducer(state: PageState, action: PageAction): PageState {
   return { request: action.request, loading: false, page: { items: [...items.values()], next: action.page.next } };
 }
 
+const evidenceLabels: Record<LifecycleEvidence, string> = {
+  explicit_active: 'Source confirmed availability when checked',
+  explicit_removal: 'Source reported removal',
+  explicit_unavailability: 'Source reported unavailable',
+  zero_quantity: 'Unavailable when checked',
+  elapsed_deadline: 'Listed end time passed',
+  expired_window: 'Stale observation',
+  invalid_time: 'Unknown availability · inconsistent timestamps',
+  cache_possible: 'Unknown availability · may be cached',
+  incomplete_read: 'Unknown availability · incomplete read',
+  unmeasured_read: 'Unknown availability · read freshness unmeasured',
+  conflicting_signals: 'Unknown availability · conflicting details',
+  missing_signal: 'Unknown availability · no stock signal',
+};
+
 export function observedStatus(row: ObservedOffer, now = Date.now()): string {
+  // The server assesses the observation against its own clock and collection provenance.
+  if (row.lifecycle) return evidenceLabels[row.lifecycle.evidence];
   if (row.data.endsAt && Date.parse(row.data.endsAt) <= now) return 'Past end time';
   if (row.data.quantity === 0) return 'Out of stock when seen';
   return now - row.observedMs >= 86_400_000 ? 'Over a day old' : 'Observed';

@@ -52,3 +52,13 @@ test('reading inventory cannot start a search or mutate the caller filters', () 
   assert.equal(params.has('before'), false);
   assert.equal(inventoryUrl(new URLSearchParams(), undefined, 42), '/api/inventory/42/history?limit=30');
 });
+
+
+test('an explicit lifecycle signal takes precedence over generic age-based copy', () => {
+  assert.match(observedStatus({ ...row, lifecycle: {
+    state: 'unknown', evidence: 'cache_possible', region: 'US', windowMinutes: 15, verifiedAtMs: null,
+  } }), /cached/i);
+  assert.match(observedStatus({ ...row, lifecycle: {
+    state: 'removed', evidence: 'explicit_removal', region: 'US', windowMinutes: 15, verifiedAtMs: null,
+  } }), /removal/i);
+});

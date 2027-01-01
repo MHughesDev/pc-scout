@@ -46,7 +46,10 @@ function Offer({ row }: { row: ObservedOffer }) {
       <div>
         <div className="inv-meta">{row.provider} · {condition} · {observedStatus(row)}</div>
         <h3>{href ? <a href={href} target="_blank" rel="noreferrer noopener">{d.title} ↗</a> : d.title}</h3>
-        <div className="inv-meta">Last seen {observedAt(row.lastSeenMs)}</div>
+        <div className="inv-meta">
+          First seen {observedAt(row.firstSeenMs)} · Last seen {observedAt(row.lastSeenMs)}
+          {row.lifecycle && <> · {row.lifecycle.region === '*' ? 'Default' : row.lifecycle.region} freshness window {row.lifecycle.windowMinutes} min</>}
+        </div>
       </div>
       <div className="inv-amount">
         <span>{priceKind(d)}</span>
@@ -138,7 +141,7 @@ export function Inventory() {
       <div className="inv-heading">
         <div>
           <h1>Saved inventory</h1>
-          <p>Previously observed offers. Check the original listing for current stock and pricing.</p>
+          <p>Availability reflects the last observation. Check the original listing for current stock and pricing.</p>
         </div>
         <Totals refresh={refresh} />
       </div>

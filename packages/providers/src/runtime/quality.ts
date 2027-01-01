@@ -1,3 +1,4 @@
+import { unavailableOffer } from '@pc-scout/core';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { ProviderQuality, ProviderResult, QualityReason } from '@pc-scout/core';
 
@@ -27,7 +28,7 @@ export function startProviderQuality() {
       return {
         ...counts, reasons,
         sourceRows: extractionRejected + duplicates + capped + raw,
-        unavailable: result?.listings.filter((row) => row.quantity === 0).length ?? 0,
+        unavailable: result?.listings.filter(unavailableOffer).length ?? 0,
       };
     },
   };

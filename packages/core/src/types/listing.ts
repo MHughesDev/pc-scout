@@ -312,6 +312,8 @@ export interface Listing {
   condition: Condition;
   conditionRaw?: string;
   quantity?: number;
+  /** Explicit supplier signal only. A search hit alone cannot verify availability. */
+  availability?: 'active' | 'unavailable' | 'removed';
   listingType: ListingType;
   auction?: AuctionInfo;
   seller: Seller;

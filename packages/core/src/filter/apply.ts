@@ -1,3 +1,4 @@
+import { unavailableOffer } from '../lifecycle.js';
 import type { Listing } from '../types/listing.js';
 import type { CommonQuery, PartQuery, PcQuery, SearchQuery } from '../types/query.js';
 import { CONDITIONS, expandConditionGroups } from '../taxonomy/condition.js';
@@ -31,7 +32,8 @@ function passCommon(l: Listing, q: CommonQuery): boolean {
   const allowed = q.conditions?.length ? q.conditions : expandConditionGroups(q.conditionGroups ?? []);
   if (allowed.length && !allowed.includes(l.condition)) return false;
   if (l.conditionKnown === false && allowed.length && !CONDITIONS.every((c) => allowed.includes(c))) return false;
-  if (l.quantity !== undefined && (!Number.isFinite(l.quantity) || l.quantity <= 0)) return false;
+  if (unavailableOffer(l)) return false;
+  if (l.quantity !== undefined && (!Number.isFinite(l.quantity) || l.quantity < 0)) return false;
   if (l.listingType === 'wanted' && !q.listingTypes?.includes('wanted')) return false;
   if (q.listingTypes?.length && !q.listingTypes.includes(l.listingType)) return false;
   if (l.endsAt && !(Date.parse(l.endsAt) > Date.now())) return false;

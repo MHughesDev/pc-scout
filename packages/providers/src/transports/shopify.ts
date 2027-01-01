@@ -74,6 +74,7 @@ export async function fetchShopifyProducts(opts: ShopifySearchOpts): Promise<{
         title, description: typeof p.body_html === 'string' ? stripHtml(p.body_html) : undefined,
         images: [image, ...(Array.isArray(p.images) ? p.images.filter(Boolean) : [])],
         price, originalPrice: decimal(v.compare_at_price), currency: opts.currency,
+        availability: v.available === true ? 'active' : undefined,
         quantity: v.available === false ? 0 : undefined,
         structured: { brand: p.vendor, category: p.product_type, sku },
         identifiers: { sku, gtin: barcode },

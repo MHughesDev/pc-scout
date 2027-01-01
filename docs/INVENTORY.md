@@ -2,7 +2,7 @@
 
 Run the Fastify server on Node 22.13+ with `pnpm dev`. The default path is `~/.pc-scout/inventory.sqlite` for the account running the server. Override it with an absolute `PC_SCOUT_DB` path or use `:memory:` for ephemeral tests. All modes can read an existing inventory. Only searches started in explicit live mode can append observations from registered network adapters. A fresh install has no real observations.
 
-Open **Inventory** in the web app to filter previously collected offers by title, provider ID, category, condition and time. Expand **Price history** to inspect original amounts, shipping, current bids and known deadlines. The age label flags observations over a day old for review. It does not verify availability. Opening Inventory never starts a live search.
+Open **Inventory** in the web app to filter previously collected offers by title, provider ID, category, condition and time. Expand **Price history** to inspect original amounts, shipping, current bids and known deadlines. The [lifecycle labels](LIFECYCLE.md) describe the evidence available when an offer was observed and whether that evidence is still fresh. Opening Inventory never starts a live search.
 
 ## Collection semantics
 
@@ -26,4 +26,4 @@ The [source quality report](COVERAGE.md) is available at `GET /api/collection/qu
 
 Use a private local folder with space for SQLite's WAL and shared memory files. This is a single-user server with no user accounts. Keep both the API and the Vite proxy on loopback. Do not expose the inventory to an untrusted network. `PC_SCOUT_HOST` overrides the API bind address only for deployments with separate access controls.
 
-There is no automatic expiry in this milestone. Monitor disk use. Stop the server before backing up or restoring. With no open writers, copy the entire inventory folder, including any SQLite sidecars, to private storage. To rehearse a restore, point `PC_SCOUT_DB` to a separate copy, start in fixture mode and compare the summary and a known timeline. Never replace an active database or mix sidecars from different copies. To reset, stop the server and move the old folder aside before restarting.
+Retention defaults to keeping all observations. Use the [offline maintenance guide](MAINTENANCE.md) for verified snapshots, restore rehearsal, bounded history compaction and removal of individual offers. Back up before upgrading an existing database. Schema version 5 adds maintenance indexes and protects numeric IDs against reuse. Older server code cannot open the newer schema.

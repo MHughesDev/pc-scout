@@ -66,7 +66,8 @@ export function jsonLdToListings(node: Record<string, unknown>, pageUrl: string)
     const seller = offerId(fields(offer.seller).name ?? offer.seller);
     const id = offerId(offer['@id']) ?? sku ?? offerId(node.productID ?? node['@id']) ?? pageUrl;
     const externalId = JSON.stringify([id, seller ?? '', url, currency]);
-    const availability = String(offer.availability ?? '');
+    const availability = typeof offer.availability === 'string'
+      ? offer.availability.trim().replace(/^https?:\/\/schema\.org\//i, '') : '';
     const condition = String(offer.itemCondition ?? node.itemCondition ?? '').split('/').pop()?.replace(/Condition$/i, '');
     const images = values(node.image).map((v) => offerId(fields(v).url ?? v))
       .filter((v): v is string => !!v).map((v) => productUrl(v, pageUrl));
@@ -75,7 +76,8 @@ export function jsonLdToListings(node: Record<string, unknown>, pageUrl: string)
       description: typeof node.description === 'string' ? node.description : undefined,
       structured: { brand, sku, mpn }, identifiers: { sku, mpn, gtin },
       seller: { type: 'retailer', name: seller },
-      quantity: /outofstock|soldout|discontinued/i.test(availability) ? 0 : undefined,
+      availability: /^instock$/i.test(availability) ? 'active' : undefined,
+      quantity: /^(outofstock|soldout|discontinued)$/i.test(availability) ? 0 : undefined,
     });
   }
   return [...rows.values()];

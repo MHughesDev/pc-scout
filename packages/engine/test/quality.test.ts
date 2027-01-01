@@ -123,3 +123,28 @@ test('attempts include HTTP retries and exclude cached reads', async (t) => {
   assert.equal(quality.requests, calls);
   assert.equal(quality.cacheHits, 1);
 });
+
+test('explicit removal and unavailability without quantities reach storage but never preview or match', async (t) => {
+  live(t, () => { throw new Error('Unexpected request'); });
+  const provider = defineProvider({
+    definition: {
+      id: 'status', name: 'Status', tier: 'T1', cost: 'free_open', category: 'retailer',
+      regions: ['US'], kinds: ['part'], nativeFacets: [], rateLimit: { rps: 10 },
+    },
+    async fetch() {
+      return (['active', 'removed', 'unavailable'] as const).map(availability => ({
+        externalId: availability, title: 'RAM', price: 99, url: 'https://store.merchant.org/' + availability, availability,
+      }));
+    },
+  });
+  const events: SearchEvent[] = [];
+  const stats = await runSearch({
+    registry: new ProviderRegistry([provider]), query: { mode: 'part' }, onEvent: event => events.push(event),
+  });
+  const batch = events.find(event => event.type === 'results.batch');
+  assert.ok(batch?.type === 'results.batch');
+  assert.equal(batch.listings.length, 3);
+  assert.deepEqual(batch.matchedIds, ['status:active']);
+  assert.equal(stats.totalKept, 1);
+  assert.equal(reconcile(stats.byProvider[0]!).unavailable, 2);
+});
