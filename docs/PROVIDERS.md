@@ -1,19 +1,21 @@
-# Provider Catalog
+# Provider catalog and readiness
 
-Access rungs (`T0`–`T8`) are defined in [SPEC.md §2](./SPEC.md#2-provider-access-strategy--the-access-ladder).
-Cost tiers (`free_open`, `free_key`, `free_quota`, `paid`) are defined in §2.2.
+Run `pnpm doctor` to inspect configuration offline. The default mode generates examples. Only `PC_SCOUT_MODE=live` enables provider network calls. For a narrow probe, set that environment variable on the server and run `pnpm --filter @pc-scout/server doctor --provider=ebay-us`. This uses real quota when configured. Never put secrets in the command line, issue tracker or test fixtures.
 
-**Default posture: free.** Everything marked `free_open` runs with zero
-configuration. `free_key` sources activate the moment a (free) key appears in
-the environment and report `needs_credentials` otherwise — they never fail a
-search. `paid` sources ship disabled.
+| Readiness | Meaning |
+| --- | --- |
+| disabled | Explicitly excluded, including the two paid placeholders |
+| fixture_only | No live adapter. Examples can appear in demo mode only |
+| needs_credentials | A live adapter has missing required configuration |
+| ready | A live request can be attempted. Availability remains unverified |
 
-Legend for **Status**: `live` = implemented adapter · `catalog` = declared entry
-using a generic adapter (storefront/RSS/Algolia multiplier) · `planned` =
-mapped, adapter pending · `restricted` = requires login/anti-bot circumvention,
-ships disabled by policy.
+In fixture mode the doctor reports ready sources as `unprobed`. In live mode it distinguishes `empty` (no adapter rows), `rejected` (normalization rejected every row), `failed` (request or parsing failed), and `usable` (one or more valid normalized offers). A sample request tests one path at one point in time. It cannot establish overall recall or marketplace reliability.
 
----
+At PC-01, the 129 regional, city, community and storefront registrations include 51 with network code, 76 demo-only and two disabled. The 51 consist of five eBay markets, MercadoLibre Argentina, Best Buy, 20 Craigslist city feeds, nine Reddit communities, four deal feeds and eleven potential Shopify storefronts. These are code counts. Many endpoints are still unverified and some may refuse access or yield no usable rows.
+
+## Research backlog
+
+The tables below are integration candidates and hypotheses, including prospective cost and access routes. Check current permissions, terms, endpoint behavior, normalization and evidence before marking coverage. The runtime registry and live probe results determine current availability.
 
 ## 1. Global marketplaces & auctions
 
@@ -28,7 +30,7 @@ ships disabled by policy.
 | Tradera (SE) | T1 SOAP/REST | `free_key` | Free key. |
 | Rakuten (JP/global) | T1 | `free_key` | Free application id. |
 | OfferUp | T2 backend GraphQL | `free_open` | Used/local, strong on desktops. |
-| Mercari (US/JP) | T2 backend JSON | `free_open` | Signed request headers; adapter handles. |
+| Mercari (US/JP) | T2 backend JSON | `free_open` | Access requirements need verification. |
 | Facebook Marketplace | — | — | `restricted` — login-walled. Ships disabled. |
 | Bonanza | T2 backend JSON | `free_open` | |
 | eBid | T5 RSS | `free_open` | |
@@ -124,7 +126,7 @@ One adapter per platform, then stores are one-line catalog entries. All
 
 | Platform | Endpoint | Typical use |
 |---|---|---|
-| **Shopify** | `/products.json?limit=250&page=N`, `/collections/{c}/products.json` | Boutique system builders, small parts shops, modding stores. ~40 seeded. |
+| **Shopify** | `/products.json?limit=250&page=N`, `/collections/{c}/products.json` | Boutique system builders, small parts shops, modding stores. Validate each store before activation. |
 | **WooCommerce Store API** | `/wp-json/wc/store/v1/products?search=` | Independent repair shops, regional retailers. |
 | **BigCommerce** | `/graphql` storefront token / `/api/storefront/products` | Mid-size retailers. |
 | **Magento 2** | `/rest/V1/products?searchCriteria=…` | Where open. |
@@ -149,24 +151,10 @@ config, not 30 adapters.
 |---|---|
 | Facebook Marketplace, Nextdoor, private Discords | Login-walled; scraping them means credential use we won't do. |
 | Anything behind CAPTCHA | No solving services, free or paid. |
-| SerpAPI / Bright Data / Oxylabs paths | `paid`; disabled by default under the free-first policy. Wired but opt-in. |
+| SerpAPI / Bright Data / Oxylabs paths | `paid`; disabled by default under the free-first policy. Disabled. |
 
 ---
 
 ## Adding a provider
 
-```ts
-// packages/providers/src/catalog/my-shop.ts
-export default defineProvider({
-  id: 'my-shop',
-  name: 'My Shop',
-  tier: 'T4', cost: 'free_open', regions: ['US'],
-  kinds: ['part'],
-  transport: shopify({ domain: 'my-shop.com' }),
-  nativeFacets: ['q', 'priceMin', 'priceMax'],
-  rateLimit: { rps: 1, burst: 3 },
-});
-```
-
-Then `pnpm doctor --provider my-shop` probes reachability, verifies the parse
-yields non-empty normalized listings, and prints the rung it actually achieved.
+Use `defineProvider({ definition, fetch })` in the matching catalog module. Supply an executable fetch callback that returns raw listings from an allowed endpoint via the shared HTTP runtime. Declare only verified native filters, region, cost, rate limits and required environment names. An omitted callback makes a source fixture-only. Keep samples free of real hostnames. Add offline contract tests covering empty and malformed responses. Register the source in the catalog, then validate it separately against permitted live data before claiming coverage.

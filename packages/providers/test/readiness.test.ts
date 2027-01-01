@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { RawListing, SearchContext } from '@pc-scout/core';
+import { defineProvider, providerReadiness, scoutMode } from '../src/catalog/define.js';
+import { defaultRegistry } from '../src/catalog/index.js';
+import { generateFixtureListings } from '../src/fixtures/generator.js';
+
+const definition = {
+  id: 'unit', name: 'Offline test', tier: 'T1', cost: 'free_open', category: 'retailer',
+  kinds: ['part'], regions: ['US'], rateLimit: { rps: 1 }, nativeFacets: [],
+} satisfies Parameters<typeof defineProvider>[0]['definition'];
+const ctx: SearchContext = {
+  query: { mode: 'part', category: 'memory', q: 'DDR5' },
+  signal: new AbortController().signal, limit: 5, budgetMs: 2000, now: Date.now, log: () => {},
+};
+const good: RawListing = {
+  externalId: '1', title: '32GB DDR5 memory', price: 140, currency: 'USD',
+  url: 'https://merchant.example.org/part/1',
+};
+
+async function withMode(mode: string, action: () => Promise<void>) {
+  const previous = process.env.PC_SCOUT_MODE;
+  try {
+    process.env.PC_SCOUT_MODE = mode;
+    await action();
+  } finally {
+    if (previous === undefined) delete process.env.PC_SCOUT_MODE;
+    else process.env.PC_SCOUT_MODE = previous;
+  }
+}
+
+test('only explicit live mode can access the network', () => withMode('liv', async () => {
+  let called = false;
+  const source = defineProvider({ definition, fixtureCount: 1, fetch: async () => { called = true; return [good]; } });
+  assert.equal(scoutMode(), 'fixtures');
+  assert.equal((await source.probe!(ctx.signal)).state, 'unprobed');
+  const { listings } = await source.search(ctx);
+  assert.match(listings[0]!.url, /\.invalid\//);
+  assert.equal(called, false);
+}));
+
+test('missing credentials, unsupported and disabled sources cannot consume a live slot', () => withMode('live', async () => {
+  const source = defineProvider({
+    definition: { ...definition, credentials: { env: ['PC_SCOUT_TEST_MISSING_KEY'], howTo: '', free: true } },
+    fetch: async () => { throw Error('should not be invoked'); }, supports: () => true,
+  });
+  assert.equal(providerReadiness(source), 'needs_credentials');
+  assert.equal(source.supports(ctx.query), false);
+  await assert.rejects(source.search(ctx), { code: 'needs_credentials' });
+  assert.equal((await source.probe!(ctx.signal)).state, 'needs_credentials');
+  assert.equal(providerReadiness(defaultRegistry.get('google-shopping-serpapi')!), 'disabled');
+  for (const id of ['newegg', 'shop-blackview', 'woo-pc-repair-shop', 'woo-refurb-shop-uk']) {
+    const p = defaultRegistry.get(id)!;
+    assert.equal(providerReadiness(p), 'fixture_only');
+    assert.equal(p.supports(ctx.query), false);
+    await assert.rejects(p.search(ctx), { code: 'fixture_only' });
+    assert.equal((await p.probe!(ctx.signal)).ok, false);
+  }
+}));
+
+test('a live probe requires a usable price, identifier and outbound URL', () => withMode('live', async () => {
+  const bad = [
+    { ...good, price: undefined },
+    { ...good, externalId: 'undefined' },
+    { ...good, url: 'https://example-demo.invalid/1' },
+    { ...good, url: 'javascript:void(0)' },
+    { ...good, url: 'https://user:password@merchant.example.org/path' },
+  ];
+  for (const [rows, state, usable] of [[[], 'empty', 0], [bad, 'rejected', 0], [[good, ...bad], 'usable', 1]] as const) {
+    const source = defineProvider({ definition, fetch: async () => [...rows] });
+    assert.equal(providerReadiness(source), 'ready');
+    assert.deepEqual(await source.probe!(ctx.signal), { tier: 'T1', received: rows.length, usable, ok: usable > 0, state });
+    assert.equal((await source.search(ctx)).listings.length, usable);
+  }
+  const failed = defineProvider({ definition, fetch: async () => { throw Error('test-secret'); } });
+  const report = await failed.probe!(ctx.signal);
+  assert.equal(report.state, 'failed');
+  assert.doesNotMatch(JSON.stringify(report), /test-secret/);
+}));
+
+test('generated memory kits, auction timing and free shipping are internally consistent', () => {
+  const rows = generateFixtureListings({
+    providerId: 'test', providerName: 'test', kind: 'part', category: 'memory', count: 100, query: 'DDR5',
+  });
+  for (const item of rows) {
+    const match = item.title.match(/^(\d+)GB \(2x(\d+)GB\) DDR5/);
+    assert.ok(match);
+    assert.equal(Number(match[1]), 2 * Number(match[2]));
+    assert.equal(item.listingType === 'auction', Boolean(item.auction?.endsAt));
+    if (item.freeShipping) assert.equal(item.shippingCost, 0);
+  }
+});

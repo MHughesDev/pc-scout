@@ -96,13 +96,21 @@ export function generateFixtureListings(opts: FixtureOptions): RawListing[] {
         case 'gpu': title = `${gpu} ${pick(rnd, ['', 'FE', 'OC', 'Gaming X', 'TUF', 'Ventus'])} Graphics Card - ${condition}`.trim(); images = [GPU_PARTS_IMG]; break;
         case 'cpu': title = `${cpu} Processor ${rnd() < 0.3 ? 'w/ cooler' : ''} - ${condition}`.trim(); images = [CPU_PARTS_IMG]; break;
         case 'motherboard': title = `${pick(rnd, ['ASUS ROG', 'MSI MAG', 'Gigabyte Aorus', 'ASRock'])} ${pick(rnd, ['B550', 'X570', 'Z690', 'B650'])} Motherboard - ${condition}`; images = [MOBO_IMG]; break;
-        case 'memory': title = `${pick(rnd, [8, 16, 32])}GB (2x${pick(rnd, [4, 8, 16])}GB) DDR4 3200MHz RAM Kit - ${condition}`; images = [CPU_PARTS_IMG]; break;
+        case 'memory': {
+          const moduleGB = pick(rnd, [4, 8, 16, 32]);
+          const memory = /\bddr5\b/i.test(opts.query ?? '') || rnd() < 0.5 ? 'DDR5 4800MHz' : 'DDR4 3200MHz';
+          title = `${moduleGB * 2}GB (2x${moduleGB}GB) ${memory} RAM Kit - ${condition}`;
+          images = [CPU_PARTS_IMG];
+          break;
+        }
         case 'storage': title = `${pick(rnd, ['Samsung 970 EVO', 'WD Black SN850', 'Crucial MX500', 'Seagate Barracuda'])} ${pick(rnd, ['500GB', '1TB', '2TB'])} ${pick(rnd, ['NVMe SSD', 'SATA SSD', 'HDD'])} - ${condition}`; images = [CPU_PARTS_IMG]; break;
         case 'psu': title = `${pick(rnd, [550, 650, 750, 850, 1000])}W ${pick(rnd, ['80+ Gold', '80+ Bronze', '80+ Platinum'])} Modular PSU - ${condition}`; images = [CPU_PARTS_IMG]; break;
         default: title = `${opts.category ?? 'PC Part'} - ${condition}`; images = [CPU_PARTS_IMG];
       }
     }
 
+    const listingType = rnd() < 0.15 ? 'auction' : rnd() < 0.1 ? 'best_offer' : 'fixed';
+    const freeShipping = rnd() < 0.4;
     items.push({
       externalId: `${opts.providerId}-${i}-${seed}`,
       url: `https://example-${opts.providerId}.invalid/item/${seed}-${i}`,
@@ -113,10 +121,10 @@ export function generateFixtureListings(opts: FixtureOptions): RawListing[] {
       originalPrice: original ? Math.round(original * 100) / 100 : undefined,
       currency,
       condition,
-      listingType: rnd() < 0.15 ? 'auction' : rnd() < 0.1 ? 'best_offer' : 'fixed',
-      auction: rnd() < 0.15 ? { bids: Math.floor(rnd() * 20), endsAt: new Date(Date.now() + rnd() * 86400_000 * 3).toISOString() } : undefined,
-      freeShipping: rnd() < 0.4,
-      shippingCost: rnd() < 0.4 ? undefined : Math.round(rnd() * 25 * 100) / 100,
+      listingType,
+      auction: listingType === 'auction' ? { bids: Math.floor(rnd() * 20), endsAt: new Date(Date.now() + rnd() * 86400_000 * 3).toISOString() } : undefined,
+      freeShipping,
+      shippingCost: freeShipping ? 0 : Math.round(rnd() * 25 * 100) / 100,
       seller: {
         name: `${opts.providerName} Seller ${Math.floor(rnd() * 500)}`,
         type: rnd() < 0.3 ? 'business' : rnd() < 0.1 ? 'refurbisher' : 'private',

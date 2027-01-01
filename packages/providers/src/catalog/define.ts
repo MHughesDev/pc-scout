@@ -1,5 +1,5 @@
 import type {
-  Provider, ProviderDefinition, SearchContext, SearchQuery, ProviderResult, RawListing,
+  Provider, ProviderDefinition, SearchContext, SearchQuery, ProviderResult, RawListing, ProviderProbe,
 } from '@pc-scout/core';
 import { normalizeMany } from '@pc-scout/core';
 import { generateFixtureListings, simulateNetwork } from '../fixtures/generator.js';
@@ -7,14 +7,10 @@ import { generateFixtureListings, simulateNetwork } from '../fixtures/generator.
 export type FixtureBehavior = 'normal' | 'slow' | 'flaky' | 'empty' | 'error' | 'needs_credentials';
 
 export interface DefineProviderOptions {
-  definition: Omit<ProviderDefinition, 'enabled'> & { enabled?: boolean };
+  definition: Omit<ProviderDefinition, 'enabled' | 'hasLiveFetch'> & { enabled?: boolean };
   /** How to decide this provider can serve a query; default: kind + category match. */
   supports?: (query: SearchQuery) => boolean;
-  /**
-   * Real fetch implementation. When PC_SCOUT_MODE=fixtures (or this is
-   * omitted), a deterministic fixture corpus is served instead so the whole
-   * pipeline is exercisable without network access.
-   */
+  /** Executed only in explicit live mode. Omitting this makes a source demo-only. */
   fetch?: (ctx: SearchContext) => Promise<RawListing[]>;
   /** Demo-mode behavior knob, ignored when `fetch` is used live. */
   fixtureBehavior?: FixtureBehavior;
@@ -22,22 +18,51 @@ export interface DefineProviderOptions {
   conditionMap?: Record<string, import('@pc-scout/core').Condition>;
 }
 
-function credentialsPresent(def: ProviderDefinition): boolean {
-  if (!def.credentials) return true;
-  return def.credentials.env.every((k) => Boolean(process.env[k]));
+export type ProviderReadiness = 'disabled' | 'fixture_only' | 'needs_credentials' | 'ready';
+
+/** Only an explicit opt-in may initiate requests to a marketplace. */
+export function scoutMode(): 'fixtures' | 'live' {
+  return process.env.PC_SCOUT_MODE === 'live' ? 'live' : 'fixtures';
 }
 
-function isFixtureMode(): boolean {
-  return (process.env.PC_SCOUT_MODE ?? 'fixtures') === 'fixtures';
+/** Live capability, independent of the active demo/live search mode. */
+export function providerReadiness({ definition }: Pick<Provider, 'definition'>): ProviderReadiness {
+  if (!definition.enabled) return 'disabled';
+  if (!definition.hasLiveFetch) return 'fixture_only';
+  if (definition.credentials?.env.some((k) => !process.env[k]?.trim())) return 'needs_credentials';
+  return 'ready';
+}
+
+function usableLiveRow(row: RawListing): boolean {
+  if (typeof row?.externalId !== 'string' || !row.externalId.trim() || /^(?:undefined|null)$/i.test(row.externalId.trim())) return false;
+  try {
+    const link = new URL(row.url);
+    return ['http:', 'https:'].includes(link.protocol) && !link.username && !link.password
+      && !/(^|\.)(?:invalid|example|localhost|test)\.?$/i.test(link.hostname);
+  } catch {
+    return false;
+  }
 }
 
 export function defineProvider(opts: DefineProviderOptions): Provider {
-  const definition: ProviderDefinition = { enabled: true, ...opts.definition };
+  const definition: ProviderDefinition = { enabled: true, ...opts.definition, hasLiveFetch: typeof opts.fetch === 'function' };
+
+  function normalize(raw: RawListing[], query: SearchQuery, live: boolean) {
+    return normalizeMany(live ? raw.filter(usableLiveRow) : raw, {
+      provider: { id: definition.id, name: definition.name, tier: definition.tier, region: definition.regions[0], favicon: definition.favicon },
+      kind: query.mode,
+      conditionMap: opts.conditionMap,
+      defaultCurrency: definition.currency,
+      targetCurrency: query.currency,
+      keepRaw: process.env.PC_SCOUT_KEEP_RAW === '1',
+    });
+  }
 
   return {
     definition,
     supports(query: SearchQuery): boolean {
-      if (opts.supports) return opts.supports(query);
+      if (!definition.enabled || (scoutMode() === 'live' && providerReadiness({ definition }) !== 'ready')) return false;
+      if (opts.supports && !opts.supports(query)) return false;
       const kind = query.mode === 'pc' ? 'pc' : 'part';
       if (!definition.kinds.includes(kind)) return false;
       if (kind === 'part' && definition.categories?.length) {
@@ -53,18 +78,15 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
 
     async search(ctx: SearchContext): Promise<ProviderResult> {
       if (!definition.enabled) return { listings: [] };
-      if (definition.credentials && !credentialsPresent(definition)) {
-        throw Object.assign(new Error('needs_credentials'), { code: 'needs_credentials' });
-      }
-
+      const live = scoutMode() === 'live';
       let raw: RawListing[];
-      if (opts.fetch && !isFixtureMode()) {
+      if (live) {
+        const state = providerReadiness({ definition });
+        if (state !== 'ready' || !opts.fetch) throw Object.assign(new Error(state), { code: state });
         raw = await opts.fetch(ctx);
       } else {
         const behavior = opts.fixtureBehavior ?? 'normal';
-        if (behavior === 'needs_credentials' && !credentialsPresent(definition)) {
-          throw Object.assign(new Error('needs_credentials'), { code: 'needs_credentials' });
-        }
+        if (behavior === 'needs_credentials') throw Object.assign(new Error('needs_credentials'), { code: 'needs_credentials' });
         ctx.progress?.({ phase: 'fetching' });
         await simulateNetwork(behavior, ctx.signal);
         if (behavior === 'empty') { raw = []; }
@@ -80,29 +102,26 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
       }
 
       ctx.progress?.({ phase: 'parsing' });
-      const kind = (ctx.query as { mode?: string }).mode === 'pc' ? 'pc' : 'part';
-      const listings = normalizeMany(raw, {
-        provider: { id: definition.id, name: definition.name, tier: definition.tier, region: definition.regions[0], favicon: definition.favicon },
-        kind,
-        conditionMap: opts.conditionMap,
-        defaultCurrency: definition.currency,
-        targetCurrency: ctx.query.currency,
-        keepRaw: process.env.PC_SCOUT_KEEP_RAW === '1',
-      });
-      return { listings, pages: 1 };
+      return { listings: normalize(raw, ctx.query, live), pages: 1 };
     },
 
-    async probe(signal: AbortSignal): Promise<{ ok: boolean; detail?: string; tier?: ProviderDefinition['tier'] }> {
-      if (isFixtureMode()) return { ok: true, detail: 'fixture mode', tier: definition.tier };
-      if (!opts.fetch) return { ok: true, detail: 'fixture-only provider', tier: definition.tier };
+    async probe(signal: AbortSignal): Promise<ProviderProbe> {
+      const { tier } = definition;
+      const state = providerReadiness({ definition });
+      if (state !== 'ready') return { ok: false, tier, state };
+      if (scoutMode() !== 'live' || !opts.fetch) return { ok: false, tier, state: 'unprobed' };
       try {
-        await opts.fetch({
-          query: definition.kinds.includes('pc') ? ({ mode: 'pc', limit: 1 } as SearchQuery) : ({ mode: 'part', limit: 1 } as SearchQuery),
-          signal, budgetMs: 8000, limit: 1, now: () => Date.now(), log: () => {},
-        });
-        return { ok: true, tier: definition.tier };
-      } catch (err) {
-        return { ok: false, detail: (err as Error).message, tier: definition.tier };
+        const query: SearchQuery = definition.kinds.includes('pc')
+          ? { mode: 'pc', limit: 10 } : { mode: 'part', limit: 10 };
+        const raw = await opts.fetch({ query, signal, budgetMs: 8000, limit: 10, now: Date.now, log: () => {} });
+        const usable = normalize(raw, query, true).length;
+        return {
+          tier, received: raw.length, usable, ok: usable > 0,
+          state: usable > 0 ? 'usable' : raw.length ? 'rejected' : 'empty',
+        };
+      } catch {
+        // Adapter failures may contain provider URLs with private credentials.
+        return { ok: false, tier, state: 'failed', detail: signal.aborted ? 'timeout' : 'fetch or parse error' };
       }
     },
   };
