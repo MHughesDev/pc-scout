@@ -4,18 +4,20 @@ import { countQuality } from './quality.js';
 /** Numeric offsets only, owned by a single scheduled Best Buy request. */
 export interface ScheduledPage { first: number; next?: number }
 
+type Reservation = (() => void) | (() => Promise<void>);
+
 interface RequestGuard {
   bestBuyPage?: ScheduledPage;
-  reserve: () => void;
+  reserve: Reservation;
   onRetryAfter?: (minimumMs: number) => void;
 }
 
 const active = new AsyncLocalStorage<RequestGuard>();
 
-/** Scope a synchronous, durable reservation to one scheduled source. Calls
+/** Scope a durable reservation to one scheduled source. Calls
  * started by other workers and interactive searches keep their own scope. */
 export function withRequestGuard<T>(
-  reserve: () => void, run: () => T, onRetryAfter?: (minimumMs: number) => void, bestBuyPage?: ScheduledPage,
+  reserve: Reservation, run: () => T, onRetryAfter?: (minimumMs: number) => void, bestBuyPage?: ScheduledPage,
 ): T {
   return active.run({ reserve, onRetryAfter, bestBuyPage }, run);
 }
@@ -31,16 +33,24 @@ export class RequestDenied extends Error {}
 export function transportFetch(url: string, init: RequestInit): Promise<Response> {
   init.signal?.throwIfAborted();
   const guard = active.getStore();
+  const send = () => {
+    init.signal?.throwIfAborted();
+    countQuality('requests');
+    countQuality('successfulRequests', 0);
+    return fetch(url, guard ? { ...init, redirect: 'manual' } : init).then(response => {
+      if (response.ok) countQuality('successfulRequests');
+      return response;
+    });
+  };
   if (guard) {
-    try { guard.reserve(); }
-    catch { throw new RequestDenied('Scheduled request denied'); }
+    // Synchronous guards still fail synchronously. A pending reservation must
+    // settle before the first byte is sent or a wire attempt is counted.
+    const deny = (): never => { throw new RequestDenied('Scheduled request denied'); };
+    let reservation;
+    try { reservation = guard.reserve(); } catch { return deny(); }
+    if (reservation instanceof Promise) return reservation.then(send, deny);
   }
-  countQuality('requests');
-  countQuality('successfulRequests', 0);
-  return fetch(url, guard ? { ...init, redirect: 'manual' } : init).then(response => {
-    if (response.ok) countQuality('successfulRequests');
-    return response;
-  });
+  return send();
 }
 
 /** RFC 9110 Retry-After is either delay seconds or an HTTP date. */

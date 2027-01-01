@@ -3,6 +3,7 @@ import { runSearch, type ReadFx } from '@pc-scout/engine';
 import {
   defaultRegistry, providerReadiness, ProviderRegistry, scoutMode, withRequestGuard,
 } from '@pc-scout/providers';
+import { retryWriter } from './retry.js';
 import { type CollectionQueue, type Job, type Limits, requestLimits } from './queue.js';
 
 export function scheduledEnabled() {
@@ -66,8 +67,13 @@ export class CollectionWorker {
   }
 
   private async processOne() {
-    const job = this.queue.claim(this.now());
+    const job = await retryWriter(() => this.stopped || !scheduledEnabled() ? undefined : this.queue.claim(this.now()));
     if (!job) return false;
+    if (this.stopped || !scheduledEnabled()) {
+      this.queue.release(job);
+      return false;
+    }
+    job.clock = this.now;
     const controller = new AbortController();
     this.active = { job, controller };
     const check = setInterval(() => {
@@ -92,8 +98,12 @@ export class CollectionWorker {
     const source = job.provider;
     const until = this.queue.blockedUntil(source, this.limits, startedMs);
     if (until > startedMs) {
-      this.queue.defer(job, startedMs, until);
-      this.options.onDeferred?.();
+      const deferred = await retryWriter(() => {
+        if (signal.aborted || !this.queue.owns(job, this.now())) return false;
+        this.queue.defer(job, this.now(), until);
+        return true;
+      });
+      if (deferred) this.options.onDeferred?.();
       return;
     }
     const provider = (this.options.registry ?? defaultRegistry).get(source);
@@ -106,10 +116,12 @@ export class CollectionWorker {
       state: 'disabled', fetched: 0, kept: 0, pages: 0, elapsedMs: 0,
     };
     let retryAfter = 0;
-    const reserve = () => {
-      signal.throwIfAborted();
-      if (!scheduledEnabled()) throw new Error('Collection disabled');
-      const denied = this.queue.reserve(job, this.limits, this.now());
+    const reserve = async () => {
+      const denied = await retryWriter(() => {
+        signal.throwIfAborted();
+        if (!scheduledEnabled()) throw new Error('Collection disabled');
+        return this.queue.reserve(job, this.limits, this.now());
+      });
       if (denied) {
         retryAfter = denied;
         throw new Error('Request budget exhausted');
@@ -146,16 +158,18 @@ export class CollectionWorker {
       }
     }
     const finishedMs = this.now();
-    if (signal.aborted || !this.queue.owns(job, finishedMs)) return;
-    if (!scheduledEnabled()) {
-      this.queue.release(job);
-      return;
-    }
-    const result = this.queue.finish(job, {
-      id: job.runId, mode: 'live', kind: query.mode, startedMs, finishedMs,
-      outcome: status.state === 'done' ? 'completed' : 'error',
-      providers: [status], batches: new Map([[source, listings]]),
-    }, retryAfter, this.options.random, matched);
-    this.options.onCommit?.(result);
+    const result = await retryWriter(() => {
+      if (signal.aborted || !this.queue.owns(job, this.now())) return;
+      if (!scheduledEnabled()) {
+        this.queue.release(job);
+        return;
+      }
+      return this.queue.finish(job, {
+        id: job.runId, mode: 'live', kind: query.mode, startedMs, finishedMs,
+        outcome: status.state === 'done' ? 'completed' : 'error',
+        providers: [status], batches: new Map([[source, listings]]),
+      }, retryAfter, this.options.random, matched);
+    });
+    if (result) this.options.onCommit?.(result);
   }
 }

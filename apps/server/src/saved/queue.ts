@@ -21,6 +21,8 @@ export interface Job {
   attempt: number;
   query: SearchQuery;
   page?: ReturnType<typeof resumePage>;
+  /** Worker-local clock sampled after acquiring the writer, never serialized. */
+  clock?: () => number;
 }
 export interface Limits { global: number; source: number }
 
@@ -125,8 +127,9 @@ export class CollectionQueue {
       source ? Number(source.sent_ms) + HOUR : 0);
   }
 
-  reserve(job: Job, limits: Limits, now: number) {
+  reserve(job: Job, limits: Limits, requested: number) {
     return transaction(this.db, () => {
+      const now = Math.max(requested, job.clock?.() ?? requested);
       if (!this.owns(job, now)) throw new Error('Lease lost');
       const until = this.blockedUntil(job.provider, limits, now);
       if (until > now) return until;
@@ -174,7 +177,9 @@ export class CollectionQueue {
 
   private advance(job: Job, now: number, state: string, at: number | null, increment: number) {
     const db = this.db;
-    if (!this.owns(job, now)) throw new Error('Lease lost');
+    // Network completion stays fixed. Waiting for SQLite cannot extend a lease
+    // or cause a response to look newer than its actual collection time.
+    if (!this.owns(job, Math.max(now, job.clock?.() ?? now))) throw new Error('Lease lost');
     // A distant source cooldown must not hold healthy siblings behind it across
     // later windows. The shared cooldown and reservations remain in force.
     if (at != null) {
