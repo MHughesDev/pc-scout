@@ -59,3 +59,14 @@ test('strict API calls never cache a response across API keys or follow a redire
   }
   assert.equal(calls, 2);
 });
+
+test('HTML examples only in full-line robots comments do not hide access directives', () => {
+  const target = new URL('https://merchant.example.org/public-api/v1/products?q=ssd');
+  const context = ' # HTML products have <link rel="alternate"> tags\nUser-agent: *\n';
+  assert.equal(retailAllowed(context + 'Disallow: /private', target), true);
+  for (const directive of ['Disallow: /public-api/', 'Disallow: /*?q=*', 'Crawl-delay: 10',
+    'User-agent: PCScout\nDisallow: /', '<html>', 'Allow: / <body>', 'unknown']) {
+    assert.equal(retailAllowed(context + directive, target), false);
+  }
+  assert.equal(retailAllowed('# User-agent: *\n# example <link>', target), false);
+});

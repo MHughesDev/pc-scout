@@ -26,7 +26,11 @@ export async function boundedText(res: Response, limit: number) {
 // restrictions for both the wildcard and named group, even on an Allow tie.
 // A declared crawl delay needs coordination beyond the process-local limiter.
 export function retailAllowed(policy: string, target: URL) {
-  if (/<[!a-z]/i.test(policy) || !/^\s*user-agent\s*:/im.test(policy)) return false;
+  // A full-line comment can document an HTML example such as a <link>
+  // without turning robots.txt into a web page. Still reject any markup
+  // on a directive or bare line, and require an actual agent group.
+  const markup = policy.split(/\r?\n/).some(row => !row.trimStart().startsWith('#') && /<[!a-z]/i.test(row));
+  if (markup || !/^\s*user-agent\s*:/im.test(policy)) return false;
   let relevant = false, rules = false;
   const path = target.pathname + target.search;
   const decoded = decodeURIComponent(path);
