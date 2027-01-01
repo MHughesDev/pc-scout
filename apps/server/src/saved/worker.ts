@@ -138,7 +138,7 @@ export class CollectionWorker {
                 for (const id of event.matchedIds ?? []) matched.add(id);
               }
             },
-          }), cooldown);
+          }), cooldown, job.page);
           status = stats.byProvider[0] ?? { ...status, state: 'not_applicable' };
         } catch {
           status.state = 'error';

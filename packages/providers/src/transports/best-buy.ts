@@ -1,5 +1,6 @@
 import type { RawListing, SearchContext } from '@pc-scout/core';
 import { providerFetchJson } from '../runtime/http.js';
+import { bestBuyPage } from '../runtime/request-guard.js';
 import { collectPages } from '../runtime/pages.js';
 import { invalidLayout, rejectRow } from '../runtime/quality.js';
 import { decimal, offerId, publicProductLink, stablePageKey } from './offer-fields.js';
@@ -32,6 +33,7 @@ export async function collectBestBuy(ctx: SearchContext): Promise<RawListing[]> 
   const words = text.match(/[\p{L}\p{N}]+(?:[.-][\p{L}\p{N}]+)*/gu);
   if (!words?.length || words.length > 24 || text.length > 240) return [];
   const filter = words.map(word => 'search=' + encodeURIComponent(word)).join('&');
+  const checkpoint = bestBuyPage();
   return collectPages(ctx, async (page, size) => {
     const params = new URLSearchParams({
       apiKey: key, format: 'json', pageSize: String(size), page: String(page), sort: 'sku.asc',
@@ -45,6 +47,9 @@ export async function collectBestBuy(ctx: SearchContext): Promise<RawListing[]> 
         (data.totalPages !== undefined && (!Number.isSafeInteger(data.totalPages) || data.totalPages < 0))) {
       invalidLayout('Invalid Best Buy page');
     }
+    const confirmedPage = data.currentPage === page && data.totalPages !== undefined &&
+      data.products.length <= size && (!data.products.length || page <= data.totalPages);
+    if (checkpoint && !confirmedPage) invalidLayout('Unconfirmed Best Buy page');
     const items: RawListing[] = [];
     for (const p of data.products) {
       const sku = offerId(p?.sku);
@@ -78,8 +83,8 @@ export async function collectBestBuy(ctx: SearchContext): Promise<RawListing[]> 
       });
     }
     return {
-      items, hasMore: data.totalPages !== undefined ? page < data.totalPages : data.products.length === size,
+      items, confirmedPage, hasMore: data.totalPages !== undefined ? page < data.totalPages : data.products.length === size,
       cursorKey: stablePageKey(data.products.map(p => p?.sku)),
     };
-  });
+  }, checkpoint);
 }

@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { FreshnessPolicy, SearchQuery } from '@pc-scout/core';
 import { transaction } from '../inventory/database.js';
 import type { Ledger, CollectionRun } from '../inventory/ledger.js';
+import { pageSchema, resumePage, savePage } from './pages.js';
 import { dueSearches, dueSource, prioritySchema, rememberPriority } from './priority.js';
 import { validateQuery } from './validation.js';
 import { jitter, MAX_SAVED_SEARCHES } from './repository.js';
@@ -18,6 +19,7 @@ export interface Job {
   runId: string;
   attempt: number;
   query: SearchQuery;
+  page?: ReturnType<typeof resumePage>;
 }
 export interface Limits { global: number; source: number }
 
@@ -33,7 +35,7 @@ export function requestLimits(env = process.env): Limits {
 export class CollectionQueue {
   constructor(private readonly db: DatabaseSync, private readonly ledger: Pick<Ledger, 'record'>,
     private readonly policy: FreshnessPolicy = new Map()) {
-    transaction(db, () => db.exec(prioritySchema));
+    transaction(db, () => db.exec(prioritySchema + pageSchema));
   }
 
   /** Point-in-time schedule counts across workers. No identifiers or filters. */
@@ -93,7 +95,7 @@ export class CollectionQueue {
       db.prepare(`UPDATE saved_searches SET window_ms = coalesce(window_ms, ?),
         token = ?, lease_ms = ?, status = 'running' WHERE id = ?`).run(now, token, now + LEASE_MS, searchId);
       return { searchId, token, provider: String(task.provider), runId: String(task.run_id),
-        attempt: Number(task.attempts) + 1, query };
+        attempt: Number(task.attempts) + 1, query, page: resumePage(db, searchId, String(task.provider), now) };
     };
     // Each null removes one invalid row from the indexed due set. Quarantine
     // and lease an eligible neighbor atomically, without spending a job slot.
@@ -169,6 +171,8 @@ export class CollectionQueue {
       this.advance(job, run.finishedMs, state, at, 1);
     }, matched && status.kept === matched.size && status.state === 'done'
       ? { searchId: job.searchId, provider: job.provider, matched } : undefined, () => {
+      if (status.state === 'done' && run.outcome === 'completed' && status.quality?.requests &&
+        status.quality.cacheHits === 0) savePage(this.db, job, run.finishedMs);
       if (matched && status.kept === matched.size && status.state === 'done' && !status.truncated &&
           run.outcome === 'completed' && status.quality?.requests && status.quality.cacheHits === 0) {
         rememberPriority(this.db, job, matched, run.finishedMs, this.policy);

@@ -1,7 +1,9 @@
 import { countQuality, invalidLayout } from './quality.js';
 import type { RawListing, SearchContext } from '@pc-scout/core';
+import type { ScheduledPage } from './request-guard.js';
 
 export interface NumberedPage {
+  confirmedPage?: boolean;
   items: RawListing[];
   hasMore: boolean;
   /** Optional pre-filter identity signature, useful for empty matched pages. */
@@ -13,6 +15,7 @@ export interface NumberedPage {
 export async function collectPages(
   ctx: SearchContext,
   read: (page: number, size: number) => Promise<NumberedPage>,
+  checkpoint?: ScheduledPage,
 ): Promise<RawListing[]> {
   const deadline = ctx.now() + ctx.budgetMs;
   const limit = Math.min(500, Math.max(0, Math.floor(ctx.limit)));
@@ -20,7 +23,10 @@ export async function collectPages(
   const seen = new Set<string>();
   const rows = new Map<string, RawListing>();
   const partial = (pages: number) => ctx.progress?.({ phase: 'partial', pages, fetched: rows.size });
-  for (let page = 1; page <= 5 && rows.size < limit; page++) {
+  const first = checkpoint?.first ?? 1;
+  if (!Number.isSafeInteger(first) || first < 1 || first > 5) throw new RangeError('Invalid page checkpoint');
+  let pages = 0;
+  for (let page = first; page <= 5 && rows.size < limit; page++) {
     let result: NumberedPage;
     try {
       ctx.signal.throwIfAborted();
@@ -29,30 +35,38 @@ export async function collectPages(
       if (!Array.isArray(result?.items)) invalidLayout('Invalid page');
     } catch (error) {
       if (!rows.size) throw error;
-      partial(page - 1);
+      partial(pages);
       break;
     }
 
+    pages++;
     const ids = result.items.map((item) => item.externalId);
     const signature = result.cursorKey || (ids.length ? JSON.stringify(ids.slice().sort()) : undefined);
     if (signature && seen.has(signature)) {
       countQuality('duplicates', result.items.length);
-      partial(page);
+      partial(pages);
       break;
     }
     if (signature) seen.add(signature);
+    let complete = true;
     for (const [index, item] of result.items.entries()) {
       if (rows.size === limit) {
+        complete = false;
         countQuality('capped', result.items.length - index);
-        partial(page);
+        partial(pages);
         break;
       }
       if (rows.has(item.externalId)) countQuality('duplicates');
       else rows.set(item.externalId, item);
     }
-    ctx.progress?.({ phase: 'fetching', fetched: rows.size, pages: page });
+    if (checkpoint && complete && result.confirmedPage) {
+      checkpoint.next = result.hasMore && page < 5 ? page + 1 : 1;
+    }
+    ctx.progress?.({ phase: 'fetching', fetched: rows.size, pages });
     if (!result.hasMore) break;
-    if (page === 5 || rows.size >= limit) { partial(page); break; }
+    if (page === 5 || rows.size >= limit) { partial(pages); break; }
   }
+  // A tail slice does not prove a complete catalog even at the final page.
+  if (first > 1 && pages) partial(pages);
   return [...rows.values()];
 }

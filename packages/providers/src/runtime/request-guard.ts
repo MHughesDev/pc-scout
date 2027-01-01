@@ -1,7 +1,11 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { countQuality } from './quality.js';
 
+/** Numeric offsets only, owned by a single scheduled Best Buy request. */
+export interface ScheduledPage { first: number; next?: number }
+
 interface RequestGuard {
+  bestBuyPage?: ScheduledPage;
   reserve: () => void;
   onRetryAfter?: (minimumMs: number) => void;
 }
@@ -11,11 +15,12 @@ const active = new AsyncLocalStorage<RequestGuard>();
 /** Scope a synchronous, durable reservation to one scheduled source. Calls
  * started by other workers and interactive searches keep their own scope. */
 export function withRequestGuard<T>(
-  reserve: () => void, run: () => T, onRetryAfter?: (minimumMs: number) => void,
+  reserve: () => void, run: () => T, onRetryAfter?: (minimumMs: number) => void, bestBuyPage?: ScheduledPage,
 ): T {
-  return active.run({ reserve, onRetryAfter }, run);
+  return active.run({ reserve, onRetryAfter, bestBuyPage }, run);
 }
 
+export const bestBuyPage = () => active.getStore()?.bestBuyPage;
 export const guarded = () => active.getStore() !== undefined;
 
 /** A rejected reservation is neither a network error nor a breaker failure. */
