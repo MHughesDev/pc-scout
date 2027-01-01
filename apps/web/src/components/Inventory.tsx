@@ -4,6 +4,7 @@ import { useInventory } from '../hooks/useInventory.js';
 import { changeLabel, observedAt, observedStatus, priceKind, readInventory, shippingLabel } from '../lib/inventory.js';
 import type { ObservedOffer, Summary } from '../lib/inventory.js';
 import { formatPrice, offerDetails, safeOutboundUrl } from '../lib/format.js';
+import { ObservationTimes } from './ObservationTimes.js';
 import { PriceReference } from './PriceReference.js';
 import { Valuation } from './Valuation.js';
 import { SourceQuality } from './SourceQuality.js';
@@ -90,6 +91,7 @@ function Timeline({ offer }: { offer: ObservedOffer }) {
         </div>
         {offer.data.endsAt && <span>Listed end time {observedAt(Date.parse(offer.data.endsAt))}</span>}
       </header>
+      <ObservationTimes key={offer.observationId} offer={offer} />
       {rows.length > 0 && <div className="inv-scroll" tabIndex={0}>
         <table>
           <thead>
@@ -120,7 +122,7 @@ function Timeline({ offer }: { offer: ObservedOffer }) {
       {result.page && !rows.length && <p>No observations remain for this offer.</p>}
       <PageControls result={result} />
       {offer.data.kind === 'part' && <PriceReference key={offer.observationId} offer={offer} />}
-      <p>Changes compare adjacent prices in the same currency and format. Shipping totals exclude fees and tax. Observations may come from cached responses.</p>
+      <p>Table changes compare adjacent saved prices in the same currency and format, including older unverified observations. Shipping totals exclude fees and tax.</p>
       {offer.data.isLot || offer.data.flags?.includes('lot')
         ? <p>Whole-lot price history is excluded from single-unit valuations.</p>
         : <Valuation offer={offer} />}

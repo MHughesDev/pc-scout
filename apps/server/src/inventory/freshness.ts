@@ -1,4 +1,4 @@
-import { assessLifecycle, type FreshnessPolicy } from '@pc-scout/core';
+import { assessLifecycle, type FreshnessPolicy, type OfferLifecycle } from '@pc-scout/core';
 import type { SQLOutputValue } from 'node:sqlite';
 import type { Snapshot } from './identity.js';
 
@@ -17,4 +17,20 @@ export function storedLifecycle(data: Snapshot, row: Record<string, SQLOutputVal
     cacheHits: row.cache_hits == null ? null : Number(row.cache_hits),
     inconsistent: Boolean(row.unreconciled || row.layout_errors || row.rejected),
   }, now, policy);
+}
+
+export function comparable(a: Snapshot, b: Snapshot) {
+  // Provider and external listing ID are already scoped by the offer key.
+  // A relist, selected variant, revised terms or changed currency starts a new series.
+  const identity = (s: Snapshot) => JSON.stringify([
+    s.kind, s.category, s.title, s.url, s.condition, s.listingType, s.identifiers,
+    s.region, s.country, s.postedAt, s.price.currency, s.isLot, s.lotSize,
+    s.buyerPremium, s.buyerPremiumPercent, s.pickupTerms, s.warrantyTerms, s.damageNotes,
+  ]);
+  return identity(a) === identity(b);
+}
+
+export function trustworthyRead(lifecycle: OfferLifecycle) {
+  return ['verified_active', 'unavailable', 'removed'].includes(lifecycle.state)
+    || lifecycle.evidence === 'missing_signal';
 }

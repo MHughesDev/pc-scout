@@ -39,6 +39,9 @@
 .inv-timeline { margin: 0 0 18px; border-radius: 10px; padding: 16px; background: var(--panel); border: 1px solid var(--border); }
 .inv-timeline header { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; overflow-wrap: anywhere; }
 .inv-timeline p, .inv-timeline header > span { margin: 6px 0 0; font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+.inv-times { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; font-size: 13px; }
+.inv-times dt { color: var(--text-dim); font-size: 12px; }
+.inv-times dd { margin: 4px 0 0; font-variant-numeric: tabular-nums; }
 .inv-scroll { width: 100%; overflow-x: auto; margin: 12px 0; }
 .inv-timeline table { width: 100%; text-align: left; font-variant-numeric: tabular-nums; font-size: 13px; border-collapse: collapse; white-space: nowrap; }
 .inv-timeline td, .inv-timeline th { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--border); }

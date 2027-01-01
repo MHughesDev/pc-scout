@@ -1,3 +1,4 @@
+import { comparable, trustworthyRead } from '../inventory/freshness.js';
 import type { OfferLifecycle } from '@pc-scout/core';
 import type { Snapshot } from '../inventory/identity.js';
 
@@ -63,20 +64,8 @@ export interface Sample {
   matched: boolean;
 }
 
-function comparable(a: Snapshot, b: Snapshot) {
-  // Provider and external listing ID are already scoped by the offer key.
-  // A relist, selected variant, revised terms or changed currency starts a new series.
-  const identity = (s: Snapshot) => JSON.stringify([
-    s.kind, s.category, s.title, s.url, s.condition, s.listingType, s.identifiers,
-    s.region, s.country, s.postedAt, s.price.currency, s.isLot, s.lotSize,
-    s.buyerPremium, s.buyerPremiumPercent, s.pickupTerms, s.warrantyTerms, s.damageNotes,
-  ]);
-  return identity(a) === identity(b);
-}
-
 export function trustworthy(sample: Sample) {
-  return ['verified_active', 'unavailable', 'removed'].includes(sample.lifecycle.state)
-    || sample.lifecycle.evidence === 'missing_signal';
+  return trustworthyRead(sample.lifecycle);
 }
 
 /** At most one price/stock change and one independent closing reminder per offer.
