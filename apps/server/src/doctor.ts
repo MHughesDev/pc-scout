@@ -1,3 +1,4 @@
+import { sourceConfiguration } from './sources.js';
 import type { ProviderProbe } from '@pc-scout/core';
 import { defaultRegistry, providerReadiness, scoutMode } from '@pc-scout/providers';
 
@@ -9,12 +10,14 @@ async function main(): Promise<void> {
     process.exitCode = 2;
     return;
   }
-  const live = scoutMode() === 'live';
+  // A general status check never contacts every configured source.
+  const live = id !== undefined && scoutMode() === 'live';
   console.log(`PC Scout doctor · ${sources.length} source(s) · ${live ? 'live probes' : 'configuration only, no network probes'}`);
   const counts = new Map<string, number>();
   for (const source of sources) {
     const def = source.definition;
     const ready = providerReadiness(source);
+    const config = sourceConfiguration(source);
     let probe: ProviderProbe = { ok: false, state: ready === 'ready' ? 'unprobed' : ready };
     if (live && ready === 'ready' && source.probe) {
       try {
@@ -23,10 +26,13 @@ async function main(): Promise<void> {
         probe = { ok: false, state: 'failed' };
       }
     }
-    const state = probe.ok && (probe.usable ?? 0) > 0 ? 'usable'
+    const state = config.state === 'file_only' || config.state === 'needs_grant' ? config.state
+      : probe.ok && (probe.usable ?? 0) > 0 ? 'usable'
       : probe.state === 'usable' ? 'failed' : probe.state ?? 'unprobed';
     counts.set(state, (counts.get(state) ?? 0) + 1);
-    const details = state === 'needs_credentials' ? def.credentials?.env.join(', ')
+    const details = state === 'needs_grant' ? config.retail?.access
+      : state === 'file_only' ? 'licensed local export only'
+      : state === 'needs_credentials' ? (config.missing.length ? 'missing ' + config.missing.join(', ') : 'check scope and format')
       : state === 'disabled' ? def.disabledReason
       : probe.received !== undefined ? `${probe.usable ?? 0} usable / ${probe.received} adapter rows`
       : state === 'unprobed' ? 'adapter configured' : undefined;

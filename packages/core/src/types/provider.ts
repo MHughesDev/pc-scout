@@ -1,5 +1,5 @@
 import type { ListingKind, PartCategory } from '../taxonomy/categories.js';
-import type { Listing } from './listing.js';
+import type { Listing, ListingType } from './listing.js';
 import type { SearchQuery } from './query.js';
 
 /** Access rung — see docs/SPEC.md §2. Lower number = better data, cheaper. */
@@ -33,6 +33,8 @@ export interface RateLimitConfig {
 export interface ProviderCredentialSpec {
   /** Env var names this provider needs. All must be present to enable it. */
   env: string[];
+  /** Optional local validation of scope and format. Never contacts the provider. */
+  configured?: () => boolean;
   /** Where a user gets them, shown in the UI. */
   howTo: string;
   /** True when the credentials are free to obtain. */
@@ -56,6 +58,8 @@ export interface ProviderDefinition {
   kinds: ListingKind[];
   /** When set, the provider only carries these part categories. */
   categories?: PartCategory[];
+  /** Restriction for providers which cannot serve other listing formats. */
+  listingTypes?: ListingType[];
   nativeFacets: NativeFacet[];
   rateLimit: RateLimitConfig;
   credentials?: ProviderCredentialSpec;

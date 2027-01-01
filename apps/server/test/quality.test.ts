@@ -117,3 +117,20 @@ test('adjacent windows separate empty from layout failure and reconcile losses a
   assert.equal(db.quality(7, now).providers[0]!.current.attempts, 5);
   assert.equal(db.quality(1, now + day).providers[0]!.previous.attempts, 3);
 });
+
+test('a measured match requires complete, reconciled, uncached network evidence in the same run', t => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  for (const id of ['cached', 'unmeasured', 'partial', 'no-match', 'incomplete', 'unavailable', 'good']) {
+    const run = example(id);
+    const p = run.providers[0]!;
+    p.truncated = id === 'partial';
+    p.quality!.cacheHits = Number(id === 'cached');
+    p.quality!.requests = Number(id !== 'unmeasured');
+    if (id === 'no-match') p.kept = 0;
+    if (id === 'unavailable') p.quality!.unavailable = 2;
+    if (id === 'incomplete') run.outcome = 'error';
+    db.record(run);
+    assert.equal(db.quality(7, now).providers[0]!.current.networkMatches, Number(id === 'good'));
+  }
+});

@@ -5,9 +5,10 @@ import { CollectionWorker, scheduledEnabled } from './saved/worker.js';
 import { registerSavedSearches } from './saved/routes.js';
 import { registerInventory } from './inventory/routes.js';
 import { DEFAULT_QUERY, facetsForQuery, PART_CATEGORY_OPTIONS } from '@pc-scout/core';
-import { defaultRegistry, providerReadiness, scoutMode } from '@pc-scout/providers';
+import { defaultRegistry, scoutMode } from '@pc-scout/providers';
 import { localServer, loopbackHost } from './access.js';
 import { registerSearch } from './search-routes.js';
+import { capabilityCounts, registerSources } from './sources.js';
 import { registerMarket } from './market/index.js';
 import { refreshRates } from './fx.js';
 
@@ -37,21 +38,11 @@ if (mode === 'live') {
 }
 
 app.get('/api/health', async () => ({
-  ok: true, mode, providers: defaultRegistry.count(), liveFetchers: sources.length,
+  ok: true, mode, ...capabilityCounts(defaultRegistry.all()),
   inventory: { persistent: file !== ':memory:', writeFailures },
 }));
 
-app.get('/api/providers', async () => {
-  return defaultRegistry.all().map((p) => ({
-    id: p.definition.id, name: p.definition.name, tier: p.definition.tier, cost: p.definition.cost,
-    category: p.definition.category, regions: p.definition.regions, kinds: p.definition.kinds,
-    categories: p.definition.categories,
-    readiness: providerReadiness(p), hasLiveFetch: Boolean(p.definition.hasLiveFetch),
-    enabled: p.definition.enabled, disabledReason: p.definition.disabledReason,
-    needsCredentials: Boolean(p.definition.credentials) && !p.definition.credentials!.env.every((k) => Boolean(process.env[k])),
-    credentialHowTo: p.definition.credentials?.howTo,
-  }));
-});
+registerSources(app, ledger, mode);
 
 app.get('/api/facets', async (req) => {
   const { mode, category } = req.query as { mode?: 'pc' | 'part'; category?: string };

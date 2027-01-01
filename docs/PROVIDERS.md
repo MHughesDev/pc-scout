@@ -1,21 +1,25 @@
 # Provider catalog and readiness
 
-Run `pnpm doctor` to inspect configuration offline. The default mode generates examples. Only `PC_SCOUT_MODE=live` enables provider network calls. For a narrow probe, set that environment variable on the server and run `pnpm --filter @pc-scout/server doctor --provider=ebay-us`. This uses real quota when configured. Never put secrets in the command line, issue tracker or test fixtures.
+Open **Sources** for per-provider setup, supported regions, retail grants and the last seven days of local activity. This view reads `GET /api/source-status` without outbound requests. It returns setting names only. After changing server settings, restart the server and refresh the view.
+
+`GET /api/health` reports registered entries, enabled adapters with live fetch code and adapters with valid local configuration. Counts reflect grant expiry. They do not verify access. The matching-run count requires a completed search and provider read, a network request with no cache hits, at least one match and stored observation, and no truncation, layout error, storage rejection or accounting discrepancy. Stock can be unknown. A failed configuration can coexist with earlier matching runs. A blank measurement means the ledger has no qualifying measurement rows in this window.
+
+Run `pnpm doctor` to inspect configuration offline even in live mode. A network probe requires both live mode and an explicit provider ID. The default mode generates examples. Only `PC_SCOUT_MODE=live` enables provider network calls. For a narrow probe, set that environment variable on the server and run `pnpm --filter @pc-scout/server doctor --provider=ebay-us`. This uses real quota when configured. Never put secrets in the command line, issue tracker or test fixtures.
 
 | Readiness | Meaning |
 | --- | --- |
 | disabled | Explicitly excluded, including the two paid placeholders |
 | fixture_only | No live adapter. Examples can appear in demo mode only |
-| needs_credentials | A live adapter has missing required configuration |
+| needs_credentials | A live adapter lacks a required setting or failed a local format or scope check |
 | ready | A live request can be attempted. Availability remains unverified |
 
-In fixture mode the doctor reports ready sources as `unprobed`. In live mode it distinguishes `empty` (no adapter rows), `rejected` (normalization rejected every row), `failed` (request or parsing failed), and `usable` (one or more valid normalized offers). A sample request tests one path at one point in time. It cannot establish overall recall or marketplace reliability.
+In fixture mode the doctor reports ready sources as `unprobed`. With a targeted live probe it distinguishes `empty` (no adapter rows), `rejected` (no candidate survived normalization, availability and deadline checks), `failed` (request or parsing failed), and `usable` (one or more valid normalized offers). A sample request tests one path at one point in time. It cannot establish overall recall or marketplace reliability.
 
 See the [secondary market register](SECONDARY.md) for file-only coverage, supported regions and unresolved access gaps. Consult the runtime registry for capability.
 
 ## Retailer access and reproducibility
 
-The [PC-16 register](SOURCE_VERIFICATION.md) covers 59 retailer profiles. Operators must explicitly scope a no-cost route with permission for collection, comparison and history. A key alone does not enable a retailer. The former automatic Shopify guesses have been retired. No retail profile ships with live verification. The ordinary doctor labels a profile without an approved route as fixture-only. Inspect the precise access reason without sending requests with `pnpm --filter @pc-scout/server exec tsx src/retail-check.ts`.
+The [PC-16 register](SOURCE_VERIFICATION.md) covers 59 retailer profiles. Operators must explicitly scope a no-cost route with permission for collection, comparison and history. A key alone does not enable a retailer. The former automatic Shopify guesses have been retired. No retail profile ships with live verification. The doctor reports access gaps as `needs_grant` and licensed local bindings as `file_only`. Inspect the precise access reason without sending requests with `pnpm --filter @pc-scout/server exec tsx src/retail-check.ts`.
 
 ## Marketplace configuration and limits
 
@@ -47,7 +51,7 @@ The tables below are integration candidates and hypotheses, including prospectiv
 |---|---|---|---|
 | eBay Browse | T1 | `free_key` | Sixteen configured marketplaces. Requires approved production access. |
 | eBay Feed API | T0 bulk | `free_key` | Hourly/daily item feeds per category — poll once, serve locally. The "data warehouse" path. |
-| MercadoLibre (AR/MX/BR/CL/CO) | T1 public REST | `free_open` | `api.mercadolibre.com/sites/{site}/search` — open, generous, structured. |
+| MercadoLibre (Argentina) | T1 REST | `free_open` | Only the MLA adapter exists. It attempts an unauthenticated request. Live access is unverified. |
 | AliExpress | T0 approved merchant file | separate license | No affiliate requests enabled. |
 | Allegro (PL) | T1 REST | `free_key` | Free OAuth app. |
 | TradeMe (NZ) | T1 REST | `free_key` | Free dev key. |

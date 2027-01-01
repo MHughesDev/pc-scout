@@ -1,4 +1,4 @@
-import { detectSystemType, unavailableOffer, type Provider, type RawListing, type SearchContext } from '@pc-scout/core';
+import { detectSystemType, offerCandidate, type Provider, type RawListing, type SearchContext } from '@pc-scout/core';
 import { defineProvider, providerReadiness, scoutMode } from './define.js';
 import { productHosts, retailAccess, type RetailProfile, type RetailGrant } from './retail-access.js';
 import { retailProfiles } from './retail-profiles.js';
@@ -150,7 +150,7 @@ export function retailProvider(id: string, config = process.env.PC_SCOUT_RETAIL_
         query: { mode: 'part', q: 'DDR5' }, limit: 10, budgetMs: 8000, signal, now: Date.now, log: () => {},
       });
       const received = result.rawReceived ?? result.listings.length;
-      const usable = result.listings.filter(row => !unavailableOffer(row)).length;
+      const usable = result.listings.filter(row => offerCandidate(row)).length;
       return { ok: usable > 0, tier, state: usable ? 'usable' : received ? 'rejected' : 'empty', received, usable };
     } catch { return { ok: false, tier, state: 'failed' }; }
   };

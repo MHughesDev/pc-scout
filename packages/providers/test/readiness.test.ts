@@ -66,11 +66,19 @@ test('a live probe requires a usable price, identifier and outbound URL', () => 
     { ...good, url: 'javascript:void(0)' },
     { ...good, url: 'https://user:password@merchant.example.org/path' },
   ];
-  for (const [rows, state, usable] of [[[], 'empty', 0], [bad, 'rejected', 0], [[good, ...bad], 'usable', 1]] as const) {
+  const unavailable: RawListing[] = [
+    { ...good, quantity: 0 }, { ...good, availability: 'removed' },
+    { ...good, endsOn: '2001-01-01', listingType: 'auction' },
+    { ...good, listingType: 'wanted' },
+  ];
+  // Withdrawal and deadline observations still belong in the historical ledger.
+  for (const [rows, state, usable, normalized] of [
+    [unavailable, 'rejected', 0, 4], [[], 'empty', 0, 0], [bad, 'rejected', 0, 0], [[good, ...bad], 'usable', 1, 1],
+  ] as const) {
     const source = defineProvider({ definition, fetch: async () => [...rows] });
     assert.equal(providerReadiness(source), 'ready');
     assert.deepEqual(await source.probe!(ctx.signal), { tier: 'T1', received: rows.length, usable, ok: usable > 0, state });
-    assert.equal((await source.search(ctx)).listings.length, usable);
+    assert.equal((await source.search(ctx)).listings.length, normalized);
   }
   const failed = defineProvider({ definition, fetch: async () => { throw Error('test-secret'); } });
   const report = await failed.probe!(ctx.signal);
@@ -90,3 +98,38 @@ test('generated memory kits, auction timing and free shipping are internally con
     if (item.freeShipping) assert.equal(item.shippingCost, 0);
   }
 });
+
+test('semantic access checks reject populated but unusable settings before planning or probing', () => withMode('live', async () => {
+  const old = { ...process.env };
+  const keys = ['REDDIT_OAUTH_TOKEN', 'REDDIT_USER_AGENT', 'REDDIT_APPROVED_HARDWARESWAP', 'GSA_AUCTIONS_API_KEY'];
+  const gsa = defaultRegistry.get('gsa-auctions')!;
+  const community = defaultRegistry.get('r-hardwareswap')!;
+  try {
+    for (const value of ['  ', 'DEMO_KEY', ' demo_key ', 'two keys']) {
+      process.env.GSA_AUCTIONS_API_KEY = value;
+      assert.equal(providerReadiness(gsa), 'needs_credentials');
+      assert.equal(gsa.supports(ctx.query), false);
+      assert.equal((await gsa.probe!(ctx.signal)).state, 'needs_credentials');
+    }
+    process.env.GSA_AUCTIONS_API_KEY = 'mock-key';
+    assert.equal(providerReadiness(gsa), 'ready');
+    process.env.REDDIT_OAUTH_TOKEN = 'mock-token';
+    process.env.REDDIT_USER_AGENT = 'test:pcscout:1.0 (by /u/example)';
+    process.env.REDDIT_APPROVED_HARDWARESWAP = 'false';
+    assert.equal(providerReadiness(community), 'needs_credentials');
+    assert.equal(community.supports(ctx.query), false);
+    process.env.REDDIT_APPROVED_HARDWARESWAP = 'history-and-deletions-managed';
+    assert.equal(providerReadiness(community), 'ready');
+    process.env.REDDIT_USER_AGENT = 'unknown';
+    assert.equal(providerReadiness(community), 'needs_credentials');
+    process.env.REDDIT_USER_AGENT = 'test:pcscout:1.0 (by /u/example)';
+    process.env.REDDIT_OAUTH_TOKEN = 'broken key';
+    assert.equal(providerReadiness(community), 'needs_credentials');
+    await assert.rejects(community.search(ctx), { code: 'needs_credentials' });
+  } finally {
+    for (const key of keys) {
+      if (old[key] === undefined) delete process.env[key];
+      else process.env[key] = old[key];
+    }
+  }
+}));

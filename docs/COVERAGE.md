@@ -8,9 +8,9 @@
 | eligible | Sources supporting this query and selected mode before any explicit cap. |
 | skipped | Entries outside the plan. Reasons include missing credentials, disabled or demo-only adapters, query scope, eligibility errors and provider limits. |
 | attempted | Planned providers whose worker started before cancellation or the shared deadline. |
-| providersWithOffers | Distinct provider IDs that returned normalized inventory. A successful empty response does not count. |
-| usableOffers | Distinct provider-scoped listing IDs before display filters. In fixture mode this is generated inventory. |
-| liveOfferHosts | Distinct hostnames in normalized offer URLs in live mode only. This does not count HTTP requests, unique companies or hosts contacted. |
+| providersWithOffers | Distinct provider IDs with at least one candidate offer. A successful empty response does not count. |
+| usableOffers | Distinct provider-scoped listing IDs before display filters, excluding withdrawn, sold-out, ended and wanted listings. A candidate can still lack a positive stock signal. In fixture mode this is generated inventory. |
+| liveOfferHosts | Distinct hostnames in candidate URLs in live mode only, including cached responses. This does not count HTTP requests, unique companies or hosts contacted. |
 
 The web interface shows this breakdown after a search. The progress rail counts matching offers before duplicate groups or a display cutoff. The results list counts the visible rows. In the event protocol each provider batch carries unfiltered observations and preview IDs. One `results.snapshot` replaces those previews, even for zero matches.
 
@@ -37,6 +37,8 @@ In **Inventory**, expand **Source quality** and select 1, 7 or 30 days. Opening 
 One attempt is one instrumented provider execution, regardless of requests, retries, pages or cache hits. Demo data, queued sources that never start and older runs without counters contribute no attempts. A successful read means the provider ended in the done state. It may be partial or empty. A usable attempt persisted at least one observation, even if that offer was unavailable or outside the user's filters. This measures collection, not the likelihood of finding an in-stock bargain. A failed later page can still leave usable evidence.
 
 Compare usable attempts divided by all measured attempts against the same fraction in the preceding period. The UI shows the change in percentage points. No attempts means there is no fraction. Changing the search terms or the credentials can move these rates without any change in the provider.
+
+The **Sources** page uses a separate `networkMatches` count. Each qualifying run needs at least one saved observation and a match on a completed, reconciled request without cache hits, errors, truncation or storage rejections. A cached robots policy can disqualify the entire run, so treat the count as a conservative measure. Neither this count nor the stored-observation rate verifies current stock.
 
 ### Checking a provider
 

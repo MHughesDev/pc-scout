@@ -62,14 +62,21 @@ const rateLimit = { rps: 1, burst: 1 };
 const approvalKey = (community: Community) => 'REDDIT_APPROVED_' + community.sub.toUpperCase();
 let resetAt = 0;
 
-async function fetchCommunity(ctx: SearchContext, community: Community): Promise<RawListing[]> {
+function communityAccess(community: Community) {
   const agent = process.env.REDDIT_USER_AGENT?.trim();
   const token = process.env.REDDIT_OAUTH_TOKEN?.trim();
   if (process.env[approvalKey(community)] !== 'history-and-deletions-managed'
     || !agent || !/^[\w.-]+:[\w.-]+:[\w.-]+ \(by \/u\/[\w-]+\)$/.test(agent)
     || !token || /\s/.test(token)) {
-    throw Object.assign(new Error('Community access not configured'), { code: 'needs_credentials' });
+    return;
   }
+  return { agent, token };
+}
+
+async function fetchCommunity(ctx: SearchContext, community: Community): Promise<RawListing[]> {
+  const access = communityAccess(community);
+  if (!access) throw Object.assign(new Error('Community access not configured'), { code: 'needs_credentials' });
+  const { agent, token } = access;
 
   const q = ctx.query.q?.trim() || (ctx.query.mode === 'part' && ctx.query.category?.replaceAll('_', ' ')) || 'computer';
   const params = new URLSearchParams({ raw_json: '1', q, restrict_sr: '1', sort: 'new', type: 'link' });
@@ -129,6 +136,7 @@ export const communityProviders = HARDWARE_SUBS.map((s) =>
       id: s.id, name: s.name, tier: 'T1', cost: 'free_quota', category: 'community',
       regions: [s.region], kinds: ['pc', 'part'], nativeFacets: ['q'], rateLimit,
       credentials: {
+        configured: () => !!communityAccess(s),
         env: ['REDDIT_OAUTH_TOKEN', 'REDDIT_USER_AGENT', approvalKey(s)], free: true,
         howTo: 'Approved free OAuth access only. Requires community scope, permitted history and independent deletion handling. See docs/CLASSIFIEDS.md.',
       },
