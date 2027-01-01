@@ -1,4 +1,3 @@
-import { setRates } from '@pc-scout/core';
 import { validFx, type FxSnapshot } from './valuation/cost.js';
 import type { ValuationInputs } from './valuation/inputs.js';
 
@@ -62,8 +61,6 @@ export async function refreshRates(inputs: ValuationInputs): Promise<void> {
     const rates = publishedRates(data, now);
     if (!rates.length) return;
     inputs.recordPublication(rates, now);
-    const saved = inputs.liveFx(now);
-    if (saved) setRates(saved.rates);
   } catch {
     // Preserve the previous publication time even on timeout, malformed data or write failure.
   }

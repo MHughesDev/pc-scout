@@ -21,6 +21,10 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple
 .app-sidebar { width: 300px; flex-shrink: 0; border-right: 1px solid var(--border); background: var(--panel); overflow-y: auto; max-height: calc(100vh - 53px); position: sticky; top: 53px; }
 .app-main { flex: 1; min-width: 0; padding: 16px 20px 40px; overflow-y: auto; }
 
+.exchange-note, .exchange-credit { color: var(--text-dim); font-size: 13px; line-height: 1.5; }
+.exchange-credit { padding: 12px 20px; border-top: 1px solid var(--border); }
+.exchange-credit a { color: var(--text); }
+
 .search-panel { display: flex; flex-direction: column; gap: 0; padding: 14px; }
 .mode-switch { display: flex; background: var(--panel-2); border-radius: 8px; padding: 3px; margin-bottom: 12px; }
 .mode-switch button { flex: 1; padding: 7px 0; border: none; background: transparent; color: var(--text-dim); border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }

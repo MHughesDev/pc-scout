@@ -1,5 +1,5 @@
 import { DEFAULT_QUERY, type Listing, type ProviderRunStatus } from '@pc-scout/core';
-import { runSearch } from '@pc-scout/engine';
+import { runSearch, type ReadFx } from '@pc-scout/engine';
 import {
   defaultRegistry, providerReadiness, ProviderRegistry, scoutMode, withRequestGuard,
 } from '@pc-scout/providers';
@@ -10,6 +10,7 @@ export function scheduledEnabled() {
 }
 
 interface Options {
+  readFx?: ReadFx;
   registry?: ProviderRegistry;
   now?: () => number;
   random?: () => number;
@@ -125,7 +126,7 @@ export class CollectionWorker {
           // adapter ignores the includeProviders filter in supports().
           const stats = await withRequestGuard(reserve, () => runSearch({
             searchId: job.runId, query, signal, registry: new ProviderRegistry([provider]),
-            budgetMs: query.budgetMs, maxConcurrent: 1,
+            budgetMs: query.budgetMs, maxConcurrent: 1, readFx: this.options.readFx,
             onEvent: event => {
               if (event.type === 'results.batch' && event.providerId === source) {
                 for (const listing of event.listings) listings.push(listing);
