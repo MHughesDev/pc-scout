@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { normalizeListing, type RawListing } from '@pc-scout/core';
@@ -111,4 +112,90 @@ test('versioned reference hints are separate from operator-verified claims and p
   assert.throws(() => specs.attest(1, { ...claim, license: '' }), RangeError);
   assert.throws(() => specs.attest(1, { ...claim, source: claim.source + '?apikey=test' }), RangeError);
   assert.throws(() => specs.attest(1, { ...claim, confidence: 2 }), RangeError);
+});
+
+test('structured manufacturer plus exact MPN keeps lookalikes separate and rejects storefront identifiers', (t) => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  const structured = { brand: 'Acme', model: 'K-series' };
+  const kit = { structured, identifiers: { mpn: 'KIT-32A' } };
+  db.record(run('a', 'alpha', kit));
+  db.record(run('b', 'beta', { ...kit, identifiers: { mpn: 'kit-32a' } }));
+  db.record(run('c', 'alpha', { ...kit, externalId: 'B', identifiers: { mpn: 'KIT-32B' } }));
+  db.record(run('d', 'alpha', { ...kit, externalId: 'C', structured: { brand: 'Other' } }));
+  assert.deepEqual(db.catalog.products().map(p => p.offers), [2, 1, 1]);
+  assert.equal(db.catalog.products()[0]?.identity.model, 'K-SERIES');
+  db.record(run('e', 'alpha', { externalId: 'D', identifiers: { sku: 'KIT-32A' }, structured }));
+  db.record(run('f', 'alpha', { externalId: 'E', identifiers: { mpn: 'KIT-32A' } }));
+  db.record(run('g', 'alpha', { externalId: 'F', identifiers: { upc: '036000291453' } }));
+  db.record(run('h', 'alpha', { externalId: 'G', identifiers: { upc: gtin, ean: '4006381333931' } }));
+  const queue = db.catalog.review();
+  assert.deepEqual(queue.map(x => x.reason), [
+    'insufficient_evidence', 'insufficient_evidence', 'invalid_gtin', 'conflicting_identifiers',
+  ]);
+  assert.deepEqual(db.catalog.review({ after: queue[0]!.decisionId, limit: 1 }), [queue[1]]);
+  assert.throws(() => db.catalog.review({ after: -1 }), RangeError);
+  const item = queue[0]!;
+  db.catalog.correct(item.offerId, item.decisionId, null);
+  assert.equal(db.catalog.review().length, 3);
+  assert.equal(db.catalog.decisions(item.offerId).at(-1)?.reason, 'operator_removed');
+});
+
+test('variant mismatches and contradictory aliases remain in review until an explicit decision', (t) => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  const structured = { brand: 'Acme' };
+  db.record(run('a', 'alpha', { structured, identifiers: { mpn: 'KIT-32A', upc: gtin } }));
+  db.record(run('b', 'beta', { structured, identifiers: { mpn: 'KIT-32B', ean: '4006381333931' } }));
+  db.record(run('c', 'beta', { externalId: 'B', structured, identifiers: { upc: gtin, mpn: 'KIT-32B' } }));
+  db.record(run('d', 'beta', { externalId: 'C', title: 'DDR5 4x8GB UDIMM Rev 1.0' }));
+  db.record(run('e', 'beta', { externalId: 'D', title: 'DDR5 2x16GB UDIMM Rev 2.0' }));
+  const queue = db.catalog.review();
+  assert.deepEqual(queue.map(x => x.reason), ['conflicting_aliases', 'variant_conflict', 'variant_conflict']);
+  assert.deepEqual(queue[0]?.evidence.candidates, [1, 2]);
+  assert.deepEqual(db.catalog.products().map(p => p.offers), [1, 1]);
+  const item = queue[0]!;
+  const correction = db.catalog.correct(item.offerId, item.decisionId, 2);
+  assert.equal(db.catalog.review().length, 2);
+  assert.deepEqual(db.catalog.products().map(p => p.offers), [1, 2]);
+  db.catalog.correct(item.offerId, correction, 1);
+  assert.deepEqual(db.catalog.products().map(p => p.offers), [2, 1]);
+  assert.equal(db.catalog.decisions(item.offerId).length, 3);
+});
+
+test('upgrade from inventory v1 preserves histories and supports small replay-safe backfill batches', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pc-scout-upgrade-'));
+  try {
+    const file = join(dir, 'inventory.sqlite');
+    const original = new Ledger(file, sources);
+    try {
+      original.record(run('a', 'alpha'));
+      original.record(run('b', 'beta'));
+      original.record(run('c', 'alpha', { price: 129 }, at + 1));
+    } finally { original.close(); }
+    // Reduce only this temporary fixture to the original inventory schema.
+    const fixture = new DatabaseSync(file);
+    try {
+      fixture.exec(`
+        DROP TABLE product_specifications;
+        DROP TABLE hardware_models;
+        DROP TABLE hardware_releases;
+        DROP TABLE product_decisions;
+        DROP TABLE product_keys;
+        DROP TABLE products;
+        PRAGMA user_version = 1;
+      `);
+    } finally { fixture.close(); }
+    const upgraded = new Ledger(file, sources);
+    try {
+      assert.deepEqual(upgraded.catalog.products(), []);
+      assert.throws(() => upgraded.catalog.backfill(0), RangeError);
+      assert.equal(upgraded.catalog.backfill(1), 1);
+      assert.equal(upgraded.catalog.products()[0]!.observationId, 3);
+      assert.equal(upgraded.catalog.backfill(1), 1);
+      assert.equal(upgraded.catalog.backfill(), 0);
+      assert.equal(upgraded.catalog.products()[0]!.offers, 2);
+      assert.equal(upgraded.history(1).items.length, 2);
+    } finally { upgraded.close(); }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

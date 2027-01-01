@@ -117,6 +117,19 @@ export class ProductCatalog {
     `).all(checked(productId), ...bounds(page));
   }
 
+  review(page: CatalogPage = {}) {
+    return this.db.prepare(`
+      SELECT d.id AS decisionId, d.offer_id AS offerId, d.observation_id AS observationId,
+             o.provider, o.external_id AS externalId, s.title, d.reason, d.evidence
+      FROM product_decisions d JOIN offers o ON d.offer_id = o.id JOIN observations s ON s.id = d.observation_id
+      WHERE d.active = 1 AND d.product_id IS NULL AND d.reason != 'operator_removed'
+        AND d.id > ? ORDER BY d.id LIMIT ?
+    `).all(...bounds(page)).map(({ evidence, ...row }) => ({
+      ...row, decisionId: Number(row.decisionId), offerId: Number(row.offerId),
+      evidence: JSON.parse(String(evidence)) as Evidence,
+    }));
+  }
+
   decisions(offerId: number, page: CatalogPage = {}) {
     return this.db.prepare(`
       SELECT id AS decisionId, product_id AS productId, observation_id AS observationId,
