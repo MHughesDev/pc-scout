@@ -74,7 +74,8 @@ export const gsaAuctions = defineProvider({
   definition: {
     id, name: 'GSA Auctions', tier: 'T1', cost: 'free_key', category: 'surplus', rateLimit,
     regions: ['US'], kinds: ['pc', 'part'], listingTypes: ['auction'], nativeFacets: [],
-    credentials: { configured: () => !!personalKey(), env: ['GSA_AUCTIONS_API_KEY'], howTo: 'Use an approved free api.data.gov key. See docs/GSA.md.', free: true },
+    unsupportedFilters: ['excludeLots', 'endingWithinHours', 'radiusKm', 'listedWithinHours', 'hasImages'],
+    credentials: { configured: () => !!personalKey(), env: ['GSA_AUCTIONS_API_KEY'], howTo: 'Use an approved free api.data.gov key. Include bulk lots. Leave the closing-hour and pickup radius fields blank. See docs/GSA.md.', free: true },
     notes: 'One US federal surplus snapshot, filtered locally. Date-only closing evidence. Live status unverified.',
   },
   async fetch(ctx) {

@@ -62,3 +62,14 @@ test('save filters honor region, listing format and free access without requirin
   assert.deepEqual(availableSources([us], { ...draft, pickupCountry: 'CA' }), []);
   assert.deepEqual(availableSources([us], { ...draft, listingTypes: ['fixed'] }), []);
 });
+
+test('date-only lot sources can be selected only when the form allows their offers', () => {
+  const lots: Source = {
+    id: 'lots', name: 'Lots', cost: 'free_key', enabled: true, hasLiveFetch: true, kinds: ['pc'],
+    listingTypes: ['auction'], unsupportedFilters: ['excludeLots', 'endingWithinHours'], readiness: 'needs_credentials',
+  };
+  assert.deepEqual(availableSources([lots], DEFAULT_DRAFT), []);
+  const include = { ...DEFAULT_DRAFT, excludeLots: false };
+  assert.deepEqual(availableSources([lots], include), [lots]);
+  assert.deepEqual(availableSources([lots], { ...include, listingTypes: ['auction'], endingWithinHours: 6 }), []);
+});

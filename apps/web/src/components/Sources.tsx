@@ -15,6 +15,8 @@ function Source({ row }: { row: SourceRow }) {
       <p>{nextStep(row)}</p>
       {retail && <p>Supported routes · {retail.routes.join(', ')} · {retail.currency} · {retail.verification}
         {retail.route && ' · selected ' + retail.route}{retail.reviewedAt && ' · reviewed ' + retail.reviewedAt}</p>}
+      {row.id === 'gsa-auctions' && <p>GSA reports the bid for the whole lot and a closing date.
+        Clear “Exclude bulk lots”, “Ends within” and the pickup radius to include GSA.</p>}
       {row.settings.length > 0 && state !== 'fixture_only' && state !== 'disabled' && <>
         <p>{row.instructions}</p><p>Server settings · <code>{row.settings.join(', ')}</code></p>
       </>}

@@ -211,6 +211,7 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
         <label className="checkbox-row">
           <input type="checkbox" checked={d.excludeLots} onChange={(e) => set('excludeLots', e.target.checked)} /> Exclude bulk lots
         </label>
+        {d.listingTypes[0] === 'auction' && <p className="hint">GSA covers whole lots with date-only deadlines. Include lots and leave the closing hours and pickup radius blank to search GSA.</p>}
         <label className="checkbox-row">
           <input type="checkbox" checked={d.localPickupOnly} onChange={(e) => set('localPickupOnly', e.target.checked)} /> Local pickup only
         </label>
