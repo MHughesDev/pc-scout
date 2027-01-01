@@ -11,7 +11,7 @@ const limit = 31;
 
 // A single short transaction coordinates both network reservations and file
 // publication. Never keep the lock open during downloads. No inventory writes.
-function exclusive<T>(folder: string, execute: (db: DatabaseSync) => T) {
+export function exclusive<T>(folder: string, execute: (db: DatabaseSync) => T) {
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(join(folder, '.catalog.sqlite'));
   try {

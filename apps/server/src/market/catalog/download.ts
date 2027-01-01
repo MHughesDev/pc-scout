@@ -8,7 +8,7 @@ const license = 'https://creativecommons.org/licenses/by/4.0/';
 
 export class CatalogDownloadError extends Error {}
 
-async function read(request: typeof fetch, signal: AbortSignal, url: string,
+export async function read(request: typeof fetch, signal: AbortSignal, url: string,
   stage: string, accept: string, limit: number) {
   try {
     const response = await request(url, {

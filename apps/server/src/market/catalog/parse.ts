@@ -28,23 +28,23 @@ function check(ok: unknown, reason: string): asserts ok {
 
 // One physical line per product. Quoted fields may contain commas and doubled
 // quotes. Reject trailing characters after a closing quote and all control text.
-function fields(line: string) {
+export function fields(line: string, columns = 15) {
   const values: string[] = [];
   const token = /(?:"((?:[^"]|"")*)"|([^",]*))(,|$)/gy;
   do {
     const match = token.exec(line);
-    check(match && values.length < 15, 'CSV');
+    check(match && values.length < columns, 'CSV');
     const value = match[1] !== undefined ? match[1].replaceAll('""', '"') : match[2]!;
     check(value && value.length <= 240 && value === value.trim() &&
       !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value), 'field');
     values.push(value);
     if (match[3] !== ',') break;
   } while (true);
-  check(values.length === 15, 'column count');
+  check(values.length === columns, 'column count');
   return values;
 }
 
-function cents(value: string) {
+export function cents(value: string) {
   check(/^(?:0|[1-9]\d{0,4})\.\d{2}$/.test(value), 'USD amount');
   const result = Number(value.replace('.', ''));
   check(result > 0, 'USD amount');
