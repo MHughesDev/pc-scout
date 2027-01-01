@@ -28,3 +28,12 @@ test('market update status keeps the last successful check distinct from a later
   assert.match(failed, /Last successful check/);
   assert.match(failed, /Next check/);
 });
+
+test('a cached installation reports its scope and the publisher cooldown', () => {
+  const label = releaseLabel({ state: 'updated', attempted: 2000, succeeded: null,
+    installed: 1, remaining: 0, failures: 0, next: 6000, cached: true, retryAfter: 6000 });
+  assert.match(label, /Installed 1 release/);
+  assert.match(label, /Cache detected, verification unchanged/);
+  assert.match(label, /Publisher pause/);
+  assert.doesNotMatch(label, /Last successful check/);
+});

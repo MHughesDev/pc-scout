@@ -1,3 +1,5 @@
+import { cachedResponse } from './response-policy.mjs';
+export { cachedResponse };
 import { boundedText } from './retail-policy.js';
 import { countQuality, invalidLayout } from './quality.js';
 import { deferRetry, guarded, RequestDenied, retryAfterMs, transportFetch } from './request-guard.js';
@@ -27,16 +29,6 @@ export interface FetchOptions {
   strictOrigin?: boolean;
   signal?: AbortSignal;
   retries?: number;
-}
-
-// RFC 9111 §5.1 includes Age: 0. An absent header does not establish
-// an origin read either, so honor explicit intermediary hit signals too.
-// Count a response once irrespective of the number of cache hops.
-export function cachedResponse(headers: Headers) {
-  return headers.has('age') ||
-    /;\s*hit(?:=\?1)?\s*(?=[;,]|$)/i.test(headers.get('cache-status') ?? '') ||
-    ['cf-cache-status', 'x-cache', 'x-cache-status', 'x-vercel-cache'].some(name =>
-      /(?:^|[,\s_-])(?:hit|stale|updating|refreshhit|revalidated)(?=$|[,\s_-])/i.test(headers.get(name) ?? ''));
 }
 
 /**
