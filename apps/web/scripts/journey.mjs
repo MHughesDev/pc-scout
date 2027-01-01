@@ -44,6 +44,12 @@ export async function check() {
     one('#regional-prices .market-product').click();
     await until('regional dates and ZIPs', () => all('#regional-prices .market-detail time').length === 29 &&
       one('#regional-prices .market-detail').textContent.includes('63105'));
+    (await find('#storage-toggle')).click();
+    setValue(await find('#storage-history input[type=search]'), 'KF548C38BBK2-32');
+    await until('storage kit and shipping-inclusive ask', () => all('#storage-history article').length === 1 &&
+      one('#storage-history article').textContent.includes('$429.99'));
+    one('#storage-history summary').click();
+    await until('storage seller history', () => all('#storage-history details[open] li').length === 17);
     await tab('Sources');
     await find('.source-entry');
     setValue(await find('.source-filters input'), 'gsa-auctions');
