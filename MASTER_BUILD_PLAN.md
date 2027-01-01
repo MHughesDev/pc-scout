@@ -268,6 +268,15 @@ Depends on PC-11 and PC-19 through PC-22.
 
 Accept when the production bundle displays real archived evidence and saves a local alert rule without scheduling collection, contacting merchants or writing user data.
 
+### PC-26 · Match search filters to source evidence
+Depends on PC-10, PC-17 and PC-22.
+
+1. Share listing-format and evidence checks between live planning, the saved-search API and the form.
+2. Explain GSA whole-lot and closing-date limits. Preserve compatible providers in existing schedules.
+3. Test filter combinations, saved searches and browser choices without contacting sellers.
+
+Accept when incompatible providers take no live request slot, and a whole-lot search without an hourly cutoff can include GSA.
+
 ## Release checks
 
 For a realistic first release, run a saved DDR5 2×16 GB desktop memory search, a whole PC search with a discrete GPU and mixed drives, and a damaged-machine auction search. Verify source links, regional prices, module counts, shipping, deadline, duplicate grouping, retained history and stale behavior. Reconcile the final UI with the engine and the observation ledger. Publish actual coverage, latency, missing-field rates and exclusions alongside the release. Keep unverified endpoints out of claims about working live coverage.

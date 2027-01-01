@@ -43,7 +43,9 @@ export async function check() {
     (await find('.saved-launch')).click();
     const form = await find('.saved-dialog[open] fieldset:enabled form.saved-form');
     setValue(form.elements.namedItem('name'), 'Smoke test');
-    (await find('.saved-sources input')).click();
+    const first = await find('.saved-sources input');
+    if (one('.saved-sources').textContent.includes('GSA Auctions')) throw Error('Bulk lots excluded but GSA offered');
+    first.click();
     await until('ready to save', () => !form.querySelector('[type=submit]').disabled);
     if (form.elements.namedItem('enabled').checked) throw Error('Scheduling unexpectedly enabled');
     form.requestSubmit();

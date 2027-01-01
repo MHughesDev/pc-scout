@@ -1,5 +1,7 @@
 # GSA Auctions adapter
 
+In **Search**, choose **Any** or **Auction**, clear **Exclude bulk lots** and leave the closing-hour and pickup radius fields blank. This feed has whole-lot amounts and date-only deadlines. The adapter cannot supply exact end times, posted times, photos or pickup distances. Searches that require those fields skip GSA before any network call. Older schedules retain their filters and continue checking compatible sources.
+
 PC Scout uses the [GSA v2 documented endpoint](https://gsa.github.io/auctions_api/basics) and [OpenAPI key header](https://github.com/GSA/auctions_api/blob/gh-pages/openapi.yaml). Set `GSA_AUCTIONS_API_KEY` only with approved free access. Do not use a demonstration key. The shared provider transport sends one header-authenticated GET per selected search without automatic retries or shared response caching. Requests are paced at one per second on this host. Operators must also stay within the published daily quota across all clients. Unset the key to prevent live requests.
 
 The [field reference](https://gsa.github.io/auctions_api/fields) defines the auction status, end date, sale and lot numbers, high bid, reserve and agency fields. A search filters the US federal feed locally by English computer or component evidence and requested terms. No postal code, region, category or keyword is sent to the endpoint. This can miss mixed pallets, abbreviated products and unsupported descriptions. No currency conversion or country of delivery is inferred from property location.

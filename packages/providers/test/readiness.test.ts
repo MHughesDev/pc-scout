@@ -133,3 +133,22 @@ test('semantic access checks reject populated but unusable settings before plann
     }
   }
 }));
+
+test('the planner skips requests whose adapter never reports required evidence', () => withMode('live', async () => {
+  const old = process.env.GSA_AUCTIONS_API_KEY;
+  try {
+    process.env.GSA_AUCTIONS_API_KEY = 'mock-key';
+    const gsa = defaultRegistry.get('gsa-auctions')!;
+    const auction = { mode: 'pc' as const, listingTypes: ['auction' as const] };
+    assert.equal(gsa.supports(auction), true);
+    assert.equal(gsa.supports({ ...auction, excludeLots: true }), false);
+    assert.equal(gsa.supports({ ...auction, endingWithinHours: 12 }), false);
+    assert.equal(gsa.supports({ ...auction, radiusKm: 20 }), false);
+    assert.equal(defaultRegistry.get('dealnews')!.supports(auction), false);
+    assert.deepEqual(defaultRegistry.get('r-hardwareswap')!.definition.listingTypes, ['classified']);
+    assert.deepEqual(defaultRegistry.get('r-buildapcsales')!.definition.listingTypes, ['fixed']);
+  } finally {
+    if (old === undefined) delete process.env.GSA_AUCTIONS_API_KEY;
+    else process.env.GSA_AUCTIONS_API_KEY = old;
+  }
+}));

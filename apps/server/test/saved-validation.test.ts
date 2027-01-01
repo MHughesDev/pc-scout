@@ -56,3 +56,15 @@ test('a GSA schedule requires auction-compatible filters even when a key is abse
   assert.deepEqual(validateQuery(gsa), gsa);
   assert.throws(() => validateQuery({ ...gsa, listingTypes: ['fixed'] }));
 });
+
+test('whole-lot auctions and date-only deadlines cannot satisfy narrower evidence requirements', () => {
+  const scope = { mode: 'pc', includeProviders: ['gsa-auctions'], excludeLots: false };
+  assert.deepEqual(validateQuery(scope), scope);
+  for (const constraint of [
+    { excludeLots: true }, { endingWithinHours: 24 }, { listedWithinHours: 24 }, { hasImages: true }, { radiusKm: 20 },
+  ]) assert.throws(() => validateQuery({ ...scope, ...constraint }));
+  const old = { ...scope, includeProviders: ['gsa-auctions', 'ebay-us'], excludeLots: true };
+  assert.deepEqual(validateQuery(old, 'restore'), old);
+  assert.throws(() => validateQuery({ ...old, includeProviders: ['facebook-marketplace'] }, 'restore'));
+  assert.throws(() => validateQuery({ ...old, radiusKm: -1 }, 'restore'));
+});
