@@ -1,0 +1,51 @@
+import type { OfferLifecycle } from '../lifecycle.js';
+
+export interface ProviderHealth {
+  provider: string;
+  listings: number;
+  verified: number;
+  linked: number;
+  recent: number;
+  categories: Record<string, number>;
+  attempts: number;
+  complete: number;
+  failed: number;
+  partial: number;
+  requests: number;
+  networkMatches: number;
+  rows: number;
+  rejected: number;
+  duplicates: number;
+  capped: number;
+  repeats: number;
+  inconsistent: number;
+}
+
+export interface DataHealth {
+  asOfMs: number;
+  products: number;
+  listings: number;
+  observations: number;
+  imported: { listings: number; observations: number };
+  linked: number;
+  priced: number;
+  competing: number;
+  recent: number;
+  lifecycle: Record<OfferLifecycle['state'], number>;
+  ages: { measured: number; meanMs: number | null; medianMs: number | null; p95Ms: number | null };
+  confidence: { low: number; medium: number; high: number };
+  fields: { category: string; listings: number; counts: Record<string, number> }[];
+  brands: [string, number][];
+  regions: [string, number][];
+  decisions: [string, number][];
+  formats: [string, number][];
+  providers: ProviderHealth[];
+  days: { date: string; products: number; observations: number; imported: number }[];
+  pastHour: number;
+  pastDay: number;
+  jobs: Record<string, number>;
+  databaseBytes: number;
+  freeBytes: number;
+  uniqueSellers: null;
+  successfulRequests: null;
+}

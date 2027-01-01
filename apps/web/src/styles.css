@@ -125,3 +125,11 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple
   .thumb-sm { width: 54px; height: 48px; }
   .row-title { white-space: normal; }
 }
+
+/* Keep every workspace reachable as evidence tabs grow. */
+.top-nav { overflow-x: auto; min-width: 0; }
+.top-nav .nav-item, .app-header .brand { flex: none; white-space: nowrap; }
+@media (max-width: 820px) {
+  .app-header { align-items: stretch; flex-direction: column; gap: 6px; padding: 8px 12px; }
+  .top-nav { gap: 12px; }
+}

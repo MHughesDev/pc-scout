@@ -113,6 +113,14 @@ export async function check() {
     await until('unmounted rules', () => !saved.querySelector('input[name=enabled]'));
     saved.querySelector('summary').click();
     if (!(await find('.saved-dialog article input[name=enabled]')).checked) throw Error('Rule lost on reload');
+    await tab('Data health');
+    await until('no fixture pollution', () => all('.dh-metrics strong').length === 4 &&
+      all('.dh-metrics strong').every(n => n.textContent === '0'));
+    await until('separate public evidence', () => one('.dh table')?.textContent.includes('24,478') &&
+      one('.dh table').textContent.includes('9,262'));
+    all('.dh-tabs button').find(b => b.textContent === 'Provider matrix').click();
+    (await find('.dh-matrix input[type=checkbox]')).click();
+    await until('registered source matrix', () => all('.dh-matrix tbody tr').length >= 178);
     await done('passed');
   } catch (error) {
     await done(error.message);
