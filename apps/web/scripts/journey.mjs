@@ -37,6 +37,13 @@ export async function check() {
     });
     one('.catalog-product summary').click();
     await until('exact model history', () => one('.catalog-product details[open] li')?.textContent.includes('$459.99'));
+    (await find('#regional-toggle')).click();
+    setValue(await find('#regional-prices input[type=search]'), 'FF4D532G6000HC30DC01');
+    await until('regional title and dated kit prices', () => all('#regional-prices .market-product').length === 1 &&
+      one('#regional-prices .market-product').textContent.includes('$489.99'));
+    one('#regional-prices .market-product').click();
+    await until('regional dates and ZIPs', () => all('#regional-prices .market-detail time').length === 29 &&
+      one('#regional-prices .market-detail').textContent.includes('63105'));
     await tab('Sources');
     await find('.source-entry');
     setValue(await find('.source-filters input'), 'gsa-auctions');

@@ -1,36 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { readInventory } from '../lib/inventory.js';
+import { useEffect, useState } from 'react';
+import { useReport } from './useMarketReport.js';
+import { RegionalPrices } from './RegionalPrices.js';
 import { categories, initialFilters, marketUrl, price, dateLabel, segments, releaseLabel } from '../lib/market.js';
 import type { MarketPage, PriceHistory, PriceRow } from '../lib/market.js';
 import { catalogCategories, catalogFilters, catalogUrl } from '../lib/catalog.js';
 import type { CatalogPage } from '../lib/catalog.js';
 import { CatalogProduct } from './CatalogProduct.js';
 import './market.css';
-
-function useReport<T>(url: string) {
-  const [result, setResult] = useState<{ url: string; data?: T; error?: boolean }>();
-  const [retry, setRetry] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      void readInventory<T>(url, controller.signal).then(data => {
-        if (!controller.signal.aborted) setResult({ url, data });
-      }).catch(() => { if (!controller.signal.aborted) setResult({ url, error: true }); });
-    }, 150);
-    return () => { clearTimeout(timer); controller.abort(); };
-  }, [url, retry]);
-  const refresh = useCallback(() => setRetry(n => n + 1), []);
-  const current = result?.url === url;
-  const error = current && result?.error;
-  return {
-    refresh,
-    data: current ? result?.data : undefined,
-    prior: result?.data,
-    status: error ? <p role="alert">Could not load the market archive. <button onClick={() => {
-      setResult(undefined); setRetry(n => n + 1);
-    }}>Retry</button></p> : !current ? <p role="status">Loading historical prices…</p> : null,
-  };
-}
 
 function Trend({ values }: { values: (number | null)[] }) {
   return <svg className="market-line" viewBox="0 0 100 28" role="img" aria-label={'Monday to Sunday lows, ' + values.map(price).join(', ')}>
@@ -231,12 +207,13 @@ function Catalog() {
 }
 
 export function Market() {
-  const [catalog, setCatalog] = useState(false);
+  const [source, setSource] = useState('pricify');
   return <main className="market">
     <nav aria-label="Market source" className="market-sources">
-      <button type="button" aria-pressed={!catalog} onClick={() => setCatalog(false)}>Pricify history</button>
-      <button type="button" id="catalog-toggle" aria-pressed={catalog} onClick={() => setCatalog(true)}>Newegg catalog</button>
+      <button type="button" aria-pressed={source === 'pricify'} onClick={() => setSource('pricify')}>Pricify history</button>
+      <button type="button" id="catalog-toggle" aria-pressed={source === 'catalog'} onClick={() => setSource('catalog')}>Newegg catalog</button>
+      <button type="button" id="regional-toggle" aria-pressed={source === 'regional'} onClick={() => setSource('regional')}>US regional prices</button>
     </nav>
-    {catalog ? <Catalog /> : <Prices />}
+    {source === 'catalog' ? <Catalog /> : source === 'regional' ? <RegionalPrices /> : <Prices />}
   </main>;
 }
