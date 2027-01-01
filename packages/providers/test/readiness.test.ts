@@ -71,11 +71,14 @@ test('a live probe requires a usable price, identifier and outbound URL', () => 
     { ...good, endsOn: '2001-01-01', listingType: 'auction' },
     { ...good, listingType: 'wanted' },
   ];
-  for (const [rows, state, usable] of [[unavailable, 'rejected', 0], [[], 'empty', 0], [bad, 'rejected', 0], [[good, ...bad], 'usable', 1]] as const) {
+  // Withdrawal and deadline observations still belong in the historical ledger.
+  for (const [rows, state, usable, normalized] of [
+    [unavailable, 'rejected', 0, 4], [[], 'empty', 0, 0], [bad, 'rejected', 0, 0], [[good, ...bad], 'usable', 1, 1],
+  ] as const) {
     const source = defineProvider({ definition, fetch: async () => [...rows] });
     assert.equal(providerReadiness(source), 'ready');
     assert.deepEqual(await source.probe!(ctx.signal), { tier: 'T1', received: rows.length, usable, ok: usable > 0, state });
-    assert.equal((await source.search(ctx)).listings.length, usable);
+    assert.equal((await source.search(ctx)).listings.length, normalized);
   }
   const failed = defineProvider({ definition, fetch: async () => { throw Error('test-secret'); } });
   const report = await failed.probe!(ctx.signal);
