@@ -1,3 +1,4 @@
+import { boundedText, checkRetailPolicy } from './retail-policy.js';
 import { countQuality, invalidLayout } from './quality.js';
 import { deferRetry, guarded, RequestDenied, retryAfterMs, transportFetch } from './request-guard.js';
 export { retryAfterMs } from './request-guard.js';
@@ -24,6 +25,8 @@ export interface FetchOptions {
   robotsPolicy?: RobotsPolicy;
   /** Set for T5-T8: enforced. Public JSON/API transports pass 'ignore'. */
   checkRobots?: boolean;
+  /** Fixed retailer routes only. Reject redirects, bound bodies and never reuse a listing response. */
+  strictOrigin?: boolean;
   signal?: AbortSignal;
   retries?: number;
 }
@@ -38,13 +41,17 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
   const breaker = breakerFor(opts.providerId);
   if (breaker.isOpen()) throw new ProviderHttpError('circuit open', undefined, false);
 
-  const host = new URL(url).host;
+  const target = new URL(url);
+  if (opts.strictOrigin && (target.protocol !== 'https:' || target.port || target.username || target.password)) {
+    throw new ProviderHttpError('invalid retail origin');
+  }
+  const host = target.host;
   const bucket = bucketFor(host, opts.rps, opts.burst);
 
   // Authenticated responses depend on credentials and marketplace headers.
   // Never share them across callers, regions or consecutive auction checks.
   // A scheduled observation must come from a fresh response.
-  const cacheable = !guarded() && (!opts.method || opts.method === 'GET')
+  const cacheable = !opts.strictOrigin && !guarded() && (!opts.method || opts.method === 'GET')
     && ![...new URL(url).searchParams.keys()].some((k) => /^(api_?key|access_token|token)$/i.test(k))
     && !Object.keys(opts.headers ?? {}).some((k) => /^(authorization|x-api-key)$/i.test(k));
   const cacheKey = `${opts.providerId}:${url}`;
@@ -57,11 +64,13 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
   }
 
   if (opts.checkRobots) {
-    const allowed = await robotsAllows(url, opts.robotsPolicy ?? 'enforce', opts.signal);
+    const allowed = opts.strictOrigin
+      ? await checkRetailPolicy(target, bucket, DEFAULT_UA, opts.signal)
+      : await robotsAllows(url, opts.robotsPolicy ?? 'enforce', opts.signal);
     if (!allowed) throw new ProviderHttpError('disallowed by robots.txt', undefined, false);
   }
 
-  const retries = opts.retries ?? 2;
+  const retries = opts.retries ?? (opts.strictOrigin ? 0 : 2);
   let lastErr: unknown;
 
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -79,14 +88,14 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
       try {
         res = await transportFetch(url, {
           method: opts.method ?? 'GET',
-          // Authenticated requests must never forward credentials to a different URL.
-          redirect: cacheable ? undefined : 'error',
           body: opts.body,
+          // Strict and authenticated requests must never forward credentials to a different URL.
+          redirect: cacheable ? undefined : 'error',
           headers: { 'User-Agent': DEFAULT_UA, Accept: 'application/json, text/html, */*', ...opts.headers },
           signal: controller.signal,
         });
         // Keep cancellation and the HTTP timeout active through the body read.
-        if (res.ok) text = await res.text();
+        if (res.ok) text = opts.strictOrigin ? await boundedText(res, 8 * 1024 * 1024) : await res.text();
         else void res.body?.cancel().catch(() => {});
       } finally {
         clearTimeout(timeout);

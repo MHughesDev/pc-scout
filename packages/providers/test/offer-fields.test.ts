@@ -4,13 +4,14 @@ import { fetchShopifyProducts } from '../src/transports/shopify.js';
 import { fetchWooProducts } from '../src/transports/woocommerce.js';
 import { extractJsonLd, jsonLdToListings } from '../src/transports/json-ld.js';
 import { rssItemToListing } from '../src/transports/rss.js';
-import { defaultRegistry } from '../src/catalog/index.js';
+import { retailProvider } from '../src/catalog/retail.js';
 
 const options = { domain: 'merchant.example.org', providerId: 'mock-store', rateLimit: { rps: 10 } };
 async function mockStore(payload: unknown, run: () => Promise<void>) {
   const original = globalThis.fetch;
   try {
-    globalThis.fetch = async () => Response.json(payload);
+    globalThis.fetch = async url => String(url).endsWith('/robots.txt')
+      ? new Response('User-agent: *\nAllow: /') : Response.json(payload);
     await run();
   } finally { globalThis.fetch = original; }
 }
@@ -41,11 +42,11 @@ test('Shopify has stable variant links and IDs, matching variant prices and stoc
     assert.equal(b?.identifiers?.sku, 'RAM32');
     assert.equal(b?.identifiers?.gtin, '012345678912');
     assert.match(b!.url, /\?variant=12$/);
-    const filtered = await fetchShopifyProducts({ ...options, query: 'DDR5 32GB', limit: 1 });
+    const filtered = await fetchShopifyProducts({ ...options, currency: 'CAD', query: 'DDR5 32GB', limit: 1 });
     assert.equal(filtered.items.length, 1);
     assert.equal(filtered.cursorKey, page.cursorKey);
     assert.equal(filtered.items[0]?.externalId, b?.externalId);
-    const empty = await fetchShopifyProducts({ ...options, query: 'DDR4', limit: 1 });
+    const empty = await fetchShopifyProducts({ ...options, currency: 'CAD', query: 'DDR4', limit: 1 });
     assert.equal(empty.items.length, 0);
     assert.equal(empty.cursorKey, page.cursorKey);
   });
@@ -109,11 +110,14 @@ test('Best Buy preserves manufacturer, condition, UPC, shipping and local stock 
     process.env.PC_SCOUT_MODE = 'live';
     const row = {
       sku: 101, manufacturer: 'Example', modelNumber: 'MOD-1', upc: '012345678912', name: 'RAM DDR5 32GB',
-      url: 'https://merchant.example.org/item', salePrice: 119, regularPrice: 150, condition: 'New',
+      url: 'https://www.bestbuy.com/site/item/101.p', salePrice: 119, regularPrice: 150, condition: 'New',
       onlineAvailability: false, inStoreAvailability: true, freeShipping: false, shippingCost: 4,
     };
-    await mockStore({ products: [row, { ...row, sku: 102, inStoreAvailability: false }, { ...row, sku: null }] }, async () => {
-      const result = await defaultRegistry.get('bestbuy')!.search({
+    await mockStore({ products: [row, { ...row, sku: 102, url: 'https://www.bestbuy.com/site/item/102.p', inStoreAvailability: false }, { ...row, sku: null }] }, async () => {
+      const result = await retailProvider('bestbuy', JSON.stringify({
+        bestbuy: { permission: 'collection-comparison-and-history', route: 'api', region: 'US', currency: 'USD',
+          until: new Date(Date.now() + 60_000).toISOString() },
+      })).search({
         query: { mode: 'part', category: 'memory' }, signal: new AbortController().signal, now: Date.now,
         budgetMs: 5000, limit: 5, log: () => {},
       });
@@ -123,7 +127,7 @@ test('Best Buy preserves manufacturer, condition, UPC, shipping and local stock 
       assert.equal(a?.identifiers?.mpn, 'MOD-1');
       assert.equal(a?.condition, 'new');
       assert.equal(a?.shipping.localPickupOnly, true);
-      assert.equal(a?.shipping.cost?.amount, 4);
+      assert.equal(a?.shipping.cost, undefined); // pickup-only rows cannot quote delivery
       assert.equal(b?.quantity, 0);
     });
   } finally {

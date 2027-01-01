@@ -1,5 +1,6 @@
 import { invalidLayout, rejectRow } from '../runtime/quality.js';
-import type { RawListing, RateLimitConfig } from '@pc-scout/core';
+import { collectPages } from '../runtime/pages.js';
+import { canonicalGtin, knownCurrency, type RawListing, type RateLimitConfig, type SearchContext } from '@pc-scout/core';
 import { providerFetchJson } from '../runtime/http.js';
 import { decimal, offerId, stablePageKey } from './offer-fields.js';
 
@@ -7,6 +8,13 @@ interface ShopifyVariant {
   id: number | string;
   title?: string;
   price: string;
+  currency?: string;
+  option1?: string;
+  option2?: string;
+  option3?: string;
+  inventory_quantity?: number;
+  inventory_management?: string | null;
+  requires_selling_plan?: boolean;
   compare_at_price?: string | null;
   available?: boolean;
   sku?: string;
@@ -18,6 +26,7 @@ export interface ShopifyProduct {
   id: number | string;
   title: string;
   body_html?: string;
+  currency?: string;
   vendor?: string;
   product_type?: string;
   handle: string;
@@ -37,13 +46,29 @@ export interface ShopifySearchOpts {
   currency?: string;
 }
 
+/** Only use a catalog-approved /products.json route with verified major-unit
+ * decimal strings. Shopify Ajax .js and Liquid use different money formats. */
+export function collectShopifyProducts(ctx: SearchContext, store: {
+  domain: string; providerId: string; rateLimit: RateLimitConfig; currency: string;
+}) {
+  return collectPages(ctx, (page, limit) => fetchShopifyProducts({
+    ...store, page, limit, signal: ctx.signal, query: ctx.query.q,
+  }));
+}
+
+function clean(value: unknown): string | undefined {
+  return typeof value === 'string' ? value.trim() || undefined : undefined;
+}
+
 export async function fetchShopifyProducts(opts: ShopifySearchOpts): Promise<{
   items: RawListing[]; hasMore: boolean; cursorKey?: string;
 }> {
+  if (!/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(opts.domain)) throw new Error('Invalid catalog host');
   const limit = Math.max(1, Math.min(opts.limit ?? 100, 250));
   const url = `https://${opts.domain}/products.json?limit=${limit}&page=${opts.page ?? 1}`;
-  const data = await providerFetchJson<{ products: ShopifyProduct[] }>(url, {
+  const data = await providerFetchJson<{ products: ShopifyProduct[]; currency?: string }>(url, {
     providerId: opts.providerId, rps: opts.rateLimit.rps, burst: opts.rateLimit.burst, signal: opts.signal,
+    checkRobots: true, strictOrigin: true,
   });
   if (!Array.isArray(data?.products)) invalidLayout('Invalid Shopify catalog response');
   const terms = opts.query?.trim().toLowerCase().split(/\s+/).filter(Boolean) ?? [];
@@ -52,39 +77,56 @@ export async function fetchShopifyProducts(opts: ShopifySearchOpts): Promise<{
     const product = offerId(p?.id);
     // One candidate per variant. A missing variant collection counts as one unusable parent.
     const count = Array.isArray(p?.variants) && p.variants.length ? p.variants.length : 1;
-    if (!product) { rejectRow('missing_id', count); continue; }
+    if (!product || !/^[1-9]\d*$/.test(product)) { rejectRow('missing_id', count); continue; }
     if (typeof p.title !== 'string' || !p.title.trim()) { rejectRow('parse_drift', count); continue; }
-    if (typeof p.handle !== 'string' || !p.handle.trim()) { rejectRow('invalid_link', count); continue; }
+    if (typeof p.handle !== 'string' || !/^[\p{L}\p{N}_-]+$/u.test(p.handle)) { rejectRow('invalid_link', count); continue; }
     if (!Array.isArray(p.variants) || !p.variants.length) { rejectRow('unsupported_layout'); continue; }
     for (const v of p.variants) {
       const variant = offerId(v?.id);
-      const price = decimal(v?.price);
-      if (!variant) { rejectRow('missing_id'); continue; }
+      if (!variant || !/^[1-9]\d*$/.test(variant)) { rejectRow('missing_id'); continue; }
+      if (v.requires_selling_plan === true) { rejectRow('not_offer'); continue; }
+      const currency = opts.currency ?? data.currency ?? p.currency ?? v.currency;
+      if (typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency) || !knownCurrency(currency)
+        || [data.currency, p.currency, v.currency].some((c) => c !== undefined && c !== currency)) {
+        rejectRow('invalid_currency'); continue;
+      }
+      const price = typeof v.price === 'string' ? decimal(v.price) : undefined;
       if (!price) { rejectRow('missing_price'); continue; }
-      const label = typeof v.title === 'string' ? v.title.trim() : '';
+      const compare = typeof v.compare_at_price === 'string' ? decimal(v.compare_at_price) : undefined;
+      const label = clean(v.title) ?? [v.option1, v.option2, v.option3].map(clean).filter(Boolean).join(' / ');
       const title = label && !/^default title$/i.test(label) ? p.title + ' · ' + label : p.title;
-      const key = [title, p.vendor, p.product_type, v.sku].join(' ').toLowerCase();
+      const sku = clean(v.sku);
+      const barcode = clean(v.barcode);
+      const gtin = barcode && canonicalGtin(barcode) ? barcode : undefined;
+      const brand = clean(p.vendor);
+      const category = clean(p.product_type);
+      const key = [title, brand, category, sku, gtin].join(' ').toLowerCase();
       if (!terms.every((term) => key.includes(term))) { rejectRow('query_mismatch'); continue; }
-      const image = v.featured_image?.src;
-      const barcode = typeof v.barcode === 'string' && /^(?:\d{8}|\d{12,14})$/.test(v.barcode) ? v.barcode : undefined;
-      const sku = typeof v.sku === 'string' ? v.sku.trim() || undefined : undefined;
+      // Without inventory management the quantity field can represent units sold.
+      const tracked = clean(v.inventory_management) && Number.isSafeInteger(v.inventory_quantity)
+        ? v.inventory_quantity : undefined;
+      const unavailable = v.available === false || (tracked !== undefined && tracked <= 0);
       items.push({
         externalId: product + ':' + variant,
         url: `https://${opts.domain}/products/${encodeURIComponent(p.handle)}?variant=${encodeURIComponent(variant)}`,
-        title, description: typeof p.body_html === 'string' ? stripHtml(p.body_html) : undefined,
-        images: [image, ...(Array.isArray(p.images) ? p.images.filter(Boolean) : [])],
-        price, originalPrice: decimal(v.compare_at_price), currency: opts.currency,
-        availability: v.available === true ? 'active' : undefined,
-        quantity: v.available === false ? 0 : undefined,
-        structured: { brand: p.vendor, category: p.product_type, sku },
-        identifiers: { sku, gtin: barcode },
+        // A shared description can contain the specs of an entirely different kit.
+        title, description: p.variants.length === 1 && typeof p.body_html === 'string' ? stripHtml(p.body_html) : undefined,
+        images: [clean(v.featured_image?.src), ...(Array.isArray(p.images) ? p.images.map((i) => clean(i?.src)) : [])],
+        price, originalPrice: compare && compare > price ? compare : undefined, currency,
+        availability: !unavailable && v.available === true ? 'active' : undefined,
+        quantity: unavailable ? 0 : tracked,
+        structured: { brand, category, sku },
+        identifiers: { sku, gtin },
         seller: { name: opts.domain, type: 'retailer' },
       });
     }
   }
   return {
     items, hasMore: data.products.length >= limit,
-    cursorKey: stablePageKey(data.products.map((p) => p?.id)),
+    cursorKey: stablePageKey(data.products.flatMap((p) =>
+      Array.isArray(p?.variants) && p.variants.length
+        ? p.variants.map((v) => offerId(p.id) + ':' + offerId(v?.id))
+        : [p?.id])),
   };
 }
 

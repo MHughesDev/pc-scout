@@ -1,7 +1,7 @@
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { QUALITY_REASONS, type ProviderRunStatus, type SearchEvent } from '@pc-scout/core';
-import { defineProvider, ProviderRegistry, providerFetchJson } from '@pc-scout/providers';
+import { defaultRegistry, defineProvider, ProviderRegistry, providerFetchJson, retailProvider } from '@pc-scout/providers';
 import { runSearch } from '../src/orchestrator.js';
 
 function live(t: TestContext, response: (url: string) => Response) {
@@ -11,7 +11,16 @@ function live(t: TestContext, response: (url: string) => Response) {
     if (previous === undefined) delete process.env.PC_SCOUT_MODE;
     else process.env.PC_SCOUT_MODE = previous;
   });
-  t.mock.method(globalThis, 'fetch', async (url: string) => response(url));
+  t.mock.method(globalThis, 'fetch', async (url: string) => url.endsWith('/robots.txt')
+    ? new Response('User-agent: *\nAllow: /') : response(url));
+}
+
+function stores(ids: string[]) {
+  return new ProviderRegistry(ids.map(id => id.startsWith('shop-') ? retailProvider(id, JSON.stringify({
+    [id]: { permission: 'collection-comparison-and-history', route: 'shopify', region: 'US', currency: 'USD',
+      host: id === 'shop-nzxt-bld' ? 'nzxt.com' : id.slice(5) + '.com',
+      until: new Date(Date.now() + 60_000).toISOString() },
+  })) : defaultRegistry.get(id)!));
 }
 
 function reconcile(status: ProviderRunStatus) {
@@ -37,6 +46,7 @@ test('live variant accounting separates overlap, cap, rejected fields and retain
   ] }));
   const events: SearchEvent[] = [];
   const stats = await runSearch({
+    registry: stores(['shop-nzxt-bld']),
     query: { mode: 'part', includeProviders: ['shop-nzxt-bld'], perProviderLimit: 2 },
     onEvent: (event) => events.push(event),
   });
@@ -45,7 +55,7 @@ test('live variant accounting separates overlap, cap, rejected fields and retain
   assert.equal(status.pages, 1);
   assert.equal(status.kept, 1);
   assert.deepEqual(reconcile(status), {
-    requests: 1, cacheHits: 0, sourceRows: 6, extractionRejected: 2, duplicates: 1, capped: 1,
+    requests: 2, cacheHits: 0, sourceRows: 6, extractionRejected: 2, duplicates: 1, capped: 1,
     unavailable: 1, layoutErrors: 0, reasons: { missing_price: 1, missing_id: 1 },
   });
   const batch = events.find((event) => event.type === 'results.batch');
@@ -73,11 +83,11 @@ test('concurrent providers distinguish an empty catalog, unsupported layout, par
     }
   });
   const includeProviders = ['shop-originpc', 'shop-maingear', 'shop-ibuypower', 'mercadolibre-ar'];
-  const stats = await runSearch({ query: { mode: 'part', includeProviders }, onEvent: () => {} });
+  const stats = await runSearch({ registry: stores(includeProviders), query: { mode: 'part', includeProviders }, onEvent: () => {} });
   const byId = new Map(stats.byProvider.map((s) => [s.providerId, s]));
   for (const id of includeProviders) {
     const status = byId.get(id)!;
-    assert.equal(reconcile(status).requests, 1);
+    assert.equal(reconcile(status).requests, id.startsWith('shop-') ? 2 : 1);
     assert.doesNotMatch(JSON.stringify(status), /private-value/);
   }
   const empty = byId.get('shop-originpc')!;
