@@ -1,12 +1,10 @@
-import { existsSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import { AutomaticMarket, type Schedule } from './automatic.js';
+import { isAbsolute } from 'node:path';
+import { AutomaticMarket } from './automatic.js';
 import { loadCatalog } from './catalog/store.js';
 import { publicationFolder, refreshDaily, type Publisher } from './daily-refresh.js';
 import { dailyStatus } from './daily-state.js';
 import { directory, loadWeeks } from './refresh.mjs';
-import { scheduleStore } from './schedule.js';
+import { scheduleStore, weeklyStatus } from './schedule.js';
 import { loadStorage } from './storage/store.js';
 
 // Selection is explicit even when a server in the same account uses auto flags.
@@ -42,23 +40,6 @@ function dailyCoverage(source: Publisher, root: string, now: number) {
     observations: rows.length, ignored: 0, omitted: 0 };
 }
 
-// Do not open a writer or bootstrap the schema for --status.
-function weeklyStatus(root: string, now: number) {
-  const path = join(root, '.market-writer.sqlite');
-  const empty: Schedule = { state: 'waiting', next: 0, attempted: null, succeeded: null,
-    remaining: null, installed: 0, failures: 0 };
-  if (!existsSync(path)) return empty;
-  const db = new DatabaseSync(path, { readOnly: true });
-  try {
-    if (!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='automatic_market'").get()) return empty;
-    const row = db.prepare('SELECT state,next,attempted,succeeded,remaining,installed,failures FROM automatic_market WHERE id=1')
-      .get() as unknown as Schedule | undefined;
-    if (!row) throw new Error('Missing schedule');
-    if (row.state === 'running' && row.attempted !== null && now - row.attempted > 300_000) row.state = 'interrupted';
-    return row;
-  } finally { db.close(); }
-}
-
 function coverage(source: Channel, root: string, now: number) {
   if (source !== 'weekly') return dailyCoverage(source, root, now);
   const { weeks, ignored, retention } = loadWeeks(root);
@@ -86,7 +67,7 @@ async function weekly({ root, now, request, signal }: Context) {
     if (!claimed) return { status: 'deferred' };
     const result = worker.status();
     const status = result.state === 'updated' || result.state === 'current'
-      ? ('cached' in result && result.cached ? 'cached' : 'checked') : 'failed';
+      ? (result.cached ? 'cached' : 'checked') : 'failed';
     // A replaced week may contain corrections. Count releases, never infer
     // how many new prices they added by subtracting two bounded views.
     return { status, installedWeeks: result.installed };
