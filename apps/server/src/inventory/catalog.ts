@@ -1,0 +1,156 @@
+import type { DatabaseSync } from 'node:sqlite';
+import { transaction } from './database.js';
+import { Specifications } from './specifications.js';
+import { conflicts, identityOf, type Identity, type Snapshot } from './identity.js';
+
+export interface CatalogPage { after?: number; limit?: number }
+
+function checked(value: number, min = 1, max = Number.MAX_SAFE_INTEGER) {
+  if (!Number.isSafeInteger(value) || value < min || value > max) throw new RangeError('Invalid catalog ID or limit');
+  return value;
+}
+
+function bounds(page: CatalogPage) {
+  return [checked(page.after ?? 0, 0), checked(page.limit ?? 30, 1, 100)] as const;
+}
+
+interface Evidence {
+  identity: Identity;
+  candidates: number[];
+}
+
+/** Append-only decisions retain the previous product and observation. Only the
+ * active marker changes, and a partial unique index permits one link per offer. */
+export class ProductCatalog {
+  readonly specs: Specifications;
+  private readonly lookup;
+  private readonly product;
+  private readonly alias;
+  private readonly current;
+  private readonly supersede;
+  private readonly decision;
+
+  constructor(private readonly db: DatabaseSync) {
+    this.specs = new Specifications(db);
+    this.lookup = db.prepare(`
+      SELECT p.id, p.identity FROM product_keys k JOIN products p ON p.id = k.product_id WHERE k.alias = ?
+    `);
+    this.product = db.prepare('INSERT INTO products(created_from, identity) VALUES(?, ?)');
+    this.alias = db.prepare('INSERT INTO product_keys(alias, product_id) VALUES(?, ?)');
+    this.current = db.prepare('SELECT * FROM product_decisions WHERE offer_id = ? AND active = 1');
+    this.supersede = db.prepare('UPDATE product_decisions SET active = 0 WHERE offer_id = ? AND active = 1');
+    this.decision = db.prepare(`
+      INSERT INTO product_decisions(offer_id, observation_id, product_id, reason, evidence, decided_ms, active)
+      VALUES(?, ?, ?, ?, ?, ?, 1)
+    `);
+  }
+
+  /** Only called by Ledger.record and backfill inside their write transaction. */
+  observe(offerId: number, observationId: number, s: Snapshot) {
+    const identity = identityOf(s);
+    const previous = this.current.get(offerId);
+    if (previous) {
+      const prior = JSON.parse(String(previous.evidence)) as Evidence;
+      if (JSON.stringify(prior.identity) === JSON.stringify(identity)) return;
+    }
+    const matches = new Map<number, Identity>();
+    for (const key of identity.keys) {
+      const row = this.lookup.get(key);
+      if (row) matches.set(Number(row.id), JSON.parse(String(row.identity)) as Identity);
+    }
+    const evidence = { identity, candidates: [...matches.keys()] };
+    const match = evidence.candidates[0];
+    const product = match && matches.get(match);
+    let reason = identity.problem;
+    if (previous && String(previous.reason).startsWith('operator_')) reason = 'operator_evidence_changed';
+    else if (!reason && matches.size > 1) reason = 'conflicting_aliases';
+    else if (!reason && product && conflicts(product, identity)) reason = 'variant_conflict';
+    else if (!reason && product && identity.keys.some(key => !product.keys.includes(key))) reason = 'unconfirmed_alias';
+    else if (!reason && previous?.product_id && previous.product_id !== match) reason = 'identity_changed';
+
+    if (reason) return this.replace(offerId, observationId, null, reason, evidence);
+    const productId = match ?? Number(this.product.run(observationId, JSON.stringify(identity)).lastInsertRowid);
+    if (!match) for (const key of identity.keys) this.alias.run(key, productId);
+    this.replace(offerId, observationId, productId, identity.gtin ? 'checked_gtin' : 'manufacturer_mpn', evidence);
+  }
+
+  private replace(offerId: number, observationId: number, productId: number | null, reason: string, evidence: Evidence) {
+    this.supersede.run(offerId);
+    return Number(this.decision.run(offerId, observationId, productId, reason, JSON.stringify(evidence), Date.now()).lastInsertRowid);
+  }
+
+  /** Compare-and-set against a specific decision. Null explicitly removes
+   * the association. No offer, product, alias or price row is overwritten. */
+  correct(offerId: number, expectedDecision: number, productId: number | null): number {
+    return transaction(this.db, () => {
+      const active = this.current.get(checked(offerId));
+      if (!active || active.id !== checked(expectedDecision)) throw new Error('Stale catalog decision');
+      const evidence = JSON.parse(String(active.evidence)) as Evidence;
+      if (productId !== null) {
+        const target = this.db.prepare('SELECT identity FROM products WHERE id = ?').get(checked(productId));
+        if (!target || (JSON.parse(String(target.identity)) as Identity).kind !== evidence.identity.kind) {
+          throw new RangeError('Unknown or incompatible product');
+        }
+      }
+      return this.replace(offerId, Number(active.observation_id), productId,
+        productId === null ? 'operator_removed' : 'operator_linked', evidence);
+    });
+  }
+
+  products(page: CatalogPage = {}) {
+    return this.db.prepare(`
+      SELECT p.id, p.created_from AS observationId, p.identity,
+        (SELECT count(*) FROM product_decisions d WHERE d.product_id = p.id AND d.active = 1) AS offers
+      FROM products p WHERE p.id > ? ORDER BY p.id LIMIT ?
+    `).all(...bounds(page)).map(row => ({
+      productId: Number(row.id), observationId: Number(row.observationId),
+      identity: JSON.parse(String(row.identity)) as Identity, offers: Number(row.offers),
+    }));
+  }
+
+  members(productId: number, page: CatalogPage = {}) {
+    return this.db.prepare(`
+      SELECT d.offer_id AS offerId, d.id AS decisionId, o.provider, o.external_id AS externalId,
+             o.last_ms AS lastSeenMs, s.title, s.currency, s.amount, s.format
+      FROM product_decisions d JOIN offers o ON d.offer_id = o.id JOIN observations s ON o.latest = s.id
+      WHERE d.product_id = ? AND d.active = 1 AND d.offer_id > ? ORDER BY d.offer_id LIMIT ?
+    `).all(checked(productId), ...bounds(page));
+  }
+
+  review(page: CatalogPage = {}) {
+    return this.db.prepare(`
+      SELECT d.id AS decisionId, d.offer_id AS offerId, d.observation_id AS observationId,
+             o.provider, o.external_id AS externalId, s.title, d.reason, d.evidence
+      FROM product_decisions d JOIN offers o ON d.offer_id = o.id JOIN observations s ON s.id = d.observation_id
+      WHERE d.active = 1 AND d.product_id IS NULL AND d.reason != 'operator_removed'
+        AND d.id > ? ORDER BY d.id LIMIT ?
+    `).all(...bounds(page)).map(({ evidence, ...row }) => ({
+      ...row, decisionId: Number(row.decisionId), offerId: Number(row.offerId),
+      evidence: JSON.parse(String(evidence)) as Evidence,
+    }));
+  }
+
+  decisions(offerId: number, page: CatalogPage = {}) {
+    return this.db.prepare(`
+      SELECT id AS decisionId, product_id AS productId, observation_id AS observationId,
+        reason, decided_ms AS decidedMs, active, evidence
+      FROM product_decisions WHERE offer_id = ? AND id > ? ORDER BY id LIMIT ?
+    `).all(checked(offerId), ...bounds(page)).map(({ evidence, ...row }) => ({
+      ...row, decisionId: Number(row.decisionId), evidence: JSON.parse(String(evidence)) as Evidence,
+    }));
+  }
+
+  /** Explicitly migrate old observations in short, replay-safe transactions. */
+  backfill(limit = 50) {
+    return transaction(this.db, () => {
+      const batch = this.db.prepare(`
+        SELECT o.id, s.id AS observationId, s.snapshot
+        FROM offers o JOIN observations s ON s.id = o.latest
+        WHERE NOT EXISTS (SELECT 1 FROM product_decisions d WHERE d.active = 1 AND d.offer_id = o.id)
+        ORDER BY o.id LIMIT ?
+      `).all(checked(limit, 1, 100));
+      for (const row of batch) this.observe(Number(row.id), Number(row.observationId), JSON.parse(String(row.snapshot)) as Snapshot);
+      return batch.length;
+    });
+  }
+}
