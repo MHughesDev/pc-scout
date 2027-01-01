@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { hardwareFields, PART_CATEGORY_LABELS, type DataHealth, type PartCategory } from '@pc-scout/core';
 import { readInventory } from '../lib/inventory.js';
-import { duration, fieldRows, gaps, num, rate, sourceAdvice } from '../lib/data-health.js';
-import type { CatalogPage } from '../lib/catalog.js';
-import type { MarketPage } from '../lib/market.js';
+import { duration, fieldRows, num, rate, sourceAdvice } from '../lib/data-health.js';
+import { referenceRows } from '../lib/edition-report.js';
 import type { SourceReport } from '../lib/sources.js';
 import './data-health.css';
 
@@ -108,54 +107,6 @@ function Fields({ data }: { data: DataHealth }) {
   </section>;
 }
 
-type Components = { total: number; coverage: { cells: number; populated: number }[] };
-type Regional = { coverage: { observations: number; regionalObservations: number; titles: number; dates: string[] } };
-type StorageHistory = { coverage: { observations: number; sellers: string[]; through: string; dates: string[] }; unavailable: boolean };
-type Certifications = { total: number; publications: { records: number; cells: number; columns: number }[] };
-async function referenceRows(signal: AbortSignal) {
-  const get = <T,>(url: string) => readInventory<T>(url, signal).catch(() => undefined);
-  const [market, catalog, regional, spec, storage, lots, sample, parts, auctions] = await Promise.all([
-    get<MarketPage>('/api/market?offset=100000'), get<CatalogPage>('/api/market/catalog?offset=100000'),
-    get<Regional>('/api/market/regional?offset=100000'), get<Certifications>('/api/specifications?offset=70000'),
-    get<StorageHistory>('/api/market/storage?offset=100000'),
-    import('../data/gsa-archive.json').then(m => m.default), import('../data/blender-sample.json').then(m => m.default),
-    get<Components>('/api/component-specifications?offset=100000'),
-    import('../data/bidprowl-statistics.json').then(m => m.default),
-  ]);
-  const m = market?.coverage, r = regional?.coverage;
-  const priceDays = storage?.coverage;
-  const holes = [...gaps(m?.weeks.map(w => w.through) ?? [], 7).map(d => 'Pricify ' + d),
-    ...gaps(catalog?.dates ?? [], 1).map(d => 'TechFuelHQ ' + d),
-    ...gaps(priceDays?.dates ?? [], 1).map(d => '1TB.us ' + d)];
-  const opening = (lots as { openings?: unknown[] }).openings;
-  const cells = spec?.publications.reduce((n, p) => n + p.cells, 0);
-  const possible = spec?.publications.reduce((n, p) => n + p.columns * p.records, 0);
-  const expected = m?.weeks.reduce((n, w) => n + w.products * 7, 0);
-  return { holes, entries: [
-    ['Pricify · US daily lows', m && num(m.observations), m && num(m.products) + ' IDs · ' + num(m.stores.length) +
-      ' store labels · ' + num(expected! - m.observations) + ' missing daily lows · through ' + m.through],
-    ['Pricify · prior closes', m && num(m.closes.priorOnly), m &&
-      'Prior only · ' + num(m.closes.corrected) + ' revised · ' + num(m.closes.withheld) + ' withheld on identity change'],
-    ['TechFuelHQ · daily asks', catalog && num(catalog.observations), catalog &&
-      num(catalog.total) + ' on ' + catalog.date + ' · ' + num(catalog.excluded) + ' excluded that day'],
-    ['CostInflation · dated prices', r && num(r.observations), r && num(r.titles) + ' titles · ' +
-      num(r.regionalObservations) + ' ZIP observations · through ' + r.dates.at(-1)],
-    ['1TB.us · asking prices', priceDays && num(priceDays.observations), priceDays &&
-      num(priceDays.sellers.length) + ' seller labels · listed shipping included · through ' + priceDays.through],
-    ['ENERGY STAR · certifications', spec && num(spec.total), spec && num(spec.publications.length) + ' EPA tables · ' +
-      rate(cells!, possible!) + ' of cells populated, including metadata'],
-    ['Component references', parts && num(parts.total), parts &&
-      num(parts.coverage.reduce((n, p) => n + p.populated, 0)) + ' with technical data · ' +
-      num(parts.coverage.reduce((n, p) => n + p.cells, 0)) + ' populated fields'],
-    ['BidProwl · aggregate cells', num(auctions.electronics.cells.length + auctions.families.cells.length),
-      'Published summaries only · captured ' + auctions.captured],
-    ['GovAuctions · bids', num(lots.lots.length), 'Whole lots · edition ' + lots.generated],
-    ...(opening ? [['GovAuctions · opening only', num(opening.length), 'Zero reported bids']] : []),
-    ['Blender · submissions', num(sample.rows.length), 'Selected sample · edition ' + sample.date],
-  ], omitted: (m?.retention.omitted ?? 0) + (catalog?.omitted ?? 0),
-    ignored: (m?.ignored ?? 0) + (catalog?.ignored ?? 0), incomplete: !m || !catalog || !priceDays, unavailable: catalog?.unavailable || storage?.unavailable };
-}
-
 export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 'market') => void }) {
   const [page, setPage] = useState('Overview');
   const [version, reload] = useState(0);
@@ -172,7 +123,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
       .then(h => { if (!signal.aborted) setData(h); }).catch(() => { if (!signal.aborted) setError(true); });
     void readInventory<SourceReport>('/api/source-status', signal)
       .then(s => { if (!signal.aborted) setSources(s); }).catch(() => {});
-    void referenceRows(signal).then(r => { if (!signal.aborted) setReference(r); }).catch(() => { if (!signal.aborted) setPublicError(true); });
+    void referenceRows((url) => readInventory(url, signal)).then(r => { if (!signal.aborted) setReference(r); }).catch(() => { if (!signal.aborted) setPublicError(true); });
     return () => controller.abort();
   }, [version]);
   const h = data;
@@ -199,6 +150,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
           {reference ? <><div className="dh-scroll"><table><thead><tr><th>Collection</th><th>Count</th><th>Scope</th></tr></thead>
             <tbody>{reference.entries.map(([name, n, scope]) => <tr key={name}><th>{name}</th><td>{n ?? '—'}</td>
               <td>{scope ?? 'Unavailable'}</td></tr>)}</tbody></table></div>
+            {reference.missing.length > 0 && <p role="status">Some releases could not be measured. Missing counts are shown as dashes.</p>}
             <small>Gaps between loaded weekly and daily editions · {reference.holes.join(', ') || (reference.incomplete ? 'Incomplete check' : 'None detected')}.
               {' '}{reference.ignored} ignored files · {reference.omitted} omitted.{reference.unavailable && ' Catalog refresh unavailable.'}</small>
           </> : <p>{publicError ? 'Public archive could not be read. Try refreshing.' : 'Waiting for local publications…'}</p>}
