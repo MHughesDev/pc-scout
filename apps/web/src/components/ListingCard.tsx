@@ -1,4 +1,5 @@
-import type { Listing, ResultRow } from '@pc-scout/core';
+import type { Listing, ListingGroup, OfferRelation, ResultRow } from '@pc-scout/core';
+import { groupPrice, relationText } from '../lib/offer-groups.js';
 import { CONDITION_LABELS } from '@pc-scout/core';
 import { auctionText, priceText, safeOutboundUrl, shippingText, timeAgo } from '../lib/format.js';
 
@@ -25,9 +26,47 @@ function SellerLink({ listing, live, children }: { listing: Listing; live: boole
   return href ? <a href={href} target="_blank" rel="noreferrer noopener">{children}</a> : <span>{children}</span>;
 }
 
-export function ListingCard({ row, view, live }: { row: ResultRow; view: 'grid' | 'list'; live: boolean }) {
+function SourceComparison({ group, live }: { group: ListingGroup; live: boolean }) {
+  return (
+    <details className="other-offers">
+      <summary>Compare {group.sources.length} sources · {groupPrice(group)}</summary>
+      <div>
+        Matching listing page, title, seller label ({group.match.sellerLabel}) and condition.
+        No differences in reported hardware or shipping.
+        {group.match.gtin && ' GTIN ' + group.match.gtin + '.'}
+      </div>
+      {group.sources.map(offer => (
+        <div className="source-offer" key={offer.id}>
+          <SellerLink listing={offer} live={live}>{offer.provider.name} · {offer.externalId}</SellerLink>
+          <div>{offer.seller.name} · {CONDITION_LABELS[offer.condition]}</div>
+          <strong>{priceText(offer)}</strong> · {shippingText({ ...offer, totalPriceConverted: undefined })}
+          <div>{auctionText(offer)} · <time dateTime={offer.fetchedAt}>{new Date(offer.fetchedAt).toLocaleString()}</time></div>
+        </div>
+      ))}
+    </details>
+  );
+}
+
+function RelatedOffer({ relation, live }: { relation: OfferRelation; live: boolean }) {
+  const other = relation.other;
+  return (
+    <details className="other-offers">
+      <summary>{relation.kind === 'possible_repost' ? 'Possible repost' : 'Matching product code'} · {other.provider.name}</summary>
+      <div>{relationText(relation)}</div>
+      <div>
+        <SellerLink listing={other} live={live}>{other.cleanTitle || other.title}</SellerLink>
+        <div>{other.seller.name ?? 'Seller unknown'} · {other.conditionKnown === false ? 'Condition unknown' : CONDITION_LABELS[other.condition]}</div>
+        <strong>{priceText(other)}</strong> · {shippingText(other)}
+        <div>{auctionText(other)}</div>
+      </div>
+    </details>
+  );
+}
+
+export function ListingCard({ row, view, live, relation }: {
+  row: ResultRow; view: 'grid' | 'list'; live: boolean; relation?: OfferRelation;
+}) {
   const listing = 'primary' in row ? row.primary : row;
-  const others = 'primary' in row ? row.sources.filter((s) => s.id !== listing.id) : [];
   const img = live ? safeOutboundUrl(listing.images[0]?.url) : undefined;
   const grid = view === 'grid';
   const delta = listing.score.valueDeltaPct;
@@ -50,17 +89,8 @@ export function ListingCard({ row, view, live }: { row: ResultRow; view: 'grid' 
           {delta !== undefined && delta > 8 && <span className="value-tag">{delta}% below median</span>}
           <span>{shippingText(listing)}</span>
         </div>
-        {others.length > 0 && (
-          <details className="other-offers">
-            <summary>Compare {others.length} other {others.length === 1 ? 'offer' : 'offers'}</summary>
-            {others.map((offer) => (
-              <div key={offer.id}>
-                <SellerLink listing={offer} live={live}>{offer.provider.name} · {priceText(offer)}</SellerLink>
-                <div>{shippingText(offer)} · {auctionText(offer)}</div>
-              </div>
-            ))}
-          </details>
-        )}
+        {'primary' in row && <SourceComparison group={row} live={live} />}
+        {relation && <RelatedOffer relation={relation} live={live} />}
       </div>
     </article>
   );

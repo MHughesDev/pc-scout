@@ -109,6 +109,9 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple
 .other-offers summary { cursor: pointer; font-weight: 600; }
 .other-offers > div { margin-top: 10px; line-height: 1.6; }
 .other-offers > div > div { color: var(--text-dim); }
+.other-offers summary { line-height: 1.5; }
+.other-offers .source-offer { border-top: 1px solid var(--border); padding-top: 8px; }
+.other-offers strong { font-variant-numeric: tabular-nums; }
 .listing-grid { align-items: start; }
 
 @media (max-width: 860px) {

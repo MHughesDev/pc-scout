@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react';
 import { Coverage } from './Coverage.js';
 import { ListingCard } from './ListingCard.js';
 import type { SearchState } from '../lib/search-state.js';
-import { visibleRows } from '../lib/search-state.js';
+import { offerPage } from '../lib/offer-groups.js';
 
 export function ResultsView({ state }: { state: SearchState }) {
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [grouped, setGrouped] = useState(true);
-  const rows = useMemo(() => visibleRows(state.rows, grouped, state.limit), [state.rows, grouped, state.limit]);
+  const { rows, count, relations } = useMemo(() => offerPage(state.rows, grouped, state.final),
+    [state.rows, grouped, state.final]);
   if (!rows.length) {
     const message = state.status === 'idle' ? 'Run a search to compare listings.'
       : state.status === 'running' ? 'Checking sources…'
@@ -28,16 +29,22 @@ export function ResultsView({ state }: { state: SearchState }) {
             </button>
           ))}
         </div>
-        <label className="checkbox-row">
-          <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} /> Group duplicates
-        </label>
+        {count > state.rows.length && (
+          <label className="checkbox-row">
+            <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} /> Group exact matches
+          </label>
+        )}
         <span className="result-count" role="status">
           {state.status === 'error' ? 'Incomplete · ' : !state.final ? 'Preview · ' : ''}
           {rows.length.toLocaleString()} {rows.length === 1 ? 'result' : 'results'}
+          {count > rows.length && ' · ' + count.toLocaleString() + ' source offers'}
         </span>
       </div>
       <div className={view === 'grid' ? 'listing-grid' : 'listing-list'}>
-        {rows.map((row) => <ListingCard key={row.id} row={row} view={view} live={state.mode === 'live'} />)}
+        {rows.map((row) => (
+          <ListingCard key={row.id} row={row} view={view} live={state.mode === 'live'}
+            relation={relations.get('primary' in row ? row.primary.id : row.id)} />
+        ))}
       </div>
     </div>
   );
