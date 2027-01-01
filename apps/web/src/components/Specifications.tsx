@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { canonicalGtin, type EnergyPage } from '@pc-scout/core';
+import { PciReferences } from './PciReferences.js';
 import { ComponentSpecifications } from './ComponentSpecifications.js';
 import { readInventory } from '../lib/inventory.js';
 
@@ -111,12 +112,13 @@ function EnergySpecifications() {
 }
 
 export function Specifications() {
-  const [components, setComponents] = useState(false);
+  const [library, setLibrary] = useState('energy');
   return <main className="market epa">
     <nav className="spec-library" aria-label="Specification libraries">
-      <button aria-pressed={!components} onClick={() => setComponents(false)}>ENERGY STAR</button>
-      <button aria-pressed={components} onClick={() => setComponents(true)}>Components & standards</button>
+      <button aria-pressed={library === 'energy'} onClick={() => setLibrary('energy')}>ENERGY STAR</button>
+      <button aria-pressed={library === 'components'} onClick={() => setLibrary('components')}>Components & standards</button>
+      <button aria-pressed={library === 'pci'} onClick={() => setLibrary('pci')}>PCI identifiers</button>
     </nav>
-    {components ? <ComponentSpecifications /> : <EnergySpecifications />}
+    {library === 'pci' ? <PciReferences /> : library === 'components' ? <ComponentSpecifications /> : <EnergySpecifications />}
   </main>;
 }

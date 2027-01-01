@@ -49,7 +49,7 @@ export function preparePci(bytes: Buffer) {
   return parts;
 }
 
-export function loadPci(parts = Array.from({ length: pciRelease.parts }, (_, n) => bounded(pciPath(n), maxBytes))) {
+export function loadPci(parts: Buffer[] = Array.from({ length: pciRelease.parts }, (_, n) => bounded(pciPath(n), maxBytes))) {
   if (parts.length !== pciRelease.parts || parts.some(part => !part.length || part.length > maxBytes)) {
     throw new Error('Invalid PCI partitions');
   }
