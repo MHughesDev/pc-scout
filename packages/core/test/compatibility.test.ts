@@ -13,8 +13,8 @@ const claims = (values: Values): CompatibilityField[] => Object.entries(values).
 const status = (category: PartCategory, values: Values) => assessCompatibility(category, claims(values)).status;
 
 const cpu = {
-  'cpu.socket': 'Socket XY', 'cpu.model': 'Chip 7-F',
-  'motherboard.socket': 'Socket XY', 'motherboard.model': 'Main ABC',
+  'cpu.socket': 'AM5', 'cpu.model': 'Chip 7-F',
+  'motherboard.socket': 'AM5', 'motherboard.model': 'Main ABC',
   'motherboard.chipset': 'B9', 'motherboard.revision': '1.1', 'motherboard.biosVersion': 'F22a',
   'support.cpuModel': 'Chip 7-F', 'support.chipset': 'B9', 'support.chipsetSupported': true,
   'support.boardModel': 'Main ABC', 'support.revision': '1.1', 'support.biosVersion': 'F22a', 'support.cpuSupported': true,
@@ -22,17 +22,17 @@ const cpu = {
 
 test('matching socket needs an exact chipset, product, revision and installed firmware record', () => {
   assert.equal(status('cpu', cpu), 'compatible');
-  assert.equal(status('cpu', { 'cpu.socket': 'XY', 'motherboard.socket': 'XY' }), 'unknown');
+  assert.equal(status('cpu', { 'cpu.socket': 'AM5', 'motherboard.socket': 'AM5' }), 'unknown');
   for (const field of ['support.boardModel', 'support.revision', 'support.cpuModel', 'support.chipset', 'support.biosVersion']) {
     assert.equal(status('cpu', { ...cpu, [field]: 'F99' }), 'unknown', field);
   }
   assert.equal(status('cpu', { ...cpu, 'support.chipsetSupported': false }), 'incompatible');
   assert.equal(status('cpu', { ...cpu, 'support.cpuSupported': false }), 'incompatible');
-  const bad = assessCompatibility('cpu', claims({ 'cpu.socket': 'XY', 'motherboard.socket': 'AB' }));
+  const bad = assessCompatibility('cpu', claims({ 'cpu.socket': 'AM5', 'motherboard.socket': 'AM4' }));
   assert.equal(bad.status, 'incompatible');
   const socket = bad.checks.find(c => c.id === 'socket')!;
-  assert.deepEqual(socket.evidence.map(e => e.value), ['XY', 'AB']);
-  assert.match(socket.reason, /XY.*AB/);
+  assert.deepEqual(socket.evidence.map(e => e.value), ['AM5', 'AM4']);
+  assert.match(socket.reason, /AM5.*AM4/);
   assert.equal(socket.evidence[1]!.source, 'https://vendor.example/support');
   assert.equal(status('motherboard', { ...cpu, 'motherboard.formFactor': 'ATX', 'case.motherboardFormFactor': 'Mini-ITX' }), 'incompatible');
 });
@@ -116,7 +116,7 @@ test('M.2 checks protocol, key, length and active slots separately from bay driv
 });
 
 test('cooler branches, partial constraints and unsupported categories report their limits', () => {
-  const cooler = { 'cooler.socket': 'XY', 'cpu.socket': 'XY', 'cooler.heightMm': 170, 'case.maxCoolerMm': 165 };
+  const cooler = { 'cooler.socket': 'AM5', 'cpu.socket': 'AM5', 'cooler.heightMm': 170, 'case.maxCoolerMm': 165 };
   assert.equal(status('cpu_cooler', cooler), 'unknown');
   assert.equal(status('cpu_cooler', { ...cooler, 'cooler.type': 'Air' }), 'incompatible');
   assert.equal(status('cpu_cooler', { ...cooler, 'cooler.type': 'AIO liquid', 'cooler.radiatorMm': 240,
@@ -157,4 +157,15 @@ test('listing assessments trust only the structured product side and expose edit
   assert.equal(assessListingCompatibility(inferred, host).status, 'unknown');
   assert.equal(assessListingCompatibility({ ...listing, provenance: {} }, host).status, 'unknown');
   assert.equal(assessListingCompatibility({ ...listing, category: 'cpu' }, host).status, 'unknown');
+});
+
+test('unrecognized socket values and contradictory profile flags never confirm a fit', () => {
+  const cooler = { 'cooler.type': 'Air', 'cooler.heightMm': 100, 'case.maxCoolerMm': 150 };
+  for (const socket of ['mystery', 'AM4 / AM5', 'LGA9999', 'TBA']) {
+    assert.equal(status('cpu_cooler', { ...cooler, 'cooler.socket': socket, 'cpu.socket': socket }), 'unknown');
+  }
+  assert.equal(status('cpu_cooler', { ...cooler, 'cooler.socket': 'LGA-1700', 'cpu.socket': 'LGA 1700' }), 'compatible');
+  assert.equal(status('memory', { ...memory, 'memory.expo': false }), 'unknown');
+  assert.equal(status('memory', { ...memory, 'motherboard.freeMemorySlots': 10000 }), 'unknown');
+  assert.equal(status('gpu', { ...gpu, 'gpu.pcieLanes': 3 }), 'unknown');
 });

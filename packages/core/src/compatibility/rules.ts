@@ -1,3 +1,6 @@
+import { SOCKETS } from '../taxonomy/cpu.js';
+import { MB_FORM_FACTORS, MEMORY_FORM_FACTORS, MEMORY_TYPES, PSU_FORM_FACTORS, STORAGE_FORM_FACTORS } from '../taxonomy/hardware.js';
+
 // A rule owns its units, input metadata and predicate. The host form is
 // derived from these same definitions. Product fields use PC-12 paths.
 export type Value = string | number | boolean;
@@ -7,9 +10,11 @@ export interface CompatibilityTarget {
   kind: 'text' | 'number' | 'boolean';
   unit?: string;
   options?: string[];
+  count?: boolean;
+  zero?: boolean;
 }
 
-type Fact = CompatibilityTarget & { count?: boolean; zero?: boolean };
+type Fact = CompatibilityTarget;
 export interface Rule {
   id: string;
   label: string;
@@ -20,8 +25,25 @@ export interface Rule {
   note?: string;
 }
 
+// Use the same vocabulary for both sides. Two identical unsupported labels
+// (for example two "unknown" sockets) are not an affirmative match.
+const vocab = new Map<string, readonly string[]>();
+function restrict(options: readonly string[], ...fields: string[]) {
+  for (const field of fields) vocab.set(field, options);
+}
+restrict([...SOCKETS, 'AM2', 'AM2+', 'FM1', 'FM2', 'SP6'], 'cpu.socket', 'motherboard.socket', 'cooler.socket');
+restrict(MEMORY_FORM_FACTORS, 'memory.formFactor', 'motherboard.memoryFormFactor');
+restrict(MEMORY_TYPES, 'memory.type', 'motherboard.memoryType', 'cpu.memoryType');
+restrict(['1R', '2R', '4R', '8R'], 'memory.rank', 'motherboard.memoryRank');
+restrict(MB_FORM_FACTORS.filter(v => v !== 'Proprietary'), 'motherboard.formFactor', 'case.motherboardFormFactor');
+restrict(PSU_FORM_FACTORS, 'psu.formFactor', 'case.psuFormFactor');
+restrict(['10-pin', '20-pin', '24-pin'], 'motherboard.mainPower', 'system.mainPower', 'psu.mainPower');
+restrict(['2-pin', '3-pin', '4-pin'], 'fan.connector', 'available.fanConnector');
+restrict(STORAGE_FORM_FACTORS, 'storage.formFactor', 'slot.formFactor');
+
 function text(field: string, label: string, ...options: string[]): Fact {
-  return { field, label, kind: 'text', ...(options.length ? { options } : {}) };
+  const allowed = vocab.get(field) ?? options;
+  return { field, label, kind: 'text', ...(allowed.length ? { options: [...allowed] } : {}) };
 }
 function size(field: string, label: string, unit: string, zero = false): Fact {
   return { field, label, kind: 'number', unit, zero };

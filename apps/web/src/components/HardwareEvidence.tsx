@@ -46,7 +46,7 @@ export function FitPanel({ categories, installation, update }: {
           {options ? <select name={t.field} defaultValue={previous}>
             <option value="">Unknown</option>
             {options.map(opt => <option key={opt} value={opt}>{opt === 'true' ? 'Yes' : opt === 'false' ? 'No' : opt}</option>)}
-          </select> : <input name={t.field} defaultValue={previous} type={t.kind} min={0} step="any"
+          </select> : <input name={t.field} defaultValue={previous} type={t.kind} min={t.count && !t.zero ? 1 : 0} step={t.count ? 1 : "any"}
             maxLength={96} placeholder="Unknown" />}
         </label>;
       })}</div>
@@ -69,7 +69,7 @@ function Report({ report }: { report: CompatibilityReport }) {
       <strong>{check.label} · <span className={check.status}>{check.status}</span></strong>
       <div>{check.reason}</div>
       {check.evidence.map((row, i) => <small key={i}>
-        {row.field} = {String(row.value)} · {row.source === 'user' ? 'Your input' : row.source} · {new Date(row.verifiedMs).toISOString().slice(0, 10)}
+        {row.field} = {String(row.value)} · {row.source === 'user' ? 'Your input' : row.source} · {Number.isFinite(new Date(row.verifiedMs).getTime()) ? new Date(row.verifiedMs).toISOString().slice(0, 10) : 'Time unknown'}
       </small>)}
     </div>)}
   </div>;
