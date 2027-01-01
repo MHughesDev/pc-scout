@@ -16,6 +16,8 @@ export interface DefineProviderOptions {
   /** Demo-mode behavior knob, ignored when `fetch` is used live. */
   fixtureBehavior?: FixtureBehavior;
   fixtureCount?: number;
+  /** For providers that cannot accept a blank doctor query. */
+  probeQuery?: SearchQuery;
   conditionMap?: Record<string, import('@pc-scout/core').Condition>;
 }
 
@@ -156,8 +158,8 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
       if (state !== 'ready') return { ok: false, tier, state };
       if (scoutMode() !== 'live' || !opts.fetch) return { ok: false, tier, state: 'unprobed' };
       try {
-        const query: SearchQuery = definition.kinds.includes('pc')
-          ? { mode: 'pc', limit: 10 } : { mode: 'part', limit: 10 };
+        const query: SearchQuery = opts.probeQuery ?? (definition.kinds.includes('pc')
+          ? { mode: 'pc', limit: 10 } : { mode: 'part', limit: 10 });
         const raw = await opts.fetch({ query, signal, budgetMs: 8000, limit: 10, now: Date.now, log: () => {} });
         const usable = normalize(raw, query, true).filter(row => offerCandidate(row)).length;
         return {

@@ -13,6 +13,7 @@ export function providerInfo(p: Provider) {
   return {
     id: d.id, name: d.name, tier: d.tier, cost: d.cost, category: d.category, regions: d.regions,
     kinds: d.kinds, categories: d.categories, listingTypes: d.listingTypes, unsupportedFilters: d.unsupportedFilters,
+    requiresKeyword: d.requiresKeyword,
     readiness: providerReadiness(p), hasLiveFetch: Boolean(d.hasLiveFetch),
     enabled: d.enabled, disabledReason: d.disabledReason, freeCredentials: d.credentials?.free !== false,
     needsCredentials: needsCredentials(p), credentialHowTo: d.credentials?.howTo,

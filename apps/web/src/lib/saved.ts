@@ -22,7 +22,7 @@ export interface SavedPage {
   workerEnabled: boolean;
 }
 
-export type Source = Pick<ProviderDefinition, 'id' | 'name' | 'cost' | 'enabled' | 'hasLiveFetch' | 'kinds' | 'categories' | 'listingTypes' | 'unsupportedFilters'>
+export type Source = Pick<ProviderDefinition, 'id' | 'name' | 'cost' | 'enabled' | 'hasLiveFetch' | 'kinds' | 'categories' | 'listingTypes' | 'unsupportedFilters' | 'requiresKeyword'>
   & { readiness: string; regions?: string[]; freeCredentials?: boolean };
 
 export function availableSources(sources: Source[], draft: DraftQuery): Source[] {
