@@ -8,7 +8,8 @@ A clean server starts in demo mode. For an authorized personal check, set `PC_SC
 |---|---|---|
 | US surplus | Select [BidProwl](BIDPROWL.md), Auction, US and a specific hardware keyword. Clear **Exclude bulk lots**. | Whole-lot bids with deadlines. One page. No asking prices inferred from opening bids. |
 | Australian advertisements | Select OzBargain Computing, AU and Fixed. Use AUD. Choose PCs or a part category and optionally search title terms. | Recent community posts with uncertain stock. Prices may have changed. Check the linked post before relying on the offer. |
-| US and UK retail | Use an explicitly approved [retailer route](SOURCE_VERIFICATION.md) for the scope and retention required. Separate manual lookups have their own terms. | Zero reviewed direct retailer integrations on this installation. A price displayed in an external lookup does not enter history. |
+| Dated US component prices | **Market → Newegg catalog** and [daily refresh](DAILY_CATALOG.md) for the licensed TechFuelHQ publication. | Dated asking prices. No merchant access, stock verification or delivered totals. |
+| US and UK retail | Use an explicitly approved [retailer route](SOURCE_VERIFICATION.md) for the scope and retention required. Individual [US](US_LOOKUP.md) and [UK](UK_LOOKUP.md) lookups have their own terms. | Zero reviewed direct retailer integrations on this installation. A price displayed in an external lookup does not enter history. |
 
 On January 1, 2027 the clean configuration after PC-27 and PC-31 had 178 registrations. Two could be attempted without settings, 27 needed credentials or scope, 59 needed retail grants, 22 accepted files only, 34 offered examples only and 34 were disabled. The keyless results are samples, not guarantees.
 
@@ -40,3 +41,17 @@ The three retired RSS entries are read-only in existing saved scopes. Other sour
 The first diagnostic attempt failed after one request, before any feed rows were visible. A subsequent direct provider read succeeded. At 18:19:12 UTC on January 1 a complete PC search with only OzBargain selected used two requests (policy and RSS), no cached bodies and one page. Of 30 feed entries, 29 were excluded and one fixed laptop advertisement normalized and matched. The isolated SQLite file reopened with one run, one offer, one observation and one qualifying network match. Original AUD currency and posting time survived. Shipping and availability were unknown. The test database was removed. No merchant pages or purchase links were requested.
 
 See [BidProwl measurements](BIDPROWL.md) for the separate four US searches. Historical auction bids, licensed local imports and example rows never count toward either set.
+
+## What persists and what still needs access
+
+| Evidence | January 1, 2027 measurement | How to keep it current |
+|---|---|---|
+| [Pricify](MARKET.md) | 68,376 daily lows across 2,278 product IDs, through December 27. No new week available. | Enable automatic checks on the live server or schedule the catch-up command. |
+| [TechFuelHQ](DAILY_CATALOG.md) | 209 accepted catalog asks on January 1, including 20 DDR5 2×16 GB kits. | Schedule the separate daily command. Missing snapshots cannot be inferred. |
+| [Auction history](PUBLIC_AUCTIONS.md) | 968 federal lots through December 30. Includes 144 added in January's publication. | Check and reconcile future publisher releases before updating. |
+| [Live searches](SCHEDULED.md) | 11 US bids and one Australian advertisement survived reopening isolated databases. Temporary databases were removed. | Enable only specific saved searches. Run the server worker or the standalone command. Check [recent results](COVERAGE.md) for failures. |
+| [US](US_LOOKUP.md) and [UK](UK_LOOKUP.md) checks | 20 USD prices from 30 US product results, four GBP prices from five UK results. | Each lookup requires consent. Results are discarded. |
+
+Prioritize authorized [eBay Browse](PROVIDERS.md#ebay-browse) credentials for broader marketplace coverage, a [GSA key](GSA.md) for federal auctions and [scoped no-cost permissions](SOURCE_VERIFICATION.md) for commercial retailer history. Configure secrets locally. A working key by itself does not establish permission for retention.
+
+[1TB.us](https://1tb.us/data/) lists downloadable price history for storage and memory. On January 1 its robots endpoint returned HTTP 403 with a Cloudflare challenge. No dataset request was attempted. Recheck published access or request a supported distribution from the publisher. Do not bypass the challenge.

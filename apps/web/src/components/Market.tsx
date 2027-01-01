@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { readInventory } from '../lib/inventory.js';
 import { categories, initialFilters, marketUrl, price, dateLabel, segments, releaseLabel } from '../lib/market.js';
 import type { MarketPage, PriceHistory, PriceRow } from '../lib/market.js';
+import { catalogCategories, catalogFilters, catalogUrl } from '../lib/catalog.js';
+import type { CatalogPage } from '../lib/catalog.js';
+import { CatalogProduct } from './CatalogProduct.js';
 import './market.css';
 
 function useReport<T>(url: string) {
@@ -79,7 +82,7 @@ function Product({ row }: { row: PriceRow }) {
   </article>;
 }
 
-export function Market() {
+function Prices() {
   const [filters, setFilters] = useState(initialFilters);
   const [offset, setOffset] = useState(0);
   const { data, prior, status, refresh } = useReport<MarketPage>(marketUrl(filters, offset));
@@ -99,7 +102,7 @@ export function Market() {
     setFilters(f => ({ ...f, [key]: value }));
   };
   const reset = () => { setOffset(0); setFilters(initialFilters); };
-  return <main className="market">
+  return <>
     <header className="market-heading">
       <div><small>UNITED STATES · USD</small><h1>Hardware price history</h1>
         <p>Weekly releases from <a href="https://pricify.ai" target="_blank" rel="noreferrer">Pricify (pricify.ai)</a>
@@ -160,5 +163,80 @@ export function Market() {
     <p className="market-credit">Adapted from <a href="https://pricify.ai">Pricify (pricify.ai)</a> under <a
       href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Overlapping records are combined.
       One daily low per product. A dash means no comparable prior close. These figures cannot verify a live offer or a sale.</p>
+  </>;
+}
+
+function Catalog() {
+  const [filters, setFilters] = useState(catalogFilters);
+  const [offset, setOffset] = useState(0);
+  const { data, prior, status } = useReport<CatalogPage>(catalogUrl(filters, offset));
+  const archive = data ?? prior;
+  const change = (key: keyof typeof catalogFilters, value: string) => {
+    setOffset(0);
+    setFilters(f => ({ ...f, [key]: value }));
+  };
+  const reset = () => { setOffset(0); setFilters(catalogFilters); };
+  return <section id="retail-catalog" aria-labelledby="catalog-heading">
+    <header className="market-heading">
+      <div><small>UNITED STATES · USD</small><h1 id="catalog-heading">Newegg price catalog</h1>
+        <p>Asking prices from <a href="https://techfuelhq.com/data/pc-parts-deal-finder/">TechFuelHQ</a>
+          {' '}under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          Categories are grouped and some titles are abbreviated.</p>
+      </div>
+      {archive && <div className="market-totals">
+        <span><b>{archive.dates.length}</b>Capture days</span>
+        <span><b>{archive.observations.toLocaleString()}</b>Prices across all days</span>
+      </div>}
+    </header>
+    <p>Stock, condition and seller are unverified. Shipping and tax are unknown. Check the item page for current terms.</p>
+    {data?.unavailable && <p role="alert">Could not read the catalog update directory. Showing previously loaded or bundled prices.</p>}
+    {data && data.ignored > 0 && <p role="alert">{data.ignored} invalid capture(s) ignored.</p>}
+    {data && data.omitted > 0 && <p role="status">{data.omitted} older file(s) remain on disk outside this view.</p>}
+    <section aria-label="Catalog filters" className="market-controls catalog-controls">
+      <label>Product, item or part number<input value={filters.q} type="search" maxLength={120} placeholder="DDR5 2x16GB, PVV532G60C36AK…"
+        onChange={e => change('q', e.target.value)} /></label>
+      <label>Category<select value={filters.category} onChange={e => change('category', e.target.value)}>
+        <option value="">All parts</option>
+        {catalogCategories.map(id => <option key={id} value={id}>{categories[id]}</option>)}
+      </select></label>
+      <label>Capture date (UTC)<select value={filters.date} onChange={e => change('date', e.target.value)}>
+        <option value="">Latest capture</option>
+        {archive?.dates.map(date => <option key={date} value={date}>{dateLabel(date)}</option>)}
+      </select></label>
+      <label>Max USD<input type="number" min="0" step="0.01" max="10000000" placeholder="Any" value={filters.max}
+        onChange={e => change('max', e.target.value)} /></label>
+      <label>Sort by<select value={filters.order} onChange={e => change('order', e.target.value)}>
+        <option value="price">Lowest first</option><option value="name">Product name</option>
+      </select></label>
+      <button type="button" onClick={reset}>Reset</button>
+    </section>
+    {status}
+    {data && <>
+      <div className="market-caption">
+        <span role="status">{data.total} matching items · {dateLabel(data.date)} UTC</span>
+        <span>{data.excluded > 0 && <>{data.excluded} source row(s) excluded · </>}History through the selected date only</span>
+      </div>
+      {data.items.length === 0 ? <div className="market-empty">
+        <h2>No items match these filters</h2><button onClick={reset}>Show latest catalog</button>
+      </div> : <>
+        {data.items.map(row => <CatalogProduct key={row.item} row={row} date={data.date} />)}
+        <div className="market-pager">
+          <button disabled={!offset} onClick={() => setOffset(offset - 25)}>Previous</button>
+          <span>{offset + 1}–{offset + data.items.length} of {data.total}</span>
+          <button disabled={offset + data.items.length >= data.total} onClick={() => setOffset(offset + 25)}>Next</button>
+        </div>
+      </>}
+    </>}
+  </section>;
+}
+
+export function Market() {
+  const [catalog, setCatalog] = useState(false);
+  return <main className="market">
+    <nav aria-label="Market source" className="market-sources">
+      <button type="button" aria-pressed={!catalog} onClick={() => setCatalog(false)}>Pricify history</button>
+      <button type="button" id="catalog-toggle" aria-pressed={catalog} onClick={() => setCatalog(true)}>Newegg catalog</button>
+    </nav>
+    {catalog ? <Catalog /> : <Prices />}
   </main>;
 }

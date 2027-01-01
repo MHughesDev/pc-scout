@@ -8,6 +8,7 @@
     "start": "tsx src/main.ts",
     "doctor": "node --import tsx src/doctor.ts",
     "collect": "node --import tsx src/saved/collect-cli.ts",
+    "catalog:refresh": "node --import tsx src/market/catalog/cli.ts",
     "import-retail": "tsx src/inventory/retail-cli.ts",
     "import-secondary": "tsx src/inventory/secondary-cli.ts",
     "typecheck": "tsc --noEmit"

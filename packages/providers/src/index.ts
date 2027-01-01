@@ -5,6 +5,7 @@ export * from './runtime/rate-limiter.js';
 export * from './runtime/circuit-breaker.js';
 export * from './runtime/cache.js';
 export * from './runtime/robots.js';
+export { retailAllowed } from './runtime/retail-policy.js';
 export * from './transports/shopify.js';
 export * from './transports/woocommerce.js';
 export * from './transports/rss.js';
