@@ -78,10 +78,7 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger) {
       type: 'object', required: ['workload', 'currency', 'destination', 'basis', 'days'],
       additionalProperties: false, properties: {
         workload: { type: 'string', minLength: 1, maxLength: 100 },
-        currency: { type: 'string', pattern: '^[A-Z]{3}, async () => ({ runs: ledger.recentRuns() }));
-  app.get('/api/collection/summary', async () => ledger.summary());
-}
- },
+        currency: { type: 'string', pattern: '^[A-Z]{3}$' },
         destination: { type: 'string', pattern: destinationPattern.source },
         basis: { type: 'string', enum: ['item', 'delivered'] },
         days: { type: 'integer', enum: [1, 7, 30, 90, 365] },
