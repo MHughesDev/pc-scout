@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { readInventory } from '../lib/inventory.js';
-import { categories, initialFilters, marketUrl, price, dateLabel, segments } from '../lib/market.js';
+import { categories, initialFilters, marketUrl, price, dateLabel, segments, releaseLabel } from '../lib/market.js';
 import type { MarketPage, PriceHistory, PriceRow } from '../lib/market.js';
 import './market.css';
 
@@ -16,9 +16,11 @@ function useReport<T>(url: string) {
     }, 150);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [url, retry]);
+  const refresh = useCallback(() => setRetry(n => n + 1), []);
   const current = result?.url === url;
   const error = current && result?.error;
   return {
+    refresh,
     data: current ? result?.data : undefined,
     prior: result?.data,
     status: error ? <p role="alert">Could not load the market archive. <button onClick={() => {
@@ -80,8 +82,18 @@ function Product({ row }: { row: PriceRow }) {
 export function Market() {
   const [filters, setFilters] = useState(initialFilters);
   const [offset, setOffset] = useState(0);
-  const { data, prior, status } = useReport<MarketPage>(marketUrl(filters, offset));
+  const { data, prior, status, refresh } = useReport<MarketPage>(marketUrl(filters, offset));
   const coverage = (data ?? prior)?.coverage;
+  const updates = (data ?? prior)?.updates;
+  const label = releaseLabel(updates);
+  useEffect(() => {
+    if (!data || !updates || updates.state === 'off' || updates.state === 'unavailable') return;
+    // Re-read the local summary near an expected update, never the publisher.
+    const ms = updates.state === 'running' || updates.state === 'waiting' ? 15_000
+      : Math.max(60_000, Math.min(3_600_000, updates.next - Date.now() + 65_000));
+    const timer = setTimeout(refresh, ms);
+    return () => clearTimeout(timer);
+  }, [data, updates, refresh]);
   const change = (key: keyof typeof initialFilters, value: string) => {
     setOffset(0);
     setFilters(f => ({ ...f, [key]: value }));
@@ -98,6 +110,7 @@ export function Market() {
         <span><b>{coverage.observations.toLocaleString()}</b>Daily lows</span>
       </div>}
     </header>
+    {label && <p role="status">{label}</p>}
     {coverage && coverage.ignored > 0 && <p role="alert">{coverage.ignored} invalid update(s) ignored. Showing validated releases.</p>}
     {coverage && coverage.retention.omitted > 0 && <p role="status">
       Showing {coverage.retention.loaded} downloaded releases alongside the bundled history.

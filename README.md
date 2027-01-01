@@ -11,7 +11,7 @@ Start with the [master build plan](MASTER_BUILD_PLAN.md) for the implementation 
 | `packages/core` | Zero-I/O domain model: taxonomy, spec parser, normalization, dedupe, ranking, facet schema |
 | `packages/providers` | HTTP runtime (rate limits, retries, circuit breaker, robots.txt) + transports (Shopify/Woo/RSS/JSON-LD/REST) + the provider catalog |
 | `packages/engine` | Fan-out orchestrator: runs a search across every applicable provider, streams typed events |
-| `apps/server` | Fastify API — `POST /api/search` + SSE stream, facets, provider list, `doctor` CLI |
+| `apps/server` | Fastify API — `POST /api/search` + SSE stream, facets, provider list, `sources:check` CLI |
 | `apps/web` | The search UI |
 
 ## Quick start
@@ -32,9 +32,9 @@ Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [i
 
 ## Working with collected data
 
-- Search the [market archive](docs/MARKET.md) by part number and expand a product for dated store lows. Use `pnpm market:refresh --catch-up` to check for missing publications and install up to three at a time.
+- Search the [market archive](docs/MARKET.md) by part number and expand a product for dated store lows. Use `pnpm market:refresh --catch-up` to check for missing publications and install up to three at a time. For daily checks, set `PC_SCOUT_MODE=live` and `PC_SCOUT_MARKET_AUTO=1` on the server.
 - Explore [historic government auction lots](docs/PUBLIC_AUCTIONS.md) in Inventory or [benchmark submissions](docs/BENCHMARKS.md) in Benchmarks.
-- Open **Sources** for credential gaps, grant status and measured search results. See [live acquisition](docs/ACQUISITION.md) for working routes and restrictions. The [UK lookup](docs/UK_LOOKUP.md) is a separate consent-based check.
+- Open **Sources** for credential gaps, grant status and measured search results. See [live acquisition](docs/ACQUISITION.md) for working routes and restrictions. The [US](docs/US_LOOKUP.md) and [UK](docs/UK_LOOKUP.md) lookups require individual consent and keep prices out of history.
 - Use [saved searches](docs/SCHEDULED.md) to keep filters and opt into local recurring collection. Scheduling is off by default. Opt in to [local price, stock and deadline alerts](docs/ALERTS.md) for scheduled observations.
 - Open **Inventory** to inspect previous observations and compare an offer's original prices across searches.
 - Expand **Source quality** in Inventory to compare attempts that saved observations over time and see where rows dropped out. [Coverage and quality](docs/COVERAGE.md) defines the counters.

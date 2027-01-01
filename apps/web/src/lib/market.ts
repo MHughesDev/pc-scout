@@ -3,7 +3,31 @@ export interface PriceRow {
   week: string; end: string; cents: number | null; medianUSD: number | null; delta: number | null; previousCents: number | null;
   source: string; url: string; trend: (number | null)[]; store: string | null; retailers: number;
 }
+export type ReleaseStatus = { state: 'off' } | { state: 'unavailable' } | {
+  state: 'waiting' | 'running' | 'current' | 'updated' | 'failed' | 'interrupted';
+  attempted: number | null; succeeded: number | null; next: number;
+  installed: number; remaining: number | null; failures: number;
+};
+
+export function releaseLabel(status?: ReleaseStatus) {
+  if (!status || status.state === 'off') return '';
+  if (status.state === 'unavailable') return 'Automatic updates unavailable. Check the local update directory.';
+  const pending = status.remaining ? ' · ' + status.remaining + ' weeks pending' : '';
+  const result = {
+    waiting: 'Waiting for first release check',
+    running: 'Checking published prices',
+    current: 'No missing releases in the update window',
+    updated: 'Installed ' + status.installed + (status.installed === 1 ? ' release' : ' releases'),
+    failed: 'Release check failed. Validated prices remain available',
+    interrupted: 'Release check interrupted',
+  }[status.state];
+  const success = status.succeeded ? ' · Last successful check ' + new Date(status.succeeded).toLocaleString() : '';
+  const next = status.next && status.state !== 'running' ? ' · Next check ' + new Date(status.next).toLocaleString() : '';
+  return result + pending + success + next;
+}
+
 export interface MarketPage {
+  updates?: ReleaseStatus;
   total: number; items: PriceRow[]; coverage: {
     products: number; observations: number; from: string; through: string; ignored: number;
     retention: { loaded: number; omitted: number; limit: number };

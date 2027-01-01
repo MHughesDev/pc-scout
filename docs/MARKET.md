@@ -16,7 +16,23 @@ pnpm market:refresh --catch-up
 
 Catch-up checks the newest 26 published weeks back to 2026-W41. It installs up to three missing releases per run, newest first, including any newer revision of the latest week. A pin to one upstream commit covers the whole run. Each validated file serves as a checkpoint. A failure stops the command with a nonzero exit and names the affected week. Correct the error and rerun to resume. The JSON summary lists installed weeks, measured daily lows and any remaining work. No changes means a check of the current commit and latest manifest only. Catch-up skips older weeks already present, so use the single-week command for a publisher correction to one of those weeks.
 
-For unattended updates, schedule the same command using the local OS scheduler under the server's account. A daily check also recovers missed weekly runs. For example, a crontab entry for 06:15 local time follows. Substitute the actual repository and pnpm paths and ensure Node is on the scheduler's PATH. No jobs are installed by default.
+### Daily checks while the server runs
+
+Set both flags in the server environment. For example, in a POSIX shell run
+
+```sh
+PC_SCOUT_MODE=live PC_SCOUT_MARKET_AUTO=1 pnpm dev
+```
+
+Automatic updates are off by default. They require neither saved searches nor provider credentials. The server checks for due work on startup and then once a minute locally. After a successful check it waits 24 hours before contacting GitHub again, or one hour if more weeks are due. Failed checks retry after 1, 2, 4, 8, 16 and then 24 hours. Previous validated prices remain available. Unset `PC_SCOUT_MARKET_AUTO` and restart to stop this activity.
+
+Servers using the same local Market directory share a schedule in `.market-writer.sqlite`. Each check reserves one hour before the first request. An abrupt exit leaves the reservation in place. After five minutes an unfinished attempt shows as interrupted. A normal shutdown cancels pending network work. Subsequent runs skip completed weeks. A manual command can run independently and shares the final write lock.
+
+The **Market** tab reads local status and refreshes after expected updates. `GET /api/market` includes `updates.state` and, when available, UTC millisecond timestamps for the attempt, last successful check and next eligible check. Installed and remaining counts refer to weeks. A successful check with no changes does not make a historical price newer. If status is unavailable, check directory permissions and restart the server. A read of Market never starts a download.
+
+### Checking while the server is stopped
+
+For unattended updates without the server, schedule the catch-up command using the local OS scheduler under the server's account. A daily check also recovers missed weekly runs. For example, a crontab entry for 06:15 local time follows. Substitute the actual repository and pnpm paths and ensure Node is on the scheduler's PATH. No jobs are installed by default.
 
 ```cron
 15 6 * * * cd /absolute/path/to/pc-scout && /absolute/path/to/pnpm market:refresh --catch-up
@@ -37,7 +53,7 @@ pnpm market:refresh 2026-W52 9da85f23a3f9847f5141842992456ae1d9aedae0
 
 ### Release check
 
-On January 1, 2027, catch-up resolved the [upstream revision](https://github.com/pricify-ai/pc-hardware-prices/tree/9da85f23a3f9847f5141842992456ae1d9aedae0) above. The latest week was 2026-W52 and no week was missing. An explicit refresh into an isolated directory verified all ten feed digests and reproduced the bundled release exactly, including 1,000 product IDs, 6,839 measured daily lows and 161 missing daily prices. These matched existing history and added no new observations. This check did not test live inventory.
+On January 1, 2027, catch-up resolved the [upstream revision](https://github.com/pricify-ai/pc-hardware-prices/tree/9da85f23a3f9847f5141842992456ae1d9aedae0) above. The latest week was 2026-W52 and no week was missing. An explicit refresh into an isolated directory verified all ten feed digests and reproduced the bundled release exactly, including 1,000 product IDs, 6,839 measured daily lows and 161 missing daily prices. These matched existing history and added no new observations. A separate automatic check at 18:24 UTC used two network requests, found no backlog and installed zero weeks. Reopening the temporary schedule and checking again made zero requests. Neither check tested live inventory.
 
 ## Read API
 
