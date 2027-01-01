@@ -1,0 +1,88 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { normalizeListing, type RawListing } from '@pc-scout/core';
+import { Ledger, type CollectionRun } from '../src/inventory/ledger.js';
+import { canonicalGtin } from '../src/inventory/identity.js';
+
+const sources = new Set(['alpha', 'beta']);
+const gtin = '036000291452';
+const at = Date.UTC(2026, 0, 1);
+
+function run(id: string, source: string, patch: Partial<RawListing> = {}, time = at): CollectionRun {
+  const listing = normalizeListing({
+    externalId: 'A', url: 'https://store.merchant.org/item/A', title: 'DDR5 2x16GB UDIMM Rev 1.0',
+    category: 'memory', price: 125, identifiers: { upc: gtin }, ...patch,
+  }, { provider: { id: source, tier: 'T1', name: source, region: 'US' }, kind: 'part' })!;
+  listing.fetchedAt = new Date(time).toISOString();
+  return {
+    id, mode: 'live', kind: 'part', startedMs: time, finishedMs: time + 1, outcome: 'completed',
+    providers: [{ providerId: source, name: source, tier: 'T1', cost: 'free_open', state: 'done',
+      fetched: 1, kept: 1, elapsedMs: 1, pages: 1 }],
+    batches: new Map([[source, [listing]]]),
+  };
+}
+
+test('GTIN check digits, aliases and independent seller histories', (t) => {
+  assert.equal(canonicalGtin(gtin), '00036000291452');
+  assert.equal(canonicalGtin('0036000291452'), canonicalGtin(gtin));
+  for (const bad of ['036000291453', 'invalid', '00000000', '012345', '12345678901']) {
+    assert.equal(canonicalGtin(bad), undefined);
+  }
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  db.record(run('a', 'alpha'));
+  db.record(run('b', 'beta', { identifiers: { ean: '0036000291452' }, price: 145 }));
+  db.record(run('c', 'beta', { price: 140 }, at + 500));
+  const [p] = db.catalog.products();
+  assert.equal(db.catalog.products().length, 1);
+  assert.equal(p!.offers, 2);
+  assert.equal(p!.identity.revision, '1.0');
+  assert.deepEqual(db.catalog.members(p!.productId).map(x => x.amount), [125, 140]);
+  assert.equal(db.history(1).items.length, 1);
+  assert.equal(db.history(2).items.length, 2);
+  assert.equal(db.catalog.decisions(2).length, 1);
+  assert.throws(() => db.catalog.products({ limit: 110 }), RangeError);
+});
+
+test('operator change survives reopen, replay and late evidence, and can be reversed', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pc-scout-catalog-'));
+  let cleanup: Ledger | undefined;
+  t.after(() => { cleanup?.close(); rmSync(dir, { recursive: true, force: true }); });
+  const file = join(dir, 'inventory.sqlite');
+  const first = new Ledger(file, sources);
+  try {
+    first.record(run('a', 'alpha'));
+    const initial = first.catalog.decisions(1)[0]!;
+    assert.equal(first.catalog.correct(1, initial.decisionId, null), 2);
+    assert.throws(() => first.catalog.correct(1, initial.decisionId, 1), /Stale/);
+    assert.equal(first.catalog.products()[0]?.offers, 0);
+  } finally { first.close(); }
+  const second = new Ledger(file, sources);
+  cleanup = second;
+  second.record(run('a', 'alpha'));
+  second.record(run('b', 'alpha', { price: 145 }, at + 10));
+  second.record(run('older', 'alpha', { title: '4x8GB DDR5 UDIMM' }, at - 10));
+  assert.equal(second.catalog.decisions(1).length, 2);
+  assert.equal(second.catalog.members(1).length, 0);
+  assert.throws(() => second.catalog.correct(1, 2, 999), /Unknown/);
+  assert.equal(second.catalog.correct(1, 2, 1), 3);
+  assert.equal(second.catalog.members(1)[0]!.amount, 145);
+  assert.equal(second.history(1).items.length, 3);
+  second.record(run('variant', 'alpha', { title: '4x8GB DDR5 UDIMM' }, at + 20));
+  assert.equal(second.catalog.decisions(1).at(-1)?.reason, 'operator_evidence_changed');
+});
+
+test('catalog writes roll back atomically with collection', (t) => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  const batch = run('x', 'alpha');
+  batch.providers.push(batch.providers[0]!);
+  assert.throws(() => db.record(batch));
+  assert.deepEqual(db.catalog.products(), []);
+  assert.deepEqual(db.catalog.decisions(1), []);
+  assert.equal(db.record({ ...run('demo', 'alpha'), mode: 'fixtures' }).observed, 0);
+  assert.deepEqual(db.catalog.products(), []);
+});

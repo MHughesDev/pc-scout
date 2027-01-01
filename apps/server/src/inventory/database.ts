@@ -58,6 +58,34 @@ const migrations = [
   CREATE INDEX observation_run ON observations(run_id);
   CREATE INDEX runs_recent ON runs(finished_ms DESC, id DESC);
   `,
+  `
+  CREATE TABLE products (
+    id INTEGER PRIMARY KEY,
+    created_from INTEGER NOT NULL REFERENCES observations(id),
+    identity TEXT NOT NULL CHECK(json_valid(identity))
+  ) STRICT;
+  CREATE TABLE product_keys (
+    alias TEXT PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id)
+  ) STRICT;
+  CREATE INDEX product_keys_product ON product_keys(product_id);
+
+  CREATE TABLE product_decisions (
+    id INTEGER PRIMARY KEY,
+    offer_id INTEGER NOT NULL REFERENCES offers(id),
+    observation_id INTEGER NOT NULL REFERENCES observations(id),
+    product_id INTEGER REFERENCES products(id),
+    reason TEXT NOT NULL,
+    evidence TEXT NOT NULL CHECK(json_valid(evidence)),
+    decided_ms INTEGER NOT NULL,
+    active INTEGER NOT NULL CHECK(active IN (0, 1))
+  ) STRICT;
+  CREATE UNIQUE INDEX current_product_link ON product_decisions(offer_id) WHERE active = 1;
+  CREATE INDEX product_members ON product_decisions(product_id, offer_id) WHERE active = 1;
+  CREATE INDEX product_decision_history ON product_decisions(offer_id, id DESC);
+  CREATE INDEX product_review ON product_decisions(id)
+    WHERE active = 1 AND product_id IS NULL AND reason != 'operator_removed';
+  `,
 ];
 
 /** A migration and its version marker are committed together, even after an interrupted upgrade. */

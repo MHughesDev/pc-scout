@@ -2,6 +2,7 @@ import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import type { Listing, ProviderRunStatus } from '@pc-scout/core';
 import { openDatabase, transaction } from './database.js';
 import { observation } from './observation.js';
+import { ProductCatalog } from './catalog.js';
 
 export interface CollectionRun {
   id: string;
@@ -34,16 +35,18 @@ function cursor(before: string): [number, number] {
   return [time!, id];
 }
 
-const PARSER_VERSION = 1;
+const PARSER_VERSION = 2;
 
 /** Single-writer, local inventory. Each completed or failed live search is one atomic unit. */
 export class Ledger {
   private readonly db: DatabaseSync;
+  readonly catalog: ProductCatalog;
   private readonly sources: ReadonlySet<string>;
 
   constructor(file: string, liveSources: ReadonlySet<string>) {
     this.db = openDatabase(file);
     this.sources = new Set(liveSources);
+    this.catalog = new ProductCatalog(this.db);
   }
 
   close(): void { this.db.close(); }
@@ -92,7 +95,10 @@ export class Ledger {
           const id = offer.get(source, listing.externalId, observedMs, observedMs)!.id!;
           const row = append.run(id, run.id, observedMs, s.title, s.kind, s.category ?? null, s.condition ?? null,
             s.listingType, s.price.amount, s.price.currency, JSON.stringify(s));
-          advance.run(row.lastInsertRowid, id, observedMs);
+          // A late delivery extends history but must never revise a newer product link.
+          if (advance.run(row.lastInsertRowid, id, observedMs).changes) {
+            this.catalog.observe(Number(id), Number(row.lastInsertRowid), s);
+          }
           seen.add(listing.externalId);
         }
         outcome.run(run.id, source, status.state, status.pages, status.elapsedMs, listings.length, seen.size, bad, repeated);
