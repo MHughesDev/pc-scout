@@ -42,3 +42,24 @@ The catalog keeps available model, revision, pack size, hardware variants and pr
 The CPU and GPU tables use the existing core taxonomy rows and a content hash per release. Previous releases remain available by version through `ledger.catalog.specs.reference(kind, modelId, version)`. These local hints have no independently verified source license. They do not populate verified product specifications automatically.
 
 An operator who checked a source and its usage rights can call `ledger.catalog.specs.attest(productId, claim)` in local server code. Supply a consistent field path including units, a scalar value, an HTTPS source URL without credentials, query or fragment, the actual license, the check time in epoch milliseconds (`verifiedMs`) and confidence from 0 to 1. The method stores the recording time, ignores duplicate claims and retains different values side by side. The conflict flag considers all evidence for that field, even across pages. The server never fetches the URL or adjudicates conflicting claims.
+
+## Historical retail references
+
+Expand **Price history** for a saved part in Inventory. PC Scout checks its latest observation against the local [US price archive](MARKET.md). An exact match shows the part, identifiers, historical Sunday low, store, date and source release. A missing Sunday price stays unknown even if an earlier day had a price. The reference excludes delivery and tax. Check current availability and any pickup requirements with the seller.
+
+The lookup requires an automatic catalog decision on a new, single-product US fixed-price offer in USD. The archived release must have been published by the time the offer was observed. Later releases can reveal identity conflicts but cannot supply a price from the future. Whole systems, auction bids, used goods, lots, preorders, flagged listings, zero stock and manually corrected or unresolved links receive no reference price. Inventory stock quantity never sets the pack size.
+
+Only a checksum-valid GTIN or an exact structured manufacturer and part number can establish a candidate. Every supplied key must agree. A shared key across product IDs or a revision to category, maker, MPN or UPC across loaded weeks sends the candidate to review. Hardware revisions, parsed attributes, differing pack sizes and conflicting finish words can veto a match. RAM requires a known memory generation, module count and per-module capacity on both sides. A product title alone cannot establish a connection. A checksum cannot establish identifier ownership, and unreported variants may still be missed.
+
+This lookup is read-only. It does not write inventory, issue search requests, change catalog decisions or affect alerts, valuation or seller rankings. The archive remains separate from the offer ledger.
+
+- `GET /api/inventory/1/reference?observationId=2` uses the IDs from the inventory page. A newer observation returns HTTP 409. Refresh inventory before retrying. A missing offer returns HTTP 404. Only a `matched` response includes a product link and a nullable USD price in cents. The `review` and `excluded` responses carry a reason.
+- `GET /api/collection/reference-coverage` measures the loaded archive. Identifier coverage uses the last row of each product. Conflicts consider every loaded week. Refreshing the archive rebuilds the index on the next lookup.
+
+### Measured coverage
+
+The 12 packaged releases through December 27, 2026 contain 2,278 product IDs. On the most recent row for each, 2,129 carry a checksum-valid GTIN and 2,263 have a usable manufacturer and part-number pair. Five GTINs and four manufacturer/part-number pairs appear under more than one ID across releases, affecting 18 products. Fifty-six products have revised identity fields, four of which also have shared identifiers.
+
+The offline [reference test](../apps/server/test/reference.test.ts) builds a synthetic new US offer from each product's last archived identifiers, name and category. It checks every returned ID against the source product. The trial produced 1,814 matches with a measured close and 113 with an unknown close. It withheld 281 memory products with incomplete kit evidence, 18 with shared keys and 52 more with revised identifiers. No match returned a different product ID. These counts measure consistency on controlled inputs. Live matching rates need separately acquired offers.
+
+The archive adapts [Pricify (pricify.ai)](https://pricify.ai) weekly publications under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [data notes](../apps/server/src/market/data/README.md) describe the changes.
