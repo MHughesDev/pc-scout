@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { SearchQuery } from '@pc-scout/core';
 import { transaction } from '../inventory/database.js';
+import { scheduleSummary } from './summary.js';
 import { safeText, validateQuery } from './validation.js';
 
 export const MAX_SAVED_SEARCHES = 1000;
@@ -56,7 +57,7 @@ export class SavedSearches {
     const items = this.db.prepare(`
       SELECT * FROM saved_searches WHERE owner = 'local' ORDER BY rowid DESC LIMIT ? OFFSET ?
     `).all(limit, offset).map(decode);
-    return { items, total: this.count() };
+    return { items, total: this.count(), schedules: scheduleSummary(this.db, Date.now()) };
   }
 
   private count() {

@@ -1,5 +1,5 @@
 export * from './runtime/http.js';
-export { withRequestGuard } from './runtime/request-guard.js';
+export { withRequestGuard, type ScheduledPage } from './runtime/request-guard.js';
 export { startProviderQuality } from './runtime/quality.js';
 export * from './runtime/rate-limiter.js';
 export * from './runtime/circuit-breaker.js';
