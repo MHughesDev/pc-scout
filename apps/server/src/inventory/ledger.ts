@@ -2,6 +2,7 @@ import { Alerts, type AlertContext } from '../alerts/inbox.js';
 import { CollectionQueue } from '../saved/queue.js';
 import { SavedSearches } from '../saved/repository.js';
 import { nextId } from './local-ids.js';
+import { sourceActivity } from './source-activity.js';
 import { qualityReport } from './quality-report.js';
 import { qualityWriter } from './quality.js';
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
@@ -193,6 +194,10 @@ export class Ledger {
 
   quality(days = 7, asOfMs = Date.now()) {
     return qualityReport(this.db, days, asOfMs);
+  }
+
+  sourceActivity(asOfMs = Date.now()) {
+    return sourceActivity(this.db, asOfMs);
   }
 
   recentRuns(limit = 10) {

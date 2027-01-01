@@ -134,3 +134,40 @@ test('a measured match requires complete, reconciled, uncached network evidence 
     assert.equal(db.quality(7, now).providers[0]!.current.networkMatches, Number(id === 'good'));
   }
 });
+
+test('source activity distinguishes cache, partial and empty runs without advancing the last network match', t => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  const read = () => db.sourceActivity(now).measurements.get('shop')!;
+  const match = example('match', now - 100);
+  match.providers[0]!.truncated = false;
+  db.record(match);
+  assert.equal(read().lastOutcome, 'matched');
+  const partial = example('partial', now - 90);
+  db.record(partial);
+  assert.equal(read().lastOutcome, 'partial');
+  const cached = withoutOffers('cached', now - 80, false);
+  db.record(cached);
+  assert.equal(read().lastOutcome, 'cached');
+  const empty = withoutOffers('empty', now - 70, false);
+  empty.providers[0]!.quality!.cacheHits = 0;
+  db.record(empty);
+  assert.equal(read().lastOutcome, 'empty');
+  const imported = example('import:authorized', now - 10);
+  imported.mode = 'import';
+  imported.providers[0]!.providerId = 'import-shop';
+  delete imported.providers[0]!.quality;
+  imported.batches.clear();
+  assert.equal(db.record(imported).status, 'stored');
+  const legacy = example('unmeasured', now);
+  delete legacy.providers[0]!.quality;
+  db.record(legacy);
+  db.record({ ...match, id: 'fixture', mode: 'fixtures', finishedMs: now });
+  assert.deepEqual(read(), {
+    attempts: 4, requests: 8, matches: 1, failures: 0, observed: 2, cacheHits: 1,
+    partial: 1, cached: 1, empty: 1, lastAttemptMs: now - 70, lastNetworkMatchMs: now - 100,
+    lastOutcome: 'empty', lastCached: false, lastPartial: false,
+  });
+  assert.equal(db.sourceActivity(now).measurements.size, 1);
+  assert.equal(read().matches, db.quality(7, now).providers[0]!.current.networkMatches);
+});

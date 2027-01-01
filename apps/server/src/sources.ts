@@ -50,24 +50,18 @@ export function sourceConfiguration(p: Provider) {
   };
 }
 
-export function sourceReport(mode: 'live' | 'fixtures', report: ReturnType<Ledger['quality']>, providers: Provider[]) {
-  const measurements = new Map(report.providers.map(r => [r.provider, r.current]));
-  const rows = providers.map(p => {
-    const config = sourceConfiguration(p);
-    const q = measurements.get(config.id);
-    const activity = q ? {
-      attempts: q.attempts, requests: q.requests, cacheHits: q.cacheHits, failures: q.failures,
-      observed: q.observed, matches: q.networkMatches, partial: q.partial,
-    } : null;
-    return { ...config, activity };
-  });
+export function sourceReport(mode: 'live' | 'fixtures', report: ReturnType<Ledger['sourceActivity']>, providers: Provider[]) {
+  const { measurements, ...window } = report;
+  const rows = providers.map(p => ({
+    ...sourceConfiguration(p), activity: measurements.get(p.definition.id) ?? null,
+  }));
   return {
-    mode, days: report.days, asOfMs: report.asOfMs, ...capabilityCounts(providers),
+    mode, ...window, ...capabilityCounts(providers),
     withMatches: rows.filter(r => r.activity?.matches).length, rows,
   };
 }
 
-export function registerSources(app: FastifyInstance, ledger: Pick<Ledger, 'quality'>, mode: 'live' | 'fixtures') {
+export function registerSources(app: FastifyInstance, ledger: Pick<Ledger, 'sourceActivity'>, mode: 'live' | 'fixtures') {
   app.get('/api/providers', async () => defaultRegistry.all().map(providerInfo));
-  app.get('/api/source-status', async () => sourceReport(mode, ledger.quality(7), defaultRegistry.all()));
+  app.get('/api/source-status', async () => sourceReport(mode, ledger.sourceActivity(), defaultRegistry.all()));
 }
