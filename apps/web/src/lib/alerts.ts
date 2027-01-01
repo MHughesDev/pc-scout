@@ -16,6 +16,7 @@ export interface Notice {
   offerId: number;
   name: string;
   title: string;
+  latestUrl?: string;
   provider: string;
   read: boolean;
   observedMs: number;
@@ -60,5 +61,5 @@ export function evidenceLabel(notice: Pick<Notice, 'evidence' | 'superseded'>) {
   if (notice.evidence === 'elapsed_deadline') return 'End time passed';
   if (notice.superseded) return 'Historical · newer observation available';
   if (notice.evidence === 'expired_window') return 'Historical · stale observation';
-  return notice.evidence === 'explicit_active' ? 'In stock when observed' : 'Stock unknown';
+  return notice.evidence === 'explicit_active' ? 'Active when observed' : 'Stock unknown';
 }

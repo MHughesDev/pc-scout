@@ -145,6 +145,8 @@ export class Alerts {
         id: Number(row.id), offerId: Number(row.offer), provider: String(row.provider), name: String(row.name),
         title: String(row.title), read: row.read_ms !== null, observedMs: Number(row.created_ms),
         dueMs: Number(row.due_ms), change: JSON.parse(String(row.facts)) as Change,
+        // Keep a listing link available even when the notice refers to an older observation.
+        latestUrl: current.data.url,
         evidence: current.lifecycle.evidence, superseded: row.sample_id !== row.sample,
       };
     });

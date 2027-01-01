@@ -73,3 +73,14 @@ test('date-only lot sources can be selected only when the form allows their offe
   assert.deepEqual(availableSources([lots], include), [lots]);
   assert.deepEqual(availableSources([lots], { ...include, listingTypes: ['auction'], endingWithinHours: 6 }), []);
 });
+
+test('a source requiring targeted keywords cannot be scheduled for an empty or unsafe term', () => {
+  const source: Source = {
+    id: 'bidprowl', name: 'BidProwl', cost: 'free_open', enabled: true, hasLiveFetch: true, kinds: ['pc'],
+    listingTypes: ['auction'], requiresKeyword: true, unsupportedFilters: ['excludeLots'], readiness: 'ready',
+  };
+  const draft = { ...DEFAULT_DRAFT, excludeLots: false };
+  assert.deepEqual(availableSources([source], draft), []);
+  assert.deepEqual(availableSources([source], { ...draft, q: 'https://example.invalid' }), []);
+  assert.deepEqual(availableSources([source], { ...draft, q: 'PowerEdge' }), [source]);
+});
