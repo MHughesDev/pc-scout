@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { canonicalGtin, type EnergyPage } from '@pc-scout/core';
-import { PciReferences } from './PciReferences.js';
+import { IdentifierReferences } from './PciReferences.js';
 import { ComponentSpecifications } from './ComponentSpecifications.js';
 import { readInventory } from '../lib/inventory.js';
 
@@ -118,7 +118,9 @@ export function Specifications() {
       <button aria-pressed={library === 'energy'} onClick={() => setLibrary('energy')}>ENERGY STAR</button>
       <button aria-pressed={library === 'components'} onClick={() => setLibrary('components')}>Components & standards</button>
       <button aria-pressed={library === 'pci'} onClick={() => setLibrary('pci')}>PCI identifiers</button>
+      <button aria-pressed={library === 'usb'} onClick={() => setLibrary('usb')}>USB identifiers</button>
     </nav>
-    {library === 'pci' ? <PciReferences /> : library === 'components' ? <ComponentSpecifications /> : <EnergySpecifications />}
+    {library === 'pci' || library === 'usb'
+      ? <IdentifierReferences key={library} namespace={library === 'pci' ? 'PCI' : 'USB'} /> : library === 'components' ? <ComponentSpecifications /> : <EnergySpecifications />}
   </main>;
 }
