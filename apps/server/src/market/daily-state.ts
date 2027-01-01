@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 export const dayMs = 86_400_000;
-const midday = 13 * 3600_000;
+const automaticHour = 13 * 3600_000;
 const leaseMs = 5 * 60_000;
 
 type State = 'running' | 'checked' | 'cached' | 'failed' | 'interrupted';
@@ -78,7 +78,7 @@ export function dailyStatus(folder: string | null, now: number) {
   const retry = attempt?.retryAfter ?? 0;
   const today = Math.floor(now / dayMs) * dayMs;
   const eligible = Math.max(now, lease, retry, date ? Date.parse(date) + dayMs : 0);
-  const next = Math.max(eligible, Math.floor(eligible / dayMs) * dayMs + midday);
+  const next = Math.min(8_640_000_000_000_000, Math.max(eligible, Math.floor(eligible / dayMs) * dayMs + automaticHour));
   if (!Number.isFinite(next) || next < today) throw new Error('Invalid catalog schedule');
   const expired = attempt?.state === 'running' && lease <= now;
   return {

@@ -1,3 +1,4 @@
+import { registerDaily } from './daily.js';
 import { registerStorage, storageFolder } from './storage/routes.js';
 import { registerRegional } from './regional/routes.js';
 import { registerCatalog } from './catalog/routes.js';
@@ -130,6 +131,7 @@ export function createMarket(folder?: string | null) {
 
 export function registerMarket(app: FastifyInstance, folder?: string | null) {
   registerRegional(app);
+  registerDaily(app, folder);
   registerStorage(app, folder === null ? null : storageFolder(folder));
   registerCatalog(app, folder === null ? null : catalogFolder(folder));
   const enabled = folder !== null && automaticEnabled();
