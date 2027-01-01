@@ -1,0 +1,35 @@
+.top-nav button.nav-item { border: 0; border-bottom: 2px solid transparent; background: transparent; font: inherit; font-size: 14px; }
+.top-nav button.nav-item.active { border-color: var(--accent); }
+.inventory { width: min(1160px, 100%); margin: 0 auto; padding: 32px 24px 64px; font-size: 14px; }
+.inventory h1 { margin: 0; font-size: 26px; letter-spacing: -.6px; }
+.inv-heading { display: flex; justify-content: space-between; align-items: start; gap: 20px; flex-wrap: wrap; }
+.inv-heading p, .inv-empty p { color: var(--text-dim); margin: 7px 0 0; line-height: 1.5; }
+.inv-totals { display: flex; gap: 22px; color: var(--text-dim); font-size: 12px; }
+.inv-totals b { display: block; font-size: 22px; margin-bottom: 4px; color: var(--text); font-variant-numeric: tabular-nums; }
+.inv-filter { display: grid; grid-template-columns: 1.3fr .9fr 1fr 1fr .9fr auto auto; gap: 10px; align-items: end; margin: 24px 0 18px; }
+.inv-filter label { display: grid; min-width: 0; gap: 7px; font-size: 12px; color: var(--text-dim); }
+.inventory button, .inv-filter input, .inv-filter select { color: var(--text); background: var(--panel); border: 1px solid var(--border); min-width: 0; height: 38px; font: inherit; font-size: 13px; border-radius: 7px; padding: 0 10px; }
+.inventory button { cursor: pointer; font-weight: 600; }
+.inventory button:hover { border-color: var(--accent); }
+.inventory button[type="submit"] { color: #fff; background: #345cce; border-color: #345cce; }
+.inv-offer { border-top: 1px solid var(--border); padding: 18px 4px; display: flex; justify-content: space-between; gap: 18px; align-items: center; }
+.inv-offer h3 { margin: 7px 0; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.inv-offer a { color: var(--text); text-decoration: none; }
+.inv-offer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.inv-meta, .inv-amount, .inv-amount small { color: var(--text-dim); font-size: 12px; line-height: 1.5; }
+.inv-amount { display: grid; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inv-amount strong { color: var(--text); font-size: 20px; }
+.inv-empty { text-align: center; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 40px 20px; }
+.inv-empty h3 { margin: 0; }
+.inv-more { display: block; margin: 20px auto; }
+@media(max-width: 1000px) { .inv-filter { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media(max-width: 640px) {
+  .app-header { padding: 10px; gap: 10px; flex-wrap: wrap; }
+  .top-nav { gap: 12px; }
+  .top-nav .disabled { display: none; }
+  .inventory { padding: 22px 12px; }
+  .inv-filter { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .inv-filter label:first-child { grid-column: span 2; }
+  .inv-offer { flex-wrap: wrap; gap: 8px; }
+  .inv-amount { text-align: left; }
+}

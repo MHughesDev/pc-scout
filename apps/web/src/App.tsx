@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Inventory } from './components/Inventory.js';
 import type { SearchQuery } from '@pc-scout/core';
 import { SearchPanel } from './components/SearchPanel.js';
 import { StatusRail } from './components/StatusRail.js';
@@ -5,6 +7,7 @@ import { ResultsView } from './components/ResultsView.js';
 import { useSearch } from './hooks/useSearch.js';
 
 export default function App() {
+  const [inventory, setInventory] = useState(false);
   const { state, run } = useSearch();
 
   return (
@@ -12,11 +15,13 @@ export default function App() {
       <header className="app-header">
         <div className="brand">🖥️ PC Scout</div>
         <nav className="top-nav">
-          <span className="nav-item active">Search</span>
+          <button type="button" className={'nav-item' + (inventory ? '' : ' active')} aria-pressed={!inventory} onClick={() => setInventory(false)}>Search</button>
+          <button type="button" className={'nav-item' + (inventory ? ' active' : '')} aria-pressed={inventory} onClick={() => setInventory(true)}>Inventory</button>
           <span className="nav-item disabled" title="Coming in v2">Benchmarks</span>
         </nav>
       </header>
-      <div className="app-body">
+      {inventory && <Inventory />}
+      <div className="app-body" style={inventory ? { display: 'none' } : undefined}>
         <aside className="app-sidebar">
           <SearchPanel onSearch={(q: Partial<SearchQuery>) => run(q)} running={state.status === 'running'} />
         </aside>
