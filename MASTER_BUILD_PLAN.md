@@ -462,6 +462,10 @@ The source review found two additional CC BY 4.0 aggregate tables. Use only the 
 | PC-64 · Display model evidence · 51 | Reconcile [Linux Hardware EDID](https://github.com/linuxhw/EDID) digital and analog summaries, preserving reported code, panel dimensions and resolutions where supported. | Add searchable variant groups with provenance, withheld cells and conflicting values. | Reconcile inputs and merged duplicates. A reused code never establishes one size or resolution. No per-user data. |
 | PC-65 · Release measurements · 52, 58, 60 | Recheck the published editions, reference counts, registry diagnostics, seller identifiers, observed gaps and archive coverage. | Connect new publication counts to the dashboard and record deployment prerequisites, scale evidence and outstanding opportunities. | Use actual release counts. Keep overlapping populations and temporary trials separate. A missing source cannot silently become zero. |
 
+## January 2027 delivery status
+
+The [measured release](docs/RELEASE_MEASUREMENTS.md) reconciles the audit and PC-40 through PC-65 by evidence type. PC-50 delivered permission enforcement and published US item identifiers. Verification of a continuing direct US adapter remains open. PC-57 measured single-host capacity. Full target volume and distributed coordination remain open. PC-58 delivered the import path. Loading a full eligible external Blender ZIP remains open. These acceptance gaps persist independently of whether their code PRs merged.
+
 ## Release checks
 
 For a realistic first release, run a saved DDR5 2×16 GB desktop memory search, a whole PC search with a discrete GPU and mixed drives, and a damaged-machine auction search. Verify source links, regional prices, module counts, shipping, deadline, duplicate grouping, retained history and stale behavior. Reconcile the final UI with the engine and the observation ledger. Publish actual coverage, latency, missing-field rates and exclusions alongside the release. Keep unverified endpoints out of claims about working live coverage.
