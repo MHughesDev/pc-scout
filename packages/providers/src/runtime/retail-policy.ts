@@ -1,3 +1,4 @@
+import { deferRetry, retryAfterMs, transportFetch } from './request-guard.js';
 import { globalCache } from './cache.js';
 import { countQuality } from './quality.js';
 import type { TokenBucket } from './rate-limiter.js';
@@ -74,13 +75,13 @@ export async function checkRetailPolicy(target: URL, bucket: TokenBucket, agent:
   if (policy === undefined) {
     await bucket.acquire(signal);
     signal?.throwIfAborted();
-    countQuality('requests');
     const timeout = AbortSignal.timeout(5000);
-    const res = await fetch(target.origin + '/robots.txt', {
+    const res = await transportFetch(target.origin + '/robots.txt', {
       redirect: 'error', headers: { 'User-Agent': agent, Accept: 'text/plain' },
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
     if (res.status !== 200) {
+      if (res.status === 429 || res.status === 503) deferRetry(retryAfterMs(res.headers.get('retry-after')));
       void res.body?.cancel().catch(() => {});
       return false;
     }

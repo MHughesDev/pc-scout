@@ -16,6 +16,7 @@ const tablesByVersion = [
   ['hardware_releases', 'hardware_models', 'product_specifications'],
   ['provider_quality'],
   ['deletion_watermarks'],
+  ['saved_searches', 'saved_sources', 'scheduled_requests', 'scheduled_cooldowns'],
 ];
 
 function inspect(db: DatabaseSync): InventorySnapshot {

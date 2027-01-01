@@ -1,0 +1,173 @@
+import { randomUUID } from 'node:crypto';
+import type { DatabaseSync } from 'node:sqlite';
+import type { SearchQuery } from '@pc-scout/core';
+import { transaction } from '../inventory/database.js';
+import type { Ledger, CollectionRun } from '../inventory/ledger.js';
+import { validateQuery } from './validation.js';
+import { jitter } from './repository.js';
+
+const HOUR = 3600_000;
+// Longer than the maximum 60s search deadline. A late response still has to
+// prove ownership in the same write transaction that stores its observations.
+export const LEASE_MS = 90_000;
+export interface Job {
+  searchId: string;
+  token: string;
+  provider: string;
+  runId: string;
+  attempt: number;
+  query: SearchQuery;
+}
+export interface Limits { global: number; source: number }
+
+export function requestLimits(env = process.env): Limits {
+  function limit(value: string | undefined, fallback: number) {
+    if (value === undefined) return fallback;
+    if (!/^[1-9]\d{0,4}$/.test(value) || Number(value) > 10_000) throw new Error('Invalid hourly collection limit');
+    return Number(value);
+  }
+  return { global: limit(env.PC_SCOUT_REQUESTS_PER_HOUR, 240), source: limit(env.PC_SCOUT_SOURCE_PER_HOUR, 30) };
+}
+
+export class CollectionQueue {
+  constructor(private readonly db: DatabaseSync, private readonly ledger: Pick<Ledger, 'record'>) {}
+
+  claim(now: number): Job | undefined {
+    const db = this.db;
+    const due = db.prepare(`
+      SELECT * FROM saved_searches WHERE enabled = 1 AND owner = 'local' AND next_ms <= ?
+        AND (lease_ms IS NULL OR lease_ms <= ?) ORDER BY next_ms, id LIMIT 1
+    `);
+    if (!due.get(now, now)) return;
+    return transaction(db, () => {
+      const row = due.get(now, now);
+      if (!row) return;
+      const searchId = String(row.id);
+      const disable = () => {
+        // Quarantine a broken schedule instead of retrying the same head of the queue forever.
+        db.prepare(`UPDATE saved_searches SET enabled = 0, status = 'invalid', revision = revision + 1,
+          next_ms = NULL, token = NULL, lease_ms = NULL WHERE id = ?`).run(searchId);
+        return undefined;
+      };
+      let query: SearchQuery;
+      try {
+        if (row.format !== 1) throw new Error();
+        query = validateQuery(JSON.parse(String(row.query)));
+      } catch {
+        // Invalid restored filters or a withdrawn adapter may never broaden collection.
+        return disable();
+      }
+      if (row.window_ms == null) {
+        db.prepare('DELETE FROM saved_sources WHERE search_id = ?').run(searchId);
+        const insert = db.prepare(`INSERT INTO saved_sources(search_id, provider, run_id, retry_ms, state)
+          VALUES(?, ?, ?, ?, 'pending')`);
+        for (const provider of query.includeProviders!) insert.run(searchId, provider, randomUUID(), now);
+      } else {
+        const saved = db.prepare('SELECT provider FROM saved_sources WHERE search_id = ? LIMIT 21').all(searchId);
+        if (saved.length !== query.includeProviders!.length ||
+          saved.some(s => !query.includeProviders!.includes(String(s.provider)))) return disable();
+      }
+      const task = db.prepare(`
+        SELECT * FROM saved_sources WHERE search_id = ? AND retry_ms <= ? ORDER BY retry_ms, provider LIMIT 1
+      `).get(searchId, now);
+      if (!task) return disable();
+      const token = randomUUID();
+      db.prepare(`UPDATE saved_searches SET window_ms = coalesce(window_ms, ?),
+        token = ?, lease_ms = ?, status = 'running' WHERE id = ?`).run(now, token, now + LEASE_MS, searchId);
+      return { searchId, token, provider: String(task.provider), runId: String(task.run_id),
+        attempt: Number(task.attempts) + 1, query };
+    });
+  }
+
+  owns(job: Job, now: number) {
+    return !!this.db.prepare(`SELECT 1 FROM saved_searches WHERE id = ? AND enabled = 1
+      AND token = ? AND lease_ms > ?`).get(job.searchId, job.token, now);
+  }
+
+  release(job: Job) {
+    this.db.prepare(`UPDATE saved_searches SET token = NULL, lease_ms = NULL, status = 'pending'
+      WHERE id = ? AND token = ?`).run(job.searchId, job.token);
+  }
+
+  cooldown(provider: string, now: number, delay: number) {
+    this.db.prepare(`INSERT INTO scheduled_cooldowns(provider, until_ms) VALUES(?, ?)
+      ON CONFLICT(provider) DO UPDATE SET until_ms = max(until_ms, excluded.until_ms)`)
+      .run(provider, Math.min(8_640_000_000_000_000, now + Math.ceil(delay)));
+  }
+
+  /** Rolling windows are shared across schedules, connections and restarts.
+   * A reservation survives a crash even if the caller never receives a response. */
+  blockedUntil(provider: string, limits: Limits, now: number) {
+    const db = this.db;
+    const cooldown = db.prepare('SELECT until_ms FROM scheduled_cooldowns WHERE provider = ?').get(provider);
+    const global = db.prepare(`SELECT sent_ms FROM scheduled_requests WHERE sent_ms > ?
+      ORDER BY sent_ms DESC LIMIT 1 OFFSET ?`).get(now - HOUR, limits.global - 1);
+    const source = db.prepare(`SELECT sent_ms FROM scheduled_requests WHERE provider = ? AND sent_ms > ?
+      ORDER BY sent_ms DESC LIMIT 1 OFFSET ?`).get(provider, now - HOUR, limits.source - 1);
+    return Math.max(Number(cooldown?.until_ms ?? 0), global ? Number(global.sent_ms) + HOUR : 0,
+      source ? Number(source.sent_ms) + HOUR : 0);
+  }
+
+  reserve(job: Job, limits: Limits, now: number) {
+    return transaction(this.db, () => {
+      if (!this.owns(job, now)) throw new Error('Lease lost');
+      const until = this.blockedUntil(job.provider, limits, now);
+      if (until > now) return until;
+      this.db.prepare('DELETE FROM scheduled_requests WHERE sent_ms <= ?').run(now - HOUR);
+      this.db.prepare('INSERT INTO scheduled_requests(provider, sent_ms) VALUES(?, ?)').run(job.provider, now);
+      return 0;
+    });
+  }
+
+  defer(job: Job, now: number, until: number) {
+    transaction(this.db, () => this.advance(job, now, 'deferred', until, 0));
+  }
+
+  finish(job: Job, run: CollectionRun, retryAfter = 0, random = Math.random) {
+    const status = run.providers[0]!;
+    const partial = !!run.batches.get(job.provider)?.length;
+    const retry = job.attempt < 3 && !partial &&
+      ['timeout', 'error', 'rate_limited', 'circuit_open'].includes(status.state);
+    const at = retry ? Math.max(retryAfter, run.finishedMs + 30_000 * 2 ** (job.attempt - 1) + jitter(random)) : null;
+    const state = status.state === 'done' ? (status.truncated ? 'partial' : 'done')
+      : partial ? 'partial' : status.state;
+    // Empty failed attempts retain their own diagnostic record. Only the final
+    // attempt can write prices, under the stable per-source window ID.
+    this.ledger.record({ ...run, id: retry ? randomUUID() : job.runId }, () => {
+      this.advance(job, run.finishedMs, state, at, 1);
+    });
+  }
+
+  private advance(job: Job, now: number, state: string, at: number | null, increment: number) {
+    const db = this.db;
+    if (!this.owns(job, now)) throw new Error('Lease lost');
+    // A distant source cooldown must not hold healthy siblings behind it across
+    // later windows. The shared cooldown and reservations remain in force.
+    if (at != null) {
+      const window = db.prepare('SELECT window_ms + interval_min * 60000 AS end FROM saved_searches WHERE id = ?')
+        .get(job.searchId)!;
+      if (at >= Number(window.end)) at = null;
+    }
+    const updated = db.prepare(`UPDATE saved_sources SET state = ?, attempts = attempts + ?, retry_ms = ?
+      WHERE search_id = ? AND provider = ? AND run_id = ? AND retry_ms IS NOT NULL`)
+      .run(state, increment, at, job.searchId, job.provider, job.runId);
+    if (!updated.changes) throw new Error('Checkpoint lost');
+    const progress = db.prepare(`
+      SELECT min(retry_ms) AS next, sum(state = 'done') AS ok, sum(state = 'partial') AS partial,
+        sum(state = 'deferred') AS deferred, count(*) AS total FROM saved_sources WHERE search_id = ?
+    `).get(job.searchId)!;
+    if (progress.next != null) {
+      db.prepare(`UPDATE saved_searches SET next_ms = ?, token = NULL, lease_ms = NULL, status = ? WHERE id = ?`)
+        .run(progress.next, Number(progress.next) <= now ? 'pending' : state === 'deferred' ? 'deferred' : 'retrying',
+          job.searchId);
+      return;
+    }
+    // Coalesce downtime into one window. Never enqueue a burst of missed slots.
+    const outcome = progress.ok === progress.total ? 'completed'
+      : progress.deferred === progress.total ? 'deferred'
+      : progress.ok || progress.partial ? 'partial' : 'failed';
+    db.prepare(`UPDATE saved_searches SET token = NULL, lease_ms = NULL, last_ms = coalesce(?, last_ms), status = ?,
+      next_ms = CASE WHEN window_ms + interval_min * 60000 > ? THEN window_ms ELSE ? END + interval_min * 60000,
+      window_ms = NULL WHERE id = ?`).run(outcome === 'deferred' ? null : now, outcome, now, now, job.searchId);
+  }
+}

@@ -1,3 +1,4 @@
+import { INVENTORY_SCHEMA_VERSION } from './database.js';
 import { statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -25,7 +26,7 @@ function execute([command, ...args]: string[]) {
   const db = new DatabaseSync(file);
   try {
     db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 1000; PRAGMA secure_delete = ON;');
-    if (db.prepare('PRAGMA user_version').get()?.user_version !== 5) {
+    if (db.prepare('PRAGMA user_version').get()?.user_version !== INVENTORY_SCHEMA_VERSION) {
       throw new Error('Expected the inventory schema for this release. Check the file and server version.');
     }
     const now = Date.now();
