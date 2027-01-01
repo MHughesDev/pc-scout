@@ -6,7 +6,7 @@ Start with the [master build plan](MASTER_BUILD_PLAN.md) for the implementation 
 
 Open **Data health** to measure retained inventory, source outcomes, freshness and public editions. See [January 2027 coverage and reproducible checks](docs/RELEASE_MEASUREMENTS.md), [metric definitions](docs/DATA_HEALTH.md) and [source permissions](docs/ACQUISITION.md). A fresh checkout has reference data and starts with no verified live offers.
 
-Run `pnpm --silent acquire` to inspect licensed price coverage offline. The [publication worker](docs/PUBLICATION_WORKER.md) can check selected US datasets once or continuously without starting the website.
+Run `pnpm --silent acquire` to inspect licensed price coverage offline. To collect the five licensed publication channels continuously on a persistent machine, run `pnpm --silent acquire --watch=catalog,storage,identifiers,histories,weekly`. See [worker settings and timing](docs/PUBLICATION_WORKER.md) and the [seven model price histories](docs/PRICE_HISTORIES.md).
 
 ## Packages
 
