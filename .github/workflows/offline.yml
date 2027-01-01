@@ -4,12 +4,26 @@ on:
     branches: [Main]
   push:
     branches: [Main]
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: Run the million-observation synthetic rehearsal
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+concurrency:
+  group: offline-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      PC_SCOUT_DB: ':memory:'
+      PC_SCOUT_MODE: fixtures
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,6 +31,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm verify
+      - name: Install pinned toolchain and dependencies
+        run: |
+          corepack enable
+          node --version
+          pnpm --version
+          pnpm install --frozen-lockfile
+      - name: Typecheck, test offline (including migrations and recovery), and build
+        run: pnpm verify
+      - name: Check out pre-tuning ledger for same-runner comparison
+        if: inputs.scale
+        uses: actions/checkout@v4
+        with:
+          ref: 56f326ca28fca40742370339094fef38f0dec9e4
+          path: .scale-base
+          persist-credentials: false
+      - name: Measure pre-tuning ledger with the same synthetic workload
+        if: inputs.scale
+        run: |
+          mkdir -p .scale-base/apps/server/bench
+          cp apps/server/bench/scale.ts .scale-base/apps/server/bench/
+          cd .scale-base
+          pnpm install --frozen-lockfile
+          pnpm --filter @pc-scout/server exec tsx bench/scale.ts 1000000
+      - name: Exercise synthetic SQLite scale and check query plans
+        run: pnpm bench:scale ${{ inputs.scale && '1000000' || '10000' }}
+      - name: Measure synthetic search latency and retained event memory
+        run: pnpm bench:events

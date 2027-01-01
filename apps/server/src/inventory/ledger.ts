@@ -3,11 +3,13 @@ import { SavedSearches } from '../saved/repository.js';
 import { nextId } from './local-ids.js';
 import { qualityReport } from './quality-report.js';
 import { qualityWriter } from './quality.js';
-import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
+import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
 import { assessLifecycle, parseFreshnessMinutes } from '@pc-scout/core';
 import type { FreshnessPolicy, Listing, ProviderRunStatus } from '@pc-scout/core';
 import { openDatabase, transaction } from './database.js';
 import { observation } from './observation.js';
+import { report, type Comparison } from '../valuation/report.js';
+import { ValuationInputs } from '../valuation/inputs.js';
 import { ProductCatalog } from './catalog.js';
 
 export interface CollectionRun {
@@ -43,12 +45,44 @@ function cursor(before: string): [number, number] {
 
 const PARSER_VERSION = 3;
 
+function prepareWriter(db: DatabaseSync) {
+  const insertRun = db.prepare(`
+    INSERT INTO runs(id, started_ms, finished_ms, outcome, kind, parser_version)
+    VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING
+  `);
+
+  // Read the allocation floors once under BEGIN IMMEDIATE, after any checkpoint.
+  // Never carry IDs over to a retry, a compaction or another writer's transaction.
+  const floors = db.prepare(`SELECT ${nextId('offers')} AS offer, ${nextId('observations')} AS sample`);
+  const lookup = db.prepare('SELECT id, last_ms FROM offers WHERE provider = ? AND external_id = ?');
+  const insertOffer = db.prepare(`
+    INSERT INTO offers(id, provider, external_id, first_ms, last_ms) VALUES(?, ?, ?, ?, ?)
+  `);
+  const append = db.prepare(`
+    INSERT INTO observations(id, offer_id, run_id, observed_ms, title, kind, category, condition, format, amount, currency, snapshot)
+    VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const initialize = db.prepare('UPDATE offers SET latest = ?, title_lower = lower(?) WHERE id = ?');
+  const advance = db.prepare('UPDATE offers SET latest = ?, last_ms = ?, title_lower = lower(?) WHERE id = ?');
+  const extend = db.prepare('UPDATE offers SET first_ms = ? WHERE id = ? AND first_ms > ?');
+  const outcome = db.prepare(`
+    INSERT INTO provider_runs(run_id, provider, state, pages, elapsed_ms, normalized, observed, rejected, repeated)
+    VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const writeQuality = qualityWriter(db);
+  return { insertRun, floors, lookup, insertOffer, append, initialize, advance, extend, outcome, writeQuality };
+}
+
 /** Single-writer, local inventory. Each completed or failed live search is one atomic unit. */
 export class Ledger {
   private readonly db: DatabaseSync;
+  private readonly writer;
+  private readonly changes;
+  private cachedSummary?: { revision: string; counts: Record<string, SQLOutputValue> };
   readonly queue: CollectionQueue;
   readonly saved: SavedSearches;
   readonly catalog: ProductCatalog;
+  readonly valuations: ValuationInputs;
   private readonly sources: ReadonlySet<string>;
 
   constructor(
@@ -56,10 +90,13 @@ export class Ledger {
     private readonly freshness: FreshnessPolicy = parseFreshnessMinutes(process.env.PC_SCOUT_FRESHNESS_MINUTES),
   ) {
     this.db = openDatabase(file);
+    this.writer = prepareWriter(this.db);
+    this.changes = this.db.prepare('SELECT total_changes() AS local, data_version AS other FROM pragma_data_version');
     this.queue = new CollectionQueue(this.db, this);
     this.saved = new SavedSearches(this.db);
     this.sources = new Set(liveSources);
     this.catalog = new ProductCatalog(this.db);
+    this.valuations = new ValuationInputs(this.db);
   }
 
   close(): void { this.db.close(); }
@@ -70,29 +107,12 @@ export class Ledger {
     return transaction(db, () => {
       // Fencing and the next checkpoint roll back if any inventory write fails.
       checkpoint?.();
-      const inserted = db.prepare(`
-        INSERT INTO runs(id, started_ms, finished_ms, outcome, kind, parser_version)
-        VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING
-      `).run(run.id, run.startedMs, run.finishedMs, run.outcome, run.kind, PARSER_VERSION);
+      const { insertRun, floors, lookup, insertOffer, append, initialize, advance, extend, outcome, writeQuality } = this.writer;
+      const inserted = insertRun.run(run.id, run.startedMs, run.finishedMs, run.outcome, run.kind, PARSER_VERSION);
       if (!inserted.changes) return { status: 'replay' as const, observed: 0, rejected: 0 };
 
-      const offer = db.prepare(`
-        INSERT INTO offers(id, provider, external_id, first_ms, last_ms) VALUES(${nextId('offers')}, ?, ?, ?, ?)
-        ON CONFLICT(provider, external_id) DO UPDATE SET
-          first_ms = min(offers.first_ms, excluded.first_ms),
-          last_ms = max(offers.last_ms, excluded.last_ms)
-        RETURNING id
-      `);
-      const append = db.prepare(`
-        INSERT INTO observations(id, offer_id, run_id, observed_ms, title, kind, category, condition, format, amount, currency, snapshot)
-        VALUES(${nextId('observations')}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `);
-      const advance = db.prepare('UPDATE offers SET latest = ? WHERE id = ? AND last_ms = ?');
-      const outcome = db.prepare(`
-        INSERT INTO provider_runs(run_id, provider, state, pages, elapsed_ms, normalized, observed, rejected, repeated)
-        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `);
-      const writeQuality = qualityWriter(db);
+      const ids = floors.get()!;
+      let offerId = Number(ids.offer), sampleId = Number(ids.sample);
       let observed = 0, rejected = 0;
       for (const status of run.providers) {
         const source = status.providerId;
@@ -108,12 +128,20 @@ export class Ledger {
           if (!normalized) { bad++; continue; }
           if (seen.has(listing.externalId)) { repeated++; continue; }
           const { observedMs, snapshot: s } = normalized;
-          const id = offer.get(source, listing.externalId, observedMs, observedMs)!.id!;
-          const row = append.run(id, run.id, observedMs, s.title, s.kind, s.category ?? null, s.condition ?? null,
+          const current = lookup.get(source, listing.externalId);
+          const id = current ? Number(current.id) : offerId++;
+          const sample = sampleId++;
+          if (!Number.isSafeInteger(id) || !Number.isSafeInteger(sample)) throw new RangeError('Inventory ID exhausted');
+          if (!current) insertOffer.run(id, source, listing.externalId, observedMs, observedMs);
+          append.run(sample, id, run.id, observedMs, s.title, s.kind, s.category ?? null, s.condition ?? null,
             s.listingType, s.price.amount, s.price.currency, JSON.stringify(s));
           // A late delivery extends history but must never revise a newer product link.
-          if (advance.run(row.lastInsertRowid, id, observedMs).changes) {
-            this.catalog.observe(Number(id), Number(row.lastInsertRowid), s);
+          if (current && observedMs < Number(current.last_ms)) {
+            extend.run(observedMs, id, observedMs);
+          } else {
+            if (current) advance.run(sample, observedMs, s.title, id);
+            else initialize.run(sample, s.title, id);
+            this.catalog.observe(id, sample, s);
           }
           seen.add(listing.externalId);
         }
@@ -126,11 +154,22 @@ export class Ledger {
     });
   }
 
+  compare(offerId: number, query: Comparison) {
+    return report(this.db, this.valuations, this.freshness, offerId, query);
+  }
+
   summary() {
-    return this.db.prepare(`
+    // COUNT(*) still walks index pages. Invalidate for writes on this connection
+    // and commits from other connections, including maintenance and scheduled runs.
+    const stamp = this.changes.get()!;
+    const revision = String(stamp.local) + ':' + String(stamp.other);
+    if (this.cachedSummary?.revision === revision) return { ...this.cachedSummary.counts };
+    const counts = this.db.prepare(`
       SELECT (SELECT count(*) FROM offers) AS offers, (SELECT count(*) FROM observations) AS observations,
              (SELECT count(*) FROM runs) AS runs, (SELECT max(finished_ms) FROM runs) AS lastRunMs
-    `).get();
+    `).get()!;
+    this.cachedSummary = { revision, counts };
+    return { ...counts };
   }
 
   quality(days = 7, asOfMs = Date.now()) {
@@ -176,7 +215,10 @@ export class Ledger {
     if (filters.category) add('s.category = ?', filters.category);
     if (filters.condition) add('s.condition = ?', filters.condition);
     if (filters.format) add('s.format = ?', filters.format);
-    if (filters.q) add('instr(lower(s.title), lower(?)) > 0', filters.q.trim());
+    if (filters.q) {
+      const title = history ? 'lower(s.title)' : 'o.title_lower';
+      add('instr(' + title + ', lower(?)) > 0', filters.q.trim());
+    }
     const rows = this.db.prepare(`
       SELECT o.id AS offerId, o.provider, o.external_id AS externalId,
              o.first_ms AS firstSeenMs, o.last_ms AS lastSeenMs, s.observed_ms AS observedMs,

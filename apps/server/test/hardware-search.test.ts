@@ -1,3 +1,7 @@
+import { localServer } from '../src/access.js';
+import { registerSearch } from '../src/search-routes.js';
+import { runSearch } from '@pc-scout/engine';
+import { ProviderRegistry } from '@pc-scout/providers';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -68,4 +72,24 @@ test('hardware observations survive restart and attestation conflicts invalidate
   catalog.attest(product, { ...origin, field: 'fan.sizeMm', value: 140, source: 'https://other.example/fan' });
   assert.equal(evaluate().status, 'unknown');
   assert.equal(evaluate().checks.find(c => c.id === 'fan-size')?.evidence.length, 3);
+});
+
+test('HTTP validates nested hardware predicates before dispatch', async t => {
+  const app = localServer({});
+  const ledger = new Ledger(':memory:', new Set());
+  app.addHook('onClose', async () => ledger.close());
+  t.after(() => app.close());
+  const seen: unknown[] = [];
+  registerSearch(app, ledger, 'fixtures', () => assert.fail('fixture write'), opts => {
+    if (opts.query.mode === 'part') seen.push(opts.query.attributeFilters);
+    return runSearch({ ...opts, registry: new ProviderRegistry([]) });
+  });
+  const post = (payload: object) => app.inject({ method: 'POST', url: '/api/search', payload,
+    headers: { host: 'localhost:5173', origin: 'http://localhost:5173', 'sec-fetch-site': 'same-origin' } });
+  const attributeFilters = { 'memory.voltageV': { max: 1.35 }, 'memory.ecc': false, 'memory.rank': null };
+  assert.equal((await post({ mode: 'part', category: 'memory', attributeFilters })).statusCode, 202);
+  for (const invalid of [{ mode: 'pc' }, { mode: 'part' }, { mode: 'part', category: 'gpu' }]) {
+    assert.equal((await post({ ...invalid, attributeFilters })).statusCode, 400);
+  }
+  assert.deepEqual(seen, [attributeFilters]);
 });

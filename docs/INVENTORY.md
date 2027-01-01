@@ -24,6 +24,6 @@ The [source quality report](COVERAGE.md) is available at `GET /api/collection/qu
 
 ## Operation and recovery
 
-Use a private local folder with space for SQLite's WAL and shared memory files. This is a single-user server with no user accounts. Keep both the API and the Vite proxy on loopback. Do not expose the inventory to an untrusted network. `PC_SCOUT_HOST` overrides the API bind address only for deployments with separate access controls.
+Use a private local folder with space for SQLite's WAL and shared memory files. This is a single-user server with no user accounts. Keep both the API and the Vite proxy on loopback. Do not expose the inventory to an untrusted network. The server refuses non-loopback binds. Use a separate instance, private data directory and distinct `PC_SCOUT_ACCESS_TOKEN` per user on a shared workstation. See [access controls, limits and recovery](SCALE.md#operating-limits-and-isolation).
 
 Retention defaults to keeping all observations. Use the [offline maintenance guide](MAINTENANCE.md) for verified snapshots, restore rehearsal, bounded history compaction and removal of individual offers. Back up before upgrading an existing database. Schema version 5 adds maintenance indexes and protects numeric IDs against reuse. Older server code cannot open the newer schema.

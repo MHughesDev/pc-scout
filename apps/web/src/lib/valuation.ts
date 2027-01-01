@@ -1,0 +1,72 @@
+import type { Money } from '@pc-scout/core';
+
+export const labels = { ask: 'Asking prices', buy_now: 'Buy now', bid: 'Current bids', sale: 'Verified sales' };
+interface Stats {
+  count: number;
+  median: number | null;
+  p10: number | null;
+  p90: number | null;
+  confidence: string;
+  factors: string[];
+  omitted: number;
+  excluded: { outliers: number; duplicates: number };
+  depreciation: { earlierCount: number; laterCount: number; changePercent: number | null };
+}
+interface Conversion {
+  status: 'complete' | 'incomplete' | 'invalid';
+  reasons: string[];
+  totalMinor: number | null;
+  minMinor: number | null;
+  maxMinor: number | null;
+  fx: { rate: string; asOf: number; source: string } | null;
+}
+export interface PricePoint {
+  id: string;
+  provider: string;
+  observationId: number;
+  offerId: number;
+  original: Money;
+  at: number;
+  kind: keyof typeof labels;
+  charges: { shipping: { min: number; max: number } | null; fees: number | null; duty: number | null; tax: number | null };
+  conversion: Conversion;
+  ineligible: string | null;
+  chargeSource: string | null;
+  saleSource: string | null;
+}
+export interface ValuationReport {
+  audit: {
+    from: number; through: number; currency: string; places: number; destination: string; quantity: number;
+    scope: { productId: number | null; region?: string; condition?: string };
+  };
+  blocked: string | null;
+  cheapest: PricePoint | null;
+  excluded: Record<string, number>;
+  groups: { kind: keyof typeof labels; item: Stats; delivered: Stats; observations: number }[];
+  points: PricePoint[];
+}
+
+export function formattedMinor(value: number | null, places: number) {
+  if (value === null) return '—';
+  const digits = String(Math.abs(value)).padStart(places + 1, '0');
+  const whole = places ? digits.slice(0, -places) : digits;
+  const fraction = places ? '.' + digits.slice(-places) : '';
+  return (value < 0 ? '−' : '') + Number(whole).toLocaleString('en-US') + fraction;
+}
+
+export function totalLabel(cost: Conversion, places: number) {
+  const fmt = (amount: number) => formattedMinor(amount, places);
+  if (cost.status === 'invalid') return 'Invalid';
+  if (cost.status === 'complete' && cost.totalMinor !== null) return fmt(cost.totalMinor);
+  if (cost.minMinor === null) return 'Incomplete';
+  if (cost.maxMinor === null) return 'Incomplete · ≥ ' + fmt(cost.minMinor);
+  return 'Estimate · ' + fmt(cost.minMinor) + '–' + fmt(cost.maxMinor);
+}
+
+export function comparisonUrl(id: number, currency: string, destination: string, quantity: number, days: number, through: number) {
+  const params = new URLSearchParams({
+    currency, destination, quantity: String(quantity), from: String(Math.max(0, through - days * 86400000 + 1)),
+    through: String(through),
+  });
+  return '/api/inventory/' + id + '/valuation?' + params;
+}

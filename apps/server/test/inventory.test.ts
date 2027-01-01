@@ -142,3 +142,58 @@ test('a failed write is reported without throwing into the search stream', () =>
   assert.deepEqual(capture({ type: 'search.error', message: '', fatal: true }), { status: 'failed', observed: 0, rejected: 0 });
   assert.equal(failures, 1);
 });
+
+test('current title search follows tied updates and ignores delayed deliveries', (t) => {
+  const db = new Ledger(':memory:', known);
+  t.after(() => db.close());
+  const send = (id: string, title: string, offset: number) =>
+    db.record(run(id, [{ ...listing(at + offset), title }]));
+  send('original', 'Original DDR5', 10);
+  send('same-time', 'Updated 10%_Kit', 10);
+  send('late', 'Older title', 0);
+  send('middle', 'Intermediate title', 5);
+  const { items } = db.inventory({ q: ' 10%_kIT ' });
+  assert.equal(items.length, 1);
+  assert.equal(items[0]!.data.title, 'Updated 10%_Kit');
+  assert.equal(items[0]!.firstSeenMs, at);
+  assert.equal(items[0]!.lastSeenMs, at + 10);
+  assert.equal(db.inventory({ q: 'Older' }).items.length, 0);
+  assert.equal(db.history(1, { q: 'OldER' }).items.length, 1);
+  assert.equal(db.history(1, { q: 'Original' }).items.length, 1);
+  assert.equal(db.catalog.decisions(1).length, 1);
+});
+
+test('repeated summaries are isolated and reflect local writes and commits by another connection', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pc-scout-summary-'));
+  const file = join(dir, 'inventory.sqlite');
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const a = new Ledger(file, known);
+  const b = new Ledger(file, known);
+  try {
+    const summary = a.summary();
+    summary.offers = 999;
+    assert.equal(a.summary().offers, 0);
+    b.record(run('first', [listing(at)]));
+    assert.equal(a.summary().observations, 1);
+    a.record(run('second', [listing(at + 1), listing(at, 100, 'other')]));
+    assert.equal(a.summary().observations, 3);
+    assert.equal(b.summary().offers, 2);
+    assert.equal(b.history(1).items[0]!.observationId, 2);
+    assert.equal(b.history(2).items[0]!.observationId, 3);
+  } finally { a.close(); b.close(); }
+});
+
+test('retention checks use the offers foreign-key index', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pc-scout-index-'));
+  const file = join(dir, 'inventory.sqlite');
+  try {
+    new Ledger(file, known).close();
+    const db = new DatabaseSync(file);
+    try {
+      db.exec('PRAGMA foreign_keys = ON');
+      const plan = db.prepare('EXPLAIN QUERY PLAN DELETE FROM observations WHERE id = ?').all(1);
+      assert.ok(plan.some(row => /SEARCH offers USING .*offers_latest/.test(String(row.detail))));
+      assert.ok(!plan.some(row => /SCAN offers/.test(String(row.detail))));
+    } finally { db.close(); }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
