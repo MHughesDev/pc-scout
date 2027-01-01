@@ -393,6 +393,19 @@ Depends on PC-22 and PC-28.
 
 Accept when a user can tell whether a configured provider is returning useful data, when it last did so and why a recent run did not qualify.
 
+## Wave 8 · Daily US component prices
+
+On January 1, 2027 a public [TechFuelHQ catalog](https://techfuelhq.com/data/pc-parts-deal-finder/) download contained 210 distinct Newegg item codes and manufacturer part numbers. The publisher permits reuse of that CSV with attribution under CC BY 4.0. Its January deposit contains DDR4 in the DDR5 group and SATA drives in the NVMe group. Do not infer subtypes, retailer verification or live stock from those labels. A separate [1TB.us dataset](https://1tb.us/data/) advertises daily RAM and storage history, but its robots request returned HTTP 403 with a Cloudflare challenge. No automated download of that dataset was attempted.
+
+### PC-39 · Collect, retain and compare the licensed US daily catalog
+Depends on PC-29, PC-31 and PC-35.
+
+1. Validate the dated release, license, checksum, item identity, links and USD amounts. Bundle a verified, attributed snapshot and test against malformed or inconsistent publications.
+2. Provide a bounded refresh command compatible with local scheduling. Preserve daily snapshots, handle concurrent or interrupted runs, and protect previous observations from replay or conflicting data. Do not contact merchant pages.
+3. Show searchable dated items, store links, exact model history and evidence limits in Market. Keep this source separate from multi-store daily lows, paid orders, live stock and provider counters. Test the API, user interface and restart path. Report measured coverage and remaining gaps.
+
+Accept when an operator can reproduce the January sample, look up a specific kit, retain later daily prices without duplicate observations and still browse history during an outage. Show the capture date and credit the publisher. Use only the published data route under its access rules.
+
 ## Release checks
 
 For a realistic first release, run a saved DDR5 2×16 GB desktop memory search, a whole PC search with a discrete GPU and mixed drives, and a damaged-machine auction search. Verify source links, regional prices, module counts, shipping, deadline, duplicate grouping, retained history and stale behavior. Reconcile the final UI with the engine and the observation ledger. Publish actual coverage, latency, missing-field rates and exclusions alongside the release. Keep unverified endpoints out of claims about working live coverage.
