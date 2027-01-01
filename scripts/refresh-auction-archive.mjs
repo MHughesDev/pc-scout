@@ -34,5 +34,5 @@ const csv = await download(csvFile, 24_000_000);
 const archive = buildArchive(csv, manifest, license, revision);
 const destination = new URL('../apps/web/src/data/gsa-archive.json', import.meta.url);
 const delta = await installEdition(destination, archive, mode);
-const { lots, ...summary } = archive;
-console.log(JSON.stringify({ mode, delta, ...summary, included: lots.length }, null, 2));
+const { lots, openings, ...summary } = archive;
+console.log(JSON.stringify({ mode, delta, ...summary, included: lots.length, openingOnly: openings.length }, null, 2));
