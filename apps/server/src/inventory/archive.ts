@@ -98,6 +98,7 @@ function publications(root: string, market?: string) {
   for (const group of ['techapi','techfuel','pci','usb']) {
     collect(root, 'components/data/' + group, 'published', /^(?:manifest\.json|LICENSE\.(?:md|txt)|[0-9]+\.(?:jsonl|ids))$/);
   }
+  collect(root, 'market/histories/data', 'published', /^(?:README\.md|(?:cpu|gpu|ram|hdd|ssd|minipc|oled)\.json)$/);
   collect(root, 'market/hddhunt', 'published', /^(?:index-data\.json|LICENSE\.md)$/);
   collect(root, 'energy/display-data', 'published', /^(?:manifest\.json|[0-9]+\.jsonl)$/);
   collect(root, 'storage-models/data', 'published', /^(?:manifest\.json|(?:HDD|SSD|NVMe)\.jsonl)$/);
@@ -109,6 +110,7 @@ function publications(root: string, market?: string) {
     directory(market);
     collect(market, '', 'downloads', dated);
     collect(market, 'catalog', 'downloads', /^[0-9-]+\.json$/);
+    collect(market, 'catalog/histories', 'downloads', /^observations\.json$/);
     collect(market, 'storage', 'downloads', /^(?:snapshots|ids-[0-9-]+)\.json$/);
   }
   return files;
