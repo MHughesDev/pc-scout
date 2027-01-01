@@ -640,33 +640,22 @@ export function extractPartSpecs(input: ExtractInput): ExtractResult<PartSpecs> 
   const provided = input.category ?? PART_CATEGORIES.find(key => key === label || PART_CATEGORY_LABELS[key].toLowerCase() === label);
   const titleCategory = detectPartCategory(input.title);
   const category = provided ?? titleCategory ?? detectPartCategory(text);
-  const brand = findBrand(input.title, 'part');
+  const brandText = category === 'memory'
+    ? input.title.replace(/\b(?:Intel\s+XMP|AMD\s+EXPO)\b/gi, '') : input.title;
+  const brand = findBrand(brandText, 'part');
 
   const specs: PartSpecs = { kind: 'part', category, brand: brand?.name };
 
   switch (category) {
     case 'cpu': specs.cpu = extractCpu(text, prov); specs.perfIndex = specs.cpu?.tier; break;
     case 'gpu': specs.gpu = extractGpu(text, qs, prov); specs.perfIndex = specs.gpu?.tier; break;
-    case 'motherboard': specs.motherboard = extractMotherboard(text, prov); break;
-    case 'memory': break; // The kit reader below rejects alternative or mixed layouts.
-    case 'storage':
-    case 'external_storage': specs.storage = extractStorage(text, qs, prov)[0]; break;
-    case 'psu': specs.psu = extractPsu(text, qs, prov); break;
+    // Retain multi-mount information. Other part fields come from the scoped readers.
     case 'case': specs.case = extractCase(text, qs); break;
-    case 'cpu_cooler': specs.cooler = extractCooler(text, qs); break;
-    case 'case_fan': specs.fan = extractFan(text, qs); break;
-    case 'monitor': specs.display = extractDisplay(text, qs, prov); break;
-    case 'networking': specs.network = extractNetwork(text); break;
-    case 'keyboard':
-    case 'mouse':
-    case 'headset':
-    case 'microphone':
-    case 'webcam':
-    case 'speakers': specs.peripheral = extractPeripheral(text); break;
     default: break;
   }
 
-  const qty = text.match(/\b(?:lot\s*of|qty|quantity|pack\s*of|\b)(\d{1,3})\s*(?:x|pcs?|pieces|units)\b/i);
+  const qty = text.match(/\b(?:lot\s*of|qty|quantity|pack\s*of)\s*[:=]?\s*(\d{1,3})\b/i)
+    ?? text.match(/\b(\d{1,3})\s*(?:pcs|pieces|units)\b/i);
   if (qty) specs.quantity = Number(qty[1]);
 
   if (specs.brand) prov.set('brand', 'title', 0.8);

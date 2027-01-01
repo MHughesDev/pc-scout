@@ -53,3 +53,25 @@ test('field boundaries reject wrong units, invalid counts and unrecognized keys'
   assert.equal(disk.specs.storage?.media, undefined);
   assert.equal(disk.specs.storage?.formFactor, undefined);
 });
+
+test('abstaining readers do not leak ambiguous values through legacy fields', () => {
+  const kit = extractPartSpecs({ category: 'memory', title: 'DDR5 2 x 16GB Intel XMP AMD EXPO' });
+  assert.equal(kit.specs.quantity, undefined);
+  assert.equal(kit.specs.brand, undefined);
+  assert.equal(kit.specs.memory?.modules, 2);
+  const cooler = extractPartSpecs({ category: 'cpu_cooler', title: 'Thermalright CPU cooler',
+    structured: { socket: 'AM4 / AM5' } });
+  assert.equal(cooler.specs.brand, 'Thermalright');
+  assert.equal(cooler.specs.attributes?.['cooler.socket'], undefined);
+  const gpu = extractPartSpecs({ category: 'gpu', title: 'Model: RTX 4070 Ti SUPER 8GB/16GB' });
+  assert.equal(gpu.specs.model, undefined);
+  assert.equal(gpu.specs.gpu?.vramGB, undefined);
+  assert.equal(gpu.provenance['gpu.vramGB'], undefined);
+  assert.equal(extractPartSpecs({ category: 'storage', title: 'SSD', structured: { capacity: '1,000 GB' } }).specs.storage, undefined);
+  assert.equal(extractPartSpecs({ category: 'storage', title: '1TB/2TB NVMe SSD' }).specs.storage, undefined);
+  assert.equal(extractPartSpecs({ category: 'psu', title: '750W/850W PSU' }).specs.psu?.watts, undefined);
+  assert.equal(extractPartSpecs({ category: 'motherboard', title: 'AM4/AM5 board' }).specs.motherboard?.socket, undefined);
+  const conflict = extractPartSpecs({ category: 'memory', title: 'Memory', structured: { profile: 'EXPO', EXPO: false } });
+  assert.ok(conflict.specs.attributeConflicts?.includes('memory.profile'));
+  assert.equal(conflict.specs.memory?.profile, undefined);
+});

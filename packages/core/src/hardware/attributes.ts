@@ -11,7 +11,7 @@ const groups = { ...internal, ...peripherals } satisfies Record<PartCategory, Re
 const identity = {
   'product.brand': { kind: 'text', label: 'Manufacturer', aliases: ['brand', 'manufacturer'], read: () => undefined },
   'product.model': { kind: 'text', label: 'Model number', aliases: ['model', 'model number'],
-    read: (t: string) => t.match(/\bmodel(?:\s+(?:no\.?|number))?\s*[:#]\s*([a-z0-9][a-z0-9._/-]{2,63})\b/i)?.[1] },
+    read: (t: string) => t.match(/\bmodel(?:\s+(?:no\.?|number))?\s*[:#]\s*((?=[a-z0-9._/-]*\d)[a-z0-9][a-z0-9._/-]{2,63})(?=\s*(?:[,;|]|$))/i)?.[1] },
   'product.mpn': { kind: 'text', label: 'Manufacturer part number', aliases: ['mpn', 'manufacturer part number', 'part number', 'p/n'],
     read: (t: string) => t.match(/\b(?:mpn|p\/n|part number)\s*[:#-]?\s*([a-z0-9][a-z0-9._/-]{3,63})\b/i)?.[1] },
   'product.revision': { kind: 'text', label: 'Hardware revision', aliases: ['revision', 'rev', 'hardware revision'],
@@ -54,6 +54,7 @@ function structuredValue(f: HardwareField, raw: AttributeValue, ambiguousKey: bo
       if (/^(no|false|0|disabled|unsupported|not supported)$/i.test(value)) return false;
     }
     if (f.kind === 'number') {
+      if (f.unit === 'GB' && /\d[.,]\d{3}(?:\D|$)/.test(value)) return;
       const m = /^(\d+(?:[.,]\d+)?)\s*(.*)$/.exec(value);
       if (m && (!m[2] || (f.unit && m[2].toLowerCase() === f.unit.toLowerCase()))) {
         return valid(f, Number(m[1]!.replace(',', '.')));
@@ -102,17 +103,30 @@ function reconcileKit(a: Values, p: SpecProvenance, conflicts: Set<string>) {
 
 /** Keep established query paths usable without turning absent attributes
  * into table defaults or writing unrecognized provider keys into objects. */
-function project(specs: PartSpecs, a: Values, conflicts: Set<string>) {
+function project(specs: PartSpecs, a: Values, conflicts: Set<string>, provenance: SpecProvenance) {
+  const fields = specs.category && hardwareFields(specs.category);
   const prefixes = ['cpu', 'gpu', 'motherboard', 'memory', 'storage', 'psu', 'case', 'cooler', 'fan', 'display', 'network', 'peripheral'] as const;
   for (const prefix of prefixes) {
     if (prefix === 'storage' && a['storage.capacityGB'] === undefined && !specs.storage) continue;
     const next = { ...specs[prefix] } as Record<string, unknown>;
+    // Never resurrect a rejected scalar from a first-match legacy reader.
+    for (const name of Object.keys(next)) {
+      const path = prefix + '.' + name;
+      if (a[path] !== undefined || !fields || !Object.hasOwn(fields, path)) continue;
+      if (name === 'brand' && next.model && a[prefix + '.model']) {
+        provenance[path] = { source: 'inferred', confidence: 0.7 };
+      } else {
+        delete next[name];
+        delete provenance[path];
+      }
+    }
     for (const [path, value] of Object.entries(a)) {
       if (path.startsWith(prefix + '.')) next[path.slice(prefix.length + 1)] = value;
     }
     for (const path of conflicts) if (path.startsWith(prefix + '.')) delete next[path.slice(prefix.length + 1)];
     if (prefix === 'storage' && next.capacityGB === undefined) { delete specs.storage; continue; }
-    if (Object.keys(next).length || specs[prefix]) Object.assign(specs, { [prefix]: next });
+    if (Object.keys(next).length) Object.assign(specs, { [prefix]: next });
+    else delete specs[prefix];
   }
   if (specs.case) {
     if (a['case.motherboardFormFactor']) specs.case.supportedFormFactors = [a['case.motherboardFormFactor'] as NonNullable<typeof specs.case.supportedFormFactors>[number]];
@@ -168,7 +182,16 @@ export function attachAttributes(input: ExtractInput, specs: PartSpecs, provenan
     if (path.startsWith('product.')) provenance[path.slice(8)] = provenance[path]!;
   }
   if (specs.category === 'memory') reconcileKit(values, provenance, conflicts);
-  project(specs, values, conflicts);
+  if (specs.category === 'memory') {
+    for (const mode of ['expo', 'xmp']) {
+      if (String(values['memory.profile']).includes(mode.toUpperCase()) && values['memory.' + mode] === false) {
+        conflicts.add('memory.profile');
+        delete values['memory.profile'];
+        delete provenance['memory.profile'];
+      }
+    }
+  }
+  project(specs, values, conflicts, provenance);
   specs.attributes = values;
   specs.attributeVersion = HARDWARE_PARSER_VERSION;
   if (conflicts.size) specs.attributeConflicts = [...conflicts];
