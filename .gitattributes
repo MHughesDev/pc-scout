@@ -1,3 +1,4 @@
 # Publisher checksums cover the original UTF-8 bytes on every platform.
 apps/server/src/market/catalog/*.csv -text
 apps/server/src/components/data/pci/*.ids text eol=lf
+apps/server/src/components/data/usb/*.ids text eol=lf
