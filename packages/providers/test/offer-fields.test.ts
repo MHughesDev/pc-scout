@@ -113,7 +113,7 @@ test('Best Buy preserves manufacturer, condition, UPC, shipping and local stock 
       url: 'https://www.bestbuy.com/site/item/101.p', salePrice: 119, regularPrice: 150, condition: 'New',
       onlineAvailability: false, inStoreAvailability: true, freeShipping: false, shippingCost: 4,
     };
-    await mockStore({ products: [row, { ...row, sku: 102, inStoreAvailability: false }, { ...row, sku: null }] }, async () => {
+    await mockStore({ products: [row, { ...row, sku: 102, url: 'https://www.bestbuy.com/site/item/102.p', inStoreAvailability: false }, { ...row, sku: null }] }, async () => {
       const result = await retailProvider('bestbuy', JSON.stringify({
         bestbuy: { permission: 'collection-comparison-and-history', route: 'api', region: 'US', currency: 'USD',
           until: new Date(Date.now() + 60_000).toISOString() },

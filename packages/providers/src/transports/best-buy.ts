@@ -2,7 +2,7 @@ import type { RawListing, SearchContext } from '@pc-scout/core';
 import { providerFetchJson } from '../runtime/http.js';
 import { collectPages } from '../runtime/pages.js';
 import { invalidLayout, rejectRow } from '../runtime/quality.js';
-import { decimal, offerId, stablePageKey } from './offer-fields.js';
+import { decimal, offerId, publicProductLink, stablePageKey } from './offer-fields.js';
 
 interface Page {
   products: Array<Record<string, unknown>>;
@@ -10,14 +10,18 @@ interface Page {
   totalPages?: number;
 }
 
-function productUrl(value: unknown): string | undefined {
+function productUrl(value: unknown, sku?: string): string | undefined {
   if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return;
   try {
     const url = new URL(value);
     if (!['www.bestbuy.com', 'bestbuy.com'].includes(url.hostname) || url.username || url.password
         || url.port || url.pathname === '/' || [...url.searchParams.keys()].some(k => /token|key|secret/i.test(k))) return;
+    const pathSku = /\/(\d+)\.p\/?$/i.exec(url.pathname)?.[1];
+    const selectors = [...url.searchParams].filter(([name]) => /^skuid$/i.test(name)).map(([, v]) => v);
+    if ((!pathSku && !/^\/(?:site|product)\/[^/]+\/[A-Z0-9]+\/?$/i.test(url.pathname)) ||
+        (pathSku && pathSku !== sku) || selectors.some(v => v !== sku)) return;
     url.protocol = 'https:';
-    return url.href;
+    return publicProductLink(url);
   } catch { return; }
 }
 
@@ -45,7 +49,7 @@ export async function collectBestBuy(ctx: SearchContext): Promise<RawListing[]> 
     for (const p of data.products) {
       const sku = offerId(p?.sku);
       const price = decimal(p?.salePrice);
-      const url = productUrl(p?.url);
+      const url = productUrl(p?.url, sku);
       if (!sku || !/^[1-9]\d*$/.test(sku)) { rejectRow('missing_id'); continue; }
       if (!price) { rejectRow('missing_price'); continue; }
       if (!url) { rejectRow('invalid_link'); continue; }

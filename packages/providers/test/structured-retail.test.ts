@@ -158,3 +158,17 @@ test('stop at page cap and never request a disallowed product or follow an XML d
     '/sitemap.xml': '<!DOCTYPE urlset [<!ENTITY name "content">]><urlset></urlset>',
   }), /sitemap XML/);
 });
+
+test('tracked or expired product links cannot fragment history or revive a stale price', () => {
+  const now = Date.UTC(2026, 1, 1);
+  const rows = extractJsonLdListings(script({ ...product, offers: [
+    { ...offer, url: '?variant=001&utm_source=tracking#ref' },
+    { ...offer, url: '?variant=001' },
+    { ...offer, url: '?variant=002&token=private' },
+    { ...offer, url: '?variant=003', priceValidUntil: '2026-01-31' },
+    { ...offer, url: '?variant=004', validFrom: '2026-02-03T01:00:00Z' },
+  ] }), page, { ...market, now });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0]?.url, page + '?variant=001');
+  assert.match(rows[0]!.externalId, /^jsonld-[a-f0-9]{64}$/);
+});

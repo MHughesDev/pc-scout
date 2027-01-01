@@ -41,8 +41,9 @@ export const retailProfiles: RetailProfile[] = [
   ], direct, 'US', 'USD', 'boutique'),
   ...profiles([
     ['canadacomputers', 'Canada Computers', 'www.canadacomputers.com'],
-    ['memoryexpress', 'Memory Express', 'www.memoryexpress.com'], ['newegg-ca', 'Newegg Canada', 'www.newegg.ca'],
+    ['memoryexpress', 'Memory Express', 'www.memoryexpress.com'],
   ], ['merchant'], 'CA', 'CAD'),
+  ...profiles([['newegg-ca', 'Newegg Canada', 'www.newegg.ca']], ['merchant'], 'CA', 'CAD', 'retailer', true),
   ...profiles([
     ['scan-uk', 'Scan (UK)', 'www.scan.co.uk'], ['overclockers-uk', 'Overclockers UK', 'www.overclockers.co.uk'],
     ['ebuyer', 'Ebuyer', 'www.ebuyer.com'], ['ccl-online', 'CCL Online', 'www.cclonline.com'],

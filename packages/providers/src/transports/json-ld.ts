@@ -1,11 +1,12 @@
-import { knownCurrency, type RawListing, type RateLimitConfig } from '@pc-scout/core';
-import { decimal, offerId } from './offer-fields.js';
+import { createHash } from 'node:crypto';
+import { canonicalGtin, knownCurrency, type RawListing, type RateLimitConfig } from '@pc-scout/core';
+import { decimal, offerId, publicProductLink, retailInstant } from './offer-fields.js';
 import { providerFetch } from '../runtime/http.js';
 import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
 
 type Node = Record<string, unknown>;
 type Resolve = (value: unknown) => Node;
-interface Market { currency?: string; region?: string }
+interface Market { currency?: string; region?: string; now?: number }
 
 function fields(value: unknown): Node {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Node : {};
@@ -44,14 +45,26 @@ function productUrl(value: unknown, pageUrl: string, image = false): string | un
   try {
     const url = new URL(typeof value === 'string' ? value : pageUrl, pageUrl);
     if (!/^https?:$/.test(url.protocol) || url.username || url.password) return;
-    if (image || url.origin === new URL(pageUrl).origin) return url.href;
+    if (image || url.origin === new URL(pageUrl).origin) return publicProductLink(url);
   } catch { /* A malformed URL is not a listing. */ }
+}
+
+function currentOffer(value: Node, now: number) {
+  for (const key of ['priceValidUntil', 'validThrough', 'validFrom']) {
+    const raw = value[key];
+    if (raw == null) continue;
+    if (typeof raw !== 'string') return false;
+    const start = key === 'validFrom';
+    const at = retailInstant(raw, !start);
+    if (!Number.isFinite(at) || (start ? now < at : now >= at)) return false;
+  }
+  return true;
 }
 
 function prices(offer: Node, market: Market, resolve: Resolve) {
   // Only a plain, unqualified unit price can substitute for Offer.price.
   const specs = values(offer.priceSpecification).map(resolve).filter(s =>
-    is(s, 'UnitPriceSpecification') && !s.validForMemberTier && !s.eligibleQuantity &&
+    is(s, 'UnitPriceSpecification') && currentOffer(s, market.now ?? Date.now()) && !s.validForMemberTier && !s.eligibleQuantity &&
     !s.eligibleTransactionVolume && !s.referenceQuantity && !s.billingDuration);
   const current = specs.filter(s => !s.priceType);
   const source = offer.price === undefined && current.length === 1 ? current[0]! : offer;
@@ -95,7 +108,7 @@ function gtinOf(value: Node) {
 }
 
 function offerRow(node: Node, group: Node, offer: Node, pageUrl: string, market: Market, resolve: Resolve): RawListing | undefined {
-  if ((offer['@type'] && !is(offer, 'Offer')) || offer.validForMemberTier || offer.eligibleQuantity ||
+  if (!currentOffer(offer, market.now ?? Date.now()) || (offer['@type'] && !is(offer, 'Offer')) || offer.validForMemberTier || offer.eligibleQuantity ||
       offer.eligibleTransactionVolume || offer.businessFunction && !/[/#]Sell$/.test(String(offer.businessFunction))) {
     return rejectRow('not_offer');
   }
@@ -109,7 +122,8 @@ function offerRow(node: Node, group: Node, offer: Node, pageUrl: string, market:
   if (!money) return;
   const sku = offerId(offer.sku ?? node.sku);
   const mpn = offerId(offer.mpn ?? node.mpn);
-  const gtin = gtinOf(offer) ?? gtinOf(node);
+  const barcode = gtinOf(offer) ?? gtinOf(node);
+  const gtin = barcode && canonicalGtin(barcode) ? barcode : undefined;
   const brandNode = node.brand ?? group.brand;
   const brand = offerId(resolve(brandNode).name ?? brandNode);
   const seller = offerId(resolve(offer.seller).name ?? offer.seller);
@@ -125,7 +139,7 @@ function offerRow(node: Node, group: Node, offer: Node, pageUrl: string, market:
   const images = values(node.image ?? group.image).map(v => offerId(resolve(v).url ?? v))
     .filter((v): v is string => !!v).map(v => productUrl(v, pageUrl, true));
   return {
-    externalId: JSON.stringify(key), url, title, ...money, ...shipping(offer, money.currency, market.region, resolve),
+    externalId: 'jsonld-' + createHash('sha256').update(JSON.stringify(key)).digest('hex'), url, title, ...money, ...shipping(offer, money.currency, market.region, resolve),
     condition: condition || undefined, images, quantity,
     description: typeof node.description === 'string' ? node.description : undefined,
     structured: { brand, sku, mpn, model: offerId(node.model), productGroupID: offerId(group.productGroupID) },

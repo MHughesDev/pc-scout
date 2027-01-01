@@ -1,7 +1,7 @@
 import { canonicalGtin, knownCurrency, parsePrice, type RawListing } from '@pc-scout/core';
 import { XMLParser } from 'fast-xml-parser';
 import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
-import { decimal, offerId } from './offer-fields.js';
+import { decimal, offerId, publicProductLink, retailInstant as instant } from './offer-fields.js';
 
 export interface MerchantFeedOptions {
   /** Exact approved product hosts, never wildcard suffixes or redirect URLs. */
@@ -113,8 +113,7 @@ function approvedUrl(value: string | undefined, hosts: readonly string[]): strin
   try {
     const url = new URL(value);
     if (url.protocol !== 'https:' || url.username || url.password || url.port || !hosts.includes(url.hostname)) return;
-    if ([...url.searchParams.keys()].some(key => /token|signature|password|api[-_]?key|credential|sessionid/i.test(key))) return;
-    return url.href;
+    return publicProductLink(url);
   } catch { return; }
 }
 
@@ -128,7 +127,7 @@ function amount(value: string | undefined, currency: string): number | undefined
 
 function shippingCost(row: Fields, options: MerchantFeedOptions): number | undefined {
   if (row['g:minimum_order_value'] || row.minimum_order_value) return;
-  const rates: number[] = [];
+  const rates = new Set<number>();
   for (const quote of many(row['g:shipping'] ?? row.shipping)) {
     if (!object(quote) || field(quote, 'country') !== options.region) continue;
     // Exclude loyalty pricing. A narrower geographic rate can override a
@@ -136,19 +135,10 @@ function shippingCost(row: Fields, options: MerchantFeedOptions): number | undef
     if (field(quote, 'loyalty_program_label') || field(quote, 'loyalty_tier_label')) continue;
     if (['region', 'postal_code', 'location_id', 'location_group_name'].some(k => field(quote, k))) return;
     const rate = amount(field(quote, 'price'), options.currency);
-    if (rate !== undefined) rates.push(rate);
+    if (rate === undefined) return;
+    rates.add(rate);
   }
-  if (rates.length) return Math.min(...rates);
-}
-
-// Merchant date-only ranges include the complete final day. A missing time zone means UTC.
-function instant(value: string, end = false): number {
-  const match = /^(\d{4}-\d\d-\d\d)(?:T([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(Z|[+-]\d\d:?\d\d)?)?$/.exec(value);
-  if (!match) return NaN;
-  const day = Date.parse(match[1]!);
-  if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== match[1]) return NaN;
-  if (!match[2]) return day + (end ? 86_400_000 : 0);
-  return Date.parse(value + (match[4] ? '' : 'Z'));
+  if (rates.size === 1) return [...rates][0];
 }
 
 function onSale(range: string | undefined, now: number): boolean {
@@ -162,11 +152,14 @@ function product(row: unknown, options: MerchantFeedOptions, now: number): RawLi
   const suppliedId = offerId(field(row, 'id'));
   const sellerId = offerId(field(row, 'seller_id'));
   if (options.marketplace && !sellerId) return rejectRow('missing_id');
-  const minimum = field(row, 'minimum_order_quantity') ?? field(row, 'minimum_quantity') ?? field(row, 'moq');
-  if ((options.requireSingleUnit || minimum != null) && minimum !== '1') return rejectRow('not_offer');
-  if (field(row, 'minimum_order_value') || field(row, 'subscription_cost') || field(row, 'installment')) {
-    return rejectRow('not_offer');
-  }
+  // Nested XML groups and duplicate declarations are not scalar fields.
+  // Never let a bundle minimum, monthly payment or required spend look like a unit ask.
+  const populated = (value: unknown) => value != null && value !== '';
+  const minima = ['minimum_order_quantity', 'minimum_quantity', 'moq']
+    .flatMap(k => [row['g:' + k], row[k]]).filter(populated);
+  if ((options.requireSingleUnit && !minima.length) || minima.some(v => v !== '1')) return rejectRow('not_offer');
+  if (Object.keys(row).some(k => /^(?:g:)?(?:minimum_order_value|subscription_cost|installment)(?:\(|$)/.test(k)
+    && populated(row[k]))) return rejectRow('not_offer');
   const externalId = suppliedId && sellerId && options.marketplace
     ? encodeURIComponent(sellerId) + ':' + encodeURIComponent(suppliedId) : suppliedId;
   if (!externalId) return rejectRow('missing_id');
@@ -226,7 +219,7 @@ export function parseMerchantFeed(text: string, options: MerchantFeedOptions): R
   for (const entry of entries) {
     const row = product(entry, options, now);
     if (!row) continue;
-    const search = [row.externalId, row.title, row.url, row.structured?.brand, ...Object.values(row.identifiers!)].join(' ').toLowerCase();
+    const search = [row.externalId, row.title, new URL(row.url).pathname, row.structured?.brand, ...Object.values(row.identifiers!)].join(' ').toLowerCase();
     if (!terms.every(term => search.includes(term))) { rejectRow('query_mismatch'); continue; }
     if (offers.has(row.externalId)) countQuality('duplicates');
     else offers.set(row.externalId, row);

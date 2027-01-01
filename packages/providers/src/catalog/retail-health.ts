@@ -1,6 +1,6 @@
-import { normalizeMany, unavailableOffer, type ProviderResult } from '@pc-scout/core';
+import { normalizeMany, passesQuery, unavailableOffer, type ProviderResult } from '@pc-scout/core';
 import { providerReadiness, scoutMode } from './define.js';
-import { retailProfile, retailProvider, retailSnapshot } from './retail.js';
+import { retailKind, retailProfile, retailProvider, retailSnapshot } from './retail.js';
 import { retailAccess, type RetailRoute } from './retail-access.js';
 import { startProviderQuality } from '../runtime/quality.js';
 import { ProviderHttpError } from '../runtime/http.js';
@@ -57,9 +57,9 @@ export async function checkRetail(id: string, check: Check, term = 'DDR5', confi
     const result: ProviderResult = await quality.run(async () => {
       if (check.source === 'file') {
         const raw = retailSnapshot(id, check.input, term);
-        const listings = normalizeMany(raw, {
-          provider: { id, name: provider.definition.name, tier: 'T0', region: status.region }, kind: 'part',
-        });
+        const listings = raw.flatMap(row => normalizeMany([row], {
+          provider: { id, name: provider.definition.name, tier: 'T0', region: status.region }, kind: retailKind(row),
+        }));
         return { listings, pages: 0, rawReceived: raw.length, rejected: raw.length - listings.length };
       }
       // One named source and one bounded sample, including policy and detail requests.
@@ -72,18 +72,20 @@ export async function checkRetail(id: string, check: Check, term = 'DDR5', confi
     const rows = result.listings;
     const usable = rows.filter(row => !unavailableOffer(row));
     const active = usable.filter(row => row.availability === 'active');
-    const outcome = !rows.length ? q.sourceRows ? 'rejected' : 'empty' : !usable.length ? 'unavailable'
+    const matches = usable.filter(row => passesQuery(row, { mode: 'part', q: term, category: 'memory' }));
+    const outcome = !rows.length ? q.sourceRows && q.reasons.query_mismatch === q.sourceRows ? 'no_matches'
+      : q.sourceRows ? 'rejected' : 'empty' : !usable.length ? 'unavailable'
       : result.truncated ? 'partial' : 'normalized';
     return {
       ...info, outcome, checkedAt: live ? new Date().toISOString() : null, elapsedMs: Date.now() - started,
       requests: q.requests, pages: result.pages, truncated: !!result.truncated, quality: q,
-      normalized: rows.length, usable: usable.length, explicitActive: active.length,
+      normalized: rows.length, matchingMemory: matches.length, usable: usable.length, explicitActive: active.length,
       withShipping: usable.filter(r => r.shipping.cost || r.shipping.free).length,
       withProductId: usable.filter(r => Object.values(r.identifiers ?? {}).some(Boolean)).length,
       // A file preview is explicitly offline. No fetchedAt, full response, inferred
       // condition, converted currency or API fields are presented as live evidence.
       offers: check.source === 'file' && check.preview ? rows.slice(0, 500).map(r => ({
-        id: r.id, title: r.title, url: r.url, price: r.price, originalPrice: r.originalPrice,
+        id: r.id, kind: r.kind, title: r.title, url: r.url, price: r.price, originalPrice: r.originalPrice,
         shipping: r.shipping, itemPlusShipping: r.totalPrice, condition: r.conditionKnown ? r.condition : undefined,
         availability: r.availability, quantity: r.quantity, identifiers: r.identifiers,
       })) : undefined,

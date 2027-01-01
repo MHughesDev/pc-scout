@@ -2,7 +2,7 @@ import { canonicalGtin, knownCurrency, type RawListing, type RateLimitConfig, ty
 import { collectPages, type NumberedPage } from '../runtime/pages.js';
 import { invalidLayout, rejectRow } from '../runtime/quality.js';
 import { providerFetch } from '../runtime/http.js';
-import { offerId, stablePageKey } from './offer-fields.js';
+import { offerId, stablePageKey, publicProductLink } from './offer-fields.js';
 
 export interface WooProduct {
   id: number; name: string; description?: string; permalink: string;
@@ -36,8 +36,8 @@ function productLink(value: unknown, origin: string) {
   if (typeof value !== 'string' || !value.trim()) return;
   try {
     const url = new URL(value, origin);
-    if (url.origin === origin && !url.username && !url.password && (url.pathname !== '/' || url.searchParams.has('p'))) {
-      return url.href;
+    if (url.origin === origin && !url.username && !url.password && (url.pathname !== '/' || /^\d+$/.test(url.searchParams.get('p') ?? ''))) {
+      return publicProductLink(url);
     }
   } catch { /* Reject just this product. */ }
 }

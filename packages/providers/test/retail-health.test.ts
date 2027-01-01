@@ -22,3 +22,12 @@ test('unapproved and offline checks cannot generate a verification timestamp or 
   assert.equal((await checkRetail('memoryc-us', { source: 'file', input: input.replace('in_stock', 'out_of_stock') })).outcome, 'unavailable');
   assert.equal(calls, 0);
 });
+
+test('health distinguishes a mismatched query and keeps whole computers out of memory results', async () => {
+  const input = 'id,title,link,price,availability\np1,Gaming PC 32GB DDR5,https://www.memoryc.com/p/item,100 USD,in_stock';
+  const report = await checkRetail('memoryc-us', { source: 'file', input, preview: true }, 'DDR5', '{}');
+  assert.ok('offers' in report);
+  assert.equal(report.offers?.[0]?.kind, 'pc');
+  assert.equal(report.matchingMemory, 0);
+  assert.equal((await checkRetail('memoryc-us', { source: 'file', input }, 'DDR3', '{}')).outcome, 'no_matches');
+});

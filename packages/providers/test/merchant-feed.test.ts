@@ -52,7 +52,7 @@ test('Merchant text preserves quoted delimiters, escaped quotes and repeated shi
   const [first, second] = parseMerchantFeed(source, scope);
   assert.equal(first?.title, 'Monitor, 34"');
   assert.equal(first?.description, 'IPS\r\npanel');
-  assert.equal(first?.shippingCost, 0);
+  assert.equal(first?.shippingCost, undefined); // conflicting nationwide quotes
   assert.equal(second?.shippingCost, undefined);
   assert.equal(second?.availability, undefined);
   assert.match(second!.title, /backorder/);
@@ -107,4 +107,16 @@ test('Merchant layout errors differ from empty feeds and do not expose payloads'
     assert.throws(() => quality.run(() => parseMerchantFeed(text, scope)), (err: Error) => !err.message.includes('secret'));
   }
   assert.equal(quality.snapshot().layoutErrors, errors.length);
+});
+
+test('reject XML payment plans and inconsistent minimums, never assume a free tier', () => {
+  for (const extra of [
+    '<g:installment><g:months>12</g:months></g:installment>',
+    '<g:subscription_cost><g:period>month</g:period></g:subscription_cost>',
+    '<g:minimum_order_quantity>1</g:minimum_order_quantity><g:moq>10</g:moq>',
+    '<g:moq>1</g:moq><g:moq>5</g:moq>',
+  ]) assert.deepEqual(parseMerchantFeed(rss(item('1', extra)), scope), []);
+  const rate = (n: number) => '<g:shipping><g:country>US</g:country><g:price>' + n + ' USD</g:price></g:shipping>';
+  assert.equal(parseMerchantFeed(rss(item('1', rate(0) + rate(5))), scope)[0]?.shippingCost, undefined);
+  assert.equal(parseMerchantFeed(rss(item('1', rate(0) + rate(0))), scope)[0]?.shippingCost, 0);
 });

@@ -1,5 +1,5 @@
-import type { Provider, RawListing, SearchContext } from '@pc-scout/core';
-import { defineProvider } from './define.js';
+import { detectSystemType, unavailableOffer, type Provider, type RawListing, type SearchContext } from '@pc-scout/core';
+import { defineProvider, providerReadiness, scoutMode } from './define.js';
 import { productHosts, retailAccess, type RetailProfile, type RetailGrant } from './retail-access.js';
 import { retailProfiles } from './retail-profiles.js';
 import { providerFetch } from '../runtime/http.js';
@@ -104,6 +104,17 @@ async function collect(profile: RetailProfile, grant: RetailGrant, ctx: SearchCo
   }
 }
 
+/** Do not let the requested mode alone turn a kit into a whole machine.
+ * Complete-system evidence comes from the title, not shared option prose. */
+export function retailKind(row: RawListing): 'part' | 'pc' {
+  if (row.systemType) return 'pc';
+  const title = row.title;
+  if (row.category || !detectSystemType(title)) return 'part';
+  if (/\b(?:s[o-]?dimm|udimm|rdimm|memory kit|ram kit|laptop memory|desktop memory|replacement|upgrade kit|drive enclosure|cooling fan|laptop charger|screen protector|pc case|tower case|case fan|nas hard drive|nas hdd|all.in.one (?:liquid|cooler))\b/i.test(title)
+      || /\b(?:for|compatible with)\s+(?:a |an )?(?:gaming |desktop |apple )?(?:pc|laptop|macbook|notebook|workstation|nas)\b/i.test(title)) return 'part';
+  return 'pc';
+}
+
 export function retailProvider(id: string, config = process.env.PC_SCOUT_RETAIL_ROUTES): Provider {
   const profile = retailProfile(id);
   const access = retailAccess(profile, config);
@@ -119,9 +130,29 @@ export function retailProvider(id: string, config = process.env.PC_SCOUT_RETAIL_
       notes: 'Retail access ' + access.state + '. Routes: ' + profile.routes.join(', ') + '. Live validation is separate.',
     },
     fixtureCount: 15,
-    fetch: grant ? (ctx) => collect(profile, grant, ctx) : undefined,
+    fetch: grant ? async ctx => (await collect(profile, grant, ctx)).filter(row => {
+      if (retailKind(row) === ctx.query.mode) return true;
+      rejectRow('query_mismatch');
+      return false;
+    }) : undefined,
   });
   // A long-running server must stop scheduling the route after expiry.
   if (grant) Object.defineProperty(provider.definition, 'hasLiveFetch', { enumerable: true, get: () => grant.until > Date.now() });
+  // The generic probe defaults to PC mode and counts sold-out rows.
+  // Use an explicit parts query and the same gated, capped search as the engine.
+  provider.probe = async signal => {
+    const tier = provider.definition.tier;
+    const ready = providerReadiness(provider);
+    if (ready !== 'ready') return { ok: false, tier, state: ready };
+    if (scoutMode() !== 'live') return { ok: false, tier, state: 'unprobed' };
+    try {
+      const result = await provider.search({
+        query: { mode: 'part', q: 'DDR5' }, limit: 10, budgetMs: 8000, signal, now: Date.now, log: () => {},
+      });
+      const received = result.rawReceived ?? result.listings.length;
+      const usable = result.listings.filter(row => !unavailableOffer(row)).length;
+      return { ok: usable > 0, tier, state: usable ? 'usable' : received ? 'rejected' : 'empty', received, usable };
+    } catch { return { ok: false, tier, state: 'failed' }; }
+  };
   return provider;
 }

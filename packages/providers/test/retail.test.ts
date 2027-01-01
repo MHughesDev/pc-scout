@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { normalizeListing, type SearchContext } from '@pc-scout/core';
 import { retailProfiles } from '../src/catalog/retail-profiles.js';
-import { retailProvider, retailSnapshot } from '../src/catalog/retail.js';
+import { retailKind, retailProvider, retailSnapshot } from '../src/catalog/retail.js';
 import { defaultRegistry } from '../src/catalog/index.js';
 import { providerReadiness } from '../src/catalog/define.js';
 import { startProviderQuality } from '../src/runtime/quality.js';
@@ -66,6 +66,8 @@ test('marketplace seller scope, SKU and ASIN survive, wholesale minimums and amb
   const rows = retailSnapshot('amazon-us', header + snapshot('amazon-us') + snapshot('amazon-us', 's2'));
   assert.deepEqual(rows.map(row => row.externalId), ['s1:001', 's2:001']);
   assert.equal(rows[0]?.identifiers?.asin, 'A123456789');
+  const canada = retailSnapshot('newegg-ca', header + snapshot('newegg-ca') + snapshot('newegg-ca', 's2'));
+  assert.deepEqual(canada.map(row => row.externalId), ['s1:001', 's2:001']);
   assert.equal(retailSnapshot('newegg', header + snapshot('newegg'))[0]?.identifiers?.sku, 'N82E10000000');
   assert.deepEqual(retailSnapshot('temu-us', header + snapshot('temu-us', '')), []);
   for (const n of ['2', '', '10+']) assert.deepEqual(retailSnapshot('alibaba-us', header + snapshot('alibaba-us', 's', n)), []);
@@ -106,7 +108,7 @@ test('Best Buy AND keywords, pagination, overlap, price evidence, partial recove
       url: 'https://www.bestbuy.com/site/ram/101.p', onlineAvailability: true };
     return Response.json({ currentPage: page, totalPages: 3, products: page === 1 ?
       [row, { ...row, url: 'https://bad.example.org/x' }] :
-      [row, { ...row, sku: 102, shippingCost: null, homeDelivery: true, freeShipping: true }] });
+      [row, { ...row, sku: 102, url: 'https://www.bestbuy.com/site/item/102.p', shippingCost: null, homeDelivery: true, freeShipping: true }] });
   });
   const quality = startProviderQuality();
   const result = await quality.run(() => configured('bestbuy', 'api').search(ctx));
@@ -121,4 +123,24 @@ test('Best Buy AND keywords, pagination, overlap, price evidence, partial recove
   assert.equal(report.requests, 3);
   assert.equal(report.duplicates, 1);
   assert.equal(report.reasons.invalid_link, 1);
+});
+
+test('a memory kit for a laptop stays a part and a prebuilt with DDR5 stays a system', () => {
+  const row = { externalId: 'test', url: 'https://www.memoryc.com/item' };
+  assert.equal(retailKind({ ...row, title: 'DDR5 SO-DIMM 32GB laptop memory' }), 'part');
+  assert.equal(retailKind({ ...row, title: '16GB RAM for MacBook Pro' }), 'part');
+  assert.equal(retailKind({ ...row, title: 'Gaming PC RTX 4060 32GB DDR5' }), 'pc');
+});
+
+test('the ordinary doctor cannot label sold-out results usable', async t => {
+  live(t);
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ products: [
+    { sku: 100, url: 'https://www.bestbuy.com/site/kit/100.p', name: 'DDR5 RAM', salePrice: 32,
+      onlineAvailability: false, inStoreAvailability: false },
+    { sku: 102, url: 'https://www.bestbuy.com/site/kit/103.p', name: 'DDR5 RAM', salePrice: 23 },
+  ] }));
+  const result = await configured('bestbuy', 'api').probe!(ctx.signal);
+  assert.equal(result.received, 1);
+  assert.equal(result.usable, 0);
+  assert.equal(result.ok, false);
 });
