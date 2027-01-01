@@ -22,6 +22,23 @@ Start with `GET /api/collection/summary`. Use `GET /api/collection/runs` for the
 
 The [source quality report](COVERAGE.md) is available at `GET /api/collection/quality?days=7`. Its extraction and normalization counts start earlier than the storage outcomes in the runs endpoint. Schema version 4 adds the measurements without fabricating counts for earlier searches.
 
+## Observation times
+
+Expand **Price history** for the last retained verification and change times. The same measurements are available at `GET /api/inventory/42/timeline?observationId=123` for the latest observation of offer 42. An unknown offer returns 404 and a changed selection returns 409. Refresh inventory before retrying.
+
+| Field | Evidence in epoch milliseconds |
+| --- | --- |
+| `publishedMs` | Source posting time on the selected observation, if supplied and no later than capture. |
+| `capturedMs` | Latest saved capture. This can be from an incomplete attempt. |
+| `lastVerifiedMs` | Latest complete, measured, uncached, consistent read that passed the configured time checks at run completion. |
+| `lastStockSignalMs` | Latest such read with a definite available, unavailable or removed state. This can precede the last verified read. |
+| `availabilityChangedMs` | Newer timestamp of the last difference between confirmed stock states. Missing stock information cannot establish a change. |
+| `priceChangedMs.ask`, `.bid`, `.buy_now` | Latest observed difference within the same currency and price type. Opening prices and zero-bid amounts cannot establish a bid change. |
+
+A null time indicates insufficient evidence. The first observation establishes a baseline. Repeated identical values advance verification alone. Changes reflect when a difference was observed, which can be later than the actual change. Current availability still requires a fresh lifecycle check against the current time.
+
+These times use a bounded, indexed scan of one offer on demand. They follow capture order, including late arrivals, and reflect the observations retained after any explicit compaction. `considered` counts comparable records examined and `verified` counts those with successful read evidence. `boundary` indicates a stop at a changed identity, listing terms or variant (`new_series`), ambiguous timestamp (`time_tie`) or 2,048 records (`history_limit`). Older records remain available through history pagination. No additional observations or replay timestamps are written.
+
 ## Operation and recovery
 
 Use a private local folder with space for SQLite's WAL and shared memory files. This is a single-user server with no user accounts. Keep both the API and the Vite proxy on loopback. Do not expose the inventory to an untrusted network. The server refuses non-loopback binds. Use a separate instance, private data directory and distinct `PC_SCOUT_ACCESS_TOKEN` per user on a shared workstation. See [access controls, limits and recovery](SCALE.md#operating-limits-and-isolation).

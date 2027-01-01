@@ -44,6 +44,22 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFo
   });
   app.get('/api/collection/reference-coverage', async () => references().coverage);
   const positiveId = { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER };
+  app.get<{ Params: { id: number }; Querystring: { observationId: number } }>('/api/inventory/:id/timeline', {
+    schema: {
+      params: { type: 'object', required: ['id'], properties: { id: positiveId } },
+      querystring: { type: 'object', required: ['observationId'], additionalProperties: false,
+        properties: { observationId: positiveId } },
+    },
+  }, async (req, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    const subject = ledger.timeline(req.params.id);
+    if (!subject) return reply.code(404).send({ error: 'Unknown offer' });
+    if (req.query.observationId !== subject.observationId) {
+      return reply.code(409).send({ error: 'Observation changed. Refresh inventory.' });
+    }
+    return subject;
+  });
+
   app.get<{ Params: { id: number }; Querystring: { observationId: number } }>('/api/inventory/:id/reference', {
     schema: {
       params: { type: 'object', required: ['id'], properties: { id: positiveId } },

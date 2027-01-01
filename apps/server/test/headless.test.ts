@@ -110,6 +110,29 @@ test('refuses missing, unrelated, outdated or unsafe databases without creating 
   assert.equal(f.calls.length, 0);
 });
 
+test('a corrupt queue head cannot starve a due neighbor or spend its request budget', async t => {
+  const f = fixture(t);
+  f.save('DDR3');
+  f.save('DDR4');
+  f.save('DDR5');
+  const db = new DatabaseSync(f.file);
+  // A withdrawn schema and a restored window with missing checkpoints.
+  db.exec(`
+    UPDATE saved_searches SET format = 42, next_ms = next_ms - 2 WHERE rowid = 1;
+    UPDATE saved_searches SET window_ms = next_ms, next_ms = next_ms - 1 WHERE rowid = 2;
+  `);
+  db.close();
+  const report = await f.run(['--max-jobs=1']);
+  assert.equal(report.schedules.invalid, 2);
+  assert.equal(report.schedules.due, 0);
+  assert.equal(report.claimed, 1);
+  assert.equal(report.work.completed, 1);
+  assert.equal(report.work.observations, 1);
+  assert.equal(report.work.reservations, 1);
+  assert.equal((await f.run()).claimed, 0);
+  assert.equal(f.calls.length, 1);
+});
+
 test('overlap and restart preserve one write per window and expose only aggregate work', async t => {
   const f = fixture(t);
   f.save();

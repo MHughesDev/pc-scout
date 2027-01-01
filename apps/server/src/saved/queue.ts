@@ -4,7 +4,7 @@ import type { SearchQuery } from '@pc-scout/core';
 import { transaction } from '../inventory/database.js';
 import type { Ledger, CollectionRun } from '../inventory/ledger.js';
 import { validateQuery } from './validation.js';
-import { jitter } from './repository.js';
+import { jitter, MAX_SAVED_SEARCHES } from './repository.js';
 
 const HOUR = 3600_000;
 // Longer than the maximum 60s search deadline. A late response still has to
@@ -56,7 +56,7 @@ export class CollectionQueue {
         AND (lease_ms IS NULL OR lease_ms <= ?) ORDER BY next_ms, id LIMIT 1
     `);
     if (!due.get(now, now)) return;
-    return transaction(db, () => {
+    const claimNext = (): Job | null | undefined => {
       const row = due.get(now, now);
       if (!row) return;
       const searchId = String(row.id);
@@ -64,7 +64,7 @@ export class CollectionQueue {
         // Quarantine a broken schedule instead of retrying the same head of the queue forever.
         db.prepare(`UPDATE saved_searches SET enabled = 0, status = 'invalid', revision = revision + 1,
           next_ms = NULL, token = NULL, lease_ms = NULL WHERE id = ?`).run(searchId);
-        return undefined;
+        return null;
       };
       let query: SearchQuery;
       try {
@@ -87,12 +87,22 @@ export class CollectionQueue {
       const task = db.prepare(`
         SELECT * FROM saved_sources WHERE search_id = ? AND retry_ms <= ? ORDER BY retry_ms, provider LIMIT 1
       `).get(searchId, now);
-      if (!task) return disable();
+      if (!task || !String(task.run_id).trim() || !Number.isSafeInteger(task.attempts) ||
+          Number(task.attempts) < 0 || Number(task.attempts) >= 3 ||
+          db.prepare('SELECT 1 FROM runs WHERE id = ?').get(task.run_id!)) return disable();
       const token = randomUUID();
       db.prepare(`UPDATE saved_searches SET window_ms = coalesce(window_ms, ?),
         token = ?, lease_ms = ?, status = 'running' WHERE id = ?`).run(now, token, now + LEASE_MS, searchId);
       return { searchId, token, provider: String(task.provider), runId: String(task.run_id),
         attempt: Number(task.attempts) + 1, query };
+    };
+    // Each null removes one invalid row from the indexed due set. Quarantine
+    // and lease an eligible neighbor atomically, without spending a job slot.
+    return transaction(db, () => {
+      for (let i = 0; i < MAX_SAVED_SEARCHES; i++) {
+        const job = claimNext();
+        if (job !== null) return job;
+      }
     });
   }
 

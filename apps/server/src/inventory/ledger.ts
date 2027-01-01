@@ -1,3 +1,4 @@
+import { timeline } from './timeline.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
 import { Worker } from 'node:worker_threads';
 import { dataHealth } from './data-health.js';
@@ -239,6 +240,10 @@ export class Ledger {
 
   inventory(filters: PageFilters = {}, asOfMs = Date.now()) {
     return this.page(undefined, filters, asOfMs);
+  }
+
+  timeline(offerId: number, asOfMs = Date.now()) {
+    return timeline(this.db, offerId, asOfMs, this.freshness);
   }
 
   history(offerId: number, filters: PageFilters = {}, asOfMs = Date.now()) {

@@ -349,9 +349,9 @@ test('a malformed restored checkpoint cannot starve the next due search', async 
   raw.close();
   db.saved.save(input([first]), undefined, ++f.clock.ms, zero);
   const worker = f.worker(db);
-  assert.equal(await worker.tick(), false);
-  assert.equal(db.saved.list().items.find(row => row.id === bad.id)?.status, 'invalid');
   assert.ok(await worker.tick());
+  assert.equal(db.saved.list().items.find(row => row.id === bad.id)?.status, 'invalid');
+  assert.equal(await worker.tick(), false);
   assert.equal(db.summary()!.observations, 1);
   assert.equal(f.calls.length, 1);
 });
