@@ -11,7 +11,7 @@ import { ValuationInputs } from '../src/valuation/inputs.js';
 import { at, quote, run, sources } from './valuation-fixture.js';
 
 test('the dated feed preserves original quotes and reciprocals without relabeling fallback data', () => {
-  const feed = { base_code: 'USD', time_last_update_unix: at / 1000, rates: { USD: 1, CAD: 1.25, EUR: -1, XXX: 1 } };
+  const feed = { result: 'success', provider: 'https://www.exchangerate-api.com', base_code: 'USD', time_last_update_unix: at / 1000, rates: { USD: 1, CAD: 1.25, EUR: -1, XXX: 1 } };
   assert.deepEqual(publishedRates(feed, at), [
     { from: 'USD', to: 'CAD', asOf: at, source: 'open.er-api.com', rate: '1.25' },
     { from: 'CAD', to: 'USD', asOf: at, source: 'open.er-api.com.inverse', rate: '0.800000000000' },
@@ -56,4 +56,25 @@ test('durable valuation evidence is immutable, scoped, atomic and erased with it
     assert.equal(db.prepare('SELECT * FROM valuation_sales_v1').get(), undefined);
     assert.deepEqual(store.rate('CAD', 'USD', at), fx);
   } finally { db.close(); }
+});
+
+test('a complete dated publication commits atomically and conflicting replays never change its scope', t => {
+  const ledger = new Ledger(':memory:', sources);
+  t.after(() => ledger.close());
+  const store = ledger.valuations;
+  const feed = { result: 'success', provider: 'https://www.exchangerate-api.com', base_code: 'USD',
+    time_last_update_unix: at / 1000, rates: { USD: 1, CAD: 1.25, EUR: 0.85 } };
+  const rows = publishedRates(feed, at);
+  assert.equal(rows.length, 4);
+  store.record({ rates: [rows[0]!] }, at);
+  assert.equal(store.liveFx(at), null); // Importing the same source name is insufficient.
+  assert.equal(store.recordPublication(rows, at).rates, 3);
+  assert.equal(store.recordPublication([...rows].reverse(), at).rates, 0);
+  assert.throws(() => store.recordPublication(rows.slice(0, 2), at));
+  const changed = publishedRates({ ...feed, rates: { USD: 1, JPY: 150, CAD: 7 } }, at);
+  assert.throws(() => store.recordPublication(changed, at));
+  assert.equal(store.rate('USD', 'JPY', at), null);
+  assert.deepEqual(store.liveFx(at)?.rates, feed.rates);
+  assert.equal(store.liveFx(at - 1), null);
+  assert.equal(store.liveFx(at + 72 * 3600_000 + 1), null);
 });

@@ -44,6 +44,10 @@ const schema = `
     base TEXT NOT NULL, target TEXT NOT NULL, as_of INTEGER NOT NULL, source TEXT NOT NULL, rate TEXT NOT NULL,
     PRIMARY KEY(base,target,as_of,source)
   ) STRICT;
+  CREATE TABLE IF NOT EXISTS valuation_live_fx_v1 (
+    id INTEGER PRIMARY KEY CHECK(id = 1), attempted_ms INTEGER, published_ms INTEGER,
+    currencies TEXT CHECK(json_valid(currencies))
+  ) STRICT;
   CREATE TABLE IF NOT EXISTS valuation_sales_v1 (
     observation_id INTEGER PRIMARY KEY REFERENCES observations(id) ON DELETE CASCADE,
     offer_id INTEGER NOT NULL UNIQUE REFERENCES offers(id) ON DELETE CASCADE,
@@ -102,8 +106,47 @@ export class ValuationInputs {
       currency: String(row.currency), source: String(row.source) };
   }
 
-  /** Replays are no-ops. Conflicting evidence rolls back the whole import. */
+  /** Bound startup retries across processes sharing this inventory, including failed calls. */
+  reserveFxRefresh(now: number) {
+    return Boolean(this.db.prepare(`
+      INSERT INTO valuation_live_fx_v1(id,attempted_ms) VALUES(1,?)
+      ON CONFLICT(id) DO UPDATE SET attempted_ms=excluded.attempted_ms
+      WHERE attempted_ms IS NULL OR attempted_ms <= ?
+    `).run(now, now - 3600_000).changes);
+  }
+
+  /** Only publications accepted from the network can supply live rates.
+   * Neither manually imported rates nor historical rows without a marker qualify. */
+  liveFx(now: number) {
+    const rows = this.db.prepare(`
+      SELECT m.published_ms, j.value AS code, f.rate
+        FROM valuation_live_fx_v1 m, json_each(m.currencies) j
+        LEFT JOIN valuation_fx_v1 f ON f.base='USD' AND f.source='open.er-api.com'
+          AND f.target=j.value AND f.as_of=m.published_ms
+        WHERE m.published_ms BETWEEN ? AND ? LIMIT 301
+    `).all(now - maxAgeMs, now);
+    if (!rows.length || rows.length > 300) return null;
+    const asOf = Number(rows[0]!.published_ms);
+    const rates: Record<string, number> = { USD: 1 };
+    for (const row of rows) {
+      const to = String(row.code);
+      if (Object.hasOwn(rates, to) || typeof row.rate !== 'string' ||
+        !validFx({ from: 'USD', to, asOf, rate: row.rate, source: 'open.er-api.com' })) return null;
+      rates[to] = Number(row.rate);
+    }
+    return { asOf, rates, maxAgeMs };
+  }
+
+  recordPublication(rates: FxSnapshot[], now: number) {
+    return this.persist({ rates }, now, true);
+  }
+
   record(input: Evidence, now = Date.now()) {
+    return this.persist(input, now, false);
+  }
+
+  /** Replays are no-ops. Conflicting evidence rolls back the whole import. */
+  private persist(input: Evidence, now: number, publication: boolean) {
     requireValid(input && Object.keys(input).length && Object.keys(input).every(k => ['rates', 'sales', 'quotes'].includes(k)));
     for (const list of Object.values(input)) requireValid(Array.isArray(list) && list.length <= 2000);
     return transaction(this.db, () => {
@@ -117,6 +160,24 @@ export class ValuationInputs {
         const key = [fx.from, fx.to, fx.asOf, fx.source] as const;
         if (insertRate.run(...key, fx.rate).changes) added.rates++;
         else requireValid(checkRate.get(...key)?.rate === fx.rate);
+      }
+      if (publication) {
+        const rates = input.rates!;
+        const asOf = rates[0]?.asOf;
+        requireValid(asOf && rates.every(r => r.asOf === asOf &&
+          (r.from === 'USD' && r.source === 'open.er-api.com' ||
+            r.to === 'USD' && r.source === 'open.er-api.com.inverse')));
+        const codes = rates.filter(r => r.from === 'USD').map(r => r.to).sort();
+        requireValid(codes.length && codes.length <= 300 && new Set(codes).size === codes.length);
+        const currencies = JSON.stringify(codes);
+        const current = this.db.prepare('SELECT published_ms, currencies FROM valuation_live_fx_v1').get();
+        // A delayed reply can contribute historical quotes without replacing a newer publication.
+        if (current?.published_ms === asOf) requireValid(current.currencies === currencies);
+        else if (asOf > Number(current?.published_ms ?? 0)) {
+          this.db.prepare(`INSERT INTO valuation_live_fx_v1(id,published_ms,currencies) VALUES(1,?,?)
+            ON CONFLICT(id) DO UPDATE SET published_ms=excluded.published_ms,currencies=excluded.currencies`)
+            .run(asOf, currencies);
+        }
       }
       for (const sale of input.sales ?? []) {
         requireValid(sale && typeof sale === 'object');
