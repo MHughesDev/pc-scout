@@ -277,6 +277,82 @@ Depends on PC-10, PC-17 and PC-22.
 
 Accept when incompatible providers take no live request slot, and a whole-lot search without an hourly cutoff can include GSA.
 
+## Wave 6 · Acquire current evidence and keep it usable
+
+Audit of Main at `b2cce4c`, January 1, 2027. The clean environment has 177 entries. Only five pass configuration without local settings (four deal feeds and MercadoLibre Argentina). That count says nothing about permission, freshness, usable prices or US coverage. Another 59 need retail grants, 26 need credentials, 22 accept files only, 34 have only examples and 31 are disabled. The price bundle ends December 27 and the last included federal lot closed November 27. The 68,376 daily lows, 2,278 product IDs, 824 historical lots and 90 benchmark submissions are distinct baselines. Never add those populations to live search counts.
+
+### PC-27 · Current US surplus hardware through BidProwl
+Depends on PC-05, PC-10 and PC-26.
+
+1. Connect bounded, opt-in keyword searches to the [documented keyless interface](https://bidprowl.com/developers). Enforce eligible searches, fixed origin, free operations, request limits and attribution.
+2. Normalize positive bids with activity, whole-lot semantics, stable links and future deadlines. Reject unsupported prices and ambiguous hardware. Test through search and local history.
+3. Document configuration, [usage restrictions](https://bidprowl.com/terms), measured rows and omissions from a narrow live check. No mirroring or bulk distribution.
+
+Accept when a targeted query can produce traceable whole-lot observations without requiring a paid key. Record the live outcome separately from contract tests.
+
+### PC-28 · Fresh observations across repeated searches
+Depends on PC-04, PC-08 and PC-10.
+
+1. Separate cached robots policies from cached listings. Respect access failures, delays and redirects for interactive and scheduled requests.
+2. Prevent listing cache reuse from advancing last-seen times, overwriting newer prices or creating new observation points.
+3. Test warm policies, repeated searches, budget accounting, persistence and quality. Document what constitutes a new observation.
+
+Accept when reusing access rules still allows a fresh response to count and a reused price cannot create fresh history.
+
+### PC-29 · Recover missing price releases automatically
+Depends on PC-20.
+
+1. Add an explicit, bounded catch-up command for missing releases at one pinned revision, with partial-progress recovery and a repeatable schedule.
+2. Load validated updates without server restarts. Protect newer data from concurrent replacement and expose retention limits.
+3. Test gaps, retry, invalid data, reload and idempotence. Reconcile a real pinned release or report its exact access failure.
+
+Accept when a skipped week can be recovered, rerunning is safe and a failed publication leaves the last good prices readable.
+
+### PC-30 · Reconcile the January federal auction release
+Depends on PC-21.
+
+1. Validate the January 1 GovAuctions publication against the license, schema and prior lot identities. Keep dated, positive bids only.
+2. Make omissions, changes, duplicate references and obsolete refreshes detectable. Test reconciliation and prevent silent historical loss.
+3. Update the attributed snapshot, release counts and browser checks. Reproduce the snapshot from the pinned revision.
+
+Accept when older evidence is accounted for and a refresh cannot replace history with a partial or older publication by accident.
+
+### PC-31 · Reproducible provider checks and access audit
+Depends on PC-01, PC-08 and PC-22.
+
+1. Fix the diagnostic command collision with pnpm. Provide machine-readable readiness, a single explicit target and actionable, redacted failure categories.
+2. Audit the five nominally open adapters against documented access, robots rules and supported inputs. Correct erroneous readiness, stale routes and unsupported claims.
+3. Exercise permitted reads, report measured outcomes by stage and document blocks, approval requirements and a repeatable check.
+
+Accept when the documented command works offline and no denied, failed, stale or empty check is reported as a verified source.
+
+### PC-32 · Dated exchange rates for live comparisons
+Depends on PC-14.
+
+1. Validate base, source, publication time, precision and conflicts before changing live conversion rates.
+2. Recover fresh quotes on restart. Bound staleness and isolate example rates from live comparisons while preserving original prices.
+3. Test delayed, future, malformed and conflicting publications, missing rates and offline restarts. Document conversion limits.
+
+Accept when rates rejected from durable history cannot affect live ranking and missing quotes cannot imply a converted bargain.
+
+### PC-33 · Connect offers to dated reference products
+Depends on PC-12 and PC-20.
+
+1. Index historical part numbers and validated GTINs with maker, variant and pack evidence. Detect collisions and conflicting identifiers.
+2. Show exact reference matches with dates, channels and links while keeping review cases and incomparable prices separate.
+3. Measure identifier coverage and ambiguous matches on the licensed archive. Test similar kits and revised models.
+
+Accept when an exact product match is reproducible and a title resemblance cannot attach a historical price to a different variant.
+
+### PC-34 · More sources for current fixed prices
+Depends on PC-16, PC-24 and PC-31.
+
+1. Review documented public feeds and scoped merchant routes for current components, prioritizing US memory, storage and GPUs. Record update cadence and allowed uses.
+2. Connect eligible sources with stock, seller, variant and price evidence. Keep lookup-only results outside history where access requires it.
+3. Exercise one permitted route end to end with counts, a dated check and follow-up freshness criteria. Document any permissions still missing.
+
+Accept each route only with usable current results, reproducible source attribution and explicit limits. A candidate list alone does not satisfy this milestone.
+
 ## Release checks
 
 For a realistic first release, run a saved DDR5 2×16 GB desktop memory search, a whole PC search with a discrete GPU and mixed drives, and a damaged-machine auction search. Verify source links, regional prices, module counts, shipping, deadline, duplicate grouping, retained history and stale behavior. Reconcile the final UI with the engine and the observation ledger. Publish actual coverage, latency, missing-field rates and exclusions alongside the release. Keep unverified endpoints out of claims about working live coverage.
