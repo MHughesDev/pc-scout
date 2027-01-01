@@ -1,0 +1,50 @@
+# HDD capacity price index
+
+Open **Market → HDD price index**. Compare 11 nominal capacities on one date, or choose a capacity to page through daily history. Expand a low to see the reported title, underlying list price, the listing's last update in UTC and links to the original daily CSV, JSON and published curve.
+
+[HDDHunt](https://hddhunt.com/) publishes the [HDD Price Index](https://hddhunt.com/cheapest-hdd-per-tb/) for new internal 3.5-inch SATA HDDs on Amazon.com in the United States. The [January 1, 2027 edition](https://github.com/AdamDudley/hddhunt-price-index/tree/f89e6084509c331649d60b3e8b39931e934fcda6) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep attribution, license link and modification notices when redistributing [the adapted data](../apps/server/src/market/hddhunt/LICENSE.md). PC Scout converts prices to integer US cents, deduplicates title strings and adds comparison rules. It makes no network request to Amazon, the publisher's listing API or the current price page.
+
+## Coverage and exclusions
+
+| Measure | Bundled publication |
+|---|---:|
+| First and last snapshot | 2026-08-17 through 2027-01-01 |
+| Observed calendar days | 120 |
+| Missing days inside that span | 18 |
+| Capacity tiers, 4 through 24 TB by twos | 11 |
+| Date and tier pairs with a low | 1,320 |
+| Pairs with a median and sample size | 1,287 |
+| Distinct reported titles | 88 |
+| Distinct title, list price and listing update tuples | 1,317 |
+| Comparable low changes / withheld | 1,076 / 244 |
+| Comparable median changes / withheld | 1,210 / 110 |
+
+The latest CSV is byte-identical to the final dated CSV, so it adds no observations. Each low is a published tier statistic in USD per nominal TB. One listing can recur and the lowest-priced model can change. Listing depth counts the publisher's reported tier population. Median sample size reflects the narrower data used for that statistic. Medians began on August 20 and require at least three samples. The source excludes used, external and SAS drives by its stated methodology. Individual SKU, seller, stock, condition, fees and shipping remain unverified. The index contributes no offers, products, transactions or individual price observations to inventory or market valuations.
+
+The bundled 1TB.us internal drive history shares 200 date and capacity pairs, 144 involving an Amazon seller label. None of those Amazon rows share the corresponding HDDHunt list price. Shipping bases and snapshot times can differ. This overlap measures comparable dimensions alone. No product or seller join is supported.
+
+## Disagreements and change rules
+
+The dated JSON and CSV agree on all 1,320 lows, including the publisher's own rounding. The archived JSONL reports three different values on August 17. Revision order cannot be determined from these files. PC Scout retains both values.
+
+| Tier | Dated USD/TB | Curve USD/TB |
+|---|---:|---:|
+| 6 TB | 26.33 | 26.00 |
+| 8 TB | 32.37 | 34.60 |
+| 16 TB | 34.48 | 36.11 |
+
+Each change requires the preceding calendar day and the same nominal capacity. The 18 missing dates are August 26, September 3, 12 and 23, October 18–24 and November 17–23, all in 2026. There is no interpolation. Changes use the entire release before pagination.
+
+A low change is withheld if either endpoint is flagged. Flags overlap. There are 99 rows before the publisher's documented August 27 capacity-screening cutoff, three conflicting lows, 103 earlier-date listing refreshes, three repeated price/update tuples and two mixed-capacity titles. The November 13 and December 16 nominal 16 TB picks contain multiple sizes and end in 4 TB or 2 TB. PC Scout cannot determine the actual capacity. Median changes are evaluated independently. A low's timestamp never acts as a median verification time.
+
+## Reproduce and query
+
+`GET /api/market/hdd-index` defaults to the latest archived day. Use `date=2026-08-17` for the eleven reported tiers or `tier=16&offset=25` for 25 daily rows in reverse order. Missing dates return 404. Conflicting selectors and invalid tiers return 400. An invalid release returns 503. `price` is the list price in cents. `low`, optional `curve`, `median`, `lowChange` and `medianChange` are cents per nominal TB. A zero delta is measured. A null delta has a reason in `lowHold` or `medianHold`. Publication commit time, snapshot day and listing update remain independent. Local reads never advance them.
+
+Use Python 3.11+, Git and a local checkout containing the pinned commit. From the repository root, compare the generated output with the reviewed file.
+
+```sh
+python3 -B scripts/hddhunt_index.py /absolute/path/hddhunt-price-index | cmp - apps/server/src/market/hddhunt/index-data.json
+```
+
+The builder reads only pinned Git objects. It checks the publisher license, dates, completeness, tier arithmetic, medians, sample sizes and aliases. Every date carries the SHA-256 of both original files. Each compact tuple holds capacity TB, list cents, low cents/TB, median cents/TB, median sample size, tier depth, label index, exact listing update and optional alternate curve cents/TB. The server pins the entire adapted publication by SHA-256. For a new edition review licenses, methodology, historical revisions, gaps, aliases and overlap before changing the source pin, expected discrepancies, digest and tests. Keep prior editions available in Git. No automatic refresh runs.

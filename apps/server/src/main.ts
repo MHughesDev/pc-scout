@@ -1,3 +1,4 @@
+import { registerHddIndex } from './market/hddhunt/routes.js';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { Ledger } from './inventory/ledger.js';
@@ -52,6 +53,7 @@ app.get('/api/facets', async (req) => {
   return { fields: facetsForQuery(mode === 'part' ? 'part' : 'pc', category), categories: PART_CATEGORY_OPTIONS, defaultQuery: DEFAULT_QUERY };
 });
 
+registerHddIndex(app);
 registerMarket(app);
 registerEnergy(app);
 registerComponents(app);

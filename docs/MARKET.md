@@ -85,3 +85,5 @@ Model or series was supplied for 8,568 product-weeks. Of all 10,027 product-week
 ### Reproduction
 
 From the repository root, run `node scripts/pricify-depth.mjs /path/to/pc-hardware-prices` against a local checkout at `9da85f23a3f9847f5141842992456ae1d9aedae0`. This command makes no network requests. It checks publication and license metadata, verifies all 105 JSON feed digests against 12 manifests, recompiles each week, compares every previously retained value, then reconciles just the additional fields against the per-week files. Append `--write` on a working branch to regenerate those files after validation. On January 1 every original weekly row reconciled. Later downloads derive context from their own source documents.
+
+For comparisons by drive capacity, see the [US HDD price index](HDD_INDEX.md).
