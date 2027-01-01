@@ -1,0 +1,32 @@
+.benchmarks { width: min(1150px, 100%); margin: 0 auto; padding: clamp(12px, 3vw, 32px); overflow-wrap: anywhere; }
+.benchmarks h1 { margin: 0 0 18px; font-size: 26px; }
+.benchmarks h2 { margin: 0; font-size: 18px; }
+.benchmarks h3 { font-size: 15px; margin: 0 0 6px; }
+.benchmarks section { padding: 18px; margin: 0 0 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
+.benchmarks p, .benchmarks li { color: var(--text-dim); font-size: 14px; line-height: 1.6; margin: 8px 0; }
+.benchmarks a { color: var(--accent); }
+.bench-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 14px 0; font-size: 13px; }
+.bench-controls label { display: grid; gap: 5px; max-width: 100%; }
+.bench-controls span { align-self: center; margin-inline-start: auto; color: var(--text-dim); }
+.bench-controls input, .bench-controls select, .bench-controls button {
+  max-width: 100%; min-width: 0; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+  font: inherit; border-radius: 7px; padding: 9px 12px;
+}
+.bench-controls input[name=currency] { width: 84px; }
+.bench-controls input[name=destination] { width: 135px; }
+.bench-controls button { background: var(--accent); color: white; font-weight: 600; cursor: pointer; }
+.bench-table { overflow: auto; max-height: 55vh; border: 1px solid var(--border); border-radius: 8px; }
+.bench-table table { text-align: left; width: 100%; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bench-table th { position: sticky; top: 0; background: var(--panel-2); }
+.bench-table td, .bench-table th { padding: 11px 12px; white-space: nowrap; border-bottom: 1px solid var(--border); }
+.bench-table td:nth-child(4), .bench-table th:nth-child(4) { text-align: right; }
+.bench-table tr:hover { background: var(--panel-2); }
+.benchmarks article { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.benchmarks summary { cursor: pointer; font-size: 14px; }
+.bench-entry { padding: 12px; margin: 8px 0; border-radius: 7px; background: var(--panel-2); }
+.bench-value { color: var(--accent); display: block; font-variant-numeric: tabular-nums; margin-top: 6px; }
+@media (max-width: 540px) {
+  .app-header:has(+ .benchmarks) { flex-wrap: wrap; gap: 10px; }
+  .bench-controls label { width: 100%; }
+  .benchmarks section { padding: 12px; }
+}
