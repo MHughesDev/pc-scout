@@ -9,6 +9,13 @@ export interface Week {
   feeds: { site: string; generated: string; count: number }[];
   rows: Row[];
 }
-export function loadWeeks(folder?: string | null): { ignored: number; weeks: Week[] };
-export function refreshWeek(options?: { week?: string; revision?: string; folder?: string; request?: typeof fetch }):
-  Promise<{ week: string; products: number; through: string; revision: string }>;
+export function archiveVersion(folder?: string | null): string;
+export function loadWeeks(folder?: string | null): {
+  ignored: number; weeks: Week[]; retention: { loaded: number; omitted: number; limit: number };
+};
+interface RefreshOptions { revision?: string; folder?: string; request?: typeof fetch }
+interface InstalledWeek { week: string; products: number; through: string; revision: string; observations: number }
+export function refreshWeek(options?: RefreshOptions & { week?: string }): Promise<InstalledWeek>;
+export function catchUp(options?: RefreshOptions): Promise<{
+  revision: string; latest: string; installed: InstalledWeek[]; remaining: string[];
+}>;

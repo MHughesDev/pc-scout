@@ -99,6 +99,10 @@ export function Market() {
       </div>}
     </header>
     {coverage && coverage.ignored > 0 && <p role="alert">{coverage.ignored} invalid update(s) ignored. Showing validated releases.</p>}
+    {coverage && coverage.retention.omitted > 0 && <p role="status">
+      Showing {coverage.retention.loaded} downloaded releases alongside the bundled history.
+      {' '}{coverage.retention.omitted} older file(s) remain on disk. The update window holds up to {coverage.retention.limit} weeks.
+    </p>}
     <section aria-label="Price filters" className="market-controls">
       <label>Product or part number<input value={filters.q} type="search" maxLength={120} placeholder="DDR5 2x16GB, Ryzen 9…"
         onChange={e => change('q', e.target.value)} /></label>
