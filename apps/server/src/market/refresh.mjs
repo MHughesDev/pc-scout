@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync,
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { packWeek, weekOf } from './release.mjs';
 import { publication, sites } from './publication.mjs';
@@ -11,6 +11,22 @@ const updateLimit = 26;
 const bundle = fileURLToPath(new URL('./data/', import.meta.url));
 export const directory = () => process.env.PC_SCOUT_MARKET_DIR || join(homedir(), '.pc-scout', 'market');
 const isWeek = /^\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])$/;
+
+// Sidecar context applies only to these exact compiled releases. A downloaded
+// revision always gets its own context directly from its original documents.
+function packagedWeek(file) {
+  const week = JSON.parse(readFileSync(join(bundle, file), 'utf8'));
+  const { digest, rows } = JSON.parse(readFileSync(join(bundle, 'context', file), 'utf8'));
+  if (rows.length !== week.rows.length ||
+      digest !== createHash('sha256').update(JSON.stringify([week, rows])).digest('hex')) {
+    throw new Error('Mismatched market context');
+  }
+  const depth = {};
+  for (const [id, shops, model, launchCents, listCents, low30, high30, stocked30, daysAtClose] of rows) {
+    depth[id] = { shops, model, launchCents, listCents, low30, high30, stocked30, daysAtClose };
+  }
+  return { ...week, depth };
+}
 
 function checked(documents, revision) {
   const result = packWeek(documents, revision);
@@ -92,7 +108,7 @@ async function install(repo, manifest, folder, signal) {
   try {
     lock.exec('PRAGMA busy_timeout = 5000; BEGIN IMMEDIATE');
     const packaged = join(bundle, file);
-    if (existsSync(packaged)) checkRecency(result, JSON.parse(readFileSync(packaged, 'utf8')));
+    if (existsSync(packaged)) checkRecency(result, packagedWeek(file));
     // A manual refresh can target a release outside the in-memory window.
     // Always read its actual file again *after* obtaining the write lock.
     let previous;
@@ -136,7 +152,7 @@ export function archiveVersion(folder = directory()) {
 export function loadWeeks(folder = directory()) {
   const releases = new Map();
   for (const file of readdirSync(bundle).filter(f => isWeek.test(f.slice(0,-5)) && f.endsWith('.json'))) {
-    const week = JSON.parse(readFileSync(join(bundle, file), 'utf8'));
+    const week = packagedWeek(file);
     releases.set(week.week, week);
   }
   let ignored = 0, loaded = 0, omitted = 0;

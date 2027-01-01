@@ -26,6 +26,7 @@ export function packWeek(documents, revision, asOf = Date.now()) {
     timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
   });
   const stores = [], feeds = [], rows = new Map();
+  const depth = {};
   let repeated = 0;
   for (const doc of documents.slice().sort((a,b) => a.site < b.site ? -1 : 1)) {
     const site = doc.site;
@@ -61,19 +62,40 @@ export function packWeek(documents, revision, asOf = Date.now()) {
       check(money(p.prev_week_close), 'prior close ' + id);
       const previous = p.prev_week_close === null ? null : Math.round(p.prev_week_close * 100);
       check(p.week_close === p.daily[6].low, 'closing price ' + id);
+      // Additional evidence is never synthesized for sparse historical feeds.
+      const shops = p.daily.map(d => d.shops_in_stock ?? null);
+      check(shops.every((n, i) => n === null || (Number.isSafeInteger(n) && n >= 0 &&
+        (!n || days[i][2] > 0))), 'shop counts ' + id);
+      const cents = n => {
+        if (n == null) return null;
+        check(money(n), 'price context ' + id);
+        return Math.round(n * 100);
+      };
+      const context = {
+        shops, model: p.model ?? null, launchCents: cents(p.launch_price), listCents: cents(p.list_price),
+        low30: cents(p.low_30d), high30: cents(p.high_30d),
+        stocked30: p.days_in_stock_30d ?? null, daysAtClose: p.days_at_close ?? null,
+      };
+      check((context.model === null || text(context.model)) &&
+        !(context.launchCents && context.listCents) &&
+        (context.low30 === null ? context.high30 === null : context.low30 <= context.high30) &&
+        [context.stocked30, context.daysAtClose].every(n => n === null || (Number.isInteger(n) && n >= 1 && n <= 30)) &&
+        (!context.daysAtClose || p.week_close !== null), 'market context ' + id);
       const prev = rows.get(id);
       if (prev) {
         check(prev[1] === p.category && prev[3] === p.maker && prev[4] === p.part_number && prev[5] === p.upc &&
           prev[10] === previous && JSON.stringify(prev[9]) === JSON.stringify(days), 'conflicting product ' + id);
+        check(JSON.stringify(context) === JSON.stringify(depth[id]), 'conflicting context ' + id);
         repeated++;
         continue;
       }
+      depth[id] = context;
       rows.set(id, [id, p.category, p.name, p.maker, p.part_number, p.upc, feed, p.url,
         p.typical_price_end, days, previous]);
     }
   }
   return { version: 2, credit: 'Pricify (pricify.ai)', license: 'CC BY 4.0', revision, week: first.week,
-    from: first.from, to: first.to, feeds, stores, repeated, rows: [...rows.values()] };
+    from: first.from, to: first.to, feeds, stores, repeated, depth, rows: [...rows.values()] };
 }
 
 export function serializeWeek(week) {
