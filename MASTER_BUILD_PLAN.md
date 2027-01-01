@@ -4,6 +4,117 @@ PC Scout should be able to explain every price it shows. A shopper should be abl
 
 This is the execution plan. [Search design](docs/SPEC.md) and [source research](docs/PROVIDERS.md) describe intent and candidates. Use runtime evidence and merged milestone PRs to judge delivery. The README status at the original baseline overstated live readiness.
 
+## Start here for PC-72 through PC-171
+
+**Planning baseline** · [Main at 504fa0b](https://github.com/MHughesDev/pc-scout/commit/504fa0b7903c1131bf132fd612920483ad2305be), after [PR #81](https://github.com/MHughesDev/pc-scout/pull/81). PC-00 through PC-71 have merged code or plans. Three earlier acceptance gaps stay open below. The next 100 milestones specify 300 task commits. Every new milestone starts **planned**. Check the [live PR list](https://github.com/MHughesDev/pc-scout/pulls), [branches](https://github.com/MHughesDev/pc-scout/branches) and merge evidence before claiming anything. Earlier waves and their original baselines remain below for context.
+
+### Assign an agent
+
+Give each agent a different ID. The four linked chapters are part of this plan. Every row defines one PR, prerequisites, access needed for final acceptance, a write boundary, three numbered commits, tests and measurements. Use the row for its exact scope. IDs are stable, and dependencies can point to higher numbers. For example PC-142 consumes PC-159.
+
+| Workstream | Milestones | PRs | What to deliver |
+| --- | --- | ---: | --- |
+| [Acquisition](docs/plan/SOURCES.md) | 75–81, 91–93, 103–118 | 26 | Direct US feeds, price and benchmark history, licensed files, non-US variants, comparison sources and provenance |
+| [Hardware and pricing](docs/plan/CATALOG.md) | 82–90, 119–136 | 27 | Specifications for all 31 part categories, 19 system types, identity tests, corrections, compatibility, settlement and delivered costs |
+| [Continuous operation](docs/plan/OPERATIONS.md) | 72–74, 94–96, 137–152 | 22 | Host setup, schedules, backfills, writes, migrations, pagination, archive recovery and measured capacity |
+| [Measurement and release](docs/plan/MEASUREMENT.md) | 97–102, 153–171 | 25 | Data health, source and field drill-downs, shopper journeys, access review and independent release decisions |
+
+From a checkout of Main, use the last command below to generate a complete assignment. Substitute any planned ID. The commands use Node alone, read local Markdown and never claim work. `--json` emits the parsed dependency list for external planning tools.
+
+```sh
+node scripts/plan.mjs
+node scripts/plan.mjs --first
+node --test scripts/plan.test.mjs
+node scripts/plan.mjs PC-79
+```
+
+Or copy this prompt, replacing `NN` with one number.
+
+> Work autonomously on MHughesDev/pc-scout, branch Main. Own only PC-NN. Read MASTER_BUILD_PLAN.md and your linked workstream chapter. Check dependencies, current Main, all active claims, open and draft PRs and prior merges. If free, immediately create the remote branch codex/pc-NN-claim from Main. If another session owns the work, stop and report the overlap. Implement the three tasks in separate commits with tests and documentation. Follow the access and evidence rules. Run pnpm verify, open one PR, resolve conflicts, recheck the combined result and merge only verified work. Report measured gains, exclusions and outstanding approval or operational gates. No spending, purchases, bids, access bypasses or production deployments.
+
+### First parallel assignments
+
+These 14 offline jobs have no **new** prerequisites at the pinned baseline. Each starts in a different primary file or directory. Paths in the primary write boundary column are relative to `apps/server/` unless prefixed by `root/`. Matching tests and the documentation named in the chapters belong to that job. Begin with the first five if capacity is limited. Pair them with an eligible public data refresh below so engineering and actual acquisition proceed together.
+
+| Assignment | First delivery | Primary write boundary | Enables |
+| --- | --- | --- | --- |
+| PC-79 | Find missing US price weeks | `src/market/weekly-index/` | 114 and 159 |
+| PC-81 | Reconcile all source IDs and rank new publishers | `root/research/sources/`, `root/scripts/source-register.mjs` | 111, 115 and 118 |
+| PC-72 | Private host preflight and launch preview | `src/host/preflight.ts` | 73 and 102 |
+| PC-82 | Maker and specification field census | `src/components/audit/` | 83, 119 and field coverage |
+| PC-85 | Measure false joins and missed identities | `bench/identity/` | 86 and 157 |
+| PC-97 | Reconcile the health page independently | `bench/reconcile-health.mjs` | 98, 99 and 102 |
+| PC-88 | Audit settlement evidence | `src/valuation/audit/` | 89 and 133 |
+| PC-94 | Mixed reader and writer load test | `bench/mixed.mjs` | 95, 143 and 150 |
+| PC-96 | Check archive reachability without deletion | `src/inventory/archive-audit.ts` | 146, 147 and 161 |
+| PC-100 | Three shopper journeys with frozen clocks | `root/apps/web/scripts/release-scenarios/` | 102 and 164–167 |
+| PC-101 | Exercise local access and redaction | `test/private-boundary.test.ts`, `src/access.ts` | 102 and 170 |
+| PC-137 | Rehearse schema upgrades | `src/inventory/database.ts`, `extensions.ts` in that directory | 138 and 143 |
+| PC-140 | Enforce decoded response limits | `root/packages/providers/src/runtime/http.ts` | Safer transport for eligible routes |
+| PC-153 | Audit provider verification ages | `src/inventory/age-breakdown.ts` | 162, 163 and 166 |
+
+Three independent **public release checks** can start in parallel after reviewing current permissions. PC-112 checks regional US pricing, PC-113 checks the federal auction archive and PC-117 checks drive price indices. Each owns a different publication. An unchanged edition is a valid zero gain. Never duplicate a download to generate apparent activity.
+
+### Access and scheduling
+
+| Gate on the row | PRs | What an agent can verify |
+| --- | ---: | --- |
+| `offline` | 61 | Local contracts, permitted bundled data and isolated rehearsals. Some later tasks require merged capabilities from other rows. |
+| `public` | 8 | Check current publisher rights, terms, robots policy, method, attribution, limits and dated file integrity before any retrieval. |
+| `file` | 13 | A permitted supplied file or reviewed label set is required for the actual import or evaluation. Keep restricted material private. |
+| `grant` | 12 | Confirm approved account, purpose, region, route, display, comparison, retention scope and free quota before activity. Credentials alone grant no rights. |
+| `host` | 6 | A separate private host or trial window and an approved resource budget are required. No deployment is authorized by this plan. |
+
+A gate describes the direct input for that row. Check transitive prerequisites separately. A dependency on PC-50, PC-57 or PC-58 means its **merged interface** is available. The remaining live, capacity and file acceptance still require proof. PC-95 decides whether to pursue PC-149. Record a justified deferral if the trigger is absent. Do not introduce a remote service solely to close a row.
+
+### Claim, integrate and report
+
+1. Inspect current `origin/Main`, local work, remote branches for the exact ID and topic, and open, draft and previously merged PRs. Check touched paths even when IDs differ. `codex/pc-72-plus-complete-plan` is the planning branch only. A branch retained after merge is delivery history. Check its commits and PR before assuming that it is active or safe to reuse.
+2. Claim one free ID by **creating** `codex/pc-NN-claim` on GitHub from current Main. Use a create-only operation, never overwrite a competing branch. Check immediately for a competing owner. Announce the assignment and its files. Reserve shared changes in a draft PR as soon as the first task commit exists. Avoid editing this plan for routine status.
+3. The listed owner controls its feature files, tests and associated docs. Use new modules where possible. Serialize edits to shared entry points, registry exports, HTTP contracts, navigation, global styling, lockfiles and browser journeys. If another PR has the shared file, coordinate a narrow handoff before touching it. Do not duplicate the wiring in a second registry.
+4. Only one open PR should allocate the next migration number. Recheck the latest schema, extension installers and active migration PRs before allocating it. Start with PC-137 when upgrade planning is needed. Test fresh, existing, interrupted and unsupported versions on isolated copies. Include recovery instructions. Keep private inventory and archives untouched.
+5. Use `PC-NN.1`, `PC-NN.2` and `PC-NN.3` commit prefixes and preserve commits at merge. Run targeted tests, `pnpm verify` and the relevant browser, migration, Python or scale checks. Fetch the latest Main, reconcile shared changes and recheck the combined tree. Require successful checks on the exact PR head and review the resulting Main revision.
+6. Record each PR's dependency evidence, access class, changed files, before/after counts with units, source versions, request budget used, verification commands, failures, rollback steps and next eligible work. Omit private data. A verified offline implementation may merge with an explicitly open external gate. Keep that capability unverified until dated evidence passes. If the sole task needs a missing input, record the blocker and pick a separate unclaimed assignment. Never merge an empty placeholder.
+
+**Completion record.** Use the merged PR and its acceptance evidence. Count unique IDs once, even across follow-up fixes. Report planned, claimed, under review, merged with open acceptance, accepted, blocked and decision-deferred work separately. A dependent agent must check whether it needs just a merged interface or the actual external proof. A failed or partial live run cannot satisfy a proof requirement. Keep publication time, collection time, last verified time and last observed change independent in every data path.
+
+### Sequencing and outcomes
+
+| Objective | Suggested progression and handoffs | Evidence required |
+| --- | --- | --- |
+| Recover actual earlier dates | 79 → 114 for deep weekly reads. 79 → 159 for the shared calendar. 73 and 159 feed 142. 81 → 115 and 118 for independent releases. | Reopened net-new unique source keys, corrected keys, overlaps, missing periods and replay additions of zero |
+| Close PC-50 and establish US coverage | Evaluate 75, 76 and 77 in parallel when authorized. Use 78, 91, 93 and 103 for eligible historical files. Route 138 unifies request budgets. | An authorized continuing US source with a usable scoped ID, successful reopen and a second due check. File rows and temporary trials cannot clear this gate. |
+| Operate continuously | 72 → 73 → 74 for private recovery. Combine with 142 for 151. After 151 run 152 and, once exports are ready, 169. | Seven daily reports with a restart, an independent restore and a separate 30-day growth measurement |
+| Close PC-58 | 80 with a permitted full Blender ZIP | Eligible additional submissions after sample overlap, interrupted resume, replay and paged API checks |
+| Improve identification and pricing | 82 → 83 → 84 alongside 85 → 86 → 87. Use 131 for independent labels. 88 → 89 feeds 90, 133 and 134. | Real sample support, false joins, misses, conflicts, corrections, delivered cost exclusions and independently verified payments |
+| Close PC-57 | 94 → 95 for architecture, 137 with 94 → 143 → 144 and 145. 96 and 74 → 147. Combine for 150. | One isolated run with ≥1M products, ≥10M listings and ≥100M observations together, including replay and restore. Separate evidence for any multi-host claim. |
+| Demonstrate commercial readiness | 97 → 98 and 99, then measurement and export tasks. 102 for private rehearsal, 168 for authorized shopper journeys and 170 for distribution review. 171 records the decision. | Report synthetic capacity and real retained volumes independently. Count genuinely recurring sources by publisher, region and purpose. No percentage of an unknown market. |
+
+### Ranking future acquisitions
+
+Rank by attributable additions after replay, source reliability, integration effort and ongoing cost. Where a denominator or commercial term is unavailable, use a qualitative estimate and record the unknown. The order below prioritizes immediately usable US data. A confirmed grant can move a high-value route forward.
+
+| Order | Opportunity | Potential gain and reliability | Effort and operating constraints |
+| ---: | --- | --- | --- |
+| 1 | Licensed publication retention and catch-up | Recurring dated asks and previously missed releases with explicit publication evidence | Low incremental request volume, private disk and uptime required |
+| 2 | Public release updates and independent price archives | Potentially many historical points, variable overlap. Published methodology bounds comparison. | Low to medium, permission and edition review per publisher |
+| 3 | US marketplace and retail APIs | High potential for product IDs, used stock and current offers. Seller data quality varies. | Medium, grant and quota dependent, commercial fees unknown |
+| 4 | Manufacturer, refurbisher and distributor files | High specification and variant value where identifiers persist. Commercial scope varies. | Medium to high, file agreement and reconciliation required |
+| 5 | Full benchmark releases | Potentially large workload coverage, no stock signal | Existing importer, eligible ZIP and local computation required |
+| 6 | Settlement and procurement evidence | Strong evidence of paid or contracted amounts for a narrower population | High review burden, private records and usage conditions |
+
+### Reproducible opening values
+
+At `504fa0b` the offline registry returned 179 IDs. Of these, 60 needed grants, 27 needed credentials or configuration, 35 were disabled, 34 fixture-only, 22 file-only and one unprobed. The clean ledger had zero canonical products, listings, verified active listings and retained observations. These counts describe the clean installation. Operator databases must be measured separately.
+
+The [prior release reconciliation](docs/RELEASE_MEASUREMENTS.md) counts 102,748 source-specific dated values. Keep the [2,005 model group-days](docs/PRICE_HISTORIES.md) separate, including 15 potential overlaps with daily catalog prices. In the [publication worker](docs/PUBLICATION_WORKER.md), 241 storage rows carry 240 distinct scoped seller item IDs. Neither number increases price volume. Three Australian offers survived a [temporary trial](docs/ACQUISITION.md) and zero were retained. The default offline commands below make no provider requests.
+
+```sh
+pnpm --silent sources:check --json
+pnpm --silent acquire
+pnpm --filter @pc-scout/server exec node --import tsx bench/releases.mjs
+```
+
 ## Starting point · Main at 57a039e
 
 The repository already has a TypeScript search engine, shared parser, provider registry, Fastify event stream and React results. Preserve these boundaries. The initial review used code inspection, generated examples and mocked HTTP. It did not verify external endpoints.
