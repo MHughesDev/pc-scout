@@ -71,3 +71,18 @@ export function lookupUsbId(index: UsbIndex, value: string): UsbLookup {
   if (!entry || !vendor) return { status: 'ambiguous' };
   return { status: 'matched', entry };
 }
+
+export interface UsbReference extends UsbName {
+  vendor?: UsbName;
+  review: boolean;
+}
+
+export interface UsbPage {
+  namespace: 'USB';
+  release: { version: string; project: string; source: string; credit: string; license: string; retrievedAt: string; rawSha256: string };
+  coverage: Record<UsbLookup['status'], number> & { keys: number; kinds: Record<UsbName['kind'], number> };
+  status: UsbLookup['status'] | 'search';
+  total: number;
+  offset: number;
+  items: UsbReference[];
+}
