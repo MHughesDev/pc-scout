@@ -50,8 +50,10 @@ test('local management requires explicit consent, rejects stale edits and never 
   assert.equal(list.json().total, 1);
   assert.deepEqual(list.json().items[0].query, search.query);
   assert.equal((await app.inject({ method: 'DELETE', url: target + '?revision=1', headers })).statusCode, 409);
-  assert.equal((await app.inject({ method: 'DELETE', url: target + '?revision=2', headers })).statusCode, 204);
-  assert.deepEqual(revoked, [saved.id, saved.id]);
+  assert.equal((await app.inject({ method: 'POST', url: target + '/pause?revision=2', headers })).statusCode, 204);
+  assert.equal(db.saved.list().items[0]?.enabled, false);
+  assert.equal((await app.inject({ method: 'DELETE', url: target + '?revision=3', headers })).statusCode, 204);
+  assert.deepEqual(revoked, [saved.id, saved.id, saved.id]);
   assert.equal(db.saved.list().total, 0);
 });
 
