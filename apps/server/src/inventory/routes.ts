@@ -1,3 +1,4 @@
+import { registerBlender } from '../benchmarks/blender.js';
 import { archiveVersion, loadWeeks } from '../market/refresh.mjs';
 import { referenceIndex } from './reference.js';
 import { validRequest, type Request as BenchmarkRequest } from '../benchmarks/report.js';
@@ -27,6 +28,7 @@ const filters = {
 };
 
 export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFolder?: string | null) {
+  registerBlender(app);
   let version: string | undefined;
   let index: ReturnType<typeof referenceIndex> | undefined;
   const references = () => {
