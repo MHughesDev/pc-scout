@@ -90,3 +90,13 @@ export function observedAt(ms: number): string {
     year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
   }).format(ms);
 }
+
+/** A bid, a fixed price and a price in another currency are different series. */
+export function changeLabel(current: ObservedOffer, previous?: ObservedOffer) {
+  if (!previous || current.offerId !== previous.offerId) return;
+  const a = current.data, b = previous.data;
+  if (a.price.currency !== b.price.currency || a.listingType !== b.listingType ||
+      a.condition !== b.condition || priceKind(a) !== priceKind(b)) return;
+  const diff = a.price.amount - b.price.amount;
+  return diff === 0 ? 'Unchanged' : (diff > 0 ? 'Up ' : 'Down ') + formatPrice({ currency: a.price.currency, amount: Math.abs(diff) });
+}

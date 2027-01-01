@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CONDITION_LABELS, PART_CATEGORY_LABELS } from '@pc-scout/core';
 import { useInventory } from '../hooks/useInventory.js';
-import { observedAt, observedStatus, priceKind, readInventory, shippingLabel } from '../lib/inventory.js';
+import { changeLabel, observedAt, observedStatus, priceKind, readInventory, shippingLabel } from '../lib/inventory.js';
 import type { ObservedOffer, Summary } from '../lib/inventory.js';
 import { formatPrice, safeOutboundUrl } from '../lib/format.js';
 import './inventory.css';
@@ -35,11 +35,13 @@ function PageControls({ result }: { result: ReturnType<typeof useInventory> }) {
 }
 
 function Offer({ row }: { row: ObservedOffer }) {
+  const [open, setOpen] = useState(false);
   const d = row.data;
   const href = safeOutboundUrl(d.url);
   const condition = d.condition ? CONDITION_LABELS[d.condition] : 'Condition unknown';
   return (
-    <article className="inv-offer">
+    <article className="inv-entry">
+      <div className="inv-offer">
       <div>
         <div className="inv-meta">{row.provider} · {condition} · {observedStatus(row)}</div>
         <h3>{href ? <a href={href} target="_blank" rel="noreferrer noopener">{d.title} ↗</a> : d.title}</h3>
@@ -49,8 +51,63 @@ function Offer({ row }: { row: ObservedOffer }) {
         <span>{priceKind(d)}</span>
         <strong>{formatPrice(d.price)} <small>{d.price.currency}</small></strong>
         <span>{shippingLabel(d)}</span>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Close history' : 'Price history'}</button>
       </div>
+      </div>
+      {open && <Timeline offer={row} />}
     </article>
+  );
+}
+
+function Timeline({ offer }: { offer: ObservedOffer }) {
+  const result = useInventory('', offer.offerId);
+  const rows = result.page?.items ?? [];
+  const spec = offer.data.specs;
+  const ram = spec.memory;
+  const details = [
+    spec.brand, spec.cpu?.model, spec.gpu?.model, spec.kind === 'part' && spec.mpn,
+    ram?.modules && ram.moduleGB ? ram.modules + ' × ' + ram.moduleGB + ' GB' : ram?.totalGB && ram.totalGB + ' GB',
+    ram?.type, ram?.speedMTs && ram.speedMTs + ' MT/s',
+  ].filter(Boolean);
+  return (
+    <section className="inv-timeline" aria-label={'Price history for ' + offer.data.title}>
+      <header>
+        <div>
+          <strong>Price history</strong>
+          <p>First seen {observedAt(offer.firstSeenMs)} · {offer.provider} / {offer.externalId}</p>
+          {details.length > 0 && <p>{details.join(' · ')}</p>}
+        </div>
+        {offer.data.endsAt && <span>Listed end time {observedAt(Date.parse(offer.data.endsAt))}</span>}
+      </header>
+      {rows.length > 0 && <div className="inv-scroll" tabIndex={0}>
+        <table>
+          <thead>
+            <tr><th>Observed</th><th>Format</th><th>Price</th><th>Change</th><th>With shipping</th><th>Auction details</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((point, i) => {
+              const item = point.data;
+              const delta = changeLabel(point, rows[i + 1]);
+              return (
+                <tr key={point.observationId}>
+                  <td>{observedAt(point.observedMs)}</td>
+                  <td>{priceKind(item)}</td>
+                  <td>{formatPrice(item.price)} {item.price.currency}</td>
+                  <td>{delta ?? '—'}</td>
+                  <td>{item.delivered ? formatPrice(item.delivered) : shippingLabel(item)}</td>
+                  <td>{item.listingType === 'auction'
+                    ? [item.bids != null ? item.bids + ' bids' : 'Bids unknown', item.buyItNow && 'Buy now ' + formatPrice(item.buyItNow)].filter(Boolean).join(' · ')
+                    : '—'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>}
+      {result.page && !rows.length && <p>No observations remain for this offer.</p>}
+      <PageControls result={result} />
+      <p>Changes compare adjacent prices in the same currency and format. Shipping totals exclude fees and tax. Observations may come from cached responses.</p>
+    </section>
   );
 }
 
