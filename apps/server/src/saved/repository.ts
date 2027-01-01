@@ -1,3 +1,4 @@
+import { invalidateArchive } from '../inventory/archive-guard.js';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { SearchQuery } from '@pc-scout/core';
@@ -109,8 +110,11 @@ export class SavedSearches {
 
   delete(id: string, revision: number) {
     if (!Number.isSafeInteger(revision) || revision < 1) throw new InvalidSearch();
-    const removed = this.db.prepare("DELETE FROM saved_searches WHERE owner = 'local' AND id = ? AND revision = ?")
-      .run(id, revision);
-    if (!removed.changes) throw new SearchConflict('Search changed or deleted');
+    transaction(this.db, () => {
+      const removed = this.db.prepare("DELETE FROM saved_searches WHERE owner = 'local' AND id = ? AND revision = ?")
+        .run(id, revision);
+      if (!removed.changes) throw new SearchConflict('Search changed or deleted');
+      invalidateArchive(this.db);
+    });
   }
 }

@@ -1,3 +1,4 @@
+import { invalidateArchive } from './archive-guard.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { transaction } from './database.js';
 import { inventoryExtensions } from './extensions.js';
@@ -32,6 +33,7 @@ export function compactHistory(db: DatabaseSync, days: number, limit = 250, befo
       rememberIds(db);
       const remove = db.prepare('DELETE FROM observations WHERE id = ?');
       for (const row of ids) remove.run(row.id!);
+      invalidateArchive(db);
     }
     return { cutoffMs, limit, selected: ids.length, removed: apply ? ids.length : 0 };
   });
@@ -100,6 +102,7 @@ export function forgetOffer(db: DatabaseSync, offer: number, latest: number, bef
       db.prepare('UPDATE offers SET latest = NULL WHERE id = ?').run(offer);
       db.prepare('DELETE FROM observations WHERE offer_id = ?').run(offer);
       db.prepare('DELETE FROM offers WHERE id = ?').run(offer);
+      invalidateArchive(db);
     }
     return impact;
   });
