@@ -1,0 +1,42 @@
+{
+  "ram": {
+    "repo": "costinflation/ddr5-ram-prices-raw-dataset-2026",
+    "revision": "3381bd2393d7f7dab3a9b13c22a968d320c51004",
+    "published": "2026-08-14T15:33:08.000Z",
+    "file": "costinflation-ddr5-ram-retail-prices-raw-2026-07-13-to-2026-08-10.csv",
+    "rows": 19705,
+    "license": "cc0-1.0",
+    "cardSha256": "1ef7d8412557f7ebf1d6bc826d5bd2434ec0379ed15a76fa8ab3f010eea887fe",
+    "sha256": "d558c34132ea9a9044040d26ff068852a66ffa380121657939e6fb156aa9ab5b"
+  },
+  "ssd": {
+    "repo": "costinflation/nvme-ssd-prices-raw-dataset-2026",
+    "revision": "30050ecf5af992bde82876421f67fe4925145449",
+    "published": "2026-08-14T11:28:30.000Z",
+    "file": "costinflation-nvme-ssd-retail-prices-raw-2026-07-13-to-2026-08-10.csv",
+    "rows": 108196,
+    "license": "cc0-1.0",
+    "cardSha256": "746ba3c0586e3fd85fba6b2527d684be344e4dfea39e960eaa24f1e37c94bbfa",
+    "sha256": "a6476391fc56af07395cc742dafa63a847021cfa6b4fa21ed927f7cf8bc7313d"
+  },
+  "hdd": {
+    "repo": "costinflation/internal-hdd-prices-raw-dataset-2026",
+    "revision": "2713aff18a829f84176a82135a0d436c62af4155",
+    "published": "2026-08-14T15:57:46.000Z",
+    "file": "costinflation-internal-hdd-retail-prices-raw-2026-07-13-to-2026-08-10.csv",
+    "rows": 12765,
+    "license": "cc0-1.0",
+    "cardSha256": "277a21412d0564724bb72d63171934aee2d6f6108936eae074deda821ff3c6a8",
+    "sha256": "2ac607186c9c09bf8124492f48426610784b0f75955cabcf9e892dc3ed21d637"
+  },
+  "storage": {
+    "repo": "costinflation/122k-prices-ssd-vs-hdd-2026",
+    "revision": "410c90716cb200525ff468b0f2ad00204f4cbd39",
+    "published": "2026-08-21T17:43:55.000Z",
+    "file": "costinflation-ssd-vs-hdd-prices-2026-07-21-to-2026-08-18.csv",
+    "rows": 121987,
+    "license": "cc0-1.0",
+    "cardSha256": "4cf70b6b6bd748ccdaebd0d8770f2795cca8aa7b26d93ac3c3717fccc8a4963c",
+    "sha256": "df08499495aabd15b5991c9c3416eb6a5dd7d0232fe852ed415fa015aa9d38e5"
+  }
+}
