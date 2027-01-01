@@ -17,13 +17,45 @@ To opt into the [local alert inbox](ALERTS.md), expand **Alert rules** on a save
 
 Collection requires all of the following.
 
-- A persistent local database and a running server in explicit `PC_SCOUT_MODE=live` mode.
-- `PC_SCOUT_SCHEDULED=1` in that server's environment at startup.
+- A persistent local database and either the server or the standalone command in explicit `PC_SCOUT_MODE=live` mode.
+- `PC_SCOUT_SCHEDULED=1` in the collecting process at startup.
 - Explicit consent on the individual saved search and eligible adapters. Missing credentials do not trigger a substitute source. A retailer whose grant has expired or disappeared stays in the saved scope but makes no requests. Its checkpoint records a disabled source, while other eligible sources keep running. To restore it, supply a valid grant and restart. New or edited schedules still require an installed route for each selected retailer.
 
 Keep the worker off while reviewing restored databases. A backup contains opt-ins, names, search text, postal codes and all saved filters. Protect it as private data. Keep credentials in the adapter environment only. The application rejects unknown fields and common credential patterns but cannot recognize every secret in arbitrary search text. Use a private directory, restrict OS permissions and keep both API and web proxy on loopback.
 
 Start with conservative limits. Set `PC_SCOUT_REQUESTS_PER_HOUR` (default 240) and `PC_SCOUT_SOURCE_PER_HOUR` (default 30) to integers from 1 to 10,000. Use the same values for all workers on one file. Each check counts reservations across all those workers in the trailing hour, globally and by provider ID. These limits apply to scheduled collection. Interactive searches and the existing exchange-rate refresh are separate. Provider rate limiting, eligibility, robots checks and circuit breakers still apply. A configured free tier is not proof of permission or of remaining quota.
+
+## Collect without the web server
+
+Use the server once to create or upgrade Inventory, review restored schedules and explicitly enable the searches you want. Leave the server worker off if you only want the operating system to run collection. The dialog's worker indicator describes the server process only.
+
+From the repository root, after installing dependencies, try one limited pass. **This makes live requests** for any eligible search already due in that file. Review all enabled searches first.
+
+```sh
+PC_SCOUT_MODE=live PC_SCOUT_SCHEDULED=1 \
+  pnpm --filter @pc-scout/server --silent collect --run \
+  --db="$HOME/.pc-scout/inventory.sqlite" --max-jobs=1 --max-seconds=75
+```
+
+- `--run` and `--db=<absolute path>` are mandatory. There is no environment or home-directory fallback. Select an existing, current-schema local Inventory file. Missing paths, symbolic links to files, multiple hard links and UNC paths are refused. Keep the database and sidecars in a trusted private directory. On POSIX the file and directory must belong to this user and neither can be group- or world-writable. Restrict access to the owner on the directory (0700) or file (0600). On Windows restrict access with the local account's ACL.
+- `--max-jobs` defaults to 20 and accepts 1–100 claims. One claim covers one saved search and one source. It can result in multiple requests, a deferral or no network access. `--max-seconds` defaults to 120 and accepts 1–600. The deadline requests cancellation and waits for cleanup. SIGINT and SIGTERM do the same. The command exits when no work is available, without sleeping for the next interval.
+- The command starts no server and downloads no background exchange rates. It reads eligible dated quotes already in the database. Run the live server periodically if you need fresh conversions. Original listing prices remain in source currency.
+- Standard output is one JSON object. `claimed` includes interrupted work. `work` counts only this invocation's reservations, deferrals, checkpoint outcomes and committed observations. `empty` counts completed sources with no new observations. `rejected` counts storage rejections. See the collection quality report for extraction errors and matched listings. `schedules` shows counts across all processes at exit. `due` excludes current leases. Inspect `invalid`, `retrying`, `failed`, `partial` and `deferred` in particular. A quarantined schedule can end a pass early with other work still due.
+- Exit 0 means the pass ended idle or reached its job limit. Review the counters even on success. Exit 1 indicates interruption, deadline or an execution error. Exit 2 means the arguments, opt-ins, request limits or database preflight failed. Error codes omit database paths, search terms and credentials.
+
+### Operating system scheduling
+
+Use the same account, checkout and request limits for every pass. For example, a user crontab can run this every five minutes after replacing the two installation paths. Use a private log with rotation if retaining reports.
+
+```cron
+*/5 * * * * cd /absolute/path/pc-scout/apps/server && PC_SCOUT_MODE=live PC_SCOUT_SCHEDULED=1 /absolute/path/node --import tsx src/saved/collect-cli.ts --run --db="$HOME/.pc-scout/inventory.sqlite" --max-jobs=10 --max-seconds=120
+```
+
+For Windows Task Scheduler, run the installed Node executable from the repository's `apps/server` working directory. Supply the arguments beginning with `--import tsx` above, using the full local database path, and set both opt-ins in the task's environment. Choose **Do not start a new instance** if the task is already running. Provide any authorized adapter settings through the environment. Keep credentials out of command lines, crontabs and logs. Disable the OS task before restoring a backup. Pause individual searches in the app to revoke consent independently.
+
+### Controlled rehearsal
+
+On January 1, 2027, 18:26:39–18:26:43 UTC, one standalone invocation ran the [BidProwl PowerEdge R815 query](BIDPROWL.md) on an empty temporary Inventory file with one enabled daily schedule, a 30-second search budget, one-job limit, 40-second command deadline and both hourly caps set to one. One uncached request returned one row. One matched bid observation was read back from history after reopening. The quality report counted one network match, no partial pages and no rejections. An immediate second invocation claimed zero jobs and made zero reservations. This repeated a prior query and does not establish additional unique lots or continued availability. The temporary database was removed. No recurring OS task was installed.
 
 ## Execution and recovery
 
