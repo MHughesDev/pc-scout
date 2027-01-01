@@ -1,3 +1,4 @@
+import { validRequest, type Request as BenchmarkRequest } from '../benchmarks/report.js';
 import type { FastifyInstance } from 'fastify';
 import { precision } from '../valuation/cost.js';
 import { destinationPattern } from '../valuation/inputs.js';
@@ -67,6 +68,27 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger) {
       type: 'object', properties: { days: { type: 'integer', enum: [1, 7, 30] } }, additionalProperties: false,
     } },
   }, async (req) => ledger.quality(req.query.days));
+
+  app.get('/api/benchmarks', async (_req, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    return { workloads: ledger.benchmarks.workloads() };
+  });
+  app.get<{ Querystring: BenchmarkRequest }>('/api/benchmarks/compare', {
+    schema: { querystring: {
+      type: 'object', required: ['workload', 'currency', 'destination', 'basis', 'days'],
+      additionalProperties: false, properties: {
+        workload: { type: 'string', minLength: 1, maxLength: 100 },
+        currency: { type: 'string', pattern: '^[A-Z]{3}$' },
+        destination: { type: 'string', pattern: destinationPattern.source },
+        basis: { type: 'string', enum: ['item', 'delivered'] },
+        days: { type: 'integer', enum: [1, 7, 30, 90, 365] },
+      },
+    } },
+  }, async (req, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    if (!validRequest(req.query)) return reply.code(400).send({ error: 'Invalid benchmark query' });
+    return ledger.benchmarkReport(req.query);
+  });
 
   app.get('/api/collection/runs', async () => ({ runs: ledger.recentRuns() }));
   app.get('/api/collection/summary', async () => ledger.summary());

@@ -1,3 +1,4 @@
+import { Benchmarks } from './components/Benchmarks.js';
 import { useState } from 'react';
 import { Inventory } from './components/Inventory.js';
 import type { SearchQuery } from '@pc-scout/core';
@@ -6,8 +7,10 @@ import { StatusRail } from './components/StatusRail.js';
 import { ResultsView } from './components/ResultsView.js';
 import { useSearch } from './hooks/useSearch.js';
 
+const tabs = [['search', 'Search'], ['inventory', 'Inventory'], ['benchmarks', 'Benchmarks']] as const;
+
 export default function App() {
-  const [inventory, setInventory] = useState(false);
+  const [view, setView] = useState<(typeof tabs)[number][0]>('search');
   const { state, run } = useSearch();
 
   return (
@@ -15,13 +18,15 @@ export default function App() {
       <header className="app-header">
         <div className="brand">🖥️ PC Scout</div>
         <nav className="top-nav">
-          <button type="button" className={'nav-item' + (inventory ? '' : ' active')} aria-pressed={!inventory} onClick={() => setInventory(false)}>Search</button>
-          <button type="button" className={'nav-item' + (inventory ? ' active' : '')} aria-pressed={inventory} onClick={() => setInventory(true)}>Inventory</button>
-          <span className="nav-item disabled" title="Coming in v2">Benchmarks</span>
+          {tabs.map(([id, label]) => (
+            <button key={id} type="button" className={'nav-item' + (view === id ? ' active' : '')}
+              aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
+          ))}
         </nav>
       </header>
-      {inventory && <Inventory />}
-      <div className="app-body" style={inventory ? { display: 'none' } : undefined}>
+      {view === 'inventory' && <Inventory />}
+      {view === 'benchmarks' && <Benchmarks />}
+      <div className="app-body" style={view !== 'search' ? { display: 'none' } : undefined}>
         <aside className="app-sidebar">
           <SearchPanel onSearch={(q: Partial<SearchQuery>) => run(q)} running={state.status === 'running'} />
         </aside>
