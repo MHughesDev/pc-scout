@@ -16,6 +16,9 @@ interface Options {
   random?: () => number;
   limits?: Limits;
   onFailure?: () => void;
+  onReserved?: () => void;
+  onDeferred?: () => void;
+  onCommit?: (result: ReturnType<CollectionQueue['finish']>) => void;
 }
 
 /** A pump processes one source per turn. More processes can share a local WAL
@@ -90,6 +93,7 @@ export class CollectionWorker {
     const until = this.queue.blockedUntil(source, this.limits, startedMs);
     if (until > startedMs) {
       this.queue.defer(job, startedMs, until);
+      this.options.onDeferred?.();
       return;
     }
     const provider = (this.options.registry ?? defaultRegistry).get(source);
@@ -110,6 +114,7 @@ export class CollectionWorker {
         retryAfter = denied;
         throw new Error('Request budget exhausted');
       }
+      this.options.onReserved?.();
     };
     const cooldown = (delay: number) => {
       signal.throwIfAborted();
@@ -146,10 +151,11 @@ export class CollectionWorker {
       this.queue.release(job);
       return;
     }
-    this.queue.finish(job, {
+    const result = this.queue.finish(job, {
       id: job.runId, mode: 'live', kind: query.mode, startedMs, finishedMs,
       outcome: status.state === 'done' ? 'completed' : 'error',
       providers: [status], batches: new Map([[source, listings]]),
     }, retryAfter, this.options.random, matched);
+    this.options.onCommit?.(result);
   }
 }
