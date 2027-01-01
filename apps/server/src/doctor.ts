@@ -1,36 +1,39 @@
-import { defaultRegistry } from '@pc-scout/providers';
+import type { ProviderProbe } from '@pc-scout/core';
+import { defaultRegistry, providerReadiness, scoutMode } from '@pc-scout/providers';
 
-/** `pnpm doctor [--provider id]` — probes reachability/credentials for the catalog. */
 async function main(): Promise<void> {
-  const filterArg = process.argv.find((a) => a.startsWith('--provider='))?.split('=')[1];
-  const providers = filterArg ? defaultRegistry.all().filter((p) => p.definition.id === filterArg) : defaultRegistry.all();
-
-  console.log(`PC Scout doctor — ${providers.length} provider(s), mode=${process.env.PC_SCOUT_MODE ?? 'fixtures'}\n`);
-
-  let ok = 0, needsCreds = 0, disabled = 0, failed = 0;
-  for (const p of providers) {
-    const def = p.definition;
-    if (!def.enabled) { disabled++; console.log(`⏸  ${def.id.padEnd(28)} disabled — ${def.disabledReason ?? 'n/a'}`); continue; }
-    if (def.credentials && !def.credentials.env.every((k) => process.env[k])) {
-      needsCreds++;
-      console.log(`🔑 ${def.id.padEnd(28)} needs credentials: ${def.credentials.env.join(', ')} (${def.credentials.howTo})`);
-      continue;
-    }
-    const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), 8000);
-    try {
-      const result = await p.probe?.(controller.signal);
-      clearTimeout(t);
-      if (!result || result.ok) { ok++; console.log(`✅ ${def.id.padEnd(28)} [${def.tier}/${def.cost}] ${result?.detail ?? 'reachable'}`); }
-      else { failed++; console.log(`❌ ${def.id.padEnd(28)} [${def.tier}/${def.cost}] ${result.detail}`); }
-    } catch (err) {
-      clearTimeout(t);
-      failed++;
-      console.log(`❌ ${def.id.padEnd(28)} ${(err as Error).message}`);
-    }
+  const id = process.argv.find((a) => a.startsWith('--provider='))?.slice('--provider='.length);
+  const sources = defaultRegistry.all().filter((p) => id === undefined || p.definition.id === id);
+  if (!sources.length) {
+    console.error('Unknown provider. Use an id from /api/providers.');
+    process.exitCode = 2;
+    return;
   }
-
-  console.log(`\n${ok} ok · ${needsCreds} need credentials · ${disabled} disabled · ${failed} failed (of ${providers.length})`);
+  const live = scoutMode() === 'live';
+  console.log(`PC Scout doctor · ${sources.length} source(s) · ${live ? 'live probes' : 'configuration only, no network probes'}`);
+  const counts = new Map<string, number>();
+  for (const source of sources) {
+    const def = source.definition;
+    const ready = providerReadiness(source);
+    let probe: ProviderProbe = { ok: false, state: ready === 'ready' ? 'unprobed' : ready };
+    if (live && ready === 'ready' && source.probe) {
+      try {
+        probe = await source.probe(AbortSignal.timeout(8000));
+      } catch {
+        probe = { ok: false, state: 'failed' };
+      }
+    }
+    const state = probe.ok && (probe.usable ?? 0) > 0 ? 'usable'
+      : probe.state === 'usable' ? 'failed' : probe.state ?? 'unprobed';
+    counts.set(state, (counts.get(state) ?? 0) + 1);
+    const details = state === 'needs_credentials' ? def.credentials?.env.join(', ')
+      : state === 'disabled' ? def.disabledReason
+      : probe.received !== undefined ? `${probe.usable ?? 0} usable / ${probe.received} adapter rows`
+      : state === 'unprobed' ? 'adapter configured' : undefined;
+    console.log(`${def.id.padEnd(28)} ${state}${details ? ' · ' + details : ''}`);
+  }
+  console.log([...counts].map(([state, n]) => `${n} ${state}`).join(' · '));
+  if (live && (!counts.get('usable') || counts.has('failed') || counts.has('rejected'))) process.exitCode = 1;
 }
 
-main();
+await main();
