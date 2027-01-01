@@ -30,6 +30,7 @@ Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [i
 
 ## Working with collected data
 
+- Use [saved searches](docs/SCHEDULED.md) to keep filters and opt into local recurring collection. Scheduling is off by default.
 - Open **Inventory** to inspect previous observations and compare an offer's original prices across searches.
 - Expand **Source quality** in Inventory to compare usable attempts over time and see where rows dropped out. [Coverage and quality](docs/COVERAGE.md) defines the counters.
 - Use the [catalog guide](docs/CATALOG.md) to backfill older inventory, inspect product matches and reverse a mistaken association.

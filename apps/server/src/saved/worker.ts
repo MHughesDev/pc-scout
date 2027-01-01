@@ -1,0 +1,152 @@
+import { DEFAULT_QUERY, type Listing, type ProviderRunStatus } from '@pc-scout/core';
+import { runSearch } from '@pc-scout/engine';
+import {
+  defaultRegistry, providerReadiness, ProviderRegistry, scoutMode, withRequestGuard,
+} from '@pc-scout/providers';
+import { type CollectionQueue, type Job, type Limits, requestLimits } from './queue.js';
+
+export function scheduledEnabled() {
+  return scoutMode() === 'live' && process.env.PC_SCOUT_SCHEDULED === '1';
+}
+
+interface Options {
+  registry?: ProviderRegistry;
+  now?: () => number;
+  random?: () => number;
+  limits?: Limits;
+  onFailure?: () => void;
+}
+
+/** A pump processes one source per turn. More processes can share a local WAL
+ * database. Each search has just one lease across all workers and retries. */
+export class CollectionWorker {
+  private readonly now: () => number;
+  private readonly limits: Limits;
+  private active?: { job: Job; controller: AbortController };
+  private pending?: Promise<boolean>;
+  private timer?: ReturnType<typeof setTimeout>;
+  private stopped = false;
+
+  constructor(private readonly queue: CollectionQueue, private readonly options: Options = {}) {
+    this.now = options.now ?? Date.now;
+    this.limits = options.limits ?? requestLimits();
+  }
+
+  start() {
+    if (this.timer || this.stopped || !scheduledEnabled()) return;
+    const poll = async () => {
+      let delay = 5000;
+      try { if (await this.tick()) delay = 100; }
+      catch { this.options.onFailure?.(); }
+      if (!this.stopped) this.timer = setTimeout(poll, delay).unref();
+    };
+    this.timer = setTimeout(poll, 0).unref();
+  }
+
+  tick(): Promise<boolean> {
+    if (this.pending || this.stopped || !scheduledEnabled()) return Promise.resolve(false);
+    this.pending = this.processOne().finally(() => { this.pending = undefined; });
+    return this.pending;
+  }
+
+  cancelIfRevoked(id: string) {
+    const current = this.active;
+    if (current?.job.searchId === id && !this.queue.owns(current.job, this.now())) current.controller.abort();
+  }
+
+  async stop() {
+    this.stopped = true;
+    clearTimeout(this.timer);
+    this.active?.controller.abort();
+    await this.pending;
+  }
+
+  private async processOne() {
+    const job = this.queue.claim(this.now());
+    if (!job) return false;
+    const controller = new AbortController();
+    this.active = { job, controller };
+    const check = setInterval(() => {
+      try { this.cancelIfRevoked(job.searchId); }
+      catch { controller.abort(); }
+    }, 1000).unref();
+    try {
+      await this.collect(job, controller.signal);
+      return true;
+    } finally {
+      clearInterval(check);
+      this.active = undefined;
+      // A clean shutdown yields immediately. On crash or write failure the
+      // durable lease expires and a different worker can resume this source.
+      if (controller.signal.aborted) this.queue.release(job);
+      controller.abort();
+    }
+  }
+
+  private async collect(job: Job, signal: AbortSignal) {
+    const startedMs = this.now();
+    const source = job.provider;
+    const until = this.queue.blockedUntil(source, this.limits, startedMs);
+    if (until > startedMs) {
+      this.queue.defer(job, startedMs, until);
+      return;
+    }
+    const provider = (this.options.registry ?? defaultRegistry).get(source);
+    const query = { ...DEFAULT_QUERY, ...job.query, includeProviders: [source] };
+    const d = provider?.definition;
+    const listings: Listing[] = [];
+    let status: ProviderRunStatus = {
+      providerId: source, name: d?.name ?? source, tier: d?.tier ?? 'T1', cost: d?.cost ?? 'free_open',
+      state: 'disabled', fetched: 0, kept: 0, pages: 0, elapsedMs: 0,
+    };
+    let retryAfter = 0;
+    const reserve = () => {
+      signal.throwIfAborted();
+      if (!scheduledEnabled()) throw new Error('Collection disabled');
+      const denied = this.queue.reserve(job, this.limits, this.now());
+      if (denied) {
+        retryAfter = denied;
+        throw new Error('Request budget exhausted');
+      }
+    };
+    const cooldown = (delay: number) => {
+      signal.throwIfAborted();
+      const now = this.now();
+      this.queue.cooldown(source, now, delay);
+      retryAfter = Math.min(8_640_000_000_000_000, now + Math.ceil(delay));
+    };
+    if (provider && d && d.id === source && d.cost !== 'paid' && d.credentials?.free !== false) {
+      const readiness = providerReadiness(provider);
+      if (readiness === 'needs_credentials') status.state = 'needs_credentials';
+      if (readiness === 'ready') {
+        try {
+          // An isolated registry enforces the approved source even if a future
+          // adapter ignores the includeProviders filter in supports().
+          const stats = await withRequestGuard(reserve, () => runSearch({
+            searchId: job.runId, query, signal, registry: new ProviderRegistry([provider]),
+            budgetMs: query.budgetMs, maxConcurrent: 1,
+            onEvent: event => {
+              if (event.type === 'results.batch' && event.providerId === source) {
+                for (const listing of event.listings) listings.push(listing);
+              }
+            },
+          }), cooldown);
+          status = stats.byProvider[0] ?? { ...status, state: 'not_applicable' };
+        } catch {
+          status.state = 'error';
+        }
+      }
+    }
+    const finishedMs = this.now();
+    if (signal.aborted || !this.queue.owns(job, finishedMs)) return;
+    if (!scheduledEnabled()) {
+      this.queue.release(job);
+      return;
+    }
+    this.queue.finish(job, {
+      id: job.runId, mode: 'live', kind: query.mode, startedMs, finishedMs,
+      outcome: status.state === 'done' ? 'completed' : 'error',
+      providers: [status], batches: new Map([[source, listings]]),
+    }, retryAfter, this.options.random);
+  }
+}
