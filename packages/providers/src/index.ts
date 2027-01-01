@@ -20,3 +20,4 @@ export { retailAccess, type RetailProfile } from './catalog/retail-access.js';
 export { retailProfiles } from './catalog/retail-profiles.js';
 export { retailProvider, retailProfile, retailSnapshot } from './catalog/retail.js';
 export { retailStatus, checkRetail } from './catalog/retail-health.js';
+export { retiredDeals } from './catalog/deals.js';

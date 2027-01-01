@@ -68,3 +68,11 @@ test('whole-lot auctions and date-only deadlines cannot satisfy narrower evidenc
   assert.throws(() => validateQuery({ ...old, includeProviders: ['facebook-marketplace'] }, 'restore'));
   assert.throws(() => validateQuery({ ...old, radiusKm: -1 }, 'restore'));
 });
+
+test('old deal sources can be read but cannot be newly scheduled', () => {
+  for (const retired of ['dealnews', 'hotukdeals', 'slickdeals-computers']) {
+    const watch = { mode: 'pc', includeProviders: ['ebay-us', retired] };
+    assert.deepEqual(validateQuery(watch, 'restore'), watch);
+    assert.throws(() => validateQuery(watch));
+  }
+});

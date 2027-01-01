@@ -25,16 +25,23 @@ export const marketplaceProviders = [
 
   defineProvider({
     definition: {
-      id: 'mercadolibre-ar', name: 'MercadoLibre (Argentina)', tier: 'T1', cost: 'free_open',
+      id: 'mercadolibre-ar', name: 'MercadoLibre (Argentina)', tier: 'T1', cost: 'free_key',
       category: 'marketplace', regions: ['AR'], kinds: ['pc', 'part'],
-      nativeFacets: ['q', 'priceMin', 'priceMax'], rateLimit: { rps: 3, burst: 6 },
-      notes: 'Argentina only. Adapter attempts an unauthenticated request. Availability and access are unverified.',
+      nativeFacets: ['q'], rateLimit: { rps: 1, burst: 1 },
+      credentials: {
+        env: ['MELI_ACCESS_TOKEN', 'PC_SCOUT_MLA_APPROVAL'], free: true,
+        configured: () => process.env.PC_SCOUT_MLA_APPROVAL === 'search-and-history' &&
+          /^[A-Za-z0-9._~-]{8,2048}$/.test(process.env.MELI_ACCESS_TOKEN ?? ''),
+        howTo: 'Requires approved free MLA keyword search and local comparison/history rights. Seller-only access is insufficient.',
+      },
+      notes: 'Argentina only. General keyword availability remains unverified.',
     },
     fixtureCount: 40,
     async fetch(ctx) {
       const data = await getJson<{ results?: Array<Record<string, unknown>> }>(
         `https://api.mercadolibre.com/sites/MLA/search?q=${encodeURIComponent(ctx.query.q ?? 'computadora')}`,
-        { providerId: 'mercadolibre-ar', rateLimit: { rps: 3, burst: 6 }, signal: ctx.signal },
+        { providerId: 'mercadolibre-ar', rateLimit: { rps: 1, burst: 1 }, signal: ctx.signal,
+          headers: { Authorization: 'Bearer ' + process.env.MELI_ACCESS_TOKEN } },
       );
       if (!Array.isArray(data?.results)) invalidLayout('Invalid MercadoLibre response');
       const items: RawListing[] = [];
@@ -44,13 +51,13 @@ export const marketplaceProviders = [
         if (!id) { rejectRow('missing_id'); continue; }
         if (!price) { rejectRow('missing_price'); continue; }
         if (typeof it.title !== 'string' || !it.title.trim()) { rejectRow('parse_drift'); continue; }
-        if (typeof it.permalink !== 'string') { rejectRow('invalid_link'); continue; }
+        if (typeof it.permalink !== 'string' || !/^https:\/\/(?:www|articulo)\.mercadolibre\.com\.ar\/[^\s\\]+$/i.test(it.permalink)) { rejectRow('invalid_link'); continue; }
         if (typeof it.currency_id !== 'string' || !it.currency_id.trim()) { rejectRow('invalid_currency'); continue; }
         items.push({
           externalId: id, url: it.permalink, title: it.title, price, currency: it.currency_id,
           images: typeof it.thumbnail === 'string' ? [it.thumbnail] : [],
           quantity: it.available_quantity === 0 ? 0 : undefined,
-          condition: typeof it.condition === 'string' ? it.condition : undefined, seller: { type: 'business' },
+          condition: typeof it.condition === 'string' ? it.condition : undefined, seller: { type: 'unknown' },
         });
       }
       return items;

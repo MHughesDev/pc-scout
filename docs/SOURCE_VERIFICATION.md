@@ -2,6 +2,8 @@
 
 **No retailer has passed live acceptance.** The register contains 59 regional profiles, 57 merchant input contracts and two keyed API integrations. Zero routes ship approved. A profile is a host and input policy, not evidence that someone publishes this format. No paid service, retailer quota, account, purchase or raw customer data was used for this change.
 
+The [January acquisition audit](ACQUISITION.md) covers live auction and community reads separately. These results do not confer retailer authorization.
+
 ## Coverage and access review
 
 The [profile list](../packages/providers/src/catalog/retail-profiles.ts) is authoritative for domains, countries, currency and route options. Run the configuration report below for a per-source result, including the last reviewed UTC timestamp (currently null for every source). The following restrictions apply even to a technically working route.

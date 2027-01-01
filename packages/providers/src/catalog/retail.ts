@@ -151,7 +151,8 @@ export function retailProvider(id: string, config = process.env.PC_SCOUT_RETAIL_
       });
       const received = result.rawReceived ?? result.listings.length;
       const usable = result.listings.filter(row => offerCandidate(row)).length;
-      return { ok: usable > 0, tier, state: usable ? 'usable' : received ? 'rejected' : 'empty', received, usable };
+      return { ok: usable > 0, tier, state: usable ? 'usable' : received ? 'rejected' : 'empty', received, usable,
+        ...(result.truncated ? { detail: 'partial' } : {}) };
     } catch { return { ok: false, tier, state: 'failed' }; }
   };
   return provider;

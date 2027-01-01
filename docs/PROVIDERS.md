@@ -2,9 +2,9 @@
 
 Open **Sources** for per-provider setup, supported regions, retail grants and the last seven days of local activity. This view reads `GET /api/source-status` without outbound requests. It returns setting names only. After changing server settings, restart the server and refresh the view.
 
-`GET /api/health` reports registered entries, enabled adapters with live fetch code and adapters with valid local configuration. Counts reflect grant expiry. They do not verify access. The matching-run count requires a completed search and provider read, a network request with no cache hits, at least one match and stored observation, and no truncation, layout error, storage rejection or accounting discrepancy. Stock can be unknown. A failed configuration can coexist with earlier matching runs. A blank measurement means the ledger has no qualifying measurement rows in this window.
+`GET /api/health` reports registered entries, enabled adapters with live fetch code and adapters with valid local configuration. Counts reflect grant expiry. They do not verify access. The matching-run count requires a completed search and provider read, a network request with no cached listing bodies, at least one match and stored observation, and no truncation, layout error, storage rejection or accounting discrepancy. Stock can be unknown. Reuse of a cached robots policy has no bearing on offer freshness. A failed configuration can coexist with earlier matching runs. A blank measurement means the ledger has no qualifying measurement rows in this window.
 
-Run `pnpm doctor` to inspect configuration offline even in live mode. A network probe requires both live mode and an explicit provider ID. The default mode generates examples. Only `PC_SCOUT_MODE=live` enables provider network calls. For a narrow probe, set that environment variable on the server and run `pnpm --filter @pc-scout/server doctor --provider=ebay-us`. This uses real quota when configured. Never put secrets in the command line, issue tracker or test fixtures.
+Run `pnpm sources:check` to inspect configuration offline even in live mode. A network probe requires both live mode and an explicit provider ID. The default mode generates examples. Only `PC_SCOUT_MODE=live` enables provider network calls. For a narrow probe, set that environment variable on the server and run `pnpm sources:check --provider=ebay-us`. This uses real quota when configured. Never put secrets in the command line, issue tracker or test fixtures.
 
 | Readiness | Meaning |
 | --- | --- |
@@ -16,6 +16,10 @@ Run `pnpm doctor` to inspect configuration offline even in live mode. A network 
 In fixture mode the doctor reports ready sources as `unprobed`. With a targeted live probe it distinguishes `empty` (no adapter rows), `rejected` (no candidate survived normalization, availability and deadline checks), `failed` (request or parsing failed), and `usable` (one or more valid normalized offers). A sample request tests one path at one point in time. It cannot establish overall recall or marketplace reliability.
 
 See the [secondary market register](SECONDARY.md) for file-only coverage, supported regions and unresolved access gaps. Consult the runtime registry for capability.
+
+## Measured acquisition routes · January 1, 2027
+
+Check the [access audit](ACQUISITION.md) before enabling a schedule. The two free live adapters available on a clean install are [BidProwl](BIDPROWL.md) for US electronics auctions and OzBargain Computing for recent Australian fixed-price posts. They serve different filters and markets. For a reproducible terminal check, use `pnpm --silent sources:check --json`. The bare `pnpm doctor` command may invoke pnpm's own package manager diagnostic.
 
 ## Retailer access and reproducibility
 
@@ -51,7 +55,7 @@ The tables below are integration candidates and hypotheses, including prospectiv
 |---|---|---|---|
 | eBay Browse | T1 | `free_key` | Sixteen configured marketplaces. Requires approved production access. |
 | eBay Feed API | T0 bulk | `free_key` | Hourly/daily item feeds per category — poll once, serve locally. The "data warehouse" path. |
-| MercadoLibre (Argentina) | T1 REST | `free_open` | Only the MLA adapter exists. It attempts an unauthenticated request. Live access is unverified. |
+| MercadoLibre (Argentina) | T1 REST | `free_key` | MLA keyword access and retention require an approved token and scope. Unverified. |
 | AliExpress | T0 approved merchant file | separate license | No affiliate requests enabled. |
 | Allegro (PL) | T1 REST | `free_key` | Free OAuth app. |
 | TradeMe (NZ) | T1 REST | `free_key` | Free dev key. |
@@ -92,10 +96,10 @@ The tables below are integration candidates and hypotheses, including prospectiv
 
 | Provider | Rung | Cost | Notes |
 |---|---|---|---|
-| Slickdeals | T5 RSS | `free_open` | Per-category feeds. |
-| OzBargain (AU) | T5 RSS/JSON | `free_open` | Clean JSON API, free. |
-| HotUKDeals | T5 RSS | `free_open` | |
-| DealNews | T5 RSS | `free_open` | |
+| Slickdeals | Disabled | Restricted | Search feed disallowed. |
+| OzBargain (AU) | T5 RSS/JSON | `free_open` | Computing RSS only. See the access audit. |
+| HotUKDeals | Disabled | Unavailable | Former URL returned HTML 404. |
+| DealNews | Disabled | Restricted | Crawl delay and reuse rules. |
 | Reddit r/buildapcsales | (see §3) | approved free quota only | |
 | Camelcamelcamel | T5 RSS | `free_open` | Amazon price drops. |
 

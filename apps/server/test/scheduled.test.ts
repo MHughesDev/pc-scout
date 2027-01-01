@@ -19,7 +19,7 @@ const input = (providers = [second], q = 'DDR5') => ({
   intervalMinutes: 60, enabled: true,
 });
 const offer = { id: 'memory', title: 'DDR5 2x16GB RAM', price: 120, currency_id: 'USD',
-  permalink: 'https://store.merchant.org/memory' };
+  permalink: 'https://articulo.mercadolibre.com.ar/MLA-123-memory' };
 
 function fixture(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), 'pc-scout-scheduled-'));
@@ -64,6 +64,15 @@ function fixture(t: TestContext) {
 }
 
 test('real engine + mocked marketplace collect hourly, collapse missed slots and deduplicate repeated rows', async t => {
+  const original = { ...process.env };
+  process.env.MELI_ACCESS_TOKEN = 'mock-token';
+  process.env.PC_SCOUT_MLA_APPROVAL = 'search-and-history';
+  t.after(() => {
+    for (const key of ['MELI_ACCESS_TOKEN', 'PC_SCOUT_MLA_APPROVAL']) {
+      if (original[key] === undefined) delete process.env[key];
+      else process.env[key] = original[key];
+    }
+  });
   const f = fixture(t);
   const db = f.open();
   const saved = db.saved.save(input(), undefined, start, () => 0.5);

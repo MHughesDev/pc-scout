@@ -21,7 +21,7 @@ The [usage terms](https://bidprowl.com/terms) permit applications using the docu
 A targeted doctor probe searches ten PowerEdge candidates without saving anything. It can fail or return no active bids as auctions close.
 
 ```sh
-PC_SCOUT_MODE=live pnpm --filter @pc-scout/server exec tsx src/doctor.ts --provider=bidprowl
+PC_SCOUT_MODE=live pnpm sources:check --provider=bidprowl
 ```
 
 To reproduce the retained search, use a disposable local database and a live server. Submit the following body once to `POST /api/search` on loopback, observe its result stream, then inspect **Inventory** filtered to `bidprowl`. Restart with the same database and check the history. No other source is selected by this body.
