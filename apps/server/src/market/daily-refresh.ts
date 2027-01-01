@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { cachedResponse, retryAfterMs } from '@pc-scout/providers';
-import { finishDay, requireLease } from './daily-state.js';
+import { dailyStatus, finishDay, requireLease, reserveDay } from './daily-state.js';
 import { downloadCatalog } from './catalog/download.js';
 import { catalogFolder, exclusive, installCatalog, reserveDownload } from './catalog/store.js';
 import { downloadStorage } from './storage/release.js';
@@ -11,7 +12,7 @@ export type Publisher = 'catalog' | 'storage';
 export const publicationFolder = (source: Publisher, root?: string) =>
   source === 'catalog' ? catalogFolder(root) : storageFolder(root);
 
-interface Options { root?: string; now?: () => number; request?: typeof fetch; signal?: AbortSignal }
+export interface DailyOptions { root?: string; now?: () => number; request?: typeof fetch; signal?: AbortSignal }
 
 async function receive(source: Publisher, folder: string, request: typeof fetch,
   now: () => number, guard: (db: DatabaseSync) => void) {
@@ -25,12 +26,36 @@ async function receive(source: Publisher, folder: string, request: typeof fetch,
 
 /** Both CLIs and automatic workers must pass through this reservation. The
  * existing downloaders still own URL, policy, license, hash and size checks. */
-export async function refreshDaily(source: Publisher, options: Options = {}) {
-  const { now = Date.now, request = fetch, signal } = options;
+export function refreshDaily(source: Publisher, options: DailyOptions = {}) {
   const folder = publicationFolder(source, options.root);
+  return runDaily(folder, options, (read, now, guard) => receive(source, folder, read, now, guard),
+    publicationPeer(source, folder));
+}
+
+export function publicationPeer(source: Publisher, folder: string | null) {
+  return folder ? join(folder, source === 'storage' ? 'identifiers' : 'histories') : undefined;
+}
+
+/** A peer is the other directory in a parent/child pair of publications.
+ * Each release retains its own daily slot and lease. Always
+ * reserve under the parent folder lock first to prevent concurrent requests.
+ * Both CLI and server keep their original reservation directories. */
+export async function runDaily<T extends { date: string; added: number }>(folder: string, options: DailyOptions,
+  capture: (read: typeof fetch, now: () => number, guard: (db: DatabaseSync) => void) => Promise<T>,
+  peer?: string) {
+  const { now = Date.now, request = fetch, signal } = options;
   const token = randomUUID();
   signal?.throwIfAborted();
-  if (!reserveDownload(folder, now(), token)) {
+  const lock = peer && peer < folder ? peer : folder;
+  const reserved = exclusive(lock, db => {
+    const at = now();
+    if (peer) {
+      const status = dailyStatus(folder, at, peer);
+      if (status.retryAfter || status.publisherBusyUntil) return false;
+    }
+    return lock === folder ? reserveDay(db, at, token) : reserveDownload(folder, at, token);
+  });
+  if (!reserved) {
     return { status: 'skipped' as const, reason: 'Already attempted, leased or cooling down' };
   }
   const guard = (db: DatabaseSync) => {
@@ -40,6 +65,8 @@ export async function refreshDaily(source: Publisher, options: Options = {}) {
   let cached = false;
   const read: typeof fetch = async (url, init) => {
     exclusive(folder, guard);
+    // A late HTTP error from an expired worker still sets a binding host delay.
+    if (dailyStatus(folder, now(), peer).retryAfter) throw new Error('Publisher cooling down');
     const active = signal && init?.signal ? AbortSignal.any([signal, init.signal]) : signal ?? init?.signal;
     const response = await request(url, { ...init, signal: active });
     const at = now();
@@ -53,10 +80,10 @@ export async function refreshDaily(source: Publisher, options: Options = {}) {
     return response;
   };
   try {
-    const result = await receive(source, folder, read, now, guard);
+    const result = await capture(read, now, guard);
     const state = cached ? 'cached' : 'checked';
     exclusive(folder, db => finishDay(db, token, now(), state, result.date, result.added));
-    return { status: state, ...result };
+    return { ...result, status: state } as const;
   } catch (error) {
     try { exclusive(folder, db => finishDay(db, token, now(), signal?.aborted ? 'interrupted' : 'failed')); }
     catch { /* An expired lease is reported as interrupted and cannot replace a newer result. */ }

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { refreshDaily } from '../src/market/daily-refresh.js';
+import { publicationPeer, refreshDaily, runDaily } from '../src/market/daily-refresh.js';
 import { dailyStatus, dayMs } from '../src/market/daily-state.js';
 import { catalogFolder, loadCatalog, reserveDownload } from '../src/market/catalog/store.js';
 import { bundledStorage } from '../src/market/storage/release.js';
@@ -129,4 +129,38 @@ test('independent storage checks retain the publisher date separately and reject
   assert.equal(dailyStatus(dir, f.now()).state, 'failed');
   assert.equal(dailyStatus(dir, f.now()).lastVerified, start);
   assert.equal(dailyStatus(dir, f.now()).lastAddition, null);
+});
+
+test('different publications on one host serialize runs and honor each other’s Retry-After', async t => {
+  for (const first of ['catalog', 'histories']) {
+    const f = fixture(t);
+    const sub = publicationPeer('catalog', f.folder)!;
+    const started = Promise.withResolvers<void>(), resume = Promise.withResolvers<void>();
+    let calls = 0;
+    const request = async () => {
+      calls++;
+      started.resolve();
+      await resume.promise;
+      return new Response(null, { status: 429, headers: { 'Retry-After': '172800' } });
+    };
+    const parent = () => refreshDaily('catalog', { ...f, request });
+    const child = () => runDaily(sub, { ...f, request }, async read => {
+      if (!(await read('https://publisher.invalid/test')).ok) throw new Error('429');
+      return { date: '2027-01-05', added: 0 };
+    }, f.folder);
+    const [one, other] = first === 'catalog' ? [parent, child] as const : [child, parent] as const;
+    const inFlight = one();
+    await started.promise;
+    assert.equal((await other()).status, 'skipped');
+    resume.resolve();
+    await assert.rejects(inFlight, /429/);
+    f.time.at += dayMs;
+    assert.equal((await other()).status, 'skipped');
+    assert.equal(dailyStatus(f.folder, f.now(), sub).retryAfter, start + dayMs * 2);
+    assert.equal(dailyStatus(sub, f.now(), f.folder).retryAfter, start + dayMs * 2);
+    assert.equal(calls, 1);
+    f.time.at += dayMs;
+    await assert.rejects(other(), /429/);
+    assert.equal(calls, 2);
+  }
 });

@@ -1,12 +1,21 @@
 import type { FastifyInstance } from 'fastify';
 import { loadCatalog } from './catalog/store.js';
 import { loadStorage } from './storage/store.js';
-import { publicationFolder, refreshDaily, type Publisher } from './daily-refresh.js';
+import { identifierSchedule, identifierStatus, refreshSellerIds } from './storage/identifiers.js';
+import { publicationFolder, publicationPeer, refreshDaily, type Publisher } from './daily-refresh.js';
 import { dailyStatus, dayMs } from './daily-state.js';
 
-export function dailyEnabled(source: Publisher, env = process.env) {
-  return env.PC_SCOUT_MODE === 'live' && (source === 'catalog'
-    ? env.PC_SCOUT_CATALOG_AUTO : env.PC_SCOUT_STORAGE_AUTO) === '1';
+type DailySource = Publisher | 'identifiers';
+export function dailyEnabled(source: DailySource, env = process.env) {
+  const flag = { catalog: env.PC_SCOUT_CATALOG_AUTO, storage: env.PC_SCOUT_STORAGE_AUTO,
+    identifiers: env.PC_SCOUT_STORAGE_IDS_AUTO }[source];
+  return env.PC_SCOUT_MODE === 'live' && flag === '1';
+}
+
+function schedule(source: DailySource, root: string | null | undefined, now: number) {
+  if (source === 'identifiers') return identifierSchedule(root, now);
+  const folder = root === null ? null : publicationFolder(source, root);
+  return dailyStatus(folder, now, publicationPeer(source, folder));
 }
 
 export class DailyWorker {
@@ -14,7 +23,7 @@ export class DailyWorker {
   private pending?: Promise<void>;
   private readonly stop = new AbortController();
 
-  constructor(private readonly source: Publisher, private readonly root?: string,
+  constructor(private readonly source: DailySource, private readonly root?: string,
     private readonly now = Date.now, private readonly request = fetch) {}
 
   start() {
@@ -30,10 +39,10 @@ export class DailyWorker {
   async tick() {
     if (this.pending || this.stop.signal.aborted || !dailyEnabled(this.source)) return;
     const at = this.now();
-    if (dailyStatus(publicationFolder(this.source, this.root), at).next > at) return;
-    this.pending = refreshDaily(this.source, {
-      root: this.root, request: this.request, now: this.now, signal: this.stop.signal,
-    }).then(() => {}).finally(() => { this.pending = undefined; });
+    if (schedule(this.source, this.root, at).next > at) return;
+    const options = { root: this.root, request: this.request, now: this.now, signal: this.stop.signal };
+    const task = this.source === 'identifiers' ? refreshSellerIds(options) : refreshDaily(this.source, options);
+    this.pending = task.then(() => {}).finally(() => { this.pending = undefined; });
     await this.pending;
   }
 
@@ -86,9 +95,9 @@ export function publicationHistory(source: Publisher, folder: string | null, now
 }
 
 export function registerDaily(app: FastifyInstance, root?: string | null) {
-  const workers = new Map<Publisher, DailyWorker>();
+  const workers = new Map<DailySource, DailyWorker>();
   if (root !== null) {
-    for (const source of ['catalog', 'storage'] as const) {
+    for (const source of ['catalog', 'storage', 'identifiers'] as const) {
       if (dailyEnabled(source)) workers.set(source, new DailyWorker(source, root));
     }
   }
@@ -96,18 +105,22 @@ export function registerDaily(app: FastifyInstance, root?: string | null) {
     app.addHook('onReady', async () => { for (const worker of workers.values()) worker.start(); });
     app.addHook('onClose', async () => { await Promise.all([...workers.values()].map(worker => worker.close())); });
   }
-  app.get<{ Params: { source: Publisher } }>('/api/market/daily/:source', {
+  app.get<{ Params: { source: DailySource } }>('/api/market/daily/:source', {
     schema: { params: { type: 'object', required: ['source'], properties: {
-      source: { type: 'string', enum: ['catalog', 'storage'] },
+      source: { type: 'string', enum: ['catalog', 'storage', 'identifiers'] },
     } } },
   }, async (req, reply) => {
     reply.header('Cache-Control', 'no-store');
     const { source } = req.params;
-    const folder = root === null ? null : publicationFolder(source, root);
     const enabled = workers.has(source) && dailyEnabled(source);
     const now = Date.now();
     try {
-      const status = dailyStatus(folder, now);
+      if (source === 'identifiers') {
+        const status = identifierStatus(root, now);
+        return { ...status, source, enabled, next: enabled ? status.next : null };
+      }
+      const folder = root === null ? null : publicationFolder(source, root);
+      const status = schedule(source, root, now);
       return { ...status, source, enabled, next: enabled ? status.next : null,
         history: publicationHistory(source, folder, now) };
     } catch {

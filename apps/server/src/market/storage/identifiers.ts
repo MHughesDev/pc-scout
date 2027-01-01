@@ -3,7 +3,9 @@ import { lstatSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path';
 import { retailAllowed } from '@pc-scout/providers';
 import { read } from '../catalog/download.js';
-import { exclusive, reserveDownload } from '../catalog/store.js';
+import { exclusive } from '../catalog/store.js';
+import { runDaily, type DailyOptions } from '../daily-refresh.js';
+import { dailyStatus } from '../daily-state.js';
 import { page, sha, type Evidence } from './release.js';
 import { loadStorage, storageFolder } from './store.js';
 
@@ -61,7 +63,7 @@ export function reconcile(input: unknown, book: ReturnType<typeof loadStorage>, 
     data.name === '1TB.us storage price per terabyte index' && data.updated === book.meta.published &&
     data.scope === 'New retail listings from known US retailers only. No used or marketplace listings.' &&
     data.unit_note === 'price_per_unit_usd is USD per TB (decimal) for storage and USD per GB for RAM; price_usd includes listed shipping, not tax.' &&
-    Array.isArray(data.items) && data.items.length === data.rows && data.items.length <= 5000 &&
+    Array.isArray(data.items) && data.items.length === data.rows && data.rows === book.latestCount && data.items.length <= 5000 &&
     Number.isSafeInteger(collected) && Date.parse(book.meta.published) <= collected);
   const rows = book.rows.filter(row => row.date === book.meta.through);
   const pending = new Map(rows.map((row, index) => [key(row), index]));
@@ -100,10 +102,13 @@ function stored(folder: string | null, day: string): Identifiers | undefined {
 
 export function identifiers(folder: string | null, day: string, rows: Evidence[]) {
   const data = stored(folder, day);
-  if (!data) return;
+  return data && assignment(data, day, rows, Date.now());
+}
+
+function assignment(data: Identifiers, day: string, rows: Evidence[], now: number) {
   check(data.source === feed && data.license === license && data.sampleDigest === digest(rows) &&
     data.published.startsWith(day + 'T') && Date.parse(data.published) <= data.collected &&
-    Number.isSafeInteger(data.collected) && data.collected <= Date.now() && Array.isArray(data.tokens) &&
+    Number.isSafeInteger(data.collected) && data.collected <= now && Array.isArray(data.tokens) &&
     data.tokens.length <= rows.length && Number.isSafeInteger(data.count) && data.count >= rows.length);
   const groups = new Map<string, Evidence[]>();
   const byRow = new Map<Evidence, { token: string; shared: boolean }>();
@@ -131,26 +136,80 @@ export function identifiers(folder: string | null, day: string, rows: Evidence[]
     identified: byRow.size, distinct: distinct - conflicting, conflicting } };
 }
 
-export async function refreshIdentifiers(folder = storageFolder(), request = fetch) {
-  if (!reserveDownload(join(folder, 'identifiers'))) return { status: 'skipped' };
-  const signal = AbortSignal.timeout(30_000);
-  const policy = decoder.decode(await read(request, signal, 'https://1tb.us/robots.txt', 'Robots', 'text/plain', 512 * 1024));
-  if (!retailAllowed(policy, new URL(feed))) throw new Error('Storage identifier policy refused');
-  const bytes = await read(request, signal, feed, 'Identifiers', 'application/json', limit);
+const utc = (at: number) => new Date(at).toISOString().slice(0, 10);
+const idFolder = (folder: string) => join(folder, 'identifiers');
+
+export function identifierSchedule(root: string | null | undefined, now: number) {
+  const folder = root === null ? null : storageFolder(root);
+  return dailyStatus(folder && idFolder(folder), now, folder);
+}
+
+/** A network-free status read. An absent edition has no measured yield.
+ * Never substitute a different day to fill a gap in seller identifiers. */
+export function identifierStatus(root?: string | null, now = Date.now()) {
+  const folder = root === null ? null : storageFolder(root);
+  const status = identifierSchedule(root, now);
   const book = loadStorage(folder);
-  const data = reconcile(JSON.parse(decoder.decode(bytes)), book, Date.now());
   const day = book.meta.through;
-  return exclusive(folder, () => {
-    const prior = stored(folder, day);
-    if (prior) {
-      check(JSON.stringify({ ...prior, collected: data.collected }) === JSON.stringify(data));
-      return { status: 'unchanged', day };
-    }
-    const temp = join(folder, '.pending-' + randomUUID());
-    try {
-      writeFileSync(temp, JSON.stringify(data), { flag: 'wx', flush: true, mode: 0o600 });
-      renameSync(temp, join(folder, 'ids-' + day + '.json'));
-    } finally { rmSync(temp, { force: true }); }
-    return { status: 'updated', day, tokens: data.tokens.length };
-  });
+  const rows = book.rows.filter(row => row.date === day);
+  const data = stored(folder, day);
+  if (data) check(data.published === book.meta.published && data.count === book.latestCount);
+  const coverage = data && assignment(data, day, rows, now).coverage;
+  const ready = day === utc(now);
+  return { ...status, day, ready, due: ready && status.next <= now, eligible: rows.length,
+    collected: coverage?.collected ?? null, published: coverage?.checked ?? null,
+    resolved: coverage?.identified ?? null, withheld: coverage ? rows.length - coverage.identified : null,
+    distinct: coverage?.distinct ?? null, conflicting: coverage?.conflicting ?? null };
+}
+
+async function capture(folder: string, options: DailyOptions) {
+  options.signal?.throwIfAborted();
+  const at = (options.now ?? Date.now)();
+  const book = loadStorage(folder);
+  const day = book.meta.through;
+  // The JSON publication is overwritten daily. Poll locally for the matching
+  // series before reserving the only network attempt for this UTC date.
+  if (day !== utc(at)) return { status: 'skipped' as const, reason: 'Waiting for today’s storage CSV' };
+
+  return runDaily(idFolder(folder), options, async (request, now, guard) => {
+    const signal = AbortSignal.timeout(30_000);
+    const policy = decoder.decode(await read(request, signal, 'https://1tb.us/robots.txt', 'Robots', 'text/plain', 512 * 1024));
+    if (!retailAllowed(policy, new URL(feed))) throw new Error('Storage identifier policy refused');
+    const bytes = await read(request, signal, feed, 'Identifiers', 'application/json', limit);
+    const data = reconcile(JSON.parse(decoder.decode(bytes)), book, now());
+    const rows = book.rows.filter(row => row.date === day);
+    const { identified, distinct, conflicting } = assignment(data, day, rows, now()).coverage;
+
+    return exclusive(idFolder(folder), db => {
+      guard(db);
+      check(utc(now()) === day);
+      const prior = stored(folder, day);
+      if (prior) {
+        assignment(prior, day, rows, now());
+        check(JSON.stringify({ ...prior, collected: data.collected }) === JSON.stringify(data));
+      } else {
+        const temp = join(folder, '.pending-' + randomUUID());
+        try {
+          writeFileSync(temp, JSON.stringify(data), { flag: 'wx', flush: true, mode: 0o600 });
+          guard(db);
+          renameSync(temp, join(folder, 'ids-' + day + '.json'));
+        } finally { rmSync(temp, { force: true }); }
+      }
+      return { date: day, day, eligible: rows.length, resolved: identified, distinct, conflicting,
+        withheld: rows.length - identified, added: prior ? 0 : identified, installed: !prior };
+    });
+  }, folder);
+}
+
+/** Explicit headless action. Selection and automatic scheduling belong to
+ * the caller. The CLI, worker and headless action share the same lease. */
+export function refreshSellerIds(options: DailyOptions = {}) {
+  return capture(storageFolder(options.root), options);
+}
+
+export async function refreshIdentifiers(folder = storageFolder(), request = fetch) {
+  const result = await capture(folder, { request });
+  if (result.status === 'skipped') return result;
+  return { ...result, verification: result.status, status: result.installed ? 'updated' : 'unchanged',
+    tokens: result.resolved };
 }

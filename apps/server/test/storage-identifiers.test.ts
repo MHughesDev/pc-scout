@@ -1,11 +1,14 @@
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import Fastify from 'fastify';
-import { identifiers, itemToken, reconcile, refreshIdentifiers } from '../src/market/storage/identifiers.js';
-import { installStorage, loadStorage } from '../src/market/storage/store.js';
+import { identifierStatus, identifiers, itemToken, reconcile, refreshIdentifiers, refreshSellerIds } from '../src/market/storage/identifiers.js';
+import { installStorage, loadStorage, storageFolder } from '../src/market/storage/store.js';
+import { DailyWorker, dailyEnabled, registerDaily } from '../src/market/daily.js';
+import { refreshDaily } from '../src/market/daily-refresh.js';
+import { dayMs } from '../src/market/daily-state.js';
 import { registerStorage } from '../src/market/storage/routes.js';
 import { bundledStorage, page, sha } from '../src/market/storage/release.js';
 
@@ -96,6 +99,7 @@ test('only a matching licensed publication can supplement an existing sample, on
 });
 
 test('policy denial stops ahead of the licensed export', async t => {
+  t.mock.method(Date, 'now', () => Date.parse('2027-01-01T21:00:00Z'));
   const folder = mkdtempSync(join(tmpdir(), 'pc-deny-'));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   const calls: string[] = [];
@@ -104,4 +108,201 @@ test('policy denial stops ahead of the licensed export', async t => {
     return new Response('User-agent: *\nDisallow: /data/');
   }), /policy/);
   assert.deepEqual(calls, ['https://1tb.us/robots.txt']);
+});
+
+const allowed = 'User-agent: *\nAllow: /';
+function setup(t: TestContext) {
+  const root = mkdtempSync(join(tmpdir(), 'pc-enrich-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const clock = { at: now };
+  const time = () => clock.at;
+  t.mock.method(Date, 'now', time);
+  const folder = storageFolder(root);
+  const status = () => identifierStatus(root, time());
+  const base = bundledStorage();
+  let bytes = base.bytes, count = base.meta.count;
+  function advance(items = [sample]) {
+    const day = new Date(time()).toISOString().slice(0, 10);
+    const published = day + 'T03:00:00-08:00';
+    const csv = items.map(item => [day, item.category, item.name, item.capacity_gb, item.price_usd.toFixed(2),
+      item.price_per_unit_usd.toFixed(2), item.unit, item.seller].join(',') + '\r\n').join('');
+    bytes = Buffer.concat([bytes, Buffer.from(csv)]);
+    count += items.length;
+    installStorage({ bytes, meta: { through: day, published, collected: time(), digest: sha(bytes), count } }, folder);
+    return { ...source, updated: published, rows: items.length, items: items.map(item => ({ ...item, last_checked: published })) };
+  }
+  return { clock, folder, root, time, status, advance };
+}
+const response = (payload: unknown, headers: Record<string, string> = {}): typeof fetch =>
+  async url => String(url).endsWith('robots.txt') ? new Response(allowed) : Response.json(payload, { headers });
+
+test('the seller worker independently opts in, waits for today’s archive and shares its reservation with the CLI', async t => {
+  const f = setup(t);
+  assert.equal(dailyEnabled('identifiers', { PC_SCOUT_MODE: 'live', PC_SCOUT_STORAGE_AUTO: '1' }), false);
+  assert.equal(dailyEnabled('identifiers', { PC_SCOUT_MODE: 'fixtures', PC_SCOUT_STORAGE_IDS_AUTO: '1' }), false);
+  assert.equal(dailyEnabled('storage', { PC_SCOUT_MODE: 'live', PC_SCOUT_STORAGE_IDS_AUTO: '1' }), false);
+  for (const [key, value] of Object.entries({ PC_SCOUT_MODE: 'live', PC_SCOUT_STORAGE_IDS_AUTO: '1' })) {
+    const old = process.env[key];
+    process.env[key] = value;
+    t.after(() => { if (old === undefined) delete process.env[key]; else process.env[key] = old; });
+  }
+  const calls: string[] = [];
+  const request: typeof fetch = async url => { calls.push(String(url)); return response(source)(url); };
+  const worker = new DailyWorker('identifiers', f.root, f.time, request);
+  const second = new DailyWorker('identifiers', f.root, f.time, request);
+  t.after(() => Promise.all([worker.close(), second.close()]));
+  await worker.tick();
+  assert.equal((await refreshSellerIds({ root: f.root, request })).status, 'skipped');
+  assert.equal(f.status().ready, false);
+  assert.equal(f.status().attemptedDay, null);
+  assert.deepEqual(readdirSync(f.root), []);
+  f.clock.at = Date.parse('2027-01-02T12:59:59Z');
+  f.advance();
+  await worker.tick();
+  assert.equal(f.status().due, false);
+  assert.deepEqual(calls, []);
+  f.clock.at += 1000;
+  assert.equal(f.status().due, true);
+  const [, , manual] = await Promise.all([worker.tick(), second.tick(), refreshIdentifiers(f.folder, request)]);
+  assert.equal(manual.status, 'skipped');
+  assert.deepEqual(calls, ['https://1tb.us/robots.txt', page + '1tb-prices.json']);
+  const state = f.status();
+  assert.deepEqual([state.state, state.resolved, state.withheld, state.distinct, state.eligible], ['checked', 1, 0, 1, 1]);
+  assert.equal(state.verifiedDay, '2027-01-02');
+  assert.equal(state.collected, f.time());
+  assert.equal(state.lastVerified, f.time());
+  assert.equal(state.due, false);
+  assert.equal((await refreshSellerIds({ root: f.root, request })).status, 'skipped');
+  assert.equal(calls.length, 2);
+});
+
+test('a cached new export is retained without verifying or copying IDs across days and conflicts lose IDs', async t => {
+  const f = setup(t);
+  const first = f.advance();
+  const save = (request: typeof fetch) => refreshSellerIds({ root: f.root, request });
+  const original = await save(response(first));
+  assert.equal(original.status, 'checked');
+  assert.equal(original.added, 1);
+  f.clock.at += dayMs;
+  const next = f.advance([
+    sample,
+    { ...sample, name: 'Second 1TB', price_usd: 80, price_per_unit_usd: 80 },
+    { ...sample, name: 'Third 1TB', url: 'https://www.amazon.com/dp/B000000003' },
+  ]);
+  const before = f.status();
+  assert.equal(before.collected, null);
+  assert.equal(before.resolved, null);
+  assert.equal(before.withheld, null);
+  const current = await save(response(next, { 'X-Cache': 'HIT' }));
+  assert.equal(current.status, 'cached');
+  assert.deepEqual([current.added, current.eligible, current.resolved, current.withheld, current.conflicting], [1, 3, 1, 2, 1]);
+  const state = f.status();
+  assert.equal(state.collected, f.time());
+  assert.equal(state.lastVerified, now);
+  assert.equal(state.verifiedDay, '2027-01-02');
+  assert.equal(state.state, 'cached');
+  assert.equal(state.lastAddition, f.time());
+  const record = readFileSync(join(f.folder, 'ids-2027-01-03.json'), 'utf8');
+  assert.doesNotMatch(record, /amazon\.com|unwanted/);
+  const recovered = setup(t);
+  recovered.advance();
+  recovered.clock.at += dayMs;
+  recovered.advance(next.items);
+  writeFileSync(join(recovered.folder, 'ids-2027-01-03.json'), record);
+  recovered.clock.at += 60_000;
+  const replay = await refreshSellerIds({ root: recovered.root, request: response(next) });
+  assert.equal(replay.status, 'checked');
+  assert.equal(replay.added, 0);
+  assert.equal(recovered.status().lastAddition, null);
+  assert.equal(recovered.status().collected, f.time());
+  assert.equal(recovered.status().lastVerified, recovered.time());
+});
+
+test('a partial export, mismatched publication or conflicting replacement never verifies a sale or a new ID', async t => {
+  const f = setup(t);
+  f.advance();
+  const saved = await refreshSellerIds({ root: f.root, request: response(source) });
+  assert.equal(saved.status, 'checked');
+  const prior = readFileSync(join(f.folder, 'ids-2027-01-02.json'));
+  const recovered = setup(t);
+  recovered.advance();
+  writeFileSync(join(recovered.folder, 'ids-2027-01-02.json'), prior);
+  const other = { ...source, items: [{ ...sample, url: 'https://www.amazon.com/dp/B000000008' }] };
+  await assert.rejects(refreshSellerIds({ root: recovered.root, request: response(other) }), /conflicting/);
+  assert.equal(recovered.status().lastVerified, null);
+  assert.equal(recovered.status().state, 'failed');
+  assert.deepEqual(readFileSync(join(recovered.folder, 'ids-2027-01-02.json')), prior);
+  assert.throws(() => reconcile({ ...source, rows: 2, items: [sample, sample] }, loadStorage(f.folder), f.time()));
+  recovered.clock.at += dayMs;
+  recovered.advance();
+  await assert.rejects(refreshSellerIds({ root: recovered.root, request: response(source) }), /conflicting/);
+  assert.equal(recovered.status().resolved, null);
+});
+
+test('storage and seller checks both respect HTTP Retry-After and a stale publisher cannot acquire today’s slot', async t => {
+  const f = setup(t);
+  f.advance();
+  let calls = 0;
+  const denied = async () => {
+    calls++;
+    return new Response(null, { status: 429, headers: { 'retry-after': '172800' } });
+  };
+  await assert.rejects(refreshSellerIds({ root: f.root, request: denied }), /429/);
+  f.clock.at += dayMs;
+  f.advance();
+  assert.equal(f.status().next, now + 2 * dayMs);
+  assert.equal((await refreshDaily('storage', { root: f.root, request: denied })).status, 'skipped');
+  assert.equal((await refreshIdentifiers(f.folder, denied)).status, 'skipped');
+  assert.equal(calls, 1);
+  f.clock.at += dayMs;
+  assert.equal((await refreshIdentifiers(f.folder, denied)).status, 'skipped');
+  f.advance();
+  await assert.rejects(refreshDaily('storage', { root: f.root, request: denied }), /429/);
+  assert.equal((await refreshSellerIds({ root: f.root, request: denied })).status, 'skipped');
+  assert.equal(calls, 2);
+  assert.equal(f.status().retryAfter, now + 4 * dayMs);
+});
+
+test('seller status is local, reports the measured release and has no side effects', async t => {
+  const f = setup(t);
+  t.mock.method(globalThis, 'fetch', async () => assert.fail('unexpected provider request'));
+  const app = Fastify();
+  t.after(() => app.close());
+  registerDaily(app, null);
+  const reply = await app.inject('/api/market/daily/identifiers');
+  assert.equal(reply.statusCode, 200);
+  assert.equal(reply.headers['cache-control'], 'no-store');
+  const state = reply.json();
+  assert.equal(state.enabled, false);
+  assert.equal(state.next, null);
+  assert.equal(state.ready, false);
+  assert.equal(state.lastVerified, null);
+  assert.deepEqual([state.eligible, state.resolved, state.withheld, state.distinct], [248, 241, 7, 240]);
+  assert.deepEqual(readdirSync(f.root), []);
+});
+
+test('cancelled and midnight-crossing identifier downloads cannot publish a stale file', async t => {
+  const f = setup(t);
+  f.advance();
+  const stop = new AbortController();
+  const read = response(source);
+  f.clock.at = Date.parse('2027-01-02T23:59:59Z');
+  const late: typeof fetch = async url => {
+    if (String(url).endsWith('.json')) f.clock.at += 2000;
+    return read(url);
+  };
+  await assert.rejects(refreshSellerIds({ root: f.root, request: late }), /conflicting/);
+  assert.equal(f.status().state, 'failed');
+  assert.equal(f.status().resolved, null);
+  f.clock.at = now + dayMs;
+  f.advance();
+  await assert.rejects(refreshSellerIds({ root: f.root, signal: stop.signal, request: async url => {
+    assert.equal(url, 'https://1tb.us/robots.txt');
+    stop.abort();
+    return new Response(allowed);
+  } }));
+  assert.equal(f.status().state, 'interrupted');
+  assert.equal(f.status().lastVerified, null);
+  assert.equal((await refreshSellerIds({ root: f.root, request: read })).status, 'skipped');
+  assert.deepEqual(readdirSync(f.folder).filter(name => name.startsWith('ids-')), []);
 });

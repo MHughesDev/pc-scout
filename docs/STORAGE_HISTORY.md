@@ -23,13 +23,25 @@ A separate JSON file binds seller item tokens to zero-based positions in the acc
 - Five Best Buy family pages lack a selected SKU. One B&H link points to accessories. An identical truncated TEAMGROUP kit title at the same price represents two Amazon ASINs. All seven cases have no assigned identifier.
 - Two observations disagreeing on category, package capacity or amount for the same seller ID lose the ID. Select a day and search for an exact seller item ID or title in **Storage and RAM**. History remains scoped to the original title, seller, category and package size.
 
-After updating the CSV history, run the optional latest-export importer once for the matching day.
+### Keep seller identifiers across daily releases
+
+On a persistent server, enable live mode with `PC_SCOUT_MODE=live`. Set `PC_SCOUT_STORAGE_AUTO=1` for the daily CSV and separately set `PC_SCOUT_STORAGE_IDS_AUTO=1` for the seller identifiers. Both default to off. Enabling identifiers alone permits the server to supplement a current archive maintained by a separate CSV command. All processes need the same private `PC_SCOUT_MARKET_DIR`. Remove the relevant flags and restart the server to stop automatic access.
+
+The worker polls local state from 13:00 UTC. It waits until the latest validated storage CSV has today's UTC date. A stale CSV does not reserve a JSON attempt. The publisher's exact Pacific timestamp, license, scope, row count, amounts and accepted rows must agree across the CSV and JSON before any ID file is installed. A publisher revision or midnight rollover during collection leaves the prior release untouched. The JSON export only covers the latest day. A subsequent complete CSV can recover price history for a missed day but cannot fill missing seller IDs.
+
+For a manual check, update the CSV history first and then run the optional latest-export importer once for the matching day.
 
 ```sh
 pnpm --filter @pc-scout/server exec node --import tsx src/market/storage/identifiers-cli.ts
 ```
 
-This command has its own once-per-UTC-day reservation under the storage folder. It permits one policy request and one JSON request with no redirects, a 30-second deadline, 2 MiB JSON cap and 5,000-row limit. The publisher overwrites this export. Missed identifiers remain unknown. Changed licenses, capture times, seller scope, incomplete days or conflicting replacements stop installation. The January 1 live refresh returned unchanged and the immediate retry skipped. Offline tests use a temporary directory for publication, recovery, conflict and competing-writer checks.
+The command and server share a once-per-UTC-day identifier reservation under `storage/identifiers`. The CSV and identifier checks have separate daily slots. They respect each other's in-flight lease and HTTP Retry-After across CLI calls and server restarts. A failed, interrupted or cached JSON attempt consumes its slot. Each check permits one policy request and one JSON request with no redirects, a 30-second deadline, 2 MiB JSON cap and 5,000-row limit. The publisher overwrites this export. Missed identifiers remain unknown. Changed licenses, capture times, seller scope, incomplete days or conflicting replacements stop installation. The January 1 live refresh returned unchanged and the immediate retry skipped. Offline tests use a temporary directory for publication, recovery, conflict and competing-writer checks.
+
+### Inspect seller coverage without new requests
+
+Open **Market → Storage and RAM → Update schedule and missing days** or read `GET /api/market/daily/identifiers`. The status reports the latest CSV day, eligible price rows, rows resolved to seller item IDs, distinct seller-scoped IDs and withheld rows. A missing seller edition has unknown yield. A date without IDs never inherits the prior day's IDs. A newly resolved row does not count as another price, a sale or verified inventory. A cached JSON file may supply dated IDs, but cannot renew the last verified download. An unchanged replay leaves the original collection time intact. The live-mode toggle does not affect local status reads.
+
+The automated path was exercised offline with a controlled clock and synthetic downloads. Tests cover CLI contention, delayed CSV arrival, incomplete and conflicting files, cache hits, replay after recovery, interruption, date rollover and publisher cooldowns in both directions. No additional live download was made for these tests.
 
 ## Refresh and recovery
 
