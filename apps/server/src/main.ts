@@ -28,7 +28,7 @@ app.addHook('onClose', async () => {
   try { await worker?.stop(); } finally { ledger.close(); }
 });
 registerInventory(app, ledger);
-registerSavedSearches(app, ledger.saved, !!worker, id => worker?.cancelIfRevoked(id));
+registerSavedSearches(app, ledger.saved, !!worker, id => worker?.cancelIfRevoked(id), ledger.alerts);
 
 if (mode === 'live') {
   void refreshRates(ledger.valuations);

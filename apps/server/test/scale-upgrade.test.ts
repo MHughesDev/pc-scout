@@ -19,6 +19,11 @@ test('interrupted title backfill rolls back DDL, version and data, then a restor
   const original = openDatabase(path);
   try {
     original.exec(`
+      DROP TRIGGER alert_query_change;
+      DROP TRIGGER alert_pause;
+      DROP TABLE alert_events;
+      DROP TABLE alert_watch;
+      DROP TABLE alert_rules;
       DROP INDEX offers_latest;
       ALTER TABLE offers DROP COLUMN title_lower;
       PRAGMA user_version = 6;

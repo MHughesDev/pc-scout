@@ -1,3 +1,4 @@
+import { Alerts, type AlertContext } from '../alerts/inbox.js';
 import { CollectionQueue } from '../saved/queue.js';
 import { SavedSearches } from '../saved/repository.js';
 import { nextId } from './local-ids.js';
@@ -81,6 +82,7 @@ export class Ledger {
   private readonly writer;
   private readonly changes;
   private cachedSummary?: { revision: string; counts: Record<string, SQLOutputValue> };
+  readonly alerts: Alerts;
   readonly queue: CollectionQueue;
   readonly saved: SavedSearches;
   readonly catalog: ProductCatalog;
@@ -95,6 +97,7 @@ export class Ledger {
     this.db = openDatabase(file);
     this.writer = prepareWriter(this.db);
     this.changes = this.db.prepare('SELECT total_changes() AS local, data_version AS other FROM pragma_data_version');
+    this.alerts = new Alerts(this.db, this.freshness);
     this.queue = new CollectionQueue(this.db, this);
     this.saved = new SavedSearches(this.db);
     this.sources = new Set(liveSources);
@@ -105,7 +108,7 @@ export class Ledger {
 
   close(): void { this.db.close(); }
 
-  record(run: CollectionRun, checkpoint?: () => void) {
+  record(run: CollectionRun, checkpoint?: () => void, alerts?: AlertContext) {
     const imported = run.mode === 'import' && run.id.startsWith('import:') &&
       run.providers.every(s => s.providerId.startsWith('import-') && !s.quality);
     if (run.mode !== 'live' && !imported) return { status: 'skipped' as const, observed: 0, rejected: 0 };
@@ -155,6 +158,9 @@ export class Ledger {
         if (this.sources.has(source)) writeQuality(run.id, status, listings.length);
         observed += seen.size;
         rejected += bad;
+      }
+      if (alerts && run.mode === 'live' && run.outcome === 'completed' && observed) {
+        this.alerts.observe(alerts, run.id, run.finishedMs);
       }
       return { status: 'stored' as const, observed, rejected };
     });

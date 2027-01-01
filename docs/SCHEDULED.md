@@ -5,11 +5,13 @@ The server stores saved filters in the same private SQLite file as Inventory. Th
 ## Save a search
 
 1. Set the search filters. For example, choose Parts, Memory, DDR5 and two modules.
-2. Open **Saved searches & schedules**, give the search a name and select 1–20 free adapters you have permission to use. Review their terms, regional scope and credential requirements first.
+2. Open **Saved searches & alerts**, give the search a name and select 1–20 free adapters you have permission to use. Review their terms, regional scope and credential requirements first.
 3. Pick an interval of 15–10,080 whole minutes. The default in the dialog is hourly. Leave the consent box clear to save filters only.
 4. Use **Copy filters** to load supported filters into the ordinary form. This does not run anything. A subsequent manual search has its normal source selection. The schedule uses only its explicit source list.
 
 **Edit schedule** changes the name, interval and opt-in. To change the actual filters or providers, save a revised search or use the API. **Pause** stops collection. **Delete** also removes the saved filters and checkpoints. Existing inventory, quality records, request accounting and earlier backups are independent. Use the [maintenance guide](MAINTENANCE.md) for inventory deletion and verified backups.
+
+To opt into the [local alert inbox](ALERTS.md), expand **Alert rules** on a saved search. This setting remains independent of collection permission.
 
 ## Enable the worker
 

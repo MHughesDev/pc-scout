@@ -123,7 +123,7 @@ export class CollectionQueue {
     transaction(this.db, () => this.advance(job, now, 'deferred', until, 0));
   }
 
-  finish(job: Job, run: CollectionRun, retryAfter = 0, random = Math.random) {
+  finish(job: Job, run: CollectionRun, retryAfter = 0, random = Math.random, matched?: ReadonlySet<string>) {
     const status = run.providers[0]!;
     const partial = !!run.batches.get(job.provider)?.length;
     const retry = job.attempt < 3 && !partial &&
@@ -135,7 +135,8 @@ export class CollectionQueue {
     // attempt can write prices, under the stable per-source window ID.
     this.ledger.record({ ...run, id: retry ? randomUUID() : job.runId }, () => {
       this.advance(job, run.finishedMs, state, at, 1);
-    });
+    }, matched && status.kept === matched.size && status.state === 'done'
+      ? { searchId: job.searchId, provider: job.provider, matched } : undefined);
   }
 
   private advance(job: Job, now: number, state: string, at: number | null, increment: number) {
