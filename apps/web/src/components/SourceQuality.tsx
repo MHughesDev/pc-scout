@@ -19,7 +19,7 @@ function Breakdown({ row }: { row: SourceReport }) {
   if (reasons.length) groups.push(['Recorded reasons', reasons]);
   return (
     <div className="quality-breakdown">
-      <p>Last completed read {when(row.lastSuccessMs)} · Usable attempts in previous period {attemptRate(p.usableRuns, p.attempts)}</p>
+      <p>Last completed read {when(row.lastSuccessMs)} · Runs with stored observations in previous period {attemptRate(p.usableRuns, p.attempts)}</p>
       <div className="quality-counts">
         {groups.map(([title, entries]) => (
           <div key={title}>
@@ -44,9 +44,9 @@ function Source({ row }: { row: SourceReport }) {
         <span className="quality-line">
           <strong>{row.provider}</strong>
           <span><small>Completed</small>{attemptRate(c.successes, c.attempts)}</span>
-          <span><small>Usable</small>{attemptRate(c.usableRuns, c.attempts)}</span>
-          <span><small>Usable trend</small>{usableTrend(c, row.previous)}</span>
-          <span><small>Last usable</small>{when(row.lastUsableMs)}</span>
+          <span><small>Stored results</small>{attemptRate(c.usableRuns, c.attempts)}</span>
+          <span><small>Storage trend</small>{usableTrend(c, row.previous)}</span>
+          <span><small>Last stored</small>{when(row.lastUsableMs)}</span>
         </span>
       </summary>
       {open && <Breakdown row={row} />}
@@ -75,8 +75,8 @@ function Report({ days }: { days: number }) {
   if (!report.providers.length) return <p role="status">No measured live searches in this period. Try a wider window or run a live search.</p>;
   return <>
     <p>Through {observedAt(report.asOfMs)} · Both rates use all measured attempts for that source. Completed reads can be partial or empty.
-      Usable attempts saved at least one offer. Trend compares the usable rate with the preceding {days === 1 ? '24 hours' : days + ' days'} in percentage points (pp).</p>
-    <p>Expand a source for counts and reasons. Last read and last usable dates cover both periods. Validation turns extracted rows into normalized offers,
+      A run with stored results saved at least one observation, including unavailable and cached rows. Trend compares that rate with the preceding {days === 1 ? '24 hours' : days + ' days'} in percentage points (pp).</p>
+    <p>Expand a source for counts and reasons. Last read and last stored dates cover both periods. Validation turns extracted rows into normalized offers,
       including unavailable ones. Search filters and duplicate checks limit matches. Storage can save offers outside your filters.
       Counts from different stages overlap.</p>
     <div className="quality-list">

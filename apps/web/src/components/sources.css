@@ -1,0 +1,31 @@
+.sources-view { width: min(1100px, 100%); margin: 0 auto; padding: 22px 20px 52px; overflow-wrap: anywhere; }
+.sources-view header, .source-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.sources-view h1 { font-size: 26px; margin: 0; }
+.sources-view p, .source-entry small { font-size: 14px; line-height: 1.55; color: var(--text-dim); }
+.sources-view strong { color: var(--text); }
+.source-actions { justify-content: start; }
+.sources-view button, .sources-view input, .sources-view select { border-radius: 7px; font-size: 14px; padding: 9px 12px; background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+.sources-view button, .source-entry summary { cursor: pointer; }
+.sources-view a, .source-entry summary:hover b { color: var(--accent); }
+.sources-view button:hover { border-color: var(--accent); }
+.source-totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border-radius: 10px; overflow: hidden; margin-top: 22px; }
+.source-totals span { padding: 15px; background: var(--panel); color: var(--text-dim); font-size: 13px; }
+.source-totals b { display: block; margin-top: 6px; color: var(--text); font-size: 23px; }
+.source-filters { margin-top: 24px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+.source-filters label { display: grid; gap: 6px; font-size: 13px; min-width: 0; }
+.source-filters input, .source-filters select { width: 100%; min-width: 0; }
+.source-entry { border-top: 1px solid var(--border); padding: 12px 0; }
+.source-entry summary { display: grid; grid-template-columns: 1em 1.5fr 1fr 1fr; gap: 10px; align-items: center; font-size: 14px; }
+.source-entry summary::before { content: '›'; font-size: 21px; color: var(--text-dim); }
+.source-entry[open] summary::before { transform: rotate(90deg); }
+.source-entry small { display: block; font-size: 12px; }
+.source-entry > div { background: var(--panel); padding: 1px 16px; margin: 12px 0 0 24px; border-radius: 8px; }
+.source-hit { color: var(--good); }
+@media (max-width: 720px) {
+  .app-header { flex-wrap: wrap; gap: 8px; }
+  .app-header .top-nav { max-width: 100%; gap: 12px; overflow-x: auto; }
+  .source-totals { grid-template-columns: 1fr 1fr; }
+  .source-filters { grid-template-columns: 1fr; }
+  .source-entry summary { grid-template-columns: 1em 1fr 1fr; }
+  .source-entry summary span:last-child { grid-column: 2 / -1; font-size: 13px; }
+}

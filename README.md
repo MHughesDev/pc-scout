@@ -1,6 +1,6 @@
 # PC Scout
 
-PC Scout aims to compare complete computers and parts across retailers, marketplaces, classifieds and auction sites, including used and broken hardware. It includes local price history, source diagnostics and a partially connected provider catalog. The default demo uses generated examples.
+PC Scout aims to compare complete computers and parts across retailers, marketplaces, classifieds and auction sites, including used and broken hardware. It includes local price history, source diagnostics and a partially connected provider catalog. The opening Market tab uses real dated prices. Search defaults to generated examples.
 
 Start with the [master build plan](MASTER_BUILD_PLAN.md) for the implementation sequence and acceptance criteria. The [search specification](docs/SPEC.md) and [provider research](docs/PROVIDERS.md) include future work.
 
@@ -32,9 +32,10 @@ Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [i
 
 - Search the [market archive](docs/MARKET.md) by part number and expand a product for dated store lows. Use `pnpm market:refresh` to fetch newly published historical data.
 - Explore [historic government auction lots](docs/PUBLIC_AUCTIONS.md) in Inventory or [benchmark submissions](docs/BENCHMARKS.md) in Benchmarks.
-- Use [saved searches](docs/SCHEDULED.md) to keep filters and opt into local recurring collection. Scheduling is off by default.
+- Open **Sources** for credential gaps, grant status and measured search results. The [UK lookup](docs/UK_LOOKUP.md) is a separate experimental, consent-based check.
+- Use [saved searches](docs/SCHEDULED.md) to keep filters and opt into local recurring collection. Scheduling is off by default. Opt in to [local price, stock and deadline alerts](docs/ALERTS.md) for scheduled observations.
 - Open **Inventory** to inspect previous observations and compare an offer's original prices across searches.
-- Expand **Source quality** in Inventory to compare usable attempts over time and see where rows dropped out. [Coverage and quality](docs/COVERAGE.md) defines the counters.
+- Expand **Source quality** in Inventory to compare attempts that saved observations over time and see where rows dropped out. [Coverage and quality](docs/COVERAGE.md) defines the counters.
 - Use the [catalog guide](docs/CATALOG.md) to backfill older inventory, inspect product matches and reverse a mistaken association.
 - Review the [verification register](docs/SOURCE_VERIFICATION.md) before counting storefronts as operational.
 - Review [listing freshness](docs/LIFECYCLE.md) for what an availability label means. Use [offline maintenance](docs/MAINTENANCE.md) to back up, restore or trim the local history.

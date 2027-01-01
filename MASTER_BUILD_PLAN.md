@@ -2,7 +2,7 @@
 
 PC Scout should be able to explain every price it shows. A shopper should be able to open the source, see when it was checked, distinguish an asking price from a bid, and tell which costs and hardware details remain unknown.
 
-This is the execution plan. [Search design](SPEC.md) and [source research](PROVIDERS.md) describe intent and candidates. Use runtime evidence and merged milestone PRs to judge delivery. The README status at the original baseline overstated live readiness.
+This is the execution plan. [Search design](docs/SPEC.md) and [source research](docs/PROVIDERS.md) describe intent and candidates. Use runtime evidence and merged milestone PRs to judge delivery. The README status at the original baseline overstated live readiness.
 
 ## Starting point · Main at 57a039e
 
@@ -240,6 +240,24 @@ Depends on PC-08, PC-16 and PC-17.
 3. Test missing authorization, scoped access and activation failure. Keep publication, history access and live verification distinct.
 
 Accept when someone with no credentials can see exactly what is usable, what needs configuration and what has returned live offers.
+
+### PC-23 · Explicit UK price lookup
+Depends on PC-16.
+
+1. Check the local mode and require consent before submitting a part query.
+2. Validate GBP amounts, stock, timestamps, product links and attribution. Bound the response and request rate.
+3. Test failures and keep the experimental view separate from inventory, alerts and live provider coverage.
+
+Accept the experimental path with offline tests. Confirm a permitted live response and retailer destinations before counting working coverage.
+
+### PC-24 · Retain licensed retailer exports
+Depends on PC-16 and the persistent inventory.
+
+1. Accept explicitly authorized, dated local files for supported retailer profiles.
+2. Store attributable observations with repeat-safe identities and validation. Preserve separation from network search evidence.
+3. Test bad inputs, replay, restart and operating instructions with synthetic files.
+
+Accept when an authorized file survives restart and a repeated import cannot create duplicate observations or a verified live result.
 
 ## Release checks
 
