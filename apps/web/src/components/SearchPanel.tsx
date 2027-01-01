@@ -1,3 +1,4 @@
+import { USLookup } from './USLookup.js';
 import { UKLookup } from './UKLookup.js';
 import { HardwareFilters } from './HardwareFilters.js';
 import { SavedSearches } from './SavedSearches.js';
@@ -32,6 +33,7 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
   return (
     <>
     <SavedSearches draft={d} onLoad={setD} />
+    <USLookup />
     <UKLookup />
     <form className="search-panel" onSubmit={submit}>
       <div className="mode-switch">
