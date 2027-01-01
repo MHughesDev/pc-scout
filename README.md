@@ -33,9 +33,10 @@ Live observations stay in `~/.pc-scout/inventory.sqlite` across restarts. See [i
 ## Working with collected data
 
 - Search the [market archive](docs/MARKET.md) by part number and expand a product for dated store lows. Use `pnpm market:refresh --catch-up` to check for missing publications and install up to three at a time. For daily checks, set `PC_SCOUT_MODE=live` and `PC_SCOUT_MARKET_AUTO=1` on the server.
+- Open **Market → Newegg catalog** for [daily US component prices](docs/DAILY_CATALOG.md). Search by part number or kit size. Run `pnpm catalog:refresh` to retain the latest licensed snapshot.
 - Explore [historic government auction lots](docs/PUBLIC_AUCTIONS.md) in Inventory or [benchmark submissions](docs/BENCHMARKS.md) in Benchmarks.
 - Open **Sources** for credential gaps, grant status and measured search results. See [live acquisition](docs/ACQUISITION.md) for working routes and restrictions. The [US](docs/US_LOOKUP.md) and [UK](docs/UK_LOOKUP.md) lookups require individual consent and keep prices out of history.
-- Use [saved searches](docs/SCHEDULED.md) to keep filters and opt into local recurring collection. Scheduling is off by default. Opt in to [local price, stock and deadline alerts](docs/ALERTS.md) for scheduled observations.
+- Use [saved searches](docs/SCHEDULED.md) to keep filters and opt into local recurring collection. Scheduling is off by default. A [standalone command](docs/SCHEDULED.md#collect-without-the-web-server) can run due searches while the server is stopped. Opt in to [local price, stock and deadline alerts](docs/ALERTS.md) for scheduled observations.
 - Open **Inventory** to inspect previous observations and compare an offer's original prices across searches.
 - Expand **Source quality** in Inventory to compare attempts that saved observations over time and see where rows dropped out. [Coverage and quality](docs/COVERAGE.md) defines the counters.
 - Use the [catalog guide](docs/CATALOG.md) to backfill older inventory, inspect product matches and reverse a mistaken association.

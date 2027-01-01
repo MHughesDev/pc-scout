@@ -26,6 +26,17 @@ export async function check() {
       one('.market-product').textContent.includes('$439.99'));
     one('.market-product').click();
     await until('daily prices', () => all('.market-week .market-days time').length >= 7);
+    (await find('#catalog-toggle')).click();
+    await find('.catalog-product');
+    setValue(await find('#retail-catalog input[type=search]'), 'PVV532G60C36AK');
+    await until('dated Newegg kit and direct item link', () => {
+      const item = one('.catalog-product');
+      return all('.catalog-product').length === 1 && item.textContent.includes('PVV532G60C36AK') &&
+        item.querySelector('a')?.href === 'https://www.newegg.com/p/N82E16820225430' &&
+        item.querySelector('time')?.dateTime === '2027-01-01' && item.querySelector('b')?.textContent === '$459.99';
+    });
+    one('.catalog-product summary').click();
+    await until('exact model history', () => one('.catalog-product details[open] li')?.textContent.includes('$459.99'));
     await tab('Sources');
     await find('.source-entry');
     setValue(await find('.source-filters input'), 'gsa-auctions');
