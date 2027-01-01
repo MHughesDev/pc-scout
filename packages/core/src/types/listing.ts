@@ -92,6 +92,7 @@ export interface GpuSpec {
   model?: string;
   modelId?: string;
   series?: string;
+  segment?: 'consumer' | 'workstation' | 'datacenter' | 'mobile';
   vramGB?: number;
   vramType?: string;
   aib?: string;
@@ -119,6 +120,7 @@ export interface StorageSpec {
   formFactor?: StorageFormFactor;
   interface?: string;
   nand?: string;
+  enterprise?: boolean;
   rpm?: number;
   tbw?: number;
   readMBs?: number;
@@ -302,7 +304,11 @@ export interface Listing {
   originalPrice?: Money;
   discountPct?: number;
   shipping: Shipping;
+  /** Present only when shipping is known, excluding taxes and unreported fees. */
   totalPrice?: Money;
+  totalPriceConverted?: Money;
+  /** False when the condition code is only a compatibility fallback. */
+  conditionKnown?: boolean;
   condition: Condition;
   conditionRaw?: string;
   quantity?: number;

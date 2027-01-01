@@ -1,6 +1,6 @@
 import type { Listing, ListingGroup, Money } from '../types/listing.js';
-import { jaccard, shingles, matchTokens } from '../parse/text.js';
-import { convert } from '../normalize/money.js';
+import { jaccard, shingles } from '../parse/text.js';
+import { tryConvert } from '../normalize/money.js';
 
 /** Strips affiliate/tracking params so identical PDPs compare equal. */
 const TRACKING_PARAMS = /^(utm_|ref|refid|tag|aff|affid|campid|toolid|mkevt|mkcid|mkrid|_trk|clickid|fbclid|gclid|src|spm|scm)/i;
@@ -9,7 +9,8 @@ export function canonicalUrl(url: string): string {
   try {
     const u = new URL(url);
     const keep = new URLSearchParams();
-    for (const [k, v] of u.searchParams) if (!TRACKING_PARAMS.test(k)) keep.set(k, v);
+    for (const [k, v] of u.searchParams) if (!TRACKING_PARAMS.test(k)) keep.append(k, v);
+    keep.sort();
     u.search = keep.toString();
     u.hash = '';
     return `${u.origin}${u.pathname}${u.search}`.replace(/\/$/, '');
@@ -18,125 +19,96 @@ export function canonicalUrl(url: string): string {
   }
 }
 
-function priceBucket(l: Listing): number {
-  const usd = convert(l.totalPrice ?? l.price, 'USD').amount;
-  return Math.round(usd / (usd * 0.07 + 1));
-}
-
-function blockingKey(l: Listing): string {
-  const specTokens: string[] = [];
-  if (l.kind === 'pc') {
-    const s = l.specs.kind === 'pc' ? l.specs : undefined;
-    if (s?.cpu?.model) specTokens.push(s.cpu.model.toLowerCase());
-    if (s?.gpu?.model) specTokens.push(s.gpu.model.toLowerCase());
-  } else {
-    const s = l.specs.kind === 'part' ? l.specs : undefined;
-    if (s?.mpn) specTokens.push(s.mpn.toLowerCase());
-    if (s?.cpu?.model) specTokens.push(s.cpu.model.toLowerCase());
-    if (s?.gpu?.model) specTokens.push(s.gpu.model.toLowerCase());
-  }
-  return `${l.kind}:${specTokens.join(',')}:${priceBucket(l)}`;
-}
-
-function identifierMatch(a: Listing, b: Listing): boolean {
-  const ai = a.identifiers, bi = b.identifiers;
-  if (!ai || !bi) return false;
-  return Boolean(
-    (ai.mpn && bi.mpn && ai.mpn.toLowerCase() === bi.mpn.toLowerCase()) ||
-    (ai.upc && bi.upc && ai.upc === bi.upc) ||
-    (ai.ean && bi.ean && ai.ean === bi.ean) ||
-    (ai.gtin && bi.gtin && ai.gtin === bi.gtin) ||
-    (ai.asin && bi.asin && ai.asin === bi.asin),
-  );
-}
-
-const SIMILARITY_THRESHOLD = 0.62;
-
-function similar(a: Listing, b: Listing): boolean {
-  if (canonicalUrl(a.url) === canonicalUrl(b.url)) return true;
-  if (identifierMatch(a, b)) return true;
-  const titleSim = jaccard(shingles(a.cleanTitle), shingles(b.cleanTitle));
-  if (titleSim < SIMILARITY_THRESHOLD) return false;
-  // Spec agreement gate: two listings with clashing GPU/CPU models never merge
-  // no matter how similar the titles read (common with "3060 vs 3060 Ti" ads).
-  if (a.kind === 'pc' && a.specs.kind === 'pc' && b.specs.kind === 'pc') {
-    if (a.specs.gpu?.modelId && b.specs.gpu?.modelId && a.specs.gpu.modelId !== b.specs.gpu.modelId) return false;
-    if (a.specs.cpu?.model && b.specs.cpu?.model && a.specs.cpu.model !== b.specs.cpu.model) return false;
-  }
-  const priceA = convert(a.totalPrice ?? a.price, 'USD').amount;
-  const priceB = convert(b.totalPrice ?? b.price, 'USD').amount;
-  const priceRatio = Math.min(priceA, priceB) / Math.max(priceA, priceB, 1);
-  return priceRatio > 0.5; // wildly different prices for a "similar" title are usually different items
-}
-
-class UnionFind {
-  private parent = new Map<string, string>();
-  find(x: string): string {
-    let p = this.parent.get(x) ?? x;
-    if (p !== x) { p = this.find(p); this.parent.set(x, p); }
-    return p;
-  }
-  union(a: string, b: string): void {
-    const ra = this.find(a), rb = this.find(b);
-    if (ra !== rb) this.parent.set(ra, rb);
-  }
-}
-
 /**
- * Clusters listings that are almost certainly the same physical item across
- * providers. Blocking key keeps this near-linear even at several thousand
- * listings: only candidates sharing a block are ever compared pairwise.
+ * Require variant agreement before grouping even when two providers link
+ * to the same product page. Never erase a separate seller, auction, lot or
+ * layout because the product has the same MPN.
  */
-export function dedupeListings(listings: Listing[]): { groups: ListingGroup[]; singletons: Listing[] } {
-  const uf = new UnionFind();
-  const byBlock = new Map<string, Listing[]>();
-  for (const l of listings) {
-    const key = blockingKey(l);
-    (byBlock.get(key) ?? byBlock.set(key, []).get(key)!).push(l);
-    uf.find(l.id);
-  }
+function offerKey(l: Listing): string {
+  const s = l.specs;
+  const m = s.memory;
+  const storage = s.kind === 'part' ? [s.storage?.capacityGB, s.storage?.media]
+    : s.storage?.map((d) => [d.capacityGB, d.media]);
+  const product = s.kind === 'part' ? [s.category, s.mpn?.toLowerCase(), s.model, s.quantity]
+    : [s.systemType, s.modelLine, s.faults];
+  const ids = l.identifiers;
+  return JSON.stringify([
+    l.kind, product, s.brand, l.conditionKnown === false ? 'unknown' : l.condition,
+    l.listingType, l.endsAt, l.seller.name?.trim().toLowerCase(), l.location?.country, l.location?.postalCode,
+    l.flags.filter((f) => f === 'lot' || f === 'bundle' || f === 'parts_only').sort(),
+    ids?.mpn?.toLowerCase(), ids?.gtin, ids?.ean, ids?.asin, ids?.upc,
+    s.cpu?.model, s.gpu?.modelId, s.gpu?.vramGB,
+    m?.type, m?.totalGB, m?.modules, m?.moduleGB, m?.formFactor, m?.speedMTs, m?.cas, m?.ecc, m?.registered,
+    storage, l.shipping.localPickupOnly === true, l.totalPrice !== undefined,
+  ]);
+}
 
-  for (const bucket of byBlock.values()) {
-    for (let i = 0; i < bucket.length; i++) {
-      for (let j = i + 1; j < bucket.length; j++) {
-        if (similar(bucket[i]!, bucket[j]!)) uf.union(bucket[i]!.id, bucket[j]!.id);
+function priceUsd(l: Listing): number | undefined {
+  return tryConvert(l.totalPrice ?? l.price, 'USD')?.amount;
+}
+
+function possibleRepost(a: Listing, b: Listing): boolean {
+  // One candidate per cluster. Compare to the primary directly so a chain
+  // of partial matches cannot bridge two different items.
+  if (!a.seller.name?.trim() || a.provider.id === b.provider.id || a.listingType !== 'fixed') return false;
+  const x = priceUsd(a), y = priceUsd(b);
+  if (!x || !y || Math.min(x, y) / Math.max(x, y) < 0.93) return false;
+  const left = shingles(a.cleanTitle), right = shingles(b.cleanTitle);
+  return Math.min(left.size, right.size) >= 16 && jaccard(left, right) >= 0.9;
+}
+
+export function dedupeListings(listings: Listing[]): { groups: ListingGroup[]; singletons: Listing[] } {
+  const seen = new Set<string>();
+  const byUrl = new Map<string, Listing[]>();
+  const bySeller = new Map<string, Listing[][]>();
+  const clusters: Listing[][] = [];
+  for (const l of listings) {
+    if (seen.has(l.id)) continue;
+    seen.add(l.id);
+    delete l.groupId;
+    const amount = priceUsd(l);
+    if (!amount || amount <= 0) { clusters.push([l]); continue; }
+    const key = offerKey(l);
+    const urlKey = JSON.stringify([key, canonicalUrl(l.url)]);
+    let members = byUrl.get(urlKey);
+    if (!members && l.seller.name?.trim()) {
+      const candidates = bySeller.get(key) ?? [];
+      members = candidates.find((candidate) => possibleRepost(candidate[0]!, l));
+      if (!members) {
+        members = [];
+        candidates.push(members);
+        bySeller.set(key, candidates);
       }
     }
-  }
-
-  const clusters = new Map<string, Listing[]>();
-  for (const l of listings) {
-    const root = uf.find(l.id);
-    (clusters.get(root) ?? clusters.set(root, []).get(root)!).push(l);
+    members ??= [];
+    if (!members.length) clusters.push(members);
+    byUrl.set(urlKey, members);
+    members.push(l);
   }
 
   const groups: ListingGroup[] = [];
   const singletons: Listing[] = [];
-  for (const members of clusters.values()) {
-    if (members.length === 1) { singletons.push(members[0]!); continue; }
-    const sorted = [...members].sort((a, b) => (b.score.composite - a.score.composite) || (priceUsd(a) - priceUsd(b)));
-    const primary = sorted[0]!;
-    const bestPrice = sorted.reduce<Money>((min, l) => {
-      const usd = priceUsd(l);
-      return usd < convert(min, 'USD').amount ? (l.totalPrice ?? l.price) : min;
-    }, primary.totalPrice ?? primary.price);
-    const prices = sorted.map(priceUsd);
-    const spread = prices.length > 1 ? ((Math.max(...prices) - Math.min(...prices)) / Math.min(...prices)) * 100 : 0;
-    const groupId = `grp:${primary.id}`;
-    for (const m of sorted) m.groupId = groupId;
+  for (const members of clusters) {
+    const primary = members[0]!; // preserve the caller's chosen sort order
+    if (members.length === 1) { singletons.push(primary); continue; }
+    let cheapest = primary;
+    let min = priceUsd(primary)!;
+    let max = min;
+    const groupId = 'grp:' + primary.id;
+    for (const member of members) {
+      member.groupId = groupId;
+      const price = priceUsd(member)!;
+      if (price < min) { min = price; cheapest = member; }
+      max = Math.max(max, price);
+    }
     groups.push({
       id: groupId,
       primary,
-      sources: sorted,
-      bestPrice,
-      priceSpreadPct: Math.round(spread),
-      providerIds: [...new Set(sorted.map((l) => l.provider.id))],
+      sources: members,
+      bestPrice: cheapest.totalPrice ?? cheapest.price,
+      priceSpreadPct: Math.round(((max - min) / min) * 100),
+      providerIds: [...new Set(members.map((l) => l.provider.id))],
     });
   }
-
   return { groups, singletons };
-}
-
-function priceUsd(l: Listing): number {
-  return convert(l.totalPrice ?? l.price, 'USD').amount;
 }

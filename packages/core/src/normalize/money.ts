@@ -17,87 +17,123 @@ let RATES: Record<string, number> = {
   ZAR: 18.7, AED: 3.67, SAR: 3.75, ILS: 3.7, EGP: 47.5, NGN: 1450, KES: 131,
 };
 
+// FX coverage and currency validity are different. Keep the original currency
+// for an offer even if the current feed cannot convert it.
+const CURRENCIES = new Set(Intl.supportedValuesOf('currency'));
+const precision = new Map<string, number>();
+function digits(code: string): number {
+  let places = precision.get(code);
+  if (places === undefined) {
+    places = new Intl.NumberFormat('en', { style: 'currency', currency: code })
+      .resolvedOptions().maximumFractionDigits ?? 2;
+    precision.set(code, places);
+  }
+  return places;
+}
+
+function moneyOf(amount: number, code: string): Money | undefined {
+  if (!CURRENCIES.has(code) || !Number.isFinite(amount) || amount < 0) return undefined;
+  const factor = 10 ** digits(code);
+  const minor = Math.round((amount + Number.EPSILON) * factor);
+  if (!Number.isSafeInteger(minor) || (amount > 0 && !minor)) return undefined;
+  return { amount: minor / factor, currency: code };
+}
+
 export function setRates(rates: Record<string, number>): void {
-  RATES = { ...RATES, ...rates, USD: 1 };
+  const next = { ...RATES };
+  for (const [key, rate] of Object.entries(rates)) {
+    const code = key.toUpperCase();
+    if (CURRENCIES.has(code) && Number.isFinite(rate) && rate > 0) next[code] = rate;
+  }
+  RATES = { ...next, USD: 1 };
 }
 
 export function getRates(): Readonly<Record<string, number>> {
-  return RATES;
+  return { ...RATES };
 }
 
 export function knownCurrency(code: string): boolean {
-  return code.toUpperCase() in RATES;
+  return CURRENCIES.has(code.toUpperCase());
 }
 
-export function convert(money: Money, to: string): Money {
+/** Use for comparisons. Never silently relabel an unconvertible amount. */
+export function tryConvert(money: Money, to: string): Money | undefined {
   const from = money.currency.toUpperCase();
   const target = to.toUpperCase();
-  if (from === target) return money;
+  if (from === target) return moneyOf(money.amount, target);
   const fromRate = RATES[from];
   const toRate = RATES[target];
-  if (!fromRate || !toRate) return money;
-  return { amount: round2((money.amount / fromRate) * toRate), currency: target };
+  if (!fromRate || !toRate) return undefined;
+  return moneyOf((money.amount / fromRate) * toRate, target);
+}
+
+/** Backward compatible display fallback. Check the returned currency. */
+export function convert(money: Money, to: string): Money {
+  return tryConvert(money, to) ?? money;
 }
 
 export function addMoney(a: Money, b: Money | undefined): Money {
   if (!b) return a;
-  const converted = convert(b, a.currency);
-  return { amount: round2(a.amount + converted.amount), currency: a.currency };
+  const converted = tryConvert(b, a.currency);
+  const sum = converted && moneyOf(a.amount + converted.amount, converted.currency);
+  if (!sum) throw new RangeError('Amounts cannot be combined');
+  return sum;
 }
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
-
-const SYMBOLS: Record<string, string> = {
-  $: 'USD', '£': 'GBP', '€': 'EUR', '¥': 'JPY', '₹': 'INR', '₽': 'RUB',
-  '₩': 'KRW', '₪': 'ILS', '₺': 'TRY', '₴': 'UAH', R$: 'BRL', 'C$': 'CAD',
-  'A$': 'AUD', 'NZ$': 'NZD', 'HK$': 'HKD', CHF: 'CHF', kr: 'SEK', zł: 'PLN',
+const MARKERS: Record<string, string> = {
+  'US$': 'USD', 'CA$': 'CAD', 'C$': 'CAD', 'AU$': 'AUD', 'A$': 'AUD', 'NZ$': 'NZD',
+  'HK$': 'HKD', 'S$': 'SGD', 'R$': 'BRL', 'NT$': 'TWD', 'MX$': 'MXN',
+  '£': 'GBP', '€': 'EUR', '₹': 'INR', '₽': 'RUB', '₩': 'KRW', '₪': 'ILS', '₺': 'TRY',
+  '₴': 'UAH', 'ZŁ': 'PLN', '₱': 'PHP', '฿': 'THB', '₫': 'VND',
 };
 
-/**
- * Parse a price out of arbitrary provider text. Handles both decimal
- * conventions: "1.234,56" (European) and "1,234.56" (US/UK).
+function markerCurrency(marker: string, context: string): string | undefined {
+  if (marker === '$') {
+    return /^(USD|AUD|CAD|NZD|HKD|SGD|MXN|ARS|CLP|COP|TWD)$/.test(context) ? context : 'USD';
+  }
+  if (marker === '¥') return context === 'CNY' ? 'CNY' : 'JPY';
+  if (marker === 'KR') return /^(DKK|NOK|SEK|ISK)$/.test(context) ? context : undefined;
+  return MARKERS[marker] ?? (knownCurrency(marker) ? marker : undefined);
+}
+
+/** Parse a single price field. Reject ranges, mixed amounts and malformed grouping.
+ * A comma or dot before three digits is a grouping separator for two-decimal
+ * currencies. Preserve currency-specific precision for three-decimal markets.
  */
 export function parsePrice(input: string | number | null | undefined, fallbackCurrency = 'USD'): Money | null {
-  if (input === null || input === undefined) return null;
-  if (typeof input === 'number') return Number.isFinite(input) ? { amount: round2(input), currency: fallbackCurrency } : null;
+  const fallback = fallbackCurrency.trim().toUpperCase();
+  if (typeof input === 'number') return moneyOf(input, fallback) ?? null;
+  if (typeof input !== 'string') return null;
+  const text = input.normalize('NFKC').replace(/\s+/g, ' ').trim().toUpperCase();
+  const parts = /^([^0-9.,]*?)(\d[\d., '’]*|[.,]\d+)([^0-9.,]*)$/.exec(text);
+  if (!parts) return null;
+  const markers = [parts[1]!.trim(), parts[3]!.trim()].filter(Boolean);
+  const context = markers.find(knownCurrency) ?? fallback;
+  const code = markers.length ? markerCurrency(markers[0]!, context) : fallback;
+  if (!code || !knownCurrency(code) || markers.some((m) => markerCurrency(m, context) !== code)) return null;
 
-  const text = String(input).trim();
-  if (!text) return null;
-
-  let currency = fallbackCurrency;
-  const iso = text.match(/\b([A-Z]{3})\b/);
-  if (iso && knownCurrency(iso[1]!)) currency = iso[1]!.toUpperCase();
-  else {
-    for (const [sym, code] of Object.entries(SYMBOLS)) {
-      if (text.includes(sym)) { currency = code; break; }
-    }
+  const numeric = parts[2]!.trim();
+  const places = digits(code);
+  const idx = Math.max(numeric.lastIndexOf(','), numeric.lastIndexOf('.'));
+  const fractional = numeric.slice(idx + 1);
+  const decimal = idx >= 0 && fractional.length > 0 &&
+    (fractional.length <= places || (places === 0 && /^0{1,2}$/.test(fractional)));
+  let whole = decimal ? numeric.slice(0, idx) || '0' : numeric;
+  if (decimal && (whole.includes(numeric[idx]!) || !/^\d+$/.test(fractional))) return null;
+  if (!/^\d+$/.test(whole)) {
+    const grouped = /^[1-9]\d{0,2}([., '’])\d{3}(?:\1\d{3})*$/.test(whole);
+    const indian = code === 'INR' && /^[1-9]\d?(?:,\d{2})+,\d{3}$/.test(whole);
+    if (!grouped && !indian) return null;
+    whole = whole.replace(/\D/g, '');
   }
-
-  const numeric = text.replace(/[^\d.,-]/g, '');
-  if (!numeric) return null;
-
-  const lastComma = numeric.lastIndexOf(',');
-  const lastDot = numeric.lastIndexOf('.');
-  let cleaned: string;
-  if (lastComma > lastDot) {
-    // European: dots group thousands, comma is the decimal separator.
-    cleaned = numeric.replace(/\./g, '').replace(',', '.');
-  } else {
-    cleaned = numeric.replace(/,/g, '');
-  }
-  const amount = Number.parseFloat(cleaned);
-  if (!Number.isFinite(amount)) return null;
-  return { amount: round2(amount), currency };
+  const amount = Number(decimal ? whole + '.' + fractional : whole);
+  return moneyOf(amount, code) ?? null;
 }
 
 export function formatMoney(money: Money, locale = 'en-US'): string {
   try {
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: money.currency,
-      maximumFractionDigits: money.amount >= 1000 ? 0 : 2,
-    }).format(money.amount);
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: money.currency }).format(money.amount);
   } catch {
-    return `${money.amount.toFixed(2)} ${money.currency}`;
+    return money.amount.toFixed(2) + ' ' + money.currency;
   }
 }

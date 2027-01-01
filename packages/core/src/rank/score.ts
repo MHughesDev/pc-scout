@@ -1,5 +1,6 @@
 import type { Listing, SearchQuery } from '../types/index.js';
-import { convert } from '../normalize/money.js';
+import { tryConvert } from '../normalize/money.js';
+import { canonicalUrl } from '../dedupe/cluster.js';
 import { matchTokens } from '../parse/text.js';
 import { CONDITION_RANK } from '../taxonomy/condition.js';
 
@@ -51,30 +52,49 @@ export interface Cohort {
 
 export function buildCohort(listings: Listing[]): Cohort {
   const map = new Map<string, number[]>();
+  const seen = new Set<string>();
   for (const l of listings) {
     const sig = specSignature(l);
-    if (!sig) continue;
-    const usd = convert(l.totalPrice ?? l.price, 'USD').amount;
+    const usd = comparableUsd(l);
+    if (!sig || usd === undefined) continue;
+    const key = JSON.stringify([sig, canonicalUrl(l.url), l.seller.name?.toLowerCase()]);
+    if (seen.has(key) || seen.has(l.id)) continue;
+    seen.add(key);
+    seen.add(l.id);
     (map.get(sig) ?? map.set(sig, []).get(sig)!).push(usd);
   }
   for (const arr of map.values()) arr.sort((a, b) => a - b);
   return { prices: map };
 }
 
+function comparableUsd(l: Listing): number | undefined {
+  if (l.listingType !== 'fixed' || !l.totalPrice || l.conditionKnown === false ||
+      l.flags.includes('bundle') || l.flags.includes('lot') || l.quantity === 0) return undefined;
+  const usd = tryConvert(l.totalPrice, 'USD')?.amount;
+  return usd !== undefined && usd > 0 ? usd : undefined;
+}
+
+/** A stable comparison key, independent of seller identity. Keep every
+ * offer in the result even when its data is too sparse for a price claim. */
 export function specSignature(l: Listing): string | null {
-  if (l.kind === 'pc' && l.specs.kind === 'pc') {
-    const { cpu, gpu, memory } = l.specs;
-    if (!gpu?.modelId && !cpu?.model) return null;
-    const ramBucket = memory?.totalGB ? Math.round(memory.totalGB / 8) * 8 : 'any';
-    return `pc:${cpu?.model ?? 'any'}:${gpu?.modelId ?? 'any'}:${ramBucket}`;
+  const s = l.specs;
+  const ram = s.memory;
+  const variant = [ram?.type, ram?.totalGB, ram?.modules, ram?.moduleGB, ram?.formFactor,
+    ram?.speedMTs, ram?.cas, ram?.registered, ram?.ecc];
+  const shared = [l.conditionKnown === false ? 'unknown' : l.condition, l.listingType,
+    l.location?.country ?? l.provider.region ?? l.price.currency];
+  if (s.kind === 'pc') {
+    if (!s.cpu?.model || !s.gpu || (!s.gpu.modelId && !s.gpu.integrated) || !ram?.totalGB) return null;
+    return JSON.stringify(['pc', ...shared, s.systemType, s.cpu.model, s.gpu.modelId ?? 'integrated',
+      s.gpu.vramGB, ...variant, s.storageTotalGB, s.storage?.map((d) => d.media).sort()]);
   }
-  if (l.kind === 'part' && l.specs.kind === 'part') {
-    if (l.specs.mpn) return `part:mpn:${l.specs.mpn.toLowerCase()}`;
-    if (l.specs.gpu?.modelId) return `part:gpu:${l.specs.gpu.modelId}`;
-    if (l.specs.cpu?.model) return `part:cpu:${l.specs.cpu.model}`;
+  const code = (l.identifiers?.mpn ?? s.mpn)?.toLowerCase();
+  const id = code || s.gpu?.modelId || s.cpu?.model;
+  if (!id && !(s.category === 'memory' && ram?.type && ram.totalGB && ram.modules && ram.speedMTs && ram.formFactor)) {
     return null;
   }
-  return null;
+  return JSON.stringify(['part', ...shared, s.category, s.brand, id, s.gpu?.modelId, s.gpu?.vramGB,
+    s.cpu?.model, ...variant, s.storage?.capacityGB, s.storage?.media, s.quantity]);
 }
 
 function median(sorted: number[]): number {
@@ -89,7 +109,8 @@ function value(listing: Listing, cohort: Cohort): { score: number; deltaPct?: nu
   if (!bucket || bucket.length < 3) return { score: 0.5 };
   const m = median(bucket);
   if (m <= 0) return { score: 0.5 };
-  const usd = convert(listing.totalPrice ?? listing.price, 'USD').amount;
+  const usd = comparableUsd(listing);
+  if (usd === undefined) return { score: 0.5 };
   const deltaPct = Math.round(((m - usd) / m) * 100); // positive = cheaper than median
   const score = Math.max(0, Math.min(1, 0.5 + deltaPct / 100));
   return { score, deltaPct };
@@ -121,12 +142,23 @@ export function scoreListings(listings: Listing[], query: SearchQuery, cohort: C
 }
 
 export function sortListings(listings: Listing[], sort: SearchQuery['sort'] = 'relevance'): Listing[] {
-  const usd = (l: Listing) => convert(l.totalPrice ?? l.price, 'USD').amount;
   const arr = [...listings];
   switch (sort) {
-    case 'price_asc': return arr.sort((a, b) => usd(a) - usd(b));
-    case 'price_desc': return arr.sort((a, b) => usd(b) - usd(a));
-    case 'total_price_asc': return arr.sort((a, b) => usd(a) - usd(b));
+    case 'price_asc':
+    case 'price_desc':
+    case 'total_price_asc': {
+      const direction = sort === 'price_desc' ? -1 : 1;
+      const prices = new Map(arr.map((l) => {
+        const cost = sort === 'total_price_asc' ? l.totalPrice : l.price;
+        return [l, cost && tryConvert(cost, 'USD')?.amount] as const;
+      }));
+      return arr.sort((a, b) => {
+        const pa = prices.get(a), pb = prices.get(b);
+        if (pa === undefined) return pb === undefined ? 0 : 1;
+        if (pb === undefined) return -1;
+        return direction * (pa - pb);
+      });
+    }
     case 'newest': return arr.sort((a, b) => (b.postedAt ?? '').localeCompare(a.postedAt ?? ''));
     case 'ending_soonest':
       return arr.sort((a, b) => {
