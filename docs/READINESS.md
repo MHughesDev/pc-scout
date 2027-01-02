@@ -10,6 +10,8 @@ The [edition check](RELEASE_MEASUREMENTS.md) returned 68,376 dated daily lows, 3
 
 Configuration-only diagnostics classified 179 registrations as 60 awaiting grants, 27 needing credentials, 35 disabled, 34 fixture-only, 22 file-only and one unprobed. Configuration counts do not measure live success or give an external market denominator. Use the fresh command below for a different checkout. No price, seller, inventory or accuracy percentage is extrapolated to the external market.
 
+After integrating the remaining prerequisites at Main `eda072839787fcc16714d4f0e104089fcff9f1b5`, the no-grant control holds all three [live journeys](../apps/server/bench/approved-scenarios.mjs) without sending requests. PC-169 has no authenticated private period. The 30-day code exercise uses generated snapshots only. For the conservative commercial review the checker requires the declared organic target on all 30 days and at least one recurring US stock route. It reports no external coverage fraction.
+
 ## Capability decisions and next evidence
 
 | Capability | Demonstrated locally | Remaining hold and responsible role |
@@ -23,7 +25,7 @@ Configuration-only diagnostics classified 179 registrations as 60 awaiting grant
 | Full benchmark | A bounded sample and importer checks are available. | PC-80 remains conditional until the acquisition owner reconciles an authorized complete publication, license, omissions and replay. |
 | Matching quality | Generated controls can expose false merges, splits, conflicts and abstentions. | PC-131 requires independently labeled, blinded field cases with a prespecified support and precision threshold. A parser score or automatic-link rate cannot establish precision. |
 | Settlement | The valuation pipeline distinguishes asks, bids, explicit proof and reversals. | PC-133 requires independently verifiable payments and reconciled reversals. No proof of actual paid prices was supplied. |
-| Redistribution | Private exports omit raw text, seller identifiers and queries. A distribution preview checks a restricted allowlist. | Release owner must establish rights, edition, attribution and exact approved payload independently for every artifact. A local preview alone has no distribution authority. |
+| Redistribution | Private exports omit raw text, seller identifiers and queries. The [distribution review](DISTRIBUTION.md) verified 25 files totaling 3,594,323 bytes for local preview only. | Release owner must establish rights, edition, attribution and exact approved payload independently for every artifact. A local preview alone has no distribution authority. |
 
 Priority order is to establish source rights and comparison evidence first, then run the private growth and recovery window, and then certify scale and cost on the intended hardware. In parallel, obtain field labels and settlement evidence. Keep each unreviewed publication, benchmark, exchange or source extension out of any broader claim even if the narrower pilot receives approval.
 

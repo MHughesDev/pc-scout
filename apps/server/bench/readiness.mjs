@@ -254,11 +254,21 @@ export async function assess(file) {
   const { diagnose }=await import('../src/diagnostics.ts');
   const report=await audit(undefined,now);
   const sources=await diagnose(['--json']);
+  const { inventory }=await import('../../../scripts/release-manifest.mjs');
+  const { selection }=await import('./approved-scenarios.mjs');
+  const artifacts=inventory();
+  const routes=selection(null,null,before.revision,now);
+  if (artifacts.revision!==before.revision || artifacts.distribution!=='hold' ||
+      routes.live || routes.accepted || routes.scenarios.some(s=>s.requests!==null)) throw Error();
   const after=checkout();
   if (sources.targeted || before.revision!==after.revision || !before.clean) after.clean=false;
   if (Object.values(sources.totals).reduce((n,x)=>n+x,0)!==sources.rows.length) throw Error();
-  return {...decide(input,{...after,now},report),
-    reconciliation:{scope:report.scope,matched:report.matched,unsupported:report.unsupported,
+  // Review expiration at completion, not the start of an expensive measurement.
+  return {...decide(input,{...after,now:Date.now()},report),
+    privatePreview:{distribution:artifacts.distribution,tracked:artifacts.inventory.tracked,
+      byDisposition:artifacts.inventory.totals,bytes:artifacts.files.reduce((sum,f)=>sum+f.bytes,0)},
+    noGrantControl:routes.scenarios.map(s=>({scenario:s.id,gaps:s.gaps})),
+    reconciliation:{scope:report.scope,asOfMs:report.asOfMs,matched:report.matched,unsupported:report.unsupported,
       discrepant:report.discrepant,metrics:Object.fromEntries(report.rows.map(r=>[r.metric,r.actual]))},
     configurationOnly:{registered:sources.rows.length,states:sources.totals}};
 }
