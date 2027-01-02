@@ -1,3 +1,4 @@
+import { EvidenceStore, ValuationBudget } from '../src/valuation/evidence-store.js';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -66,4 +67,41 @@ test('PC-136 replays evidence in order, expires interrupted cursors and rejects 
   assert.equal(stale.statusCode, 409);
   assert.equal(stale.json().cheapest, undefined);
   assert.equal(db.compare(1, q)?.evidenceCount, 200);
+});
+
+test('PC-136 interruption after a qualifying offer does not expose partial results', async t => {
+  const db = new Ledger(':memory:', sources);
+  const http = Fastify();
+  registerInventory(http, db);
+  t.after(async () => { await http.close(); db.close(); });
+  db.record(run('ok', { price: 100 }));
+  db.record(run('later', { price: 110 }));
+  db.valuations.record({ quotes: [quote(1), quote(2)] }, at + 100);
+  const url = '/api/inventory/1/valuation?' + new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)]));
+  const add = EvidenceStore.prototype.add;
+  const fail = t.mock.method(EvidenceStore.prototype, 'add', function (this: EvidenceStore, ...args: Parameters<typeof add>) {
+    if (this.count) throw new ValuationBudget();
+    add.apply(this, args);
+  });
+  const interrupted = await http.inject(url);
+  assert.equal(interrupted.statusCode, 422);
+  assert.deepEqual(Object.keys(interrupted.json()), ['error']);
+  fail.mock.restore();
+  const response = await http.inject(url);
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.json().cheapest.offerId, 1);
+  assert.equal(response.json().events, 2);
+});
+
+test('PC-136 a dated reference cannot use evidence observed after the comparison cutoff', t => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  db.record(run('anchor'));
+  db.record(run('future', { price: 140 }, at + 7000));
+  db.valuations.record({ references: [{ observationId: 2, kind: 'estimate', basis: 'estimated_unit',
+    quantity: 1, asOf: at + 100, currency: 'USD', unitAmount: 95, source: 'synthetic.estimate' }] }, q.through);
+  const before = db.compare(1, { ...q, through: at + 500 })!;
+  assert.equal(before.excluded['reference observation after cutoff'], 1);
+  assert.equal(before.points.some(p => p.kind === 'estimate'), false);
+  assert.equal(db.compare(1, q)?.points.find(p => p.kind === 'estimate')?.original.amount, 95);
 });

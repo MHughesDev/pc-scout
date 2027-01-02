@@ -127,6 +127,7 @@ function evaluate(db: DatabaseSync, inputs: ValuationInputs, policy: FreshnessPo
       const s = JSON.parse(String(row.snapshot)) as Snapshot;
       const id = Number(row.id);
       const observedMs = Number(row.observed_ms);
+      if (reference && observedMs > q.through) return exclude('reference observation after cutoff');
       const at = sale ? Number(row.sold_ms) : reference ? Number(row.as_of) : observedMs;
       if (!s?.price || !s.specs || !Array.isArray(s.flags) || typeof s.title !== 'string' ||
           s.price.amount !== row.amount || s.price.currency !== row.currency) return exclude('corrupt observation');
