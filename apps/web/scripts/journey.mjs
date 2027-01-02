@@ -44,7 +44,8 @@ export async function check() {
     await until('regional title and dated kit prices', () => all('#regional-prices .market-product').length === 1 &&
       one('#regional-prices .market-product').textContent.includes('$489.99'));
     one('#regional-prices .market-product').click();
-    await until('regional dates and ZIPs', () => all('#regional-prices .market-detail time').length === 29 &&
+    await until('regional dates and ZIPs', () => all('#regional-prices .market-detail time').length === 32 &&
+      all('#regional-prices .market-detail time').at(-1)?.dateTime === '2026-08-13' &&
       one('#regional-prices .market-detail').textContent.includes('63105'));
     (await find('#storage-toggle')).click();
     setValue(await find('#storage-history input[type=search]'), 'KF548C38BBK2-32');
@@ -136,7 +137,7 @@ export async function check() {
     await tab('Data health');
     await until('no fixture pollution', () => all('.dh-metrics strong').length === 4 &&
       all('.dh-metrics strong').every(n => n.textContent === '0'));
-    await until('separate public evidence', () => one('.dh table')?.textContent.includes('24,478') &&
+    await until('separate public evidence', () => one('.dh table')?.textContent.includes('25,180') &&
       one('.dh table').textContent.includes('9,262') &&
       one('.dh table').textContent.includes('43,056') && one('.dh table').textContent.includes('24,017') &&
       one('.dh table').textContent.includes('7,999') && one('.dh table').textContent.includes('29,015'));

@@ -1,0 +1,13 @@
+{
+  "repo": "costinflation/what-things-cost-57-categories-12-us-zips",
+  "revision": "71e27e63833199479d8f86ed09df18225dea240b",
+  "published": "2026-08-21T17:24:08.000Z",
+  "file": "costinflation-what-things-cost-57-categories-12-us-zips-2026-07-21-to-2026-08-18.csv",
+  "rows": 140609,
+  "candidateRows": 140637,
+  "publicationRows": 1861051,
+  "bytes": 658746388,
+  "license": "cc0-1.0",
+  "cardSha256": "a2cf92dc6b170aae5da18761456917e684e278c399ed3aa36b7400bf5d8a6e0e",
+  "sha256": "8e03f97f5ae314b068010feb9c85250e39dac8fe575c070bf363da5efb0b7119"
+}

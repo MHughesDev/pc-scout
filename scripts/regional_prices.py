@@ -10,6 +10,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1] / "apps/server/src/market/regional"
 SOURCES = json.loads((ROOT / "sources.json").read_text(encoding="utf8"))
+PANEL = json.loads((ROOT / "panel-source.json").read_text(encoding="utf8"))
 CATEGORIES = {"ddr5_memory": "ram", "nvme_ssd": "ssd", "internal_hdd": "hdd"}
 START = date(2026, 7, 13)
 HEADER = ("series_id series_title canonical_url geography_type geography_id geography_label observed_date "
@@ -31,10 +32,11 @@ def verify(path, digest, limit):
 def parse(row, key):
     (series, _, _, level, code, label, day, title, amount, unit, _, price, currency, scaled, target, basis) = row
     category = CATEGORIES.get(series)
-    require(category in (("ssd", "hdd") if key == "storage" else (key,)), "Unexpected category")
+    allowed = {"storage": ("ssd", "hdd"), "panel": ("ram", "ssd", "hdd")}
+    require(category in allowed.get(key, (key,)), "Unexpected category")
     require(level == "postal_code" and re.fullmatch("[0-9]{5}", code) and label, "Invalid market")
     index = (date.fromisoformat(day) - START).days
-    require((8 <= index <= 36 if key == "storage" else 0 <= index <= 28)
+    require((8 <= index <= 36 if key in allowed else 0 <= index <= 28)
             and (START + timedelta(days=index)).isoformat() == day, "Invalid date")
     require(0 < len(title) <= 360 and title == title.strip() and not re.search(
         r"[\x00-\x1f\x7f@]|https?://|www\.|^[=+-]", title, re.I), "Invalid title")
@@ -102,18 +104,114 @@ def compile_panel(folder):
     return output
 
 
+BASE = ("markets", "ram", "hdd", "ssd-small", "ssd-medium", "ssd-large")
+
+
+def supplemental_rows(folder):
+    card, data = folder / "panel.md", folder / "panel.csv"
+    require(re.fullmatch("[0-9a-f]{40}", PANEL["revision"]), "Invalid panel revision")
+    verify(card, PANEL["cardSha256"], 100000)
+    info = card.read_text(encoding="utf8")
+    require(PANEL["license"] == "cc0-1.0" and info.startswith("---\nlicense: cc0-1.0\n")
+            and "path: " + PANEL["file"] + "\n" in info, "Unapproved panel card")
+    verify(data, PANEL["sha256"], PANEL["bytes"])
+    with data.open(encoding="utf8", newline="") as stream:
+        reader = csv.reader(stream, strict=True)
+        require(next(reader) == HEADER, "Schema changed")
+        total = candidates = 0
+        for row in reader:
+            require(len(row) == len(HEADER), "Unexpected column count")
+            total += 1
+            if row[0] in CATEGORIES:
+                candidates += 1
+                yield parse(row, "panel")
+        require(total == PANEL["publicationRows"] and candidates == PANEL["candidateRows"],
+                "Panel row count changed")
+
+
+def baseline():
+    # Bind the compact overlap representation to these exact normalized UTF-8 partitions.
+    base, digests = {}, {}
+    for name in BASE:
+        raw = (ROOT / (name + ".json")).read_text(encoding="utf8")
+        digests[name] = hashlib.sha256(raw.encode("utf8")).hexdigest()
+        base[name] = json.loads(raw)
+    return base, digests
+
+
+def whole_system(title):
+    # Reviewed exceptions in this pinned DDR5 series. Compatibility text alone is insufficient.
+    return bool(re.search(r"\b(?:Mini PC|Desktop Computers|Laptop Computer|NAS)\b", title, re.I)
+                and re.search(r"\b(?:SSD|HDMI|NVMe|Diskless)\b", title, re.I))
+
+
+def reconcile(base, incoming):
+    markets = base["markets"]
+    bits = {code: 1 << i for i, code in enumerate(sorted(markets))}
+    overlap, capacities, additions = {}, {}, {}
+    for part in BASE[1:]:
+        category = part.split("-")[0]
+        for title, capacity, points in base[part]:
+            capacities[category, title] = capacity
+            for day, cents, individual, storage in points:
+                if day >= 8:
+                    overlap[category, title, day, cents] = individual | storage
+
+    days = set()
+    repeated = excluded = accepted = 0
+    for category, title, capacity, day, cents, code, label in incoming:
+        require(markets.get(code) == label, "Unknown ZIP or market label")
+        if category == "ram" and whole_system(title):
+            excluded += 1
+            continue
+        require(capacities.setdefault((category, title), capacity) == capacity, "Conflicting package capacity")
+        days.add((category, day, code))
+        accepted += 1
+        key = category, title, day, cents
+        bit = bits[code]
+        if key in overlap:
+            require(overlap[key] & bit, "Repeated or changed panel ZIP")
+            overlap[key] ^= bit
+            repeated += 1
+        else:
+            # The extension stores only reviewed days after the four-source RAM release.
+            require(category == "ram" and 29 <= day <= 36, "Unreviewed historical correction")
+            points = additions.setdefault(title, {})
+            mask = points.get((day, cents), 0)
+            require(not mask & bit, "Repeated panel ZIP")
+            points[day, cents] = mask | bit
+    require(not any(overlap.values()), "Incomplete regional overlap")
+    extension = [[title, capacities["ram", title],
+                  [[day, cents, mask] for (day, cents), mask in sorted(points.items())]]
+                 for title, points in sorted(additions.items())]
+    return extension, {"accepted": accepted, "excluded": excluded, "overlap": repeated,
+                       "addedZips": accepted - repeated, "addedPrices": sum(len(row[2]) for row in extension),
+                       "marketDays": len(days)}
+
+
+def compile_extension(folder):
+    base, digests = baseline()
+    rows, counts = reconcile(base, supplemental_rows(folder))
+    require(counts["accepted"] == PANEL["rows"] and counts["marketDays"] == 29 * 12 * 3,
+            "Unexpected hardware counts or market calendar")
+    print(json.dumps(counts))
+    return {"ram-extension": {"baseline": digests, "source": PANEL["sha256"], "rows": rows}}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, nargs="?", help="Directory of pinned cards and CSVs, omit for URLs")
     parser.add_argument("--write", action="store_true", help="Regenerate after validation instead of checking")
+    parser.add_argument("--panel", action="store_true", help="Check or rebuild the 57-category extension only")
     args = parser.parse_args()
     if not args.folder:
-        for key, src in SOURCES.items():
+        for key, src in ({"panel": PANEL} if args.panel else SOURCES).items():
             root = "https://huggingface.co/datasets/" + src["repo"]
             print(key + ".md", root + "/raw/" + src["revision"] + "/README.md")
             print(key + ".csv", root + "/resolve/" + src["revision"] + "/" + src["file"])
         return
-    for name, content in compile_panel(args.folder).items():
+    generate = compile_extension if args.panel else compile_panel
+    for name, content in generate(args.folder).items():
         path = ROOT / (name + ".json")
         if args.write:
             text = json.dumps(content, separators=(",", ":"), ensure_ascii=False)
