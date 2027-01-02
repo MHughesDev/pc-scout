@@ -203,3 +203,5 @@ export function assessListingCompatibility(
   }
   return report;
 }
+
+export * from './slots.js';
