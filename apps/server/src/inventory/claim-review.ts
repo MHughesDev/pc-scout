@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { hardwareFields, validAttributeFilters, type PartCategory } from '@pc-scout/core';
 import { current, hash } from '../components/claims/store.js';
 import { exact } from '../components/claims/scope.js';
-import type { Identity } from './identity.js';
+import { manufacturerKey, type Identity } from './identity.js';
 import type { Specifications } from './specifications.js';
 
 export function candidates(db: DatabaseSync, specs: Specifications, dir: string, productId: number,
@@ -19,12 +19,13 @@ export function candidates(db: DatabaseSync, specs: Specifications, dir: string,
   const category: PartCategory = scope.category;
   if (identity.problem || identity.kind !== 'part' || identity.variant.type !== category ||
     !exact(identity.revision) || !exact(identity.mpn) || identity.manufacturer !== scope.maker.toUpperCase() ||
-    !identity.keys.includes(JSON.stringify(['mpn',identity.manufacturer,identity.mpn]))) throw Error('unresolved-product');
+    !identity.keys.includes(manufacturerKey(scope.maker,identity.mpn) ?? '')) throw Error('unresolved-product');
   const links = db.prepare('SELECT id FROM product_decisions WHERE product_id=? AND active=1 ORDER BY id LIMIT 10001')
     .all(productId);
   if (!links.length || links.length > 10000) throw Error('unresolved-links');
   const facts = claims.flatMap((c,index) => {
-    if (c.mpn.toUpperCase() !== identity.mpn || c.revision.toUpperCase() !== identity.revision ||
+    if (manufacturerKey(scope.maker,c.mpn) !== manufacturerKey(identity.manufacturer,identity.mpn) ||
+        c.revision.toUpperCase() !== identity.revision || c.revision.length !== identity.revision.length ||
         (c.qualifier && c.qualifier !== condition)) return [];
     if (!scope.fields.includes(c.field) || !scope.parts.some(p => p.mpn === c.mpn && p.revision === c.revision &&
         p.section === c.section) || !validAttributeFilters(category, { [c.field]: c.value }) ||
@@ -51,7 +52,7 @@ import { bounded, locked, replace } from '../components/claims/store.js';
 import { transaction } from './database.js';
 import { assessCompatibility, compatibilityTargets, type CompatibilityField } from '@pc-scout/core';
 
-interface Decision {
+export interface Decision {
   id: number;
   at: number;
   pin: string;
@@ -104,9 +105,13 @@ export function review(db: DatabaseSync, specs: Specifications, dir: string, req
     if (asOfDecision !== undefined && (!decision || decision.pin !== set.pin)) throw Error('prior-snapshot-required');
     const stale = !!decision && decision.pin !== set.pin;
     const selected = new Set(stale ? [] : decision?.selected);
+    const distinct = new Map<string, Set<unknown>>();
+    for (const f of [...set.facts,...set.earlier]) {
+      if (!distinct.has(f.field)) distinct.set(f.field,new Set());
+      distinct.get(f.field)!.add(f.value);
+    }
     const rows = set.facts.map(f => {
-      const conflict = set.facts.some(x => x.field === f.field && x.value !== f.value) ||
-        set.earlier.some(x => x.field === f.field && (x.conflict || x.value !== f.value));
+      const conflict = distinct.get(f.field)!.size > 1;
       return { ...f, selected: selected.has(f.id), conflict };
     });
     const evidence: CompatibilityField[] = rows.filter(r => r.selected).map(r => ({
