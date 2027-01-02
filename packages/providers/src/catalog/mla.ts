@@ -62,6 +62,7 @@ function readItem(it: Item, now: number): RawListing | undefined {
     return rejectRow('parse_drift');
   return {
     externalId: id, url, title: it.title, price, currency, postedAt: typeof start === 'string' ? start : undefined,
+    images: typeof it.thumbnail === 'string' ? [it.thumbnail] : [],
     quantity: it.available_quantity === 0 ? 0 : undefined,
     condition: typeof it.condition === 'string' ? it.condition : undefined,
     seller: { type: 'unknown' },
