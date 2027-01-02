@@ -55,7 +55,33 @@ export interface MerchantDepthReport {
   groups: Record<'zero' | 'one' | 'multiple', { total: number; examples: MerchantSample[] }>;
 }
 
+export interface IncidentReport {
+  tracking: boolean;
+  minimumJobs: number;
+  sampleLimit: number;
+  providers: {
+    provider: string;
+    schedule: 'active' | 'paused' | 'invalid';
+    cadenceMs: number;
+    expectedMs: number | null;
+    nextMs: number | null;
+    targetMs: number | null;
+    measured: number;
+    sampled: number;
+    lastComplete: number | null;
+    status: 'paused' | 'invalid' | 'sparse' | 'quiet' | 'open' | 'resolved';
+    signals: {
+      reason: 'overdue' | 'failure' | 'layout' | 'empty';
+      sinceMs: number;
+      support: number;
+      resolvedMs: number | null;
+      state: 'new' | 'ongoing' | 'resolved';
+    }[];
+  }[];
+}
+
 export interface DataHealth {
+  incidents: IncidentReport;
   merchants: MerchantDepthReport;
   asOfMs: number;
   products: number;

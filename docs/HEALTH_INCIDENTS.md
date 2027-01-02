@@ -12,3 +12,7 @@ Recompute the latest episode for each provider and signal over up to twelve term
 - Three consecutive measured network failures suggest an outage. Three consecutive layout or accounting errors flag a possible format change. Investigate source quality before attributing a cause.
 - Three consecutive empty reads need at least three earlier nonempty reads. Providers can serve different queries over time. This is a change in retained input, never proof of missing external listings.
 - A complete uncached outcome resolves overdue, failure and layout episodes. Nonempty input is needed to resolve an empty streak. Current episodes become ongoing after one configured interval. Resolved episodes include the recovery time.
+
+Open **Data health → Collection → Collection incidents**. Filter to open sources, choose a provider and check the time of the last complete read. Each signal shows supporting sample or streak length, detection time and recovery advice. The next opportunity uses local time limits displayed in UTC. This panel assesses the provider's scheduled reads. See Provider freshness for individual stock verification. Never use a healthy provider check as evidence that a specific listing remains available.
+
+The local health API exposes `incidents`. No additional tables or rollback steps are required. Run `node --import tsx --test test/health-rules.test.ts` in `apps/server` for offline checks.

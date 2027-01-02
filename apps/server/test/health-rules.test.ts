@@ -70,3 +70,32 @@ test('empty catalogs require a nonempty reference and repeated layout errors nee
   assert.deepEqual(layout.signals.map(s => s.reason), ['layout']);
   assert.equal(report('layout', 'layout', 'layout', 'rows').status, 'resolved');
 });
+
+test('scheduled database reports a cached success as overdue and clears it only on a complete read', async t => {
+  const { ledger, db } = fixture(t);
+  const record = (time: number, cached = false) => {
+    ledger.queue.finish(ledger.queue.claim(time)!, {
+      id: 'unused', mode: 'live', kind: 'part', startedMs: time, finishedMs: time + 1, outcome: 'completed',
+      providers: [{ providerId: provider, tier: 'T1', name: 'fixture', cost: 'free_open', state: 'done',
+        pages: 1, kept: 0, fetched: 0, elapsedMs: 1, quality: {
+          requests: cached ? 0 : 1, cacheHits: Number(cached), sourceRows: 0, extractionRejected: 0,
+          duplicates: 0, capped: 0, layoutErrors: 0, reasons: {}, unavailable: 0,
+        } }], batches: new Map(),
+    });
+  };
+  for (let i = 0; i < 3; i++) record(now + cadence * i);
+  record(now + cadence * 3, true);
+  const at = now + 4 * cadence;
+  const before = db.prepare('SELECT total_changes() AS n').get()!.n;
+  const outage = (await ledger.measure(at)).incidents;
+  const affected = outage.providers[0]!;
+  assert.deepEqual([outage.tracking, affected.measured, affected.sampled, affected.status], [true, 3, 4, 'open']);
+  assert.deepEqual(affected.signals.map(s => s.reason), ['overdue']);
+  assert.equal(affected.lastComplete, now + 2 * cadence);
+  assert.deepEqual((await ledger.measure(at)).incidents, outage);
+  assert.equal(db.prepare('SELECT total_changes() AS n').get()!.n, before);
+  record(at);
+  const restored = (await ledger.measure(at + 1)).incidents.providers[0]!;
+  assert.equal(restored.status, 'resolved');
+  assert.equal(restored.signals[0]?.resolvedMs, at + 1);
+});
