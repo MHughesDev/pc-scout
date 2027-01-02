@@ -18,6 +18,20 @@ const fields = [
   'psu.formFactor', 'psu.atxVersion', 'psu.modularity', 'psu.lengthMm',
 ];
 
+// Preserve the original order of the fields above for existing products.
+// Other retained hardware evidence also distinguishes variants. Exclude
+// mutable observations and values already compared by the scalar signature.
+const represented = new Set([
+  ...fields, 'memory.totalGB', 'memory.modules', 'memory.moduleGB', 'memory.type',
+  'memory.formFactor', 'memory.speedMTs', 'memory.cas', 'memory.timings', 'memory.voltageV',
+  'memory.profile', 'memory.xmp', 'memory.expo', 'memory.xmpVersion', 'memory.expoVersion',
+  'memory.ecc', 'memory.onDieEcc', 'memory.registered', 'memory.rank',
+  'motherboard.model', 'motherboard.revision', 'gpu.vramType', 'storage.formFactor',
+  'storage.protocol', 'fan.packCount', 'other.packCount',
+]);
+const mutable = new Set(['motherboard.biosVersion', 'motherboard.freeMemorySlots',
+  'motherboard.freeM2Slots', 'motherboard.freeSataPorts', 'motherboard.freePcieX16Slots']);
+
 type Subject = Pick<Listing, 'title' | 'specs' | 'flags' | 'isLot' | 'lotSize'>;
 
 export function variantEvidence(l: Subject) {
@@ -34,6 +48,12 @@ export function variantEvidence(l: Subject) {
   } else if (spec.kind === 'part' && spec.attributeConflicts?.length) veto = 'variant_conflict';
 
   const details = fields.flatMap(path => a?.[path] === undefined ? [] : [[path, a[path]]]);
+  if (a) for (const path of Object.keys(a).sort()) {
+    const value = a[path];
+    if (value !== undefined && !path.startsWith('product.') && !represented.has(path) && !mutable.has(path)) {
+      details.push([path, value]);
+    }
+  }
   const finish = [...new Set(title.toLowerCase().replace(/\bgrey\b/g, 'gray')
     .match(/\b(?:black|white|silver|gray|pink|red|blue)\b/g))].sort().join(' ');
   if (finish) details.push(['finish', finish]);

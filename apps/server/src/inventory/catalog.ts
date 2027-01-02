@@ -2,7 +2,7 @@ import { nextId } from './local-ids.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { transaction } from './database.js';
 import { Specifications } from './specifications.js';
-import { conflicts, identityOf, type Identity, type Snapshot } from './identity.js';
+import { conflicts, identityOf, sameCatalogIdentifiers, type Identity, type Snapshot } from './identity.js';
 
 export type ApprovedReview = {
   offerId: number; decisionId: number; observationId: number; productId: number; reason: string;
@@ -27,8 +27,7 @@ interface Evidence {
 // Check the retained origin before accepting any new member on that key.
 function changedOrigin(product: Identity, snapshot: string) {
   const original = identityOf(JSON.parse(snapshot) as Snapshot);
-  return !!original.problem || conflicts(product, original) || original.keys.length !== product.keys.length ||
-    original.keys.some(key => !product.keys.includes(key));
+  return !!original.problem || conflicts(product, original) || !sameCatalogIdentifiers(product, original);
 }
 
 /** Append-only decisions retain the previous product and observation. Only the
@@ -94,7 +93,7 @@ export class ProductCatalog {
     else if (!reason && matches.size > 1) reason = 'conflicting_aliases';
     else if (!reason && changed) reason = 'origin_evidence_changed';
     else if (!reason && product && conflicts(product, identity)) reason = 'variant_conflict';
-    else if (!reason && product && identity.keys.some(key => !product.keys.includes(key))) reason = 'unconfirmed_alias';
+    else if (!reason && product && !sameCatalogIdentifiers(product, identity)) reason = 'unconfirmed_alias';
     else if (!reason && previous?.product_id && previous.product_id !== match) reason = 'identity_changed';
 
     if (reason) return this.replace(offerId, observationId, null, reason, evidence);
@@ -212,7 +211,7 @@ export class ProductCatalog {
         const product = JSON.parse(String(row.identity)) as Identity;
         const reason = identity.problem ?? (changedOrigin(product, String(row.original)) ? 'origin_evidence_changed' :
           conflicts(product, identity) ? 'variant_conflict' :
-          identity.keys.some(k => !product.keys.includes(k)) ? 'unconfirmed_alias' : null);
+          !sameCatalogIdentifiers(product, identity) ? 'unconfirmed_alias' : null);
         if (!reason) continue;
         const offerId = Number(row.id), productId = Number(row.product_id);
         if (approved) {
