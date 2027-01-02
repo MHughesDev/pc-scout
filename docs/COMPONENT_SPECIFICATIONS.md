@@ -2,6 +2,8 @@
 
 Open **Specifications → Components & standards**. Search by name, slug, maker or field value. The initial view shows CPU records with at least one populated field. Choose a group to compare source-wide field population. Choose **No fields** to inspect identity records. Only local, versioned reference files are queried.
 
+For additional reported CPU, memory and battery configurations, search the [Linux and BSD hardware summaries](DMI.md). Those community reports have separate units and coverage.
+
 ## Provenance and use
 
 - [Data from TechAPI](https://github.com/GetTechAPI/TechAPI), [release data-2026.12.20](https://github.com/GetTechAPI/TechAPI/tree/f0e2f7b929b072947b2dbc60798a2178ab6bba63/data) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [adapted TechAPI records](../apps/server/src/components/data/techapi/LICENSE.md), including API extracts, retain this license. Share adaptations alike with attribution, the license link and a record of changes. The verified flag belongs to TechAPI. Each record includes its publisher-supplied citations, which can be shared, secondary or general sources.
