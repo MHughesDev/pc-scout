@@ -97,6 +97,14 @@ export function identityOf(s: IdentityEvidence) {
 
 export type Identity = ReturnType<typeof identityOf>;
 
+/** Complete identifier agreement for membership. Unlike a pairwise price
+ * comparison, an automatic group can attract many offers through a sparse
+ * origin. An isolated maker or MPN is still evidence against that bridge. */
+export function sameCatalogIdentifiers(a: Identity, b: Identity) {
+  return a.gtin === b.gtin && a.manufacturer === b.manufacturer && a.mpn === b.mpn &&
+    a.keys.length === b.keys.length && a.keys.every(key => b.keys.includes(key));
+}
+
 export function conflicts(a: Identity, b: Identity): boolean {
   if (a.kind !== b.kind) return true;
   // A manual association may supply a missing identifier. It must never

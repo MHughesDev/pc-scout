@@ -98,3 +98,56 @@ test('approved page pins observation, product and decision and rolls back on a c
   assert.equal(ledger.catalog.decisions(3).at(-1)!.reason, 'operator_linked');
   assert.deepEqual(db.prepare('SELECT id, offer_id, amount, snapshot FROM observations ORDER BY id').all(), before);
 });
+
+test('a sparse UPC origin cannot bridge conflicting part numbers or makers in any arrival order', () => {
+  const upc = '036000291452';
+  for (const patches of [
+    ['KIT-123', 'KIT-456'].map(mpn => ({ identifiers: { upc, mpn } })),
+    ['Maker A', 'Maker B'].map(brand => ({ structured: { brand } })),
+  ]) {
+    for (const order of [[{}, ...patches], [patches[0]!, {}, patches[1]!], [...patches, {}]]) {
+      const ledger = new Ledger(':memory:', sources);
+      try {
+        order.forEach((patch, index) => ledger.record(run(String(index), patch)));
+        assert.equal(ledger.catalog.members(1).length, 1);
+        assert.equal(ledger.catalog.review().length, 2);
+        assert.equal(ledger.summary().observations, 3);
+      } finally { ledger.close(); }
+    }
+  }
+});
+
+test('retained electrical and mechanical disagreements veto copied barcodes', () => {
+  for (const [category, field, first, second] of [
+    ['motherboard', 'motherboard.memoryType', 'DDR4', 'DDR5'],
+    ['motherboard', 'motherboard.memorySlots', 2, 4], ['memory', 'memory.clockMHz', 3200, 2800],
+    ['gpu', 'gpu.pcieLanes', 8, 16], ['cpu', 'cpu.threads', 8, 16],
+    ['psu', 'psu.connectors8Pin', 1, 3], ['monitor', 'display.refreshHz', 60, 144],
+    ['cpu_cooler', 'cooler.heightMm', 95, 115],
+  ] as const) {
+    const ledger = new Ledger(':memory:', sources);
+    try {
+      [first, second, undefined].forEach((value, i) => {
+        const row = run(String(i), { category, title: 'Product 800', structured: { [field]: value } });
+        const spec = row.batches.get('shop')![0]!.specs;
+        assert.equal(spec.kind === 'part' && spec.attributes?.[field], value, field);
+        ledger.record(row);
+      });
+      assert.equal(ledger.catalog.members(1).length, 1, field);
+      assert.deepEqual(ledger.catalog.review().map(d => d.reason), ['variant_conflict', 'variant_conflict']);
+    } finally { ledger.close(); }
+  }
+});
+
+test('recheck holds a legacy sparse alias bridge with independent prices preserved', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'sparse-bridge-'));
+  const file = join(dir, 'test.db'), ledger = new Ledger(file, sources), db = new DatabaseSync(file);
+  t.after(() => { db.close(); ledger.close(); rmSync(dir, { recursive: true }); });
+  for (const id of ['a', 'b', 'c']) ledger.record(run(id, { price: id.charCodeAt(0) }));
+  db.exec(`UPDATE observations SET snapshot=json_set(snapshot,'$.identifiers.mpn','KIT-' || id) WHERE id>1`);
+  const preview = ledger.catalog.recheck();
+  assert.deepEqual(preview.flagged.map(row => row.reason), ['unconfirmed_alias', 'unconfirmed_alias']);
+  ledger.catalog.recheck({}, true, preview.flagged);
+  assert.equal(ledger.catalog.members(1).length, 1);
+  assert.deepEqual([1,2,3].map(id => ledger.history(id).items[0]!.data.price.amount), [97,98,99]);
+});
