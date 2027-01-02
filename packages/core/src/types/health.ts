@@ -1,3 +1,4 @@
+import type { LinkQuality } from './link-quality.js';
 import type { OfferLifecycle } from '../lifecycle.js';
 
 export interface ProviderHealth {
@@ -40,6 +41,7 @@ export interface DataHealth {
   lifecycle: Record<OfferLifecycle['state'], number>;
   ages: { measured: number; meanMs: number | null; medianMs: number | null; p95Ms: number | null };
   confidence: { low: number; medium: number; high: number };
+  linkQuality: LinkQuality;
   fields: { category: string; listings: number; counts: Record<string, number> }[];
   brands: [string, number][];
   regions: [string, number][];
