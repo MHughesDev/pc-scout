@@ -1,4 +1,4 @@
-import { availabilitySignal, publicTerm, structuredSupply } from '@pc-scout/core';
+import { availabilitySignal, publicTerm, structuredSupply, hasActivationMaterial } from '@pc-scout/core';
 import type { Listing, Money } from '@pc-scout/core';
 
 function amount(value?: Money): Money | undefined {
@@ -33,6 +33,8 @@ function offerUrl(input: string): string | undefined {
 }
 
 export function observation(l: Listing) {
+  // Some file adapters can pass a normalized listing directly to the ledger.
+  if (hasActivationMaterial({ ...l, raw: undefined, images: undefined, description: undefined })) return;
   const url = offerUrl(l.url);
   if (!l.fetchedAt || l.readWarning === 'cached') return;
   const observedMs = Date.parse(l.fetchedAt);
