@@ -1,3 +1,5 @@
+import { PART_CATEGORIES } from '@pc-scout/core';
+import { FieldGaps } from './FieldGaps.js';
 import { useEffect, useRef, useState } from 'react';
 import { readInventory, type ObservedOffer } from '../lib/inventory.js';
 import { num } from '../lib/data-health.js';
@@ -16,6 +18,7 @@ type Page = {
 };
 
 export function MatrixCell({cell,close}:{cell:Cell;close:()=>void}) {
+  const [fields, showFields] = useState(false);
   const [state,setState] = useState('');
   const [trail,setTrail] = useState<string[]>([]);
   const [page,setPage] = useState<Page>();
@@ -51,6 +54,12 @@ export function MatrixCell({cell,close}:{cell:Cell;close:()=>void}) {
           ? 'This provider does not support this category in its current registration.'
           : page.scope==='empty' ? 'No retained listings. Check provider access and recent runs.'
           : 'No retained listings. Category support is unknown.'}</p> : <>
+          {PART_CATEGORIES.some(category => category === cell.category) && <>
+            <button aria-expanded={fields} onClick={() => showFields(!fields)}>
+              {fields ? 'Hide field gaps' : 'Inspect field gaps'}
+            </button>
+            {fields && <FieldGaps {...cell} />}
+          </>}
           <div className="dh-row" role="group" aria-label="Filter availability">
             <button aria-pressed={!state} onClick={()=>{setState('');setTrail([]);}}>All {num(page.total)}</button>
             {(Object.keys(labels) as State[]).map(k=><button key={k} aria-pressed={state===k}

@@ -1,8 +1,9 @@
 import { MatrixCell } from './MatrixCell.js';
 import { useEffect, useState } from 'react';
-import { hardwareFields, PART_CATEGORY_LABELS, type DataHealth, type PartCategory } from '@pc-scout/core';
+import { FieldGaps } from './FieldGaps.js';
+import { PART_CATEGORY_LABELS, type DataHealth, type PartCategory } from '@pc-scout/core';
 import { readInventory } from '../lib/inventory.js';
-import { duration, fieldRows, num, rate, sourceAdvice } from '../lib/data-health.js';
+import { duration, num, rate, sourceAdvice } from '../lib/data-health.js';
 import { referenceRows } from '../lib/edition-report.js';
 import { MerchantDepth } from './MerchantDepth.js';
 import type { SourceReport } from '../lib/sources.js';
@@ -112,19 +113,14 @@ function Matrix({ data, sources }: { data: DataHealth; sources?: SourceReport })
 function Fields({ data }: { data: DataHealth }) {
   const [category, set] = useState(data.fields.find(g => g.listings)?.category ?? 'memory');
   const group = data.fields.find(g => g.category === category)!;
-  const schema = hardwareFields(category as PartCategory);
+  const token = (data as DataHealth & { matrixToken?: string }).matrixToken;
   return <section>
     <div className="dh-row"><h3>Field completeness by category</h3>
       <select aria-label="Hardware category" value={category} onChange={e => set(e.target.value)}>
         {data.fields.map(g => <option key={g.category} value={g.category}>{label(g.category)} ({num(g.listings)})</option>)}
       </select>
     </div>
-    <p>Latest retained listings in this category. Missing and disputed values are excluded from populated counts.
-      Conditional fields can be inapplicable.</p>
-    <div className="dh-scroll"><table><thead><tr><th>Parsed field</th><th>Populated</th><th>Missing</th><th>Share</th></tr></thead>
-      <tbody>{fieldRows(group).map(([key, n]) => <tr key={key}>
-        <th>{schema[key]?.label ?? key}<small>{key}</small></th><td>{num(n)}</td><td>{num(group.listings - n)}</td>
-        <td>{rate(n, group.listings)}</td></tr>)}</tbody></table></div>
+    <FieldGaps key={category + token} category={category} token={token} expected={group.listings} />
   </section>;
 }
 

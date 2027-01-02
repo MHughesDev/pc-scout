@@ -1,3 +1,10 @@
+import Fastify from 'fastify';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { observation } from '../src/inventory/observation.js';
+import { Ledger } from '../src/inventory/ledger.js';
+import { registerInventory } from '../src/inventory/routes.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PART_CATEGORIES, hardwareFields, normalizeListing, type PartCategory } from '@pc-scout/core';
@@ -55,8 +62,6 @@ test('conditional spindle speed uses a distinct population from all drive slots'
   assert.equal(rpm.byOrigin.title.present, 1);
 });
 
-import { observation } from '../src/inventory/observation.js';
-
 test('structured key supply, valid extraction and persisted evidence reconcile without retaining rejected text', () => {
   const counter = fieldCounter('memory');
   const complete = observation(example('memory', { 'memory.modules': 2 }))!.snapshot;
@@ -80,4 +85,44 @@ test('clipped inputs do not create false upstream gaps or alter public search DT
   counter.record(snapshot);
   assert.equal(counter.report().fields.find(f => f.key === 'memory.modules')!.supply.measured, 0);
   assert.deepEqual(snapshot.supply?.supplied, []);
+});
+
+test('provider and category field reports reconcile beyond a matrix page after restart and reject changed cutoffs', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'field-audit-'));
+  const open = () => new Ledger(join(dir, 'local.sqlite'), new Set(['audit','second']));
+  let db = open();
+  const app = Fastify();
+  t.after(async () => { await app.close(); db.close(); rmSync(dir, { recursive: true, force: true }); });
+  function write(id: string, count: number, providerId: string) {
+    const startedMs = Date.now();
+    const rows = Array.from({ length: count }, (_, i) => {
+      const item = example('memory', { 'memory.modules': 2, 'memory.ecc': false }, 'private-title');
+      item.externalId = id + i;
+      item.provider = { ...item.provider, id: providerId };
+      return item;
+    });
+    db.record({ id, kind:'part', mode:'live', startedMs, finishedMs:Date.now(), outcome:'completed',
+      providers:[{ providerId, name:providerId, tier:'T1',cost:'free_open', state:'done', pages:1,
+        fetched:count, kept:count, elapsedMs:1 }], batches:new Map([[providerId,rows]]) });
+  }
+  write('initial', 31, 'audit');
+  write('more', 7, 'second');
+  db.close();
+  db = open();
+  registerInventory(app,db,null);
+  const health = (await app.inject('/api/collection/health')).json();
+  const get = (filter = {}) => app.inject({ method:'GET',url:'/api/collection/field-gaps',
+    query:{ category:'memory',token:health.matrixToken,...filter } });
+  const all = await get();
+  assert.equal(all.statusCode, 200);
+  assert.doesNotMatch(all.body, /private-title|192\.0\.2\.1/);
+  assert.equal(all.json().asOfMs, health.asOfMs);
+  assert.equal(all.json().listings, 38);
+  const source = (await get({provider:'audit'})).json();
+  assert.equal(source.listings, 31);
+  assert.equal(source.fields.find((r: { key:string }) => r.key==='memory.ecc').supply.stored, 31);
+  assert.equal((await get({category:'pc'})).statusCode,400);
+  assert.equal((await get({provider:'none'})).json().eligibleRate,null);
+  write('update', 1, 'audit');
+  assert.equal((await get()).statusCode,409);
 });

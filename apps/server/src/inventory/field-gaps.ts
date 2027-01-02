@@ -103,3 +103,18 @@ export function fieldCounter(category: PartCategory) {
   }
   return { record, report };
 }
+
+export interface FieldRequest {
+  token: string;
+  category: PartCategory;
+  provider?: string;
+}
+
+export function scanFields(db: import('node:sqlite').DatabaseSync, q: FieldRequest) {
+  const counter = fieldCounter(q.category);
+  const sql = "SELECT s.snapshot FROM offers o JOIN observations s ON s.id=o.latest WHERE s.kind='part' AND s.category=?" +
+    (q.provider === undefined ? '' : ' AND o.provider=?');
+  const params = q.provider === undefined ? [q.category] : [q.category, q.provider];
+  for (const row of db.prepare(sql).iterate(...params)) counter.record(JSON.parse(String(row.snapshot)));
+  return { ...counter.report(), provider: q.provider ?? null };
+}
