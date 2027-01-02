@@ -80,7 +80,7 @@ test('robots and listing responses can defer retries without holding the worker 
 });
 
 test('OAuth and each page share a budget and a blocked follow-up page preserves the first', async (t) => {
-  const env = { PC_SCOUT_MODE: 'live', EBAY_CLIENT_ID: 'unit', EBAY_CLIENT_SECRET: 'offline' };
+  const env = { PC_SCOUT_MODE: 'live', PC_SCOUT_EBAY_BROWSE_APPROVAL: 'free-production-comparison-and-history:US:2099-01-01T00:00:00Z', EBAY_CLIENT_ID: 'unit', EBAY_CLIENT_SECRET: 'offline' };
   for (const [key, value] of Object.entries(env)) {
     const previous = process.env[key];
     process.env[key] = value;

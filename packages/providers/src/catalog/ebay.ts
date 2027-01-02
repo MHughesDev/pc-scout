@@ -2,9 +2,8 @@ import { CONDITIONS, expandConditionGroups, knownCurrency } from '@pc-scout/core
 import type { Condition, Money, RawListing, SearchContext, SearchQuery } from '@pc-scout/core';
 import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
 import { defineProvider } from './define.js';
-import { ebayToken, invalidateEbayGrant } from './ebay-auth.js';
-import { getJson } from '../transports/rest-json.js';
-import { ProviderHttpError } from '../runtime/http.js';
+import { browseExpiry, requireBrowse, ebayToken, invalidateEbayGrant } from './ebay-auth.js';
+import { providerFetchJson, ProviderHttpError } from '../runtime/http.js';
 
 const conditions: Record<string, Condition> = {
   '1000': 'new', '1500': 'new_other', '1750': 'new_other', '2000': 'refurb_manufacturer',
@@ -62,6 +61,8 @@ interface Detail extends Summary {
 
 interface Page {
   itemSummaries?: Summary[];
+  offset?: number;
+  limit?: number;
   total?: number;
   next?: string;
 }
@@ -266,24 +267,42 @@ function paramsFor(query: SearchQuery, limit: number, region: string, now: numbe
 }
 
 async function browse<T>(providerId: string, region: string, locale: string, path: string, signal: AbortSignal) {
-  const read = (token: string) => {
+  const read = async (token: string) => {
     signal.throwIfAborted();
-    return getJson<T>('https://api.ebay.com/buy/browse/v1/' + path, {
-      providerId, rateLimit, signal,
+    const remaining = requireBrowse(region) - Date.now();
+    if (remaining <= 0) throw new Error('Expired Browse approval');
+    const result = await providerFetchJson<T>('https://api.ebay.com/buy/browse/v1/' + path, {
+      providerId, ...rateLimit, strictOrigin: true, retries: 0, signal: AbortSignal.any([signal, AbortSignal.timeout(Math.min(remaining, 2_147_483_647))]),
       headers: {
         Authorization: 'Bearer ' + token, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_' + region,
         'Accept-Language': locale,
       },
     });
+    requireBrowse(region);
+    return result;
   };
-  const token = await ebayToken(signal);
+  const token = await ebayToken(signal, region);
   try {
     return await read(token);
   } catch (error) {
     if (!(error instanceof ProviderHttpError) || error.status !== 401) throw error;
     invalidateEbayGrant(token);
-    return read(await ebayToken(signal));
+    return read(await ebayToken(signal, region));
   }
+}
+
+// Browse cursors are arithmetic offsets within the same running query.
+// Validate any returned positions but never forward the URL or credentials.
+function validNext(next: string | undefined, expected: number, size: number) {
+  if (next === undefined) return true;
+  if (typeof next !== 'string' || !next || next.length > 8192) return false;
+  let params: URLSearchParams;
+  try { params = new URL(next, 'https://api.ebay.com').searchParams; }
+  catch { return false; }
+  return [['offset', String(expected)], ['limit', String(size)]].every(([key, value]) => {
+    const supplied = params.getAll(key!);
+    return !supplied.length || supplied.length === 1 && supplied[0] === value;
+  });
 }
 
 async function fetchEbay(id: string, region: string, locale: string, ctx: SearchContext) {
@@ -292,6 +311,12 @@ async function fetchEbay(id: string, region: string, locale: string, ctx: Search
   const params = paramsFor(ctx.query, size, region, ctx.now());
   const rows = new Map<string, RawListing>();
   const deadline = ctx.now() + ctx.budgetMs;
+  const audit = { pages: 0, summaries: 0, duplicates: 0, detailsRequested: 0, detailsRead: 0,
+    detailsOmitted: 0, withheld: 0, stop: 'end' };
+  const partial = (stop: string) => {
+    if (audit.stop === 'end') audit.stop = stop;
+    ctx.progress?.({ phase: 'partial', fetched: rows.size, pages: audit.pages });
+  };
   for (let page = 0; page < 5 && rows.size < max; page++) {
     const offset = page * size;
     params.set('offset', String(offset));
@@ -305,53 +330,82 @@ async function fetchEbay(id: string, region: string, locale: string, ctx: Search
       }
     } catch (error) {
       if (!rows.size) throw error;
-      ctx.progress?.({ phase: 'partial', fetched: rows.size, pages: page });
+      partial('page_error');
       break;
     }
     const before = rows.size;
     const summaries = data.itemSummaries ?? [];
+    audit.summaries += summaries.length;
+    if ((data.offset !== undefined && data.offset !== offset) || (data.limit !== undefined && data.limit !== size) ||
+        (data.total !== undefined && (!Number.isSafeInteger(data.total) || data.total < 0))) {
+      if (summaries.length) rejectRow('parse_drift', summaries.length);
+      partial('invalid_position');
+      break;
+    }
+    audit.pages++;
     for (const [index, item] of summaries.entries()) {
       if (rows.size === max) {
         countQuality('capped', summaries.length - index);
-        ctx.progress?.({ phase: 'partial', pages: page + 1 });
+        partial('row_limit');
         break;
       }
       const listing = toListing(item);
       if (!listing) continue;
-      if (rows.has(listing.externalId)) countQuality('duplicates');
+      if (rows.has(listing.externalId)) {
+        countQuality('duplicates');
+        audit.duplicates++;
+        // Keep the first result. Different amounts for one ID do not make
+        // two independent observations or a fresh verification.
+        const old = rows.get(listing.externalId)!;
+        if (JSON.stringify([old.price, old.auction]) !== JSON.stringify([listing.price, listing.auction]))
+          partial('conflicting_summary');
+        continue;
+      }
       rows.set(listing.externalId, listing);
     }
     ctx.progress?.({ fetched: rows.size, pages: page + 1 });
     // Advance by our own validated offsets. Never forward OAuth to a returned URL.
-    if (!data.next && (data.total ?? 0) <= offset + size) break;
-    if (before === rows.size || rows.size === max || page === 4) {
-      ctx.progress?.({ phase: 'partial', pages: page + 1 });
-      break;
-    }
+    if (audit.stop !== 'end') break;
+    if (!validNext(data.next, offset + size, size)) { partial('invalid_continuation'); break; }
+    const more = !!data.next || (data.total ?? 0) > offset + size;
+    if (before === rows.size && (more || page > 0)) { partial('no_progress'); break; }
+    if (!more) break;
+    if (rows.size === max || page === 4) { partial('page_limit'); break; }
   }
   // Details cost additional Browse quota. Only enrich when explicitly enabled,
   // after deduplication, with the original deadline and trusted ID-derived URLs.
+  const detailCandidates = rows.size;
   const limit = Number(process.env.EBAY_DETAIL_LIMIT);
-  if (Number.isInteger(limit) && limit > 0 && limit <= 5) {
-    let used = 0;
+  if (Number.isInteger(limit) && limit > 0 && limit <= 5 &&
+      (audit.stop === 'end' || audit.stop === 'row_limit' || audit.stop === 'page_limit')) {
     for (const [key, row] of rows) {
-      if (used === limit || ctx.signal.aborted || ctx.now() >= deadline) break;
+      if (audit.detailsRequested === limit) break;
+      if (ctx.signal.aborted || ctx.now() >= deadline) { partial('detail_deadline'); break; }
       if (!/^v1\|\d{1,20}\|\d{1,20}$/.test(key)) continue;
-      used++;
+      audit.detailsRequested++;
       try {
         const detail = await browse<Detail>(id, region, locale, 'item/' + encodeURIComponent(key), ctx.signal);
-        if (detail?.priceDisplayCondition) {
+        if (detail?.itemId !== key) invalidLayout('Unexpected eBay detail identity', 'parse_drift');
+        audit.detailsRead++;
+        if (detail.priceDisplayCondition) {
+          audit.withheld++;
           rows.delete(key);
           rejectRow('not_offer');
         } else addDetails(row, detail);
       } catch {
         // A failed detail request is neither proof of sale nor zero stock.
-        ctx.progress?.({ phase: 'partial', fetched: rows.size });
+        partial('detail_error');
         break;
       }
     }
   }
-  return [...rows.values()];
+  requireBrowse(region);
+  audit.detailsOmitted = detailCandidates - audit.detailsRead;
+  const result = [...rows.values()];
+  ctx.log('debug', 'eBay Browse completion', { ...audit, variants: result.length,
+    fixedAsks: result.filter(r => r.listingType === 'fixed' || r.auction?.buyItNow).length,
+    currentBids: result.filter(r => r.auction?.currentBid).length });
+  return result;
 }
 
 export function ebayMarket(id: string, name: string, region: string, locale = 'en-' + region) {
@@ -360,7 +414,9 @@ export function ebayMarket(id: string, name: string, region: string, locale = 'e
       id, name, tier: 'T1', cost: 'free_key', category: 'marketplace', regions: [region],
       kinds: ['pc', 'part'], nativeFacets: ['q', 'listingTypes', 'conditions', 'conditionGroups', 'endingWithinHours'], rateLimit,
       credentials: {
-        env: ['EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET'], howTo: 'Configure an eBay production keyset with Browse access', free: true,
+        env: ['EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET', 'PC_SCOUT_EBAY_BROWSE_APPROVAL'],
+        configured: () => !!browseExpiry(region),
+        howTo: 'Confirm free production Browse access, specific marketplaces, history rights and expiry. See docs/EBAY_BROWSE.md.', free: true,
       },
       notes: 'Regional Browse search requires approval. Detail requests are off by default.',
     },
