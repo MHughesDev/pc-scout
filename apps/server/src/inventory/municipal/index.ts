@@ -1,4 +1,5 @@
 import { openSync, constants, closeSync, fstatSync, readSync } from 'node:fs';
+import { validEndDay } from '@pc-scout/core';
 import { prepareSecondary } from '../secondary.js';
 
 function check(ok: unknown, field: string): asserts ok {
@@ -43,5 +44,36 @@ export function prepareMunicipal(input: unknown, now = Date.now()) {
   }
   const result = prepareSecondary(input, undefined, now);
   check(result.accepted === offers.length && !Object.keys(result.rejected).length, 'incomplete or duplicate batch');
-  return { ...result, source };
+  const listings = result.run.batches.get(result.id)!;
+  const evidence = listings.map((listing, index) => {
+    const row = offers[index] as Input;
+    check(row.id === listing.externalId, 'identity');
+    check(typeof row.subdivision === 'string' && /^[A-Z]{2}$/.test(row.subdivision), 'jurisdiction');
+    check(row.endsOn === undefined || (validEndDay(row.endsOn) && row.endsAt === undefined), 'deadline');
+    if (row.endsOn !== undefined) listing.endsOn = row.endsOn;
+    check(row.assetRef === undefined || (typeof row.assetRef === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(row.assetRef)), 'asset');
+    const reserve = cents(row.reserveCents);
+    const removal = cents(row.removalCents);
+    check(removal === undefined || !!listing.pickupTerms, 'removal terms');
+    const current = listing.auction?.currentBid?.amount;
+    if (reserve !== undefined && current !== undefined && row.reserveMet !== undefined)
+      check(row.reserveMet === (Math.round(current * 100) >= reserve), 'reserve conflict');
+    check(row.availability !== 'removed' || row.stock === undefined || row.stock === 0, 'withdrawal');
+    return {
+      venue: source, jurisdiction: region + '-' + row.subdivision, supplier: input.supplier as string,
+      lot: listing.externalId, assetRef: row.assetRef, currency: listing.price.currency,
+      deadline: listing.endsAt ?? listing.endsOn, precision: listing.endsAt ? 'instant' : listing.endsOn ? 'day' : 'unknown',
+      reserveCents: reserve, reserveMet: listing.auction?.reserveMet,
+      removalCents: removal, pickup: row.pickup, pickupTerms: listing.pickupTerms,
+      knownPremium: row.premium !== undefined || row.premiumPercent !== undefined,
+      withdrawn: listing.availability === 'removed', bid: current, opening: listing.auction?.openingBid?.amount,
+    };
+  });
+  return { ...result, source, evidence };
+}
+
+function cents(value: unknown) {
+  if (value === undefined) return;
+  check(typeof value === 'number' && Number.isSafeInteger(value) && value >= 0, 'cents');
+  return value;
 }
