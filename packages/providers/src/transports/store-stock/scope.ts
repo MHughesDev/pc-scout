@@ -9,8 +9,7 @@ export function identifier(value: unknown): value is string {
 export function instant(value: unknown) {
   if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value)) return NaN;
   const t = Date.parse(value);
-  return Number.isFinite(t) && new Date(t).toISOString() === value.replace(/(\d)Z$/, (_, d) =>
-    value.includes('.') ? d + 'Z' : d + '.000Z') ? t : NaN;
+  return Number.isFinite(t) && new Date(t).toISOString() === value.replace(/(:\d\d)Z$/, '$1.000Z') ? t : NaN;
 }
 
 // Operator assertion for an offline preview only. This never enables a route.
