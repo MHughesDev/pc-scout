@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { FastifyInstance } from 'fastify';
+import { bundledOverlap } from './overlap.js';
 
 const sha = '6b9452114aeb33e5661a331ba942e1d5785361dcef68414e4563aaa9f637367b';
 const tiers = Array.from({ length: 11 }, (_, i) => 4 + i * 2);
@@ -131,6 +132,8 @@ export function hddIndex(edition = readEdition(), supplement = readSupplement())
   const dates = days.map(d => d.date).reverse();
   const coverage = { ...publication, ...stats, revision, country: 'US', currency: 'USD', unit: 'cents per nominal TB',
     scope: 'Amazon.com · new internal 3.5-inch SATA HDDs', startGuard, tiers, dates, missing, cells: items.length,
+    cutoff: dates[0], withheldLow: items.length - stats.lowComparisons,
+    withheldMedian: items.length - stats.medianComparisons, overlap: bundledOverlap(items),
     labels: labels.length, distinctPicks: seen.size };
   return ({ date, tier, offset = 0 }: Query) => {
     if (tier && date) return;

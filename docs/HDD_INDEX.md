@@ -73,3 +73,11 @@ Reproduce with the complete local history, including both August publications.
 ```sh
 python3 -B scripts/hddhunt_index.py /absolute/path/hddhunt-price-index --revisions | cmp - apps/server/src/market/hddhunt/revisions.json
 ```
+
+## Compare editions
+
+Use `--compare OLD_SHA NEW_SHA` with full Git identifiers to report retained, unchanged, added, revised and withdrawn tier-days. The comparison resolves edition-local title references first. It distinguishes a recovered gap inside the old edition from an extension of its date range. Conflicts carry the date, capacity, dated low and curve low. No file or database is changed.
+
+Against the prior January 1 pin, all 1,320 cells reproduce byte for byte. There are zero additional tier-days, recovered dates, withdrawals or rejected cells. The latest CSV repeats 11 cells. All three curve conflicts remain visible. The effective cutoff stays January 1, 2027. Missing dates never receive a value. The service reports `coverage.cutoff`, `withheldLow` and `withheldMedian` before slicing a response.
+
+`coverage.overlap` compares only against the bundled US storage release named by its digest and cutoff. It counts distinct shared date and nominal capacity pairs, the subset with an Amazon label and the number of those Amazon rows with equal list prices. A damaged reference returns null instead of a false zero. Neither August edition overlaps the storage publication, which begins in December.

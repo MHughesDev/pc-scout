@@ -18,6 +18,20 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate JSON field"):
             index.unique_fields([("16", 35), ("16", 36)])
 
+    def test_distinguish_recovered_days_withdrawals_and_label_reordering(self):
+        def day(date, label, price=20000):
+            return {"date": date, "tiers": [[4, price, 5000, None, None, 2, label, date, None]]}
+
+        first, middle, last = "2026-12-01", "2026-12-02", "2026-12-03"
+        before = dict(commit="old", labels=[["A", "a"], ["B", "b"]], days=[day(first, 0), day(last, 1)])
+        after = dict(commit="new", labels=before["labels"][::-1],
+                     days=[day(first, 1), day(middle, 0), day(last, 0, 20001)])
+        result = index.comparison(before, after)
+        self.assertEqual((result["unchanged"], result["added"], result["retained"]), (1, 1, 3))
+        self.assertEqual(result["recovered"], [middle])
+        self.assertEqual(result["revised"], [(last, 4)])
+        self.assertEqual(index.comparison(after, before)["withdrawn"], [(middle, 4)])
+
     def test_review_each_method(self):
         self.assertEqual(set(index.METHODS), {index.FIRST, index.REVISED, index.PIN})
         self.assertEqual(len(set(index.METHODS.values())), 3)

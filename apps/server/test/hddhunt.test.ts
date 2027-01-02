@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { localServer } from '../src/access.js';
 import { hddIndex, readEdition, readSupplement, registerHddIndex } from '../src/market/hddhunt/routes.js';
 import { registerMarket } from '../src/market/index.js';
+import { bundledOverlap } from '../src/market/hddhunt/overlap.js';
 import { loadStorage } from '../src/market/storage/store.js';
 
 const report = hddIndex();
@@ -59,6 +60,17 @@ test('shared daily tiers in the bundled storage data cannot establish offer iden
     }
   }
   assert.deepEqual([overlap.size, amazon.size, sameAsk], [200, 144, 0]);
+  const { meta } = loadStorage(null);
+  assert.deepEqual(coverage.overlap, { storageDigest: meta.digest, storageCutoff: meta.through,
+    shared: overlap.size, amazon: amazon.size, sameAsk });
+  assert.equal(bundledOverlap(all.filter(r => r.date <= '2026-08-20'))?.shared, 0);
+  assert.equal(bundledOverlap(all, () => { throw new Error('offline'); }), null);
+  assert.deepEqual([coverage.cutoff, coverage.withheldLow, coverage.withheldMedian], ['2027-01-01', 244, 110]);
+  assert.deepEqual(coverage.missing, [
+    '2026-08-26', '2026-09-03', '2026-09-12', '2026-09-23',
+    ...Array.from({ length: 7 }, (_, i) => '2026-10-' + (18 + i)),
+    ...Array.from({ length: 7 }, (_, i) => '2026-11-' + (17 + i)),
+  ]);
 });
 
 test('damaged source and malformed date, coverage, price, tier and sample fields fail closed', () => {

@@ -1,6 +1,6 @@
 """Reconcile a reviewed HDDHunt Git revision locally, without contacting a retailer."""
 import argparse
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 import csv
 import hashlib
@@ -209,13 +209,42 @@ def build(clone, revision=PIN, summaries=None):
             "committed": publication, "series": sha(series), "labels": labels, "days": days}
 
 
+def comparison(previous, current):
+    def cells(edition):
+        result = {}
+        for day in edition["days"]:
+            for row in day["tiers"]:
+                # Label indices are local to a release. Compare the resolved text.
+                result[day["date"], row[0]] = row[1:6] + edition["labels"][row[6]] + row[7:]
+        return result
+
+    def gaps(days):
+        first, last = map(date.fromisoformat, [min(days), max(days)])
+        return {(first + timedelta(days=i)).isoformat() for i in range((last - first).days)} - days
+
+    old, new = cells(previous), cells(current)
+    prior_days, days = {day for day, _ in old}, {day for day, _ in new}
+    shared = old.keys() & new.keys()
+    changed = sorted(k for k in shared if old[k] != new[k])
+    conflicts = [[day, tb, row[1], row[-1]] for (day, tb), row in new.items() if row[-1] is not None]
+    return {"from": previous["commit"], "to": current["commit"], "cutoff": max(days),
+            "retained": len(new), "unchanged": len(shared) - len(changed),
+            "added": len(new.keys() - old.keys()), "withdrawn": sorted(old.keys() - new.keys()),
+            "revised": changed, "missing": sorted(gaps(days)), "recovered": sorted(gaps(prior_days) & days),
+            "conflicts": conflicts}
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("clone", type=Path)
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--revisions", action="store_true", help="rebuild the reviewed revision and headline supplement")
+    mode.add_argument("--compare", nargs=2, metavar=("OLD", "NEW"), help="compare two reviewed local editions")
     mode.add_argument("--revision", default=PIN, help="full reviewed Git commit, local objects only")
     args = cli.parse_args()
+    if args.compare:
+        print(json.dumps(comparison(*(build(args.clone, rev) for rev in args.compare))))
+        raise SystemExit
     key = "headlines" if args.revisions else "days"
     data = revisions(args.clone) if args.revisions else build(args.clone, args.revision)
     daily = data.pop(key)
