@@ -49,3 +49,40 @@ test('a withdrawal and relist preserve source chronology, replay does not add va
   assert.equal(result.entries.get('v1|456|9').cents,10999);
   assert.deepEqual(stageFeed(grant,files,now).entries,result.entries);
 });
+
+import { browseOverlap } from '../src/catalog/ebay-feed/compare.js';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+test('overlap requires the exact variation and keeps the earlier Browse clock', () => {
+  const stage = stageFeed(grant,[feed(1,a+b),feed(2,drop)],now);
+  const sample = {provider:'ebay-us',rights:'private-feed-comparison',until:grant.until,
+    checkedAt:day(1),ids:['v1|123|0','v1|456|0','v1|456|0']};
+  assert.equal(stage.summary.netItems,-1);
+  assert.equal(browseOverlap(stage),null);
+  assert.deepEqual(browseOverlap(stage,sample,now), {checkedAt:day(1),unique:2,duplicates:1,
+    sharedItems:1,sharedVariants:0,feedOnlyVariants:1});
+  sample.ids.push('v1|456|9');
+  assert.equal(browseOverlap(stage,sample,now).sharedVariants,1);
+  for (const patch of [{provider:'ebay-ca'},{rights:''},{ids:['456']},{until:day(2)}])
+    assert.throws(() => browseOverlap(stage,{...sample,...patch},now));
+});
+
+test('restart from the same private file sequence yields identical identities without Browse evidence', t => {
+  const dir = mkdtempSync(join(tmpdir(),'feed-test-'));
+  t.after(() => rmSync(dir,{recursive:true,force:true}));
+  const editions = [feed(1,a+b),feed(2,drop)].map(({bytes,...meta},i) => {
+    writeFileSync(join(dir,i+'.tsv.gz'),bytes);
+    return meta;
+  });
+  writeFileSync(join(dir,'manifest.json'),JSON.stringify({grant:{...grant,until:'2099-01-01T00:00:00.000Z'},editions}));
+  const cli = fileURLToPath(new URL('../src/catalog/ebay-feed/cli.ts',import.meta.url));
+  const run = () => JSON.parse(execFileSync(process.execPath,['--import','tsx',cli,dir],{encoding:'utf8'}));
+  const first = run(), replay = run();
+  assert.deepEqual(first.editions,replay.editions);
+  assert.deepEqual([replay.items,replay.variants,replay.browse],[1,1,null]);
+  assert.doesNotMatch(JSON.stringify(replay),/KIT-A|125\.00/);
+});

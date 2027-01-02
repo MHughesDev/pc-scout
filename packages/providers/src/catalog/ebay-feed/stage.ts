@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { instant, permission, type FeedApproval } from './permission.js';
 
-type File = {
+export type FeedFile = {
   kind: 'base' | 'delta'; marketplace: 'EBAY_US'; category: string;
   after: string | null; through: string; published: string; rows: number;
   sha256: string; bytes: Uint8Array;
@@ -13,7 +13,7 @@ const identifier = /^[1-9]\d{0,19}$/;
 const variationId = /^(?:0|[1-9]\d{0,19})$/;
 type Price = { item:string; variation:string; cents:number; mpn:string; through:string };
 
-function decode(file: File) {
+function decode(file: FeedFile) {
   if (!(file.bytes instanceof Uint8Array) || file.bytes.byteLength > maximum ||
       !Number.isSafeInteger(file.rows) || file.rows < 0 || file.rows > 50_000 ||
       createHash('sha256').update(file.bytes).digest('hex') !== file.sha256)
@@ -33,14 +33,14 @@ export class MissingInterval extends Error {
 
 /** Replay a bounded, normalized offline series in order. No state escapes
  * until every edition has passed validation. A retry starts from the base. */
-export function stageFeed(grant: FeedApproval, files: Iterable<File>, now = Date.now()) {
+export function stageFeed(grant: FeedApproval, files: Iterable<FeedFile>, now = Date.now()) {
   permission(grant, now);
   const started = performance.now();
   const entries = new Map<string,Price>();
   const removed = new Set<string>();
   const editions: { through:string; published:string; sha256:string; rows:number }[] = [];
   let through: string | null = null, published = 0, compressed = 0, expanded = 0, loaded = 0;
-  let added = 0, changed = 0, unchanged = 0, withdrawn = 0, relisted = 0, initial = 0;
+  let added = 0, changed = 0, unchanged = 0, withdrawn = 0, relisted = 0, initial = 0, initialItems = 0;
   for (const file of files) {
     if (editions.length >= 169 || file.marketplace !== grant.marketplace || file.category !== grant.category ||
         file.kind !== (through ? 'delta' : 'base') || (!through && file.rows === 0))
@@ -82,14 +82,18 @@ export function stageFeed(grant: FeedApproval, files: Iterable<File>, now = Date
       else unchanged++;
       entries.set(key,{item,variation,cents,mpn,through:file.through});
     }
-    if (!through) initial = entries.size;
+    if (!through) {
+      initial = entries.size;
+      initialItems = new Set([...entries.values()].map(r => r.item)).size;
+    }
     through = file.through;
     published = at;
     editions.push({ through, published:file.published, sha256:file.sha256, rows:file.rows });
   }
   if (!through) throw new Error('Missing base');
+  const items = new Set([...entries.values()].map(r => r.item)).size;
   return { entries, editions, summary:{ category:grant.category, marketplace:grant.marketplace,
-    through, loaded, initial, variants:entries.size, items:new Set([...entries.values()].map(r => r.item)).size,
+    through, loaded, initial, variants:entries.size, items, initialItems, netItems:items - initialItems,
     netVariants:entries.size - initial, added, changed, unchanged, withdrawn, relisted, compressed, expanded,
     replayMs:performance.now() - started } };
 }
