@@ -1,8 +1,17 @@
-import { lstatSync, realpathSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
+import { chmodSync, closeSync, constants, copyFileSync, fsyncSync, lstatSync, mkdirSync,
+  openSync, readFileSync, readdirSync, readSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { selection, type Plan } from '../market/acquire.js';
-import { inspect } from '../inventory/backup.js';
+import { loadWeeks } from '../market/refresh.mjs';
+import { loadCatalog } from '../market/catalog/store.js';
+import { loadStorage } from '../market/storage/store.js';
+import { identifiers } from '../market/storage/identifiers.js';
+import { loadHistories } from '../market/histories/store.js';
+import { approvedRelease, inspectBlocks } from '../inventory/archive-audit.js';
+import { backupInventory, inspect } from '../inventory/backup.js';
 import { seal } from '../inventory/archive-guard.js';
 import { INVENTORY_SCHEMA_VERSION } from '../inventory/database.js';
 
@@ -110,4 +119,192 @@ export function withDrainedStores<T>(input: BackupInput, work: (inventory: Datab
   } finally {
     for (const db of held.reverse()) db.close();
   }
+}
+
+const allowed: Record<Channel, [string, RegExp]> = {
+  weekly: ['', /^\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])\.json$/],
+  catalog: ['catalog', /^\d{4}-\d\d-\d\d\.json$/],
+  histories: ['catalog/histories', /^observations\.json$/],
+  storage: ['storage', /^snapshots\.json$/],
+  identifiers: ['storage', /^ids-\d{4}-\d\d-\d\d\.json$/],
+};
+const exclusions = ['witness', 'shared request authority', 'other channels', 'unknown files',
+  'working files', 'credentials', 'supervisor state', 'external stores'];
+
+function marketNames(root: string, channels: Channel[]) {
+  const names: string[] = [];
+  for (const channel of channels) {
+    const [dir, match] = allowed[channel];
+    const folder = join(root, dir);
+    ensure(realpathSync(folder) === folder && lstatSync(folder).isDirectory(), 'market directory');
+    for (const name of readdirSync(folder)) if (match.test(name)) names.push(dir ? dir + '/' + name : name);
+  }
+  return names.sort();
+}
+
+function validateMarket(root: string, channels: Channel[]) {
+  const names = marketNames(root, channels);
+  if (channels.includes('weekly')) {
+    const result = loadWeeks(root);
+    ensure(!result.ignored && !result.retention.omitted, 'unvalidated weeks');
+  }
+  if (channels.includes('catalog')) {
+    const result = loadCatalog(join(root, 'catalog'));
+    ensure(!result.ignored && !result.omitted, 'unvalidated days');
+  }
+  if (channels.includes('histories')) loadHistories(root);
+  if (channels.includes('storage') || channels.includes('identifiers')) {
+    const folder = join(root, 'storage');
+    const data = loadStorage(folder);
+    for (const name of names) if (name.startsWith('storage/ids-')) {
+      const day = name.slice(12, 22);
+      ensure(day !== '2027-01-01' && identifiers(folder, day, data.rows.filter(row => row.date === day)),
+        'unknown or conflicting seller evidence');
+    }
+  }
+  return names;
+}
+
+type FileEntry = { name: string; bytes: number; sha256: string };
+
+function fingerprint(path: string, name: string): FileEntry {
+  const before = regular(path);
+  const hash = createHash('sha256');
+  const fd = openSync(path, 'r');
+  try {
+    const buffer = Buffer.alloc(1024 * 1024);
+    let bytes = 0;
+    for (let n; (n = readSync(fd, buffer, 0, buffer.length, null));) {
+      bytes += n;
+      ensure(bytes <= before.size, 'growing input');
+      hash.update(buffer.subarray(0, n));
+    }
+    const after = regular(path);
+    ensure(before.ino === after.ino && before.dev === after.dev && before.ctimeMs === after.ctimeMs &&
+      bytes === before.size && bytes === after.size, 'source changed');
+    return { name, bytes, sha256: hash.digest('hex') };
+  } finally { closeSync(fd); }
+}
+
+function sync(path: string) {
+  const fd = openSync(path, 'r');
+  try { fsyncSync(fd); } finally { closeSync(fd); }
+}
+
+function copy(source: string, root: string, name: string) {
+  const file = join(root, name);
+  const original = fingerprint(source, name);
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  copyFileSync(source, file, constants.COPYFILE_EXCL);
+  chmodSync(file, 0o600);
+  sync(file);
+  sync(dirname(file));
+  ensure(isDeepStrictEqual(original, fingerprint(file, name)), 'copy mismatch');
+  return original;
+}
+
+function sqlRead<T>(path: string, fn: (db: DatabaseSync) => T) {
+  regular(path);
+  const db = new DatabaseSync(path, { readOnly: true });
+  try {
+    db.exec('PRAGMA trusted_schema=OFF; PRAGMA query_only=ON');
+    return fn(db);
+  } finally { db.close(); }
+}
+
+function evidence(db: DatabaseSync) {
+  const hash = (sql: string) => {
+    const sum = createHash('sha256');
+    for (const row of db.prepare(sql).iterate()) sum.update(JSON.stringify(row) + '\n');
+    return sum.digest('hex');
+  };
+  return {
+    totals: inspect(db), lastRun: db.prepare('SELECT max(finished_ms) AS at FROM runs').get()!.at,
+    runs: hash('SELECT id FROM runs ORDER BY id'),
+    consent: hash('SELECT id,revision,enabled FROM saved_searches ORDER BY id'),
+    requests: hash('SELECT * FROM scheduled_requests ORDER BY sent_ms,provider'),
+    cooldowns: hash('SELECT * FROM scheduled_cooldowns ORDER BY provider'),
+  };
+}
+
+function reserveTarget(target: string, roots: string[]) {
+  privateDir(dirname(target));
+  ensure(resolve(target) === target, 'canonical target required');
+  for (const key of ['PC_SCOUT_ARCHIVE_WITNESS', 'PC_SCOUT_BUDGET_DB']) {
+    if (process.env[key]) roots.push(realpathSync(process.env[key]!));
+  }
+  separate([target, ...roots]);
+  mkdirSync(target, { mode: 0o700 });
+}
+
+// A set is incomplete until the final receipt and detached digest exist.
+// Unfinished directories are left isolated for explicit operator review.
+export function snapshotSet(input: BackupInput, target: string, inventory: DatabaseSync,
+  stores: Map<Channel, DatabaseSync>, beforeSeal?: () => void) {
+  reserveTarget(target, [dirname(input.database), input.market, ...(input.archive ? [input.archive] : [])]);
+  const channels = [...stores.keys()];
+  const files: FileEntry[] = [];
+  const records = evidence(inventory);
+  const ledger = join(target, 'inventory.sqlite');
+  backupInventory(input.database, ledger);
+  ensure(isDeepStrictEqual(records, sqlRead(ledger, evidence)), 'inventory mismatch');
+  const names = marketNames(input.market, channels);
+  for (const file of names) files.push(copy(join(input.market, file), target, 'market/' + file));
+  for (const [channel, db] of stores) {
+    const name = 'market/' + reservations[channel];
+    const path = join(target, name);
+    mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+    const source = join(input.market, reservations[channel]);
+    const reader = new DatabaseSync(source, { readOnly: true });
+    try { reader.prepare('VACUUM INTO ?').run(path); } finally { reader.close(); }
+    chmodSync(path, 0o600);
+    sync(path);
+    sync(dirname(path));
+    ensure(isDeepStrictEqual(reservationState(db, channel), sqlRead(path, d => reservationState(d, channel))),
+      'scheduler mismatch');
+    files.push(fingerprint(path, name));
+  }
+  ensure(isDeepStrictEqual(names, validateMarket(join(target, 'market'), channels)), 'missing release');
+  let approved: string | null = null;
+  if (input.archive) {
+    const release = approvedRelease(input.archive);
+    const { reached, report } = inspectBlocks(input.archive, release);
+    ensure(!report.invalidBlocks && !report.missingBlocks && !report.lengthFailures, 'damaged archive');
+    // A matching row count alone cannot prove current consent or current prices.
+    const member = release.manifest.files[0]!;
+    const fd = openSync(ledger, 'r');
+    try {
+      const bytes = Buffer.alloc(1024 * 1024);
+      let size = 0;
+      for (const block of member.blocks) {
+        const n = readSync(fd, bytes, 0, bytes.length, null);
+        ensure(createHash('sha256').update(bytes.subarray(0, n)).digest('hex') === block,
+          'publish current inventory first');
+        size += n;
+      }
+      ensure(size === member.bytes && size === regular(ledger).size, 'inventory length');
+    } finally { closeSync(fd); }
+    for (const entry of release.manifest.files) {
+      if (entry.path.startsWith('downloads/')) ensure(names.includes(entry.path.slice(10)), 'unapproved download');
+    }
+    for (const name of reached) files.push(copy(join(input.archive, name), target, 'objects/' + name));
+    approved = release.state.latest;
+    rmSync(ledger);
+  } else files.push(fingerprint(ledger, 'inventory.sqlite'));
+  beforeSeal?.();
+  ensure(isDeepStrictEqual(names, marketNames(input.market, channels)), 'changed publication list');
+  for (const file of names) {
+    const name = 'market/' + file;
+    ensure(isDeepStrictEqual(files.find(f => f.name === name), fingerprint(join(input.market, file), name)),
+      'changed publication');
+  }
+  if (input.archive) ensure(approvedRelease(input.archive).state.latest === approved, 'authority changed');
+  const receipt = { version: 1, captured: Date.now(), approved, channels, records, files, exclusions };
+  const raw = JSON.stringify(receipt);
+  ensure(Buffer.byteLength(raw) <= 32 * 1024 * 1024, 'set receipt too large');
+  writeFileSync(join(target, 'set.json'), raw, { mode: 0o600, flag: 'wx', flush: true });
+  sync(target);
+  sync(dirname(target));
+  return { digest: createHash('sha256').update(raw).digest('hex'), captured: receipt.captured,
+    bytes: files.reduce((sum, file) => sum + file.bytes, 0), files: files.length, channels, exclusions };
 }

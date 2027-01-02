@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
-import { withDrainedStores, type BackupInput } from '../src/host/backup-set.js';
+import { snapshotSet, withDrainedStores, type BackupInput } from '../src/host/backup-set.js';
 import { openDatabase } from '../src/inventory/database.js';
 import { scheduleStore } from '../src/market/schedule.js';
 import { reserveDay, finishDay } from '../src/market/daily-state.js';
@@ -67,4 +67,30 @@ test('writer fences span both families and release on exception', t => {
     throw Error('interrupted');
   }), /interrupted/);
   assert.equal(withDrainedStores(input, (_, stores) => stores.size), 2);
+});
+
+function build(input: BackupInput, target: string, hook?: () => void) {
+  return withDrainedStores(input, (db, stores) => snapshotSet(input, target, db, stores, hook));
+}
+
+test('seal only complete sets with intact publisher leases, pauses and approved files', t => {
+  const { root, input, market } = fixture(t);
+  writeFileSync(join(market, 'credentials.json'), 'excluded');
+  writeFileSync(join(market, '.pending-new'), 'excluded');
+  const target = join(root, 'first');
+  const report = build(input, target);
+  assert.equal(report.files, 3);
+  assert.match(report.digest, /^[a-f0-9]{64}$/);
+  assert.equal(existsSync(join(target, 'market/credentials.json')), false);
+  assert.equal(readFileSync(join(target, 'set.json'), 'utf8').includes('private'), false);
+  assert.throws(() => build(input, target));
+  for (const [name, hook] of [
+    ['interrupt', () => { throw Error('power loss'); }],
+    ['changed', () => writeFileSync(join(market, '2027-W01.json'), 'invalid')],
+  ] as const) {
+    const dir = join(root, name);
+    assert.throws(() => build(input, dir, hook));
+    assert.equal(existsSync(join(dir, 'set.json')), false);
+  }
+  assert.throws(() => build(input, join(root, 'corrupt')), /unvalidated weeks/);
 });
