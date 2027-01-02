@@ -8,7 +8,8 @@ import { dirname, resolve } from 'node:path';
 
 import { metricsSchema } from './metrics.js';
 
-const migrations = [
+// Rehearsals replay these exact DDL statements on disposable historical fixtures.
+export const inventoryMigrations = Object.freeze([
   `
   CREATE TABLE runs (
     id TEXT PRIMARY KEY,
@@ -168,9 +169,9 @@ const migrations = [
   DROP INDEX offers_seen;
   CREATE INDEX offers_seen ON offers(last_ms DESC, id DESC, title_lower);
   `,
-];
+]);
 
-export const INVENTORY_SCHEMA_VERSION = migrations.length;
+export const INVENTORY_SCHEMA_VERSION = inventoryMigrations.length;
 
 /** A migration and its version marker are committed together, even after an interrupted upgrade. */
 export function openDatabase(file: string): DatabaseSync {
@@ -180,11 +181,11 @@ export function openDatabase(file: string): DatabaseSync {
     db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 1000; PRAGMA journal_mode = WAL;');
     transaction(db, () => {
       const version = Number(db.prepare('PRAGMA user_version').get()?.user_version);
-      if (!Number.isInteger(version) || version < 0 || version > migrations.length) {
+      if (!Number.isInteger(version) || version < 0 || version > inventoryMigrations.length) {
         throw new Error('Unsupported inventory schema version');
       }
-      for (let i = version; i < migrations.length; i++) {
-        db.exec(migrations[i]!);
+      for (let i = version; i < inventoryMigrations.length; i++) {
+        db.exec(inventoryMigrations[i]!);
         db.exec('PRAGMA user_version = ' + (i + 1));
       }
       if (file !== ':memory:') checkOpen(db);
