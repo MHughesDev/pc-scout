@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import Fastify from 'fastify';
+import Fastify, { LogController } from 'fastify';
 
 export function loopbackHost(host = '127.0.0.1'): string {
   if (host === 'localhost') return '127.0.0.1';
@@ -34,12 +34,29 @@ export function localServer(options: { token?: string; logLevel?: string; now?: 
   ] : [];
   const app = Fastify({
     logger: logLevel ? { level: logLevel } : false,
-    disableRequestLogging: true,
+    logController: new LogController({ disableRequestLogging: true }),
+    // Malformed paths can fail in the router before the request hooks execute.
+    frameworkErrors(error, _req, reply) {
+      const status = error.statusCode === 414 ? 414 : error.statusCode === 400 ? 400 : 500;
+      // No matched route or response schema exists at this point.
+      reply.raw.writeHead(status, { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' })
+        .end(JSON.stringify({ error: 'Request rejected' }));
+    },
     bodyLimit: 32 * 1024,
     requestTimeout: 15_000,
     connectionTimeout: 75_000,
   });
   app.server.maxConnections = 64;
+  // Default messages can echo the full URL, validation inputs or a storage error.
+  // Preserve status codes and explicit route responses, never the thrown payload.
+  app.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: 'Unknown route' }));
+  app.setErrorHandler((error, _req, reply) => {
+    const code = error instanceof Error && 'statusCode' in error ? error.statusCode : undefined;
+    const status = typeof code === 'number' && Number.isInteger(code) && code >= 400 && code <= 599 ? code : 500;
+    return reply.header('Cache-Control', 'no-store').code(status).send({
+      error: status >= 500 ? 'Request failed' : 'Invalid request',
+    });
+  });
   const requests = perMinute(600);
   const searches = perMinute(12);
   app.addHook('onRequest', async (req, reply) => {
