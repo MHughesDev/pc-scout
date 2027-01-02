@@ -1,0 +1,50 @@
+[
+  {
+    "id": "store-apple",
+    "channel": "Apple App Store",
+    "family": "App stores",
+    "priority": "first",
+    "role": "discover",
+    "cost": "US$99/year standard Apple Developer Program enrollment plus platform terms.",
+    "effort": "high",
+    "move": "Archive a signed iPhone and iPad build from the shared customer bundle, verify restore in TestFlight and submit the app with its subscription.",
+    "constraint": "Requires reviewer access, product utility, privacy disclosures, account deletion, commercial rights and region-specific billing compliance.",
+    "url": "https://developer.apple.com/app-store/review/guidelines/"
+  },
+  {
+    "id": "store-play",
+    "channel": "Google Play",
+    "family": "App stores",
+    "priority": "first",
+    "role": "discover",
+    "cost": "US$25 standard one-time Play Console registration plus platform terms.",
+    "effort": "high",
+    "move": "Sign the release AAB with the registered upload key, verify Play App Signing, test billing and apply for production access.",
+    "constraint": "Confirm account type, applicable testing requirements, Data safety, deletion URL, target SDK and approval.",
+    "url": "https://support.google.com/googleplay/android-developer/answer/9859152?hl=en"
+  },
+  {
+    "id": "store-microsoft",
+    "channel": "Microsoft Store for Windows",
+    "family": "App stores",
+    "priority": "next",
+    "role": "discover",
+    "cost": "Publisher registration, identity verification, packaging and certification work.",
+    "effort": "high",
+    "move": "Reserve the verified Windows publisher identity and package the hosted PWA for certification.",
+    "constraint": "Requires a working public origin, compatible Windows behavior and store-specific commercial review.",
+    "url": "https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps-chromium/how-to/microsoft-store"
+  },
+  {
+    "id": "store-galaxy",
+    "channel": "Samsung Galaxy Store",
+    "family": "App stores",
+    "priority": "test",
+    "role": "discover",
+    "cost": "Commercial seller onboarding, alternate billing support and Android device verification.",
+    "effort": "high",
+    "move": "Evaluate the signed Android distribution path when Galaxy customers request it.",
+    "constraint": "Review billing, updates, app identity, key ownership and device support independently of Google Play.",
+    "url": "https://developer.samsung.com/galaxy-store/faq.html"
+  }
+]

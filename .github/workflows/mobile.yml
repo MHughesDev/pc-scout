@@ -1,0 +1,101 @@
+name: Mobile preview builds
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [Main]
+    paths:
+      - 'apps/web/customer/**'
+      - 'apps/web/scripts/**'
+      - 'apps/web/capacitor.config.json'
+      - 'apps/web/vite.customer.ts'
+      - 'apps/web/package.json'
+      - '.github/workflows/mobile.yml'
+concurrency:
+  group: mobile-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the runner's existing Android SDK and JDK
+        run: |
+          set -euo pipefail
+          test -x "$JAVA_HOME_21_X64/bin/javac"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+          test -s "$ANDROID_HOME/licenses/android-sdk-license"
+          test -s "$ANDROID_HOME/platforms/android-37.0/android.jar" || test -s "$ANDROID_HOME/platforms/android-37/android.jar"
+          test -x "$ANDROID_HOME/build-tools/37.0.0/aapt2"
+      - name: Generate both wrappers from the shared customer application
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm build:mobile
+      - name: Build and inspect the unsigned Android bundle
+        working-directory: apps/web/native-preview/android
+        run: |
+          set -euo pipefail
+          javac -version
+          bash ./gradlew --no-daemon -Pandroid.builder.sdkDownload=false :app:bundleRelease
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import re
+          path = Path("app/build/outputs/bundle/release/app-release.aab")
+          with ZipFile(path) as archive:
+              if archive.testzip() is not None:
+                  raise SystemExit("Corrupt bundle")
+              for entry in ("BundleConfig.pb", "base/manifest/AndroidManifest.xml", "base/assets/public/index.html"):
+                  if archive.getinfo(entry).file_size == 0:
+                      raise SystemExit("Empty entry " + entry)
+              if any(re.fullmatch(r"META-INF/[^/]+\.(RSA|DSA|EC|SF)", p, re.I) for p in archive.namelist()):
+                  raise SystemExit("Expected an unsigned build")
+              if archive.read("base/assets/public/index.html") != Path("app/src/main/assets/public/index.html").read_bytes():
+                  raise SystemExit("Wrong web entry")
+          print("Unsigned Android bundle verified", path.stat().st_size, "bytes")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc-scout-android-unsigned-preview
+          path: apps/web/native-preview/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Generate projects with the same web entry
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm build:mobile
+      - name: Compile an unsigned iOS application and check the bundled page
+        working-directory: apps/web/native-preview/ios/App
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -quiet -project App.xcodeproj -scheme App -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath "$RUNNER_TEMP/ios" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          bundle="$RUNNER_TEMP/ios/Build/Products/Release-iphoneos/App.app"
+          test -s "$bundle/App"
+          cmp App/public/index.html "$bundle/public/index.html"
+          plutil -p "$bundle/Info.plist" | grep 'com.example.pcscout.preview'

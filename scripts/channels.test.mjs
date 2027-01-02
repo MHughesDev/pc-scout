@@ -8,9 +8,9 @@ const rows = catalog();
 const example = JSON.parse(read('synthetic-cohort.json'));
 
 test('channel sources agree with the complete safe CSV export', () => {
-  assert.equal(rows.length, 80);
+  assert.equal(rows.length, 84);
   assert.equal(csv(rows), read('channels.csv'));
-  assert.equal(rows.filter(r => r.priority === 'first').length, 16);
+  assert.equal(rows.filter(r => r.priority === 'first').length, 19);
   const first = rows[0];
   assert.throws(() => validate([first, first]), /duplicate/);
   for (const bad of [{ url: 'http://example.com' }, { role: 'buy' }, { effort: '' }, { id: 'email@domain' }]) {

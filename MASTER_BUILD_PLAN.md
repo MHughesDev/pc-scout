@@ -25,11 +25,11 @@ Use `node scripts/plan.mjs --stage=1` to list the four independent starting assi
 | `file` | 6 | Eligible exports, labels or artifact evidence. |
 | `host` | 5 | Persistent operation, recovery, scale or release decisions. |
 
-The historical chapters cover 100 milestones and 300 tasks. Including distribution, the combined assignment tool covers 153 milestones and 459 tasks from PC-72 through PC-224, including work already merged. Check the actual PR and evidence before starting.
+The historical chapters cover 100 milestones and 300 tasks. Including distribution, the combined assignment tool covers 165 milestones and 495 tasks from PC-72 through PC-236, including work already merged. Check the actual PR and evidence before starting.
 
-## AWS website and distribution · PC-205 through PC-224
+## AWS website and distribution · PC-205 through PC-236
 
-The [distribution chapter](docs/plan/DISTRIBUTION.md) adds **20 milestones and 60 tasks** alongside the supplier work. [Research and priorities](research/distribution/README.md) cover [80 candidate routes](research/distribution/channels.csv). Target a responsive paid website on AWS with a single PC Scout subscription across browser, Claude Code, Codex and ChatGPT. No native mobile app or store billing. Keep pricing and payment provider open. Keep the existing collector private.
+The [distribution chapter](docs/plan/DISTRIBUTION.md) adds **32 milestones and 96 tasks** alongside the supplier work. [Research and priorities](research/distribution/README.md) cover [84 candidate routes](research/distribution/channels.csv). Build [one responsive customer PWA](docs/CUSTOMER_APP.md) for desktop and mobile on AWS. Bundle the same interface for [Apple App Store and Google Play](research/distribution/STORES.md). One subscription covers web, iOS, Android, Claude Code, Codex and ChatGPT. Plan for StoreKit and Play Billing alongside web billing. Keep pricing and the web payment provider open. Keep the existing collector private.
 
 | Stage | IDs | Outcome |
 | --- | --- | --- |
@@ -37,15 +37,17 @@ The [distribution chapter](docs/plan/DISTRIBUTION.md) adds **20 milestones and 6
 | 6 | 210–214 | Identity, payment state, OAuth, reviewed history and paid website. |
 | 7 | 215–219 | Staging proof, per-client checks, search and directory reviews behind PC-204. |
 | 8 | 220–224 | Test buyer segments, referrals, repeat use, additional clients and cost per renewed subscriber. |
+| 9 | 225–230 | Installable PWA, mobile packaging, paid features, cross-platform subscriptions and deletion. |
+| 10 | 231–236 | Signing, real devices, store review, further storefronts and channel rollout. |
 
 | Access to finish | Added milestones | Meaning |
 | --- | ---: | --- |
-| `offline` | 12 | Isolated implementation and tests with synthetic evidence. |
+| `offline` | 18 | Isolated implementation and tests with synthetic evidence. |
 | `file` | 2 | Reviewed rights manifest or aggregate outcome evidence. |
-| `grant` | 2 | Approved publisher and directory access. |
-| `host` | 4 | Hosted compatibility, launch or pilot observations. |
+| `grant` | 6 | Publisher, directory and store access. |
+| `host` | 6 | Hosted compatibility, launch or pilot observations. |
 
-Run `node scripts/plan.mjs --stage=5` for the opening assignments and `node scripts/plan.mjs PC-210` for the identity brief. Check [preview status](docs/plan/DISTRIBUTION.md#execution-and-status) and prior merges before claiming. Stage 5 can advance independently of active source branches. [AWS configuration](ops/aws/README.md) keeps public entry points disabled. Check PC-198, PC-199, PC-202, PC-203 and PC-204 before enabling any external service. The distribution plan cannot authorize release.
+Run `node scripts/plan.mjs --stage=5` for the opening assignments and `node scripts/plan.mjs PC-210` for the identity brief. Check [preview status](docs/plan/DISTRIBUTION.md#execution-and-status) and prior merges before claiming. Use `node scripts/plan.mjs --stage=9` and `--stage=10` for PWA and store assignments. PC-225–227 can advance independently of active source branches. [AWS configuration](ops/aws/README.md) keeps public entry points disabled. Check PC-198, PC-199, PC-202, PC-203 and PC-204 before enabling any external service. The distribution plan cannot authorize release.
 
 ## Historical plan for PC-72 through PC-171
 

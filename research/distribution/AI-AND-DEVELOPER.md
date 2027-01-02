@@ -1,6 +1,6 @@
 # PC Scout in AI assistants and developer tools
 
-Research checked January 1, 2027. **Build one read-only service behind the PC Scout web account.** Start with direct Claude Code and Codex connections for subscribers. Prepare the shared ChatGPT and Codex listing and the separate Claude submission in parallel. Listings can introduce the name to strangers. A configuration copied from our own site usually helps someone who already found us.
+Research checked January 1, 2027. **Build one read-only service behind the shared PC Scout account.** Start with direct Claude Code and Codex connections for subscribers. Prepare the shared ChatGPT and Codex listing and the separate Claude submission in parallel. Listings can introduce the name to strangers. A configuration copied from our own site usually helps someone who already found us.
 
 The [current release decision](../../docs/READINESS.md) holds commissioning and redistribution. These are proposed routes. Keep rehearsals on synthetic inputs until approved. Never expose the existing single-user loopback server to a host or submit a demo as a finished service.
 
@@ -15,7 +15,7 @@ Neither source establishes a conversion advantage over other SaaS. The best earl
 
 ## A paid account across three priority clients
 
-1. On the **website**, explain coverage, provide a dated example and handle sign-up, billing, cancellation and account management. Show the connection guide after payment. Require separate consent for each host. A subscription to an AI provider does not grant access to PC Scout.
+1. On the **website**, explain coverage, provide a dated example and handle sign-up, web billing and account management. For app purchases, route subscription management to the [originating store](STORES.md). Show the connection guide after payment. Require separate consent for each host. A subscription to an AI provider does not grant access to PC Scout.
 2. On a **new hosted MCP service**, implement Streamable HTTP over HTTPS with per-user OAuth. Check the account and subscription on every call. Test revocation, tenant separation, renewal, expiry and provider restrictions. Send only approved normalized results with date, currency, price basis and attribution. Omit raw listings, seller identifiers, prompts and unrelated account data. Set strict result limits.
 3. In **[Claude Code](https://code.claude.com/docs/en/mcp)**, test `claude mcp add --transport http --scope user pc-scout https://mcp.example.com/mcp`, then authenticate via `/mcp`. For **[Codex](https://developers.openai.com/codex/mcp/)**, test `codex mcp add pc-scout --url https://mcp.example.com/mcp`, then `codex mcp login pc-scout`. The domain is a placeholder. Also test the [Claude custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) in the browser with the same service. Check workspace policy and available connector slots.
 4. Ask for a US memory-kit comparison. Check that the assistant distinguishes 2×16 GB from 1×32 GB, cites the observation date and flags missing delivery costs. Repeat after disconnecting. Expect no account data in the second response.

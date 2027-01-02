@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "PC Scout",
+  "short_name": "PC Scout",
+  "description": "Compare delivered PC hardware quotes. This preview uses fictional examples.",
+  "lang": "en-US",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f8ff",
+  "theme_color": "#344bde",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

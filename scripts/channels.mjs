@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 const fields = ['id', 'channel', 'family', 'priority', 'role', 'effort', 'cost', 'move', 'constraint', 'url'];
 const priorities = ['first', 'next', 'test', 'hold'];
-const sources = ['ai', 'web', 'buyers', 'aws'];
+const sources = ['stores', 'web', 'ai', 'buyers', 'aws'];
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
 export function validate(rows) {
   const ids = new Set();
