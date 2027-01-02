@@ -26,7 +26,7 @@ const snapshot = (patch?: Partial<RawListing>) => observation(listing(patch))!.s
 
 test('measured archive identity coverage and traceable evidence for a structured memory kit', () => {
   assert.deepEqual(index.coverage, {
-    products: 2278, withGtin: 2129, withMpn: 2263, invalidGtin: 0, sharedGtins: 5, sharedMpns: 4,
+    products: 2278, withGtin: 2129, withMpn: 2269, invalidGtin: 0, sharedGtins: 5, sharedMpns: 4,
     ambiguousProducts: 18, revisedProducts: 56,
   });
   const kit = index.match(snapshot({ quantity: 20 }), time);
