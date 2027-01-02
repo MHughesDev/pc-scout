@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { countQuality } from './quality.js';
+import { wireIdentity } from './wire-budget.mjs';
 
 /** Numeric offsets only, owned by a single scheduled Best Buy request. */
 export interface ScheduledPage { first: number; next?: number }
@@ -7,19 +8,32 @@ export interface ScheduledPage { first: number; next?: number }
 type Reservation = (() => void) | (() => Promise<void>);
 
 interface RequestGuard {
+  channel: 'scheduled' | 'interactive';
   bestBuyPage?: ScheduledPage;
   reserve: Reservation;
   onRetryAfter?: (minimumMs: number) => void;
 }
 
 const active = new AsyncLocalStorage<RequestGuard>();
+const adapter = new AsyncLocalStorage<string>();
+
+// OAuth and robots transports may use their own rate-limiter key. Attribute
+// every request to the initiating adapter, including concurrent searches.
+export function withAdapter<T>(provider: string, run: () => T) {
+  return adapter.run(provider, run);
+}
+
+export function requestIdentity(url: string) {
+  return wireIdentity(active.getStore()?.channel ?? 'interactive', adapter.getStore(), url);
+}
 
 /** Scope a durable reservation to one scheduled source. Calls
  * started by other workers and interactive searches keep their own scope. */
 export function withRequestGuard<T>(
   reserve: Reservation, run: () => T, onRetryAfter?: (minimumMs: number) => void, bestBuyPage?: ScheduledPage,
+  channel: RequestGuard['channel'] = 'interactive',
 ): T {
-  return active.run({ reserve, onRetryAfter, bestBuyPage }, run);
+  return active.run({ reserve, onRetryAfter, bestBuyPage, channel }, run);
 }
 
 export const bestBuyPage = () => active.getStore()?.bestBuyPage;
