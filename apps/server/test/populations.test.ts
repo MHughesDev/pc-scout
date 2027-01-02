@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import Fastify from 'fastify';
+import { registerInventory } from '../src/inventory/routes.js';
 import { Ledger } from '../src/inventory/ledger.js';
 import { openDatabase } from '../src/inventory/database.js';
 import { linkedRows, scanPopulations } from '../src/inventory/populations.js';
@@ -74,4 +76,37 @@ test('trace dated aliases without maker substitution, keep location, market and 
   assert.deepEqual(shipping.groups.map(g=>[g.label,g.listings]),[['DE',1],['GB',1]]);
   assert.equal(shipping.unknown.listings,4);
   assert.equal(shipping.totals.listings,5);
+});
+
+test('population pages pin category, provider, dimension, revision and lifecycle cutoff', async t=>{
+  const ledger = new Ledger(':memory:',sources,policy);
+  const app = Fastify();
+  registerInventory(app,ledger,null);
+  t.after(async()=>{await app.close();ledger.close();});
+  for(let i=0;i<25;i++) ledger.record(run('m'+i,{structured:{brand:'Name '+i}}));
+  ledger.record(run('unknown'));
+  const health = (await app.inject('/api/collection/health')).json();
+  const read = (extra={})=>app.inject({method:'GET',url:'/api/collection/populations',
+    query:{token:health.matrixToken,category:'memory',provider:'shop',dimension:'brand',...extra}});
+  const first = await read(), page = first.json();
+  assert.equal(first.statusCode,200);
+  assert.equal(page.asOfMs,health.asOfMs);
+  assert.equal(page.totals.listings,health.listings);
+  assert.equal(page.totals.verified,health.lifecycle.verified_active);
+  assert.equal(page.unknown.listings,1);
+  assert.equal(page.groups.length,20);
+  assert.doesNotMatch(first.body,/merchant.org|externalId|title|identifiers/);
+  const cursor = page.next;
+  const last = (await read({cursor})).json();
+  assert.equal(last.groups.length,5);
+  assert.equal(last.next,null);
+  assert.deepEqual(last.unknown,page.unknown);
+  for (const other of [{category:'pc'},{provider:'none'},{dimension:'market'}]) {
+    assert.equal((await read({cursor,...other})).statusCode,409);
+  }
+  assert.equal((await read({provider:'none'})).json().totals.listings,0);
+  assert.equal((await read({category:'storage'})).json().totals.listings,0);
+  assert.equal((await read({dimension:'raw'})).statusCode,400);
+  ledger.record(run('new'));
+  assert.equal((await read({cursor})).statusCode,409);
 });

@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import { PART_CATEGORIES, type DataHealth, type FreshnessPolicy, type OfferLifecycle } from '@pc-scout/core';
 import { defaultRegistry } from '@pc-scout/providers';
 import { readEvidence, storedLifecycle } from './freshness.js';
+import { dimensions, scanPopulations, type PopulationRequest, type PopulationScan } from './populations.js';
 import { scanFields, type FieldRequest } from './field-gaps.js';
 import type { Snapshot } from './identity.js';
 
@@ -54,7 +55,8 @@ export function scanCell(db: DatabaseSync, policy: FreshnessPolicy, query: Scan)
 type Result = ReturnType<typeof scanCell>;
 function offThread(file: string, policy: FreshnessPolicy, query: Scan): Promise<Result>;
 function offThread(file: string, policy: FreshnessPolicy, query: FieldRequest): Promise<ReturnType<typeof scanFields>>;
-function offThread(file: string, policy: FreshnessPolicy, query: Scan | FieldRequest): Promise<unknown> {
+function offThread(file: string, policy: FreshnessPolicy, query: PopulationScan): Promise<ReturnType<typeof scanPopulations>>;
+function offThread(file: string, policy: FreshnessPolicy, query: Scan | FieldRequest | PopulationScan): Promise<unknown> {
   return new Promise((resolve,reject) => {
     const worker = new Worker(new URL('./matrix-worker.mjs',import.meta.url),{
       workerData:{file,policy,query},execArgv:[],
@@ -76,6 +78,7 @@ function remember<T>(cache: Map<string,T>, value:T) {
 export class Matrix {
   private samples = new Map<string,Cutoff>();
   private cursors = new Map<string,{key:string; after:number}>();
+  private labels = new Map<string,{key:string; afterLabel:string}>();
   private reading = false;
   private readonly revision;
   constructor(private readonly db: DatabaseSync, private readonly file:string, private readonly policy: FreshnessPolicy,
@@ -105,6 +108,22 @@ export class Matrix {
       return { ...report, asOfMs: sample.asOfMs };
     } finally { this.reading = false; }
   }
+  async populations(q: PopulationRequest) {
+    const sample = this.samples.get(q.token);
+    const key = JSON.stringify([q.token,q.dimension,q.provider,q.category]);
+    const cursor = q.cursor && this.labels.get(q.cursor);
+    if (!sample || sample.expires<=this.clock() || sample.stamp!==this.stamp() ||
+        (q.cursor && (!cursor || cursor.key!==key))) return;
+    if (this.reading) throw Error('Reader busy');
+    this.reading = true;
+    try {
+      const query = {...q,asOfMs:sample.asOfMs,afterLabel:cursor ? cursor.afterLabel : ''};
+      const {afterLabel,...result} = this.file === ':memory:' ? scanPopulations(this.db,this.policy,query)
+        : await offThread(this.file,this.policy,query);
+      if (sample.stamp!==this.stamp() || sample.expires<=this.clock()) return;
+      return {...result,next:afterLabel ? remember(this.labels,{key,afterLabel}) : null};
+    } finally { this.reading = false; }
+  }
   async page(q: Page) {
     const sample = this.samples.get(q.token);
     const key = JSON.stringify([q.token,q.provider,q.category,q.state]);
@@ -126,6 +145,18 @@ export class Matrix {
 
 export function registerMatrix(app: FastifyInstance, matrix: Matrix) {
   const token = {type:'string',pattern:'^[0-9a-f-]{36}$'};
+  app.get<{Querystring: PopulationRequest}>('/api/collection/populations', {schema:{querystring:{
+    type:'object', required:['dimension','token'], additionalProperties:false,
+    properties:{dimension:{type:'string',enum:dimensions}, provider:{type:'string',minLength:1,maxLength:160},
+      category:{type:'string',enum:categories}, token, cursor:token},
+  }}}, async (req,reply)=>{
+    reply.header('Cache-Control','no-store');
+    try {
+      const report = await matrix.populations(req.query);
+      if (!report) return reply.code(409).send({error:'Measurement expired or changed. Refresh measures.'});
+      return report;
+    } catch { return reply.code(503).send({error:'Population reader unavailable. Retry shortly.'}); }
+  });
   app.get<{Querystring: FieldRequest}>('/api/collection/field-gaps', { schema: { querystring: {
     type:'object', required:['category','token'], additionalProperties:false,
     properties:{provider:{type:'string',minLength:1,maxLength:160},category:{type:'string',enum:PART_CATEGORIES},token},
