@@ -1,0 +1,87 @@
+// Independent audit. Never use the summary, offers.latest, or the application's
+// lifecycle classifier to decide which observation or stock signal to count.
+import { parseFreshnessMinutes } from '@pc-scout/core';
+
+const day = 86_400_000;
+const sum = (rows, key) => rows.reduce((n, row) => n + row[key], 0);
+export function independent(db, asOfMs, policy = new Map()) {
+  const started = performance.now();
+  if (!Number.isSafeInteger(asOfMs) || asOfMs < 0 || asOfMs > 8.64e15) throw Error('Bad cutoff');
+  const ms = (provider, market) => {
+    const region = /^[A-Z]{2}$/.test(market ?? '') ? market : '*';
+    return 60000 * (policy.get('@' + provider.toLowerCase()) ?? policy.get(region) ??
+      policy.get('*') ?? (region === '*' ? 5 : 15));
+  };
+  db.function('window_ms', { deterministic: true }, ms);
+  db.function('close_ms', { deterministic: true }, (instant, date) => {
+    if (instant == null && date == null) return null;
+    const n = Date.parse(instant ?? date);
+    if (!Number.isFinite(n)) return -1;
+    if (instant != null) return n;
+    return new Date(n).toISOString().slice(0, 10) === date ? n + day : -1;
+  });
+  db.exec('BEGIN');
+  try {
+    const counts = db.prepare(`SELECT
+      (SELECT count(*) FROM products) products, (SELECT count(*) FROM offers) listings,
+      (SELECT count(*) FROM runs) runs, (SELECT count(*) FROM observations) observations,
+      (SELECT count(*) FROM observations WHERE substr(run_id,1,7)='import:') fileRows,
+      (SELECT count(*) FROM offers WHERE substr(provider,1,7)='import-') fileListings,
+      (SELECT count(*) FROM seller_scopes) sellerListings,
+      (SELECT count(DISTINCT provider) FROM offers JOIN seller_scopes m ON m.offer_id=offers.id
+        WHERE m.marketplace=0) directStores,
+      (SELECT count(*) FROM (SELECT DISTINCT o.provider, CASE WHEN m.marketplace=1
+        THEN substr(o.external_id,1,instr(o.external_id,':')-1) ELSE '' END
+        FROM offers o JOIN seller_scopes m ON o.id=m.offer_id)) uniqueSellers,
+      (SELECT count(*) FROM saved_searches WHERE enabled AND next_ms<=:t AND coalesce(lease_ms,0)<=:t) due,
+      (SELECT count(*) FROM pragma_foreign_key_check) brokenReferences,
+      page_count * page_size databaseBytes, freelist_count * page_size freeBytes
+      FROM pragma_page_count, pragma_page_size, pragma_freelist_count`).get({t:asOfMs});
+    if (!counts.sellerListings) counts.uniqueSellers = null;
+    const latest = db.prepare(`WITH head AS (
+      SELECT o.id, o.provider, o.latest, o.last_ms, s.id sample, s.observed_ms observed, s.amount, s.format,
+        s.snapshot json, d.product_id product, r.started_ms start, r.finished_ms finish,
+        close_ms(s.snapshot->>'endsAt',s.snapshot->>'endsOn') deadline,
+        window_ms(o.provider,s.snapshot->>'region') ttl,
+        r.outcome='completed' AND p.state='done' AND p.rejected=0 AND q.partial=0
+          AND q.cache_hits=0 AND q.requests>0 AND q.layout_errors=0 AND q.unreconciled=0 good,
+        s.snapshot->>'availability' stock, s.snapshot->>'quantity' qty
+      FROM offers o LEFT JOIN observations s ON s.id=(SELECT id FROM observations
+        WHERE offer_id=o.id ORDER BY observed_ms DESC,id DESC LIMIT 1)
+      LEFT JOIN runs r ON r.id=s.run_id LEFT JOIN provider_runs p ON p.run_id=r.id AND p.provider=o.provider
+      LEFT JOIN provider_quality q ON q.run_id=r.id AND q.provider=o.provider
+      LEFT JOIN product_decisions d ON d.offer_id=o.id AND d.active
+    ), classified AS (
+      SELECT *, CASE
+        WHEN start IS NULL OR start<0 OR start>observed OR observed>finish OR finish>:t OR deadline=-1 THEN 'unknown'
+        WHEN deadline<=:t THEN 'ended' WHEN start+ttl<=:t THEN 'stale'
+        WHEN NOT coalesce(good,0) OR (qty IS NOT NULL AND (typeof(qty)<>'integer' OR qty<0)) THEN 'unknown'
+        WHEN stock='removed' AND coalesce(qty,0)=0 THEN 'removed'
+        WHEN stock='unavailable' OR (qty=0 AND coalesce(stock,'') NOT IN ('active','removed')) THEN 'unavailable'
+        WHEN stock='active' AND coalesce(qty,1)>0 THEN 'verified_active' ELSE 'unknown' END state
+      FROM head
+    ), prices AS (
+      SELECT product FROM classified WHERE product IS NOT NULL AND state='verified_active' AND format='fixed'
+        AND amount>0 AND NOT coalesce(json->>'isLot',0) AND NOT coalesce(json->>'lotSize',0)
+        AND NOT EXISTS (SELECT 1 FROM json_each(json,'$.flags') WHERE value IN ('lot','bundle'))
+      GROUP BY product
+    )
+    SELECT state,count(*) n,count(product) linked,count(*) FILTER (WHERE sample IS NULL OR latest IS NOT sample
+      OR last_ms IS NOT observed) badPointers,(SELECT count(*) FROM prices) priced FROM classified GROUP BY state`)
+      .all({t:asOfMs});
+    const lifecycle = Object.fromEntries(['unknown','stale','ended','unavailable','removed','verified_active']
+      .map(key => [key, latest.find(r=>r.state===key)?.n ?? 0]));
+    const recent = db.prepare(`SELECT count(*) FILTER (WHERE observed_ms>:h AND observed_ms<=:t) pastHour,
+      count(*) FILTER (WHERE observed_ms>:d AND observed_ms<=:t) pastDay,
+      count(*) FILTER (WHERE saved_ms>:h AND saved_ms<=:t AND origin<>'file') savedHour,
+      count(*) FILTER (WHERE saved_ms>:d AND saved_ms<=:t AND origin<>'file') savedDay
+      FROM observations LEFT JOIN collection_events USING(run_id) WHERE run_id NOT LIKE 'import:%'`)
+      .get({t:asOfMs,h:asOfMs-day/24,d:asOfMs-day});
+    const http = db.prepare(`SELECT sum(ok) successfulRequests,coalesce(sum(requests),0) measuredRequests
+      FROM http_outcomes JOIN provider_quality USING(run_id,provider) JOIN runs ON runs.id=run_id
+      WHERE finished_ms>? AND finished_ms<=?`).get(asOfMs-7*day,asOfMs);
+    return { ...counts, ...recent, ...http, lifecycle, linked:sum(latest,'linked'),
+      priced:latest[0]?.priced ?? 0, badPointers:sum(latest,'badPointers'), asOfMs,
+      sqlMs:performance.now()-started };
+  } finally { db.exec('ROLLBACK'); }
+}
