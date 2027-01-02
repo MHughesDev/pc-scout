@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync,rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { header } from '../src/components/claims/stage.js';
+import { preview,publish } from '../src/components/claims/store.js';
+import type { Scope } from '../src/components/claims/scope.js';
+import { kits } from '../src/components/memory/kits.js';
+
+const base = [
+  'saleUnit|kit||','modules|2||','moduleGB|16|GB|','totalGB|32|GB|','moduleMpn|DRAM-1||',
+  'rank|1R||','registered|false||','ecc|false||','onDieEcc|true||','densityGbit|16|Gbit|',
+];
+function load(lines:string[]) {
+  const dir = mkdtempSync(join(tmpdir(),'profiles-'));
+  try {
+    const scope: Scope = { source:'https://example.org/kit',maker:'Test',edition:'one',attribution:'Test',
+      license:'synthetic',approvedMs:1,observedMs:1,expiresMs:20,category:'memory',uses:['local-review','compatibility'],
+      fields:[...new Set(lines.map(l=>'memory.'+l.split('|')[0]))],parts:[{ mpn:'KIT-1',revision:'A',section:'table' }] };
+    const tsv = [header,...lines.map(l=>'KIT-1\tA\ttable\tmemory.'+l.replaceAll('|','\t'))].join('\n');
+    publish(dir,scope,tsv,5,preview(dir,scope,tsv,5));
+    return kits(dir,10)[0]!;
+  } finally { rmSync(dir,{recursive:true}); }
+}
+test('PC-121 kit and module identities, density and ECC scope survive publication', () => {
+  const kit = load(base);
+  assert.deepEqual(kit.reasons,[]);
+  assert.equal(kit.attributes['memory.ecc'],false);
+  assert.equal(kit.attributes['memory.onDieEcc'],true);
+  assert.equal(kit.attributes['memory.moduleMpn'],'DRAM-1');
+  assert.equal(kit.attributes['memory.densityGbit'],16);
+  assert.ok(load(base.map(x=>x.replace('32','64'))).reasons.includes('disputed-total'));
+  assert.ok(load(base.map(x=>x.replace('kit','module'))).reasons.includes('disputed-module'));
+});

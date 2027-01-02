@@ -115,6 +115,11 @@ function kit(t: string) {
 const speed = numeric(/\b(?:LP)?DDR[2345]X?[\s-]+(\d{3,5})\b(?!\s*MHz\b)/i);
 const transfers = numeric(/\b(\d{3,5})\s*MT\/?s\b/i);
 const memory = {
+  // Explicit scoped fields only. Neither stock nor a generic kit title proves these.
+  'memory.moduleMpn': choice('Individual module MPN', () => undefined, undefined, ['module part number']),
+  'memory.densityGbit': numberField('DRAM die density', 'Gbit', () => undefined, ['DRAM density'], 1, 1024),
+  'memory.saleUnit': choice('Advertised sale unit', () => undefined, ['kit','module'], ['memory sale unit']),
+  'memory.saleUnits': count('Sale units included', () => undefined, ['included memory units'], 1, 1024),
   'memory.totalGB': numberField('Kit capacity', 'GB', t => kit(t).totalGB, ['capacity', 'size', 'memory size', 'RAM size', 'total capacity', 'kit', 'kit layout'], 1, 8192),
   'memory.modules': count('Modules', t => kit(t).modules, ['module count', 'number of modules', 'number of sticks', 'kit', 'kit layout'], 1, 32),
   'memory.moduleGB': { ...numberField('Per module', 'GB', t => kit(t).moduleGB, ['capacity per module', 'module size', 'kit', 'kit layout'], 1, 1024),
