@@ -4,6 +4,7 @@ import { readInventory } from '../lib/inventory.js';
 import { duration, fieldRows, num, rate, sourceAdvice } from '../lib/data-health.js';
 import { referenceRows } from '../lib/edition-report.js';
 import type { SourceReport } from '../lib/sources.js';
+import { ProviderFreshness } from './ProviderFreshness.js';
 import './data-health.css';
 
 const label = (category: string) => category === 'pc' ? 'Whole computers'
@@ -180,12 +181,13 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
         <p>These are parser scores on recorded fields. They do not measure independently verified accuracy.</p></>}
       {page === 'Collection' && <>
         <Trend data={h} />
+        <ProviderFreshness data={h} />
         <div className="dh-grid"><section><h3>Latest observation age</h3><dl>
           <div><dt>Average</dt><dd>{duration(h.ages.meanMs)}</dd></div>
           <div><dt>Median</dt><dd>{duration(h.ages.medianMs)}</dd></div>
           <div><dt>P95</dt><dd>{duration(h.ages.p95Ms)}</dd></div>
           <div><dt>Within search window</dt><dd>{rate(h.recent, h.listings - h.imported.listings)}</dd></div>
-        </dl><small>Age includes imports. Window compliance uses search start and excludes imports, regardless of stock.</small></section>
+        </dl><small>Age includes imports. Search recency uses search start and excludes imports, regardless of stock.</small></section>
           <Pairs title="Saved searches by latest status" rows={Object.entries(h.jobs)} />
           <Pairs title="Observation volume" rows={[[ 'Last hour', h.pastHour ], ['Last 24 hours', h.pastDay],
             ['Database bytes', h.databaseBytes], ['Reusable bytes', h.freeBytes]]} /></div>

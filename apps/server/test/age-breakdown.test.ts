@@ -3,7 +3,7 @@ import { Ledger } from '../src/inventory/ledger.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { assessLifecycle, parseFreshnessMinutes } from '@pc-scout/core';
-import { compliance, countVerification } from '../src/inventory/age-breakdown.js';
+import { ageDistribution, ageSampleLimit, compliance, countVerification } from '../src/inventory/age-breakdown.js';
 
 test('only configured targets enter compliance and unverified attempts stay in the denominator', () => {
   const policy = parseFreshnessMinutes('@store=1,US=2');
@@ -53,4 +53,65 @@ test('health separates publication, run completion, trusted changes and verifica
   assert.equal(clocks.priceChange.meanMs, 4000);
   assert.equal(clocks.stockChange.meanMs, 4000);
   assert.equal((await ledger.measure(at + 63_000)).providers[0]!.verification.overdue, 1);
+});
+
+test('nearest rank, median and mean agree with independent empirical CDF on empty, odd and even samples', () => {
+  for (const n of [0, 1, 2, 3, 19, 20, 21, 41, 100, 128]) {
+    const values = Array.from({ length: n }, (_, i) => i * 253 % 81);
+    const quantile = (p: number) => Math.min(...values.filter(v => values.filter(other => other <= v).length / n >= p));
+    const median = n % 2 ? quantile(.5) : (quantile(.5) + quantile((n / 2 + 1) / n)) / 2;
+    assert.deepEqual(ageDistribution([...values], n + 3), {
+      measured: n, excluded: 3, meanMs: n ? values.reduce((a, b) => a + b) / n : null,
+      medianMs: n ? median : null, p95Ms: n ? quantile(.95) : null,
+    });
+  }
+});
+
+test('listing limit bounds diagnostics but never caps compliance, and timelines stop at 32 observations', async t => {
+  const ledger = new Ledger(':memory:', sources, parseFreshnessMinutes('@shop=1'));
+  t.after(() => ledger.close());
+  for (let i = 0; i <= ageSampleLimit; i++) ledger.record(run('id' + i, {}, at + i));
+  for (let i = 0; i < 35; i++) ledger.record(run('more' + i, { externalId: 'same',
+    url: 'https://shop.merchant.org/secret-item', price: i ? 10 : 5 }, at + 1000 + i));
+  const report = await ledger.measure(at + 2000);
+  const provider = report.providers[0]!;
+  assert.equal(provider.verification.compliant, ageSampleLimit + 2);
+  assert.equal(provider.ageBreakdown!.sampled, ageSampleLimit);
+  assert.equal(provider.ageBreakdown!.omitted, 2);
+  assert.equal(provider.ageBreakdown!.clocks.observation.measured, ageSampleLimit);
+  assert.equal(provider.ageBreakdown!.stopped.history_limit, 1);
+  assert.equal(provider.ageBreakdown!.clocks.priceChange.measured, 0);
+  assert.doesNotMatch(JSON.stringify(report), /secret-item|merchant.org|036000291452/i);
+});
+
+test('file history, invalid clocks, legacy reads, closed listings and missing stock signals stay distinct', async t => {
+  const ledger = new Ledger(':memory:', new Set(['shop', 'import-shop']), parseFreshnessMinutes('*=1'));
+  t.after(() => ledger.close());
+  const file = run('import:file', {}, at - 500);
+  file.mode = 'import';
+  const items = file.batches.get('shop')!;
+  file.batches = new Map([['import-shop', items]]);
+  items[0]!.provider.id = 'import-shop';
+  file.providers[0]!.providerId = 'import-shop';
+  delete file.providers[0]!.quality;
+  ledger.record(file);
+  const legacy = run('legacy', {}, at - 1000);
+  delete legacy.providers[0]!.quality;
+  ledger.record(legacy);
+  ledger.record(run('future', {}, at + 100));
+  ledger.record(run('removed', { availability: 'removed' }, at - 100));
+  ledger.record(run('missing', { availability: undefined, postedAt: new Date(at + 100).toISOString() }, at - 300));
+  const { providers } = await ledger.measure(at);
+  const shop = providers.find(p => p.provider === 'shop')!;
+  assert.deepEqual(shop.verification, { eligible: 2, compliant: 0, overdue: 0, inconclusive: 2,
+    excluded: { file: 0, inactive: 1, invalidTime: 1, noTarget: 0 }, targets: { 1: 2 } });
+  assert.equal(shop.ageBreakdown!.clocks.publication.measured, 0);
+  assert.equal(shop.ageBreakdown!.clocks.observation.excluded, 1);
+  assert.equal(shop.ageBreakdown!.clocks.verification.measured, 2);
+  assert.equal(shop.ageBreakdown!.clocks.stockSignal.measured, 1);
+  const imported = providers.find(p => p.provider === 'import-shop')!;
+  assert.equal(imported.verification.excluded.file, 1);
+  assert.equal(imported.ageBreakdown!.clocks.observation.meanMs, 500);
+  assert.equal(imported.ageBreakdown!.clocks.collection.measured, 0);
+  assert.equal(imported.ageBreakdown!.clocks.verification.measured, 0);
 });
