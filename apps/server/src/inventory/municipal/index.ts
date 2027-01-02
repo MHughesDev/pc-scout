@@ -77,3 +77,66 @@ function cents(value: unknown) {
   check(typeof value === 'number' && Number.isSafeInteger(value) && value >= 0, 'cents');
   return value;
 }
+
+type Edition = ReturnType<typeof prepareMunicipal>;
+type Lot = Edition['evidence'][number];
+
+/** A repeated public asset reference is a review signal, never an identity merge. */
+export function reviewMunicipal(files: Edition[]) {
+  check(files.length > 0 && files.length <= 50, 'editions');
+  const latest = new Map<string, Lot>();
+  const assets = new Map<string, Set<string>>();
+  const editions = new Map<string, string>();
+  const byVenue = new Map<string, { first: number; last: number; datedLots: number; replays: number;
+    lots: number; openings: number; bids: number; withdrawn: number; premiums: number;
+    missingClose: number; extensions: number; possibleRelists: number }>();
+  for (const file of [...files].sort((a,b) => a.run.startedMs - b.run.startedMs)) {
+    const at = file.run.startedMs;
+    const stats = byVenue.get(file.source) ?? { first:at, last:at, datedLots:0, replays:0, lots:0, openings:0,
+      bids:0, withdrawn:0, premiums:0, missingClose:0, extensions:0, possibleRelists:0 };
+    byVenue.set(file.source, stats);
+    const prior = editions.get(file.run.id);
+    const signature = JSON.stringify([file.evidence, file.run.batches.get(file.id)]);
+    if (prior !== undefined) {
+      check(prior === signature, 'conflicting edition');
+      stats.replays += file.evidence.length;
+      continue;
+    }
+    editions.set(file.run.id, signature);
+    stats.last = at;
+    for (const item of file.evidence) {
+      stats.datedLots++;
+      const key = JSON.stringify([file.id, item.lot]);
+      const previous = latest.get(key);
+      if (previous) {
+        check(item.jurisdiction === previous.jurisdiction &&
+          (!item.assetRef || !previous.assetRef || item.assetRef === previous.assetRef), 'reused lot');
+        if (previous.precision === item.precision && item.deadline && previous.deadline &&
+          Date.parse(item.deadline) > Date.parse(previous.deadline)) stats.extensions++;
+      }
+      latest.set(key,item);
+      if (!item.assetRef) continue;
+      const alias = JSON.stringify([item.jurisdiction,item.supplier,item.assetRef]);
+      const group = assets.get(alias) ?? new Set<string>();
+      group.add(key);
+      assets.set(alias, group);
+    }
+  }
+  const flagged = new Set<string>();
+  let suspectedGroups = 0;
+  for (const group of assets.values()) if (group.size > 1) {
+    suspectedGroups++;
+    for (const key of group) flagged.add(key);
+  }
+  for (const [key, item] of latest) {
+    const stats = byVenue.get(item.venue)!;
+    stats.lots++;
+    if (item.withdrawn) stats.withdrawn++;
+    else if (item.bid !== undefined) stats.bids++;
+    else stats.openings++;
+    if (item.knownPremium) stats.premiums++;
+    if (!item.deadline) stats.missingClose++;
+    if (flagged.has(key)) stats.possibleRelists++;
+  }
+  return { uniqueVenueLots: latest.size, suspectedGroups, byVenue:Object.fromEntries(byVenue) };
+}
