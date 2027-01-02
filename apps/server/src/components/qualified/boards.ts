@@ -27,3 +27,27 @@ export const boards: Adapter<Combination> = {
   key: r => JSON.stringify([partKey(r), r.cpuMpn, r.package, r.stepping, r.socket, r.chipset, r.bios,
     r.dimmMpn, r.population, r.mode]),
 };
+
+import { readTable } from './table.js';
+export type Installation = Omit<Combination, 'supported' | 'laterBios'>;
+
+// Read the active, unexpired table on every call. A positive memory result
+// describes the named mode alone and never supplies an absent CPU decision.
+export function assessBoard(dir: string, target: Installation, now: number) {
+  const active = readTable(boards, dir, now);
+  const unknown = (reason: string) => ({ status: 'unknown' as const, reason, evidence: [] });
+  if (!active) return unknown('missing-table');
+  const { rows, scope } = active.table;
+  const relevant = rows.filter(r => partKey(r) === partKey(target));
+  if (!relevant.length) return unknown('unlisted-revision');
+  const same = relevant.filter(r => r.cpuMpn === target.cpuMpn && r.package === target.package &&
+    r.stepping === target.stepping && r.socket === target.socket && r.chipset === target.chipset &&
+    r.dimmMpn === target.dimmMpn && r.population === target.population && r.mode === target.mode);
+  if (!same.length) return unknown('unlisted-combination');
+  const evidence = same.filter(r => r.bios === target.bios || r.laterBios?.includes(target.bios));
+  if (!evidence.length) return unknown('undocumented-firmware');
+  const supported = new Set(evidence.map(r => r.supported));
+  return { status: supported.size > 1 ? 'unknown' : supported.has(true) ? 'compatible' : 'incompatible',
+    reason: supported.size > 1 ? 'disputed' : 'documented', evidence,
+    source: scope.source, edition: scope.edition, verifiedMs: scope.verifiedMs, license: scope.license };
+}

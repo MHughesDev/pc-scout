@@ -39,3 +39,40 @@ test('preserve package, CPU, memory populations and documented BIOS lists as sco
   assert.equal(result.totals.rejected, 3);
   assert.equal(result.table.rows.filter(r => r.supported === false).length, 1);
 });
+import { facetsForQuery, hardwareFields, normalizeListing, passesQuery } from '@pc-scout/core';
+import { validateQuery } from '../src/saved/validation.js';
+
+test('PC-122 preserves structured units and saved predicates', () => {
+  const examples = [["cpu","cpu.socket","AM5"],["motherboard","motherboard.socket","AM5"]] as const;
+  for (const [category,field,value] of examples) {
+    const listing = normalizeListing({ title: 'Expansion board', category, price: 20,
+      externalId: 'card', url: 'https://shop.example/card', structured: { [field]: value } },
+      { kind: 'part', provider: { name: 'Example', id: 'mock', tier: 'T1' } })!;
+    const facet = facetsForQuery('part', category).find(f => f.key === field)!;
+    assert.equal(facet.unit, hardwareFields(category)[field]!.unit);
+    assert.equal(listing.provenance?.[field]?.source, 'structured');
+    const query = (v: number | boolean | string | null) => validateQuery({ mode: 'part', category, includeProviders: ['ebay-us'],
+      attributeFilters: { [field]: v } });
+    assert.ok(passesQuery(listing, query(value)));
+
+    assert.ok(!passesQuery(listing, query(null)));
+  }
+});
+
+import { assessBoard } from '../src/components/qualified/boards.js';
+test('only exact combinations with documented ordering can qualify or explicitly fail', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'pc-board-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir,'rows.json');
+  writeFileSync(file, JSON.stringify([row, dimm, { ...dimm, population: 4, supported: false },
+    { ...dimm, bios: 'F8', laterBios: ['F9'], supported: false }]));
+  importTable(boards,dir,qualified,file,3,importTable(boards,dir,qualified,file,3));
+  assert.equal(assessBoard(dir,row,3).status, 'compatible');
+  assert.equal(assessBoard(dir,{ ...dimm, bios: 'F10' },3).status, 'compatible');
+  assert.equal(assessBoard(dir,{ ...dimm, population: 4 },3).status, 'incompatible');
+  assert.equal(assessBoard(dir,{ ...dimm, bios: 'F8' },3).reason, 'disputed');
+  for (const patch of [{ bios: 'F11' },{ revision: '1.x' },{ mpn: 'B101' },{ cpuMpn: 'C11' },
+    { package: 'tray' as const },{ population: 1 },{ stepping: 'A2' },{ mode: 'EXPO' }]) {
+    assert.equal(assessBoard(dir,{ ...dimm, ...patch },3).status, 'unknown');
+  }
+});
