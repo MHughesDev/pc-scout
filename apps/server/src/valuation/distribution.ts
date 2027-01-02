@@ -108,8 +108,9 @@ function composition(earlier: Sample[], later: Sample[], retained: Sample[]) {
   const paired: Sample[] = [], baseline: Sample[] = [];
   for (const row of later) {
     const old = prior.get(row.offerId);
-    if (!old || old.nativeCurrency !== row.nativeCurrency || old.seller !== row.seller ||
-        (row.link && old.link && old.link !== row.link)) continue;
+    // Equal unknowns cannot establish continuity for an offer.
+    if (!old || !row.seller?.trim() || !row.link?.trim() || !row.nativeCurrency?.trim() ||
+        old.nativeCurrency !== row.nativeCurrency || old.seller !== row.seller || old.link !== row.link) continue;
     paired.push(row);
     baseline.push(old);
   }
