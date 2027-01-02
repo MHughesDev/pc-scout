@@ -85,3 +85,84 @@ export function independent(db, asOfMs, policy = new Map()) {
       sqlMs:performance.now()-started };
   } finally { db.exec('ROLLBACK'); }
 }
+
+import Fastify from 'fastify';
+import { readFileSync } from 'node:fs';
+import { registerInventory } from '../src/inventory/routes.ts';
+import { registerMarket } from '../src/market/index.ts';
+import { loadWeeks } from '../src/market/refresh.mjs';
+import { loadCatalog } from '../src/market/catalog/store.ts';
+import { loadHistories } from '../src/market/histories/store.ts';
+import { loadStorage } from '../src/market/storage/store.ts';
+
+export function compareHealth(sql, health, ledger) {
+  const rows = [];
+  function check(metric, unit, expected, actual) {
+    const status = expected === null && actual === null ? 'unsupported'
+      : Number.isSafeInteger(expected) && expected === actual ? 'matched' : 'discrepant';
+    rows.push({ metric, unit, expected, actual: actual ?? null, status });
+  }
+  for (const [unit, keys] of Object.entries({
+    listings:['listings','linked','sellerListings'], products:['products','priced'],
+    observations:['observations','pastHour','pastDay','savedHour','savedDay'],
+    requests:['successfulRequests','measuredRequests'], bytes:['databaseBytes','freeBytes'],
+    'provider-scoped sellers':['uniqueSellers'], providers:['directStores'], searches:['due'], 'UTC ms':['asOfMs'],
+  })) for (const key of keys) check(key, unit, sql[key], health[key]);
+  for (const [key,n] of Object.entries(sql.lifecycle)) check('lifecycle.'+key,'listings',n,health.lifecycle[key]);
+  check('imported.listings','listings',sql.fileListings,health.imported.listings);
+  check('imported.observations','observations',sql.fileRows,health.imported.observations);
+  check('matrix','listings',sql.listings,health.providers.reduce((n,p) =>
+    n+Object.values(p.categories).reduce((a,b)=>a+b,0),0));
+  check('providers.verified','listings',sql.lifecycle.verified_active,sum(health.providers,'verified'));
+  check('ledger.offers','listings',sql.listings,ledger.offers);
+  check('ledger.observations','observations',sql.observations,ledger.observations);
+  check('ledger.runs','runs',sql.runs,ledger.runs);
+  check('badPointers','listings',0,sql.badPointers);
+  check('brokenReferences','rows',0,sql.brokenReferences);
+  return rows;
+}
+
+async function publications(read) {
+  // Count the validated bundled rows, never the size of a paged response.
+  const { weeks } = loadWeeks(null);
+  const entries = weeks.flatMap(w => w.rows);
+  const regional = ['ram','hdd','ssd-small','ssd-medium','ssd-large'].flatMap(file =>
+    JSON.parse(readFileSync(new URL('../src/market/regional/'+file+'.json',import.meta.url),'utf8')));
+  const expected = [
+    ['pricify.ids','publisher IDs',new Set(entries.map(row=>row[0])).size,'','coverage.products'],
+    ['pricify.days','daily lows',entries.reduce((n,r)=>n+r[9].filter(d=>d[0]!=null).length,0),'','coverage.observations'],
+    ['costInflation.points','dated prices',regional.reduce((n,r)=>n+r[2].length,0),'/regional','coverage.observations'],
+    ['techFuel.catalog','asks',loadCatalog(null).days.reduce((n,d)=>n+d.rows.length,0),'/catalog','observations'],
+    ['techFuel.histories','group-days',loadHistories(null).series.reduce((n,s)=>n+s.rows.length,0),'/histories','observations'],
+    ['1TB.storage','asks',loadStorage(null).rows.length,'/storage','coverage.observations'],
+  ];
+  const rows = [];
+  for (const [metric,unit,count,path,key] of expected) {
+    const res = await read('/api/market'+path+'?offset=100000');
+    const actual = key.split('.').reduce((v,k)=>v?.[k],res);
+    rows.push({metric,unit,expected:count,actual:actual ?? null,status:count===actual?'matched':'discrepant'});
+  }
+  return rows;
+}
+
+export async function reconcile(db, ledger, asOfMs, policy, includeBundles = true) {
+  const start = performance.now();
+  const sql = independent(db,asOfMs,policy);
+  const app = Fastify();
+  try {
+    // Force the same clock on the real route and ledger, without patching Date
+    // or accepting a caller-controlled cutoff on the public HTTP interface.
+    registerInventory(app,{measure:()=>ledger.measure(asOfMs)},null);
+    if (includeBundles) registerMarket(app,null);
+    const read = async url => {
+      const response = await app.inject({method:'GET',url});
+      if (response.statusCode !== 200) throw Error('Audit route unavailable');
+      return response.json();
+    };
+    const rows = compareHealth(sql,await read('/api/collection/health'),ledger.summary());
+    if (includeBundles) rows.push(...await publications(read));
+    const count = state => rows.filter(row=>row.status===state).length;
+    return { asOfMs, sqlMs:sql.sqlMs, elapsedMs:performance.now()-start, matched:count('matched'),
+      unsupported:count('unsupported'), discrepant:count('discrepant'), bundles:includeBundles, rows };
+  } finally { await app.close(); }
+}
