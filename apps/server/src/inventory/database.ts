@@ -173,17 +173,23 @@ export const inventoryMigrations = Object.freeze([
 
 export const INVENTORY_SCHEMA_VERSION = inventoryMigrations.length;
 
+export function inventoryVersion(db: DatabaseSync) {
+  const version = Number(db.prepare('PRAGMA user_version').get()?.user_version);
+  if (!Number.isInteger(version) || version < 0 || version > INVENTORY_SCHEMA_VERSION) {
+    throw new Error('Unsupported inventory schema version');
+  }
+  return version;
+}
+
 /** A migration and its version marker are committed together, even after an interrupted upgrade. */
 export function openDatabase(file: string): DatabaseSync {
   if (file !== ':memory:') mkdirSync(dirname(resolve(file)), { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(file);
   try {
+    inventoryVersion(db); // Refuse a future schema before converting journal mode.
     db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 1000; PRAGMA journal_mode = WAL;');
     transaction(db, () => {
-      const version = Number(db.prepare('PRAGMA user_version').get()?.user_version);
-      if (!Number.isInteger(version) || version < 0 || version > inventoryMigrations.length) {
-        throw new Error('Unsupported inventory schema version');
-      }
+      const version = inventoryVersion(db); // Recheck under the writer lock.
       for (let i = version; i < inventoryMigrations.length; i++) {
         db.exec(inventoryMigrations[i]!);
         db.exec('PRAGMA user_version = ' + (i + 1));
