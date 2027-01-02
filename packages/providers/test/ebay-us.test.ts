@@ -39,3 +39,46 @@ test('US approval is required before OAuth and isolated from other Browse market
   await assert.rejects(source.search(context()),/needs_credentials/);
   assert.equal(wire.mock.callCount(),0);
 });
+
+const item = (n: number) => ({ itemId:'v1|123|'+n, title:'DDR5 memory 32GB',
+  itemWebUrl:'https://www.ebay.com/itm/123', price:{value:'110.00',currency:'USD'},buyingOptions:['FIXED_PRICE'] });
+const token = () => Response.json({ access_token:'test',expires_in:3600 });
+
+for (const scenario of ['repeated-next','repeated-page','repeated-offset','last-failed','page-limit']) {
+  test(scenario+' stops with bounded partial evidence and local offsets only', async t => {
+    const offsets: number[] = [];
+    setup(t,url => {
+      if (url.pathname.endsWith('/token')) return token();
+      assert.equal(url.host,'api.ebay.com');
+      const offset = Number(url.searchParams.get('offset'));
+      offsets.push(offset);
+      if (scenario === 'last-failed' && offset === 800) return new Response(null,{status:429});
+      return Response.json({offset:scenario === 'repeated-offset' ? 0 : offset, limit:200, total:1200,
+        itemSummaries:[item(scenario === 'repeated-page' ? 1 : offset + 1)],
+        next:'https://api.ebay.com/buy/browse/v1/item_summary/search?offset='+(scenario === 'repeated-next'?0:offset+200) });
+    });
+    const result = await source.search(context());
+    assert.equal(result.truncated,true);
+    if (scenario.startsWith('repeated')) {
+      assert.deepEqual(offsets,scenario === 'repeated-next' ? [0] : [0,200]);
+      assert.equal(result.listings.length,1);
+    } else {
+      assert.deepEqual(offsets,[0,200,400,600,800]);
+      assert.equal(result.listings.length,scenario === 'last-failed' ? 4 : 5);
+    }
+  });
+}
+
+test('one detail per selected variant, omissions counted and conflicting detail discarded', async t => {
+  setup(t,url => {
+    if (url.pathname.endsWith('/token')) return token();
+    if (url.pathname.endsWith('/search')) return Response.json({itemSummaries:[item(1),item(1),item(2),item(3)]});
+    return Response.json({itemId:item(1).itemId,mpn:'TEST',estimatedAvailabilities:[{estimatedAvailabilityStatus:'IN_STOCK'}]});
+  });
+  process.env.EBAY_DETAIL_LIMIT = '2';
+  let audit;
+  const r = await source.search({...context(),log:(_level,_message,counts) => { audit = counts; }});
+  assert.equal(r.truncated,true);
+  assert.deepEqual(r.listings.map(row => row.availability),['active',undefined,undefined]);
+  assert.deepEqual([audit.duplicates,audit.detailsRequested,audit.detailsRead,audit.detailsOmitted],[1,2,1,2]);
+});
