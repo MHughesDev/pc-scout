@@ -105,6 +105,8 @@ export interface ProviderQuality {
   requests: number;
   /** Observed transport responses with HTTP 2xx. Absent for older adapters. */
   successfulRequests?: number;
+  /** Shared HTTP transport retries sent after any budget reservation. */
+  retryRequests?: number;
   /** Reused listing responses. Historical counts may also include access rules. */
   cacheHits: number;
   /** Warm access policies in this execution only, separate from listing evidence. */
@@ -127,6 +129,9 @@ export interface ProviderQuality {
 export interface ProviderRunStatus extends NormalizationCounts {
   /** Present on terminal statuses for attempted live providers only. */
   quality?: ProviderQuality;
+  /** One final engine snapshot. Hidden members of a visible group and offers
+   * omitted by the global limit belong to distinct populations. */
+  display?: { unique: number; duplicateIds: number; visible: number; grouped: number; omitted: number };
   providerId: string;
   name: string;
   tier: AccessTier;

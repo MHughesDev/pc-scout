@@ -44,12 +44,13 @@ export class RequestDenied extends Error {}
 
 /** One reservation per wire attempt, including OAuth, robots and retries.
  * Automatic redirects would spend extra requests outside the guard. */
-export function transportFetch(url: string, init: RequestInit): Promise<Response> {
+export function transportFetch(url: string, init: RequestInit, retry = false): Promise<Response> {
   init.signal?.throwIfAborted();
   const guard = active.getStore();
   const dispatch = () => {
     init.signal?.throwIfAborted();
     countQuality('requests');
+    if (retry) countQuality('retryRequests');
     countQuality('successfulRequests', 0);
     return fetch(url, guard ? { ...init, redirect: 'manual' } : init).then(response => {
       if (response.ok) countQuality('successfulRequests');
