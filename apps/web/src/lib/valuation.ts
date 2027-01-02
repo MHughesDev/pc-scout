@@ -9,6 +9,11 @@ interface Stats {
   p90: number | null;
   confidence: string;
   factors: string[];
+  composition?: { paired: number; pairedChangePercent: number | null; sellers: number; unknownSellers: number;
+    entered: number; exited: number; possibleMirrorOffers: number };
+  forecast?: { training: number; targets: number; meanAbsoluteErrorMinor: number | null;
+    interval: { inside: number } | null };
+  medianIncludingOutliers?: number | null;
   omitted: number;
   excluded: { outliers: number; duplicates: number };
   depreciation: { earlierCount: number; laterCount: number; changePercent: number | null };
@@ -22,6 +27,7 @@ interface Conversion {
   fx: { rate: string; asOf: number; source: string } | null;
 }
 export interface PricePoint {
+  possibleMirror?: boolean;
   id: string;
   provider: string;
   observationId: number;

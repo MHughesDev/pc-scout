@@ -44,3 +44,21 @@ test('PC-90 labels shared links and keeps currencies, basis, condition and price
   assert.equal(result.groups.find(g => g.kind === 'sale')?.item.count, 0);
   assert.equal(JSON.stringify(result).includes(url), false);
 });
+
+test('PC-90 freezes the earlier sample before judging unseen sellers, prices and links', () => {
+  const eligible = (i: number, t: number, value: number) => ({ ...sample(i, t, value), eligibleForBacktest: true });
+  const train = Array.from({ length: 10 }, (_, i) => eligible(i, 1, 100 + i));
+  const targets = [eligible(11, 7, 100), eligible(12, 8, 105), eligible(13, 9, 110)];
+  const rows = [...train, ...targets, eligible(0, 7, 1), { ...eligible(15, 7, 11), link: 'url-1' },
+    { ...eligible(16, 1, 12), knownAt: 5 }, { ...eligible(17, 1, 9), knownAt: 12 },
+    { ...eligible(19, 2, 1), eligibleForBacktest: false }];
+  const result = distribution(rows, 0, 9).forecast;
+  assert.deepEqual(result, { cutoff: 5, training: 10, targets: 3, withheld: 5, estimateMinor: 105,
+    meanAbsoluteErrorMinor: 3, interval: { low: 101, high: 108, inside: 1 } });
+  assert.deepEqual(result, distribution(rows.reverse(), 0, 9).forecast);
+  assert.equal(distribution(train, 0, 9).forecast.estimateMinor, null);
+  assert.equal(distribution([...train.map(r => ({ ...r, amountMinor: 100 })), ...targets], 0, 9).forecast.interval, null);
+  const tail = distribution([...train, eligible(77, 1, 9999)], 0, 9);
+  assert.equal(tail.excluded.outliers, 1);
+  assert.equal(tail.medianIncludingOutliers, 105);
+});

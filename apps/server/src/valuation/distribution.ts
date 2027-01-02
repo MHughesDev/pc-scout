@@ -27,6 +27,8 @@ export interface Distribution {
   confidence: 'none' | 'low' | 'moderate' | 'high';
   factors: string[];
   composition: ReturnType<typeof composition>;
+  forecast: ReturnType<typeof backtest>;
+  medianIncludingOutliers: number | null;
   depreciation: {
     earlierCount: number;
     laterCount: number;
@@ -123,6 +125,39 @@ function composition(earlier: Sample[], later: Sample[], retained: Sample[]) {
     possibleMirrorOffers: retained.filter(row => row.link && links.get(row.link)! > 1).length };
 }
 
+/** Freeze the early-window median. Hold out first observations of independent
+ * sellers, offers and links. Never use late data to trim the training cohort. */
+function backtest(rows: Sample[], split: number, through: number) {
+  const available = rows.filter(r => r.eligibleForBacktest && r.seller && r.link && r.knownAt !== undefined &&
+    timestamp(r.knownAt) && r.knownAt >= r.observedAt && r.knownAt <= through)
+    .sort((a, b) => a.observedAt - b.observedAt || a.id.localeCompare(b.id));
+  const early = available.filter(r => r.knownAt! < split);
+  const seen = (r: Sample) => [r.offerId, r.seller!, r.link!].map((key, i) => i + ':' + key);
+  const reserved = new Set(early.flatMap(seen));
+  function independent(candidates: Sample[], used: Set<string>) {
+    return candidates.filter(r => {
+      const keys = seen(r);
+      if (keys.some(key => used.has(key))) return false;
+      keys.forEach(key => used.add(key));
+      return true;
+    });
+  }
+  const train = independent(early.slice().reverse(), new Set());
+  const targets = independent(available.filter(r => r.observedAt >= split), reserved);
+  const { kept } = cohort(train);
+  const enough = kept.length >= 5 && targets.length >= 3;
+  const median = percentile(kept, 50);
+  const low = percentile(kept, 10), high = percentile(kept, 90);
+  const interval = enough && kept.length >= 10 && low !== null && high !== null && low < high;
+  const error = targets.reduce((sum, row) => sum + BigInt(Math.abs(row.amountMinor - (median ?? 0))), 0n);
+  return {
+    cutoff: split, training: kept.length, targets: targets.length, withheld: rows.length - targets.length - kept.length,
+    estimateMinor: enough ? median : null,
+    meanAbsoluteErrorMinor: enough ? Number((error + BigInt(Math.floor(targets.length / 2))) / BigInt(targets.length)) : null,
+    interval: interval ? { low, high, inside: targets.filter(r => r.amountMinor >= low! && r.amountMinor <= high!).length } : null,
+  };
+}
+
 /** Descriptive evidence grades, not probabilities. The caller supplies a bounded cohort. */
 export function distribution(samples: readonly Sample[], from: number, through: number): Distribution {
   if (!timestamp(from) || !timestamp(through) || through < from) throw new RangeError('Invalid valuation window');
@@ -149,6 +184,10 @@ export function distribution(samples: readonly Sample[], from: number, through: 
   }
   const rows = [...observations.values()];
   const { kept, outlierIds } = cohort(rows);
+  const excludedIds = new Set(outlierIds);
+  const all = outlierIds.length
+    ? kept.concat(rows.filter(r => excludedIds.has(r.id))).sort((a, b) => a.amountMinor - b.amountMinor)
+    : kept;
   const count = kept.length;
   const outliers = outlierIds.length;
   const duplicates = samples.length - invalid - outside - count - outliers;
@@ -180,6 +219,7 @@ export function distribution(samples: readonly Sample[], from: number, through: 
     max: kept[count - 1]?.amountMinor ?? null, iqr: p75 !== null && p25 !== null ? p75 - p25 : null,
     excluded: { invalid, outside, duplicates, outliers }, outlierIds,
     confidence: !count ? 'none' : grade >= 3 ? 'high' : grade === 2 ? 'moderate' : 'low',
+    forecast: backtest(rows, split, through), medianIncludingOutliers: percentile(all, 50),
     factors, depreciation, composition: composition(earlier, later, kept),
   };
 }
