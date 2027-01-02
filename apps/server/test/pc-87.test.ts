@@ -71,3 +71,30 @@ test('repeat observations, exact mirrors, independent sellers and possible repos
   assert.equal(changed.mirrors.length, 0);
   assert.throws(() => inspectOfferLinks(Array(10001).fill(a)));
 });
+
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
+
+test('approved page pins observation, product and decision and rolls back on a concurrent correction', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'legacy-'));
+  const file = join(dir, 'test.db'), ledger = new Ledger(file, sources), db = new DatabaseSync(file);
+  t.after(() => { db.close(); ledger.close(); rmSync(dir, { recursive: true }); });
+  for (const id of ['a', 'b', 'c']) ledger.record(run(id, { price: 90 + id.charCodeAt(0) }));
+  // Earlier rules linked a copied barcode regardless of the accessory-only text.
+  db.exec("UPDATE observations SET snapshot=json_set(snapshot,'$.title','DDR5 box only') WHERE id>1");
+  const before = db.prepare('SELECT id, offer_id, amount, snapshot FROM observations ORDER BY id').all();
+  const page = { after: 1, limit: 2 }, preview = ledger.catalog.recheck(page);
+  assert.equal(preview.flagged.length, 2);
+  ledger.catalog.correct(3, preview.flagged[1]!.decisionId, 1);
+  assert.throws(() => ledger.catalog.recheck(page, true, preview.flagged), /Stale/);
+  assert.equal(ledger.catalog.members(1).length, 3);
+  const current = ledger.catalog.recheck(page);
+  assert.equal(current.flagged.length, 1);
+  assert.throws(() => ledger.catalog.recheck(page, true, [{ ...current.flagged[0]!, observationId: 73 }]), /Stale/);
+  assert.equal(ledger.catalog.recheck(page, true, current.flagged).flagged[0]!.reason, 'accessory_or_exclusion');
+  assert.equal(ledger.catalog.recheck(page).flagged.length, 0);
+  assert.equal(ledger.catalog.decisions(3).at(-1)!.reason, 'operator_linked');
+  assert.deepEqual(db.prepare('SELECT id, offer_id, amount, snapshot FROM observations ORDER BY id').all(), before);
+});
