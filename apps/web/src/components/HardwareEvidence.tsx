@@ -62,14 +62,18 @@ export function FitPanel({ categories, installation, update }: {
   </details>;
 }
 
-function Report({ report }: { report: CompatibilityReport }) {
+export function Report({ report }: { report: CompatibilityReport }) {
   return <div>
     <p>Checks cover the selected installation only. Confirm seller claims against the manufacturer’s documentation.</p>
     {report.checks.map(check => <div className="evidence-item" key={check.id}>
       <strong>{check.label} · <span className={check.status}>{check.status}</span></strong>
       <div>{check.reason}</div>
+      {check.fields.filter(field => !check.evidence.some(e => e.field === field)).map(field =>
+        <small key={field}>Missing · {field}</small>)}
       {check.evidence.map((row, i) => <small key={i}>
-        {row.field} = {String(row.value)} · {row.source === 'user' ? 'Your input' : row.source} · {Number.isFinite(new Date(row.verifiedMs).getTime()) ? new Date(row.verifiedMs).toISOString().slice(0, 10) : 'Time unknown'}
+        {row.review && <>Selected #{row.review.decision} · {row.review.edition} · {row.review.section} · {row.review.qualifier} </>}
+        {row.conflict && <>Conflicting · </>}
+        {row.field} = {String(row.value)} {row.review?.unit} · {row.source === 'user' ? 'Your input' : row.source} · {Number.isFinite(new Date(row.verifiedMs).getTime()) ? new Date(row.verifiedMs).toISOString().slice(0, 10) : 'Time unknown'}
       </small>)}
     </div>)}
   </div>;

@@ -1,4 +1,5 @@
 import { readTrends, type Range } from './trends/read.js';
+import { Matrix } from './matrix.js';
 import { timeline } from './timeline.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
 import { Worker } from 'node:worker_threads';
@@ -15,7 +16,8 @@ import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
 import { parseFreshnessMinutes } from '@pc-scout/core';
 import type { FreshnessPolicy, Listing, ProviderRunStatus } from '@pc-scout/core';
 import { openDatabase, transaction } from './database.js';
-import { observation } from './observation.js';
+import { directRows, RunStage } from './staging.js';
+import type { observation } from './observation.js';
 import { report, type Comparison } from '../valuation/report.js';
 import { ValuationInputs } from '../valuation/inputs.js';
 import { BenchmarkLibrary } from '../benchmarks/library.js';
@@ -31,6 +33,11 @@ export interface CollectionRun {
   outcome: 'completed' | 'error';
   providers: ProviderRunStatus[];
   batches: Map<string, Listing[]>;
+}
+
+/** Opt-in measurements for a single successful write. No IDs or payloads. */
+export function writeProfile() {
+  return { projectionMs: 0, catalogMs: 0, waitMs: 0, transactionMs: 0, commitMs: 0 };
 }
 
 export interface PageFilters {
@@ -89,6 +96,7 @@ export class Ledger {
   private readonly writer;
   private readonly changes;
   private cachedSummary?: { revision: string; counts: Record<string, SQLOutputValue> };
+  readonly matrix: Matrix;
   readonly alerts: Alerts;
   readonly queue: CollectionQueue;
   readonly saved: SavedSearches;
@@ -103,6 +111,7 @@ export class Ledger {
   ) {
     this.db = openDatabase(file);
     this.writer = prepareWriter(this.db);
+    this.matrix = new Matrix(this.db, file, this.freshness);
     this.changes = this.db.prepare('SELECT total_changes() AS local, data_version AS other FROM pragma_data_version');
     this.alerts = new Alerts(this.db, this.freshness);
     this.queue = new CollectionQueue(this.db, this, this.freshness);
@@ -115,12 +124,49 @@ export class Ledger {
 
   close(): void { this.db.close(); }
 
-  record(run: CollectionRun, checkpoint?: () => void, alerts?: AlertContext, afterWrite?: () => void) {
+  record(run: CollectionRun, checkpoint?: () => void, alerts?: AlertContext, afterWrite?: () => void,
+    profile?: ReturnType<typeof writeProfile>) {
+    return this.write(run, checkpoint, alerts, afterWrite, profile);
+  }
+
+  beginStage(start: Pick<CollectionRun, 'id' | 'kind' | 'mode' | 'startedMs'>, chunkRows = 250,
+    profile?: ReturnType<typeof writeProfile>) {
+    const identity = { id: start.id, kind: start.kind, mode: start.mode, startedMs: start.startedMs };
+    if (identity.mode !== 'live') throw new Error('Staging requires a live run');
+    const stage = new RunStage(identity.kind, this.sources, chunkRows, profile);
+    let active = true;
+    const check = () => { if (!active) throw new Error('Closed ingestion stage'); };
+    const close = () => { active = false; stage.close(); };
+    return {
+      append(source: string, rows: Listing[]) {
+        check();
+        try { stage.append(source, rows); }
+        catch (error) { close(); throw error; }
+      },
+      bytes: () => stage.bytes(),
+      close,
+      complete: (end: Pick<CollectionRun, 'finishedMs' | 'outcome' | 'providers'>, checkpoint?: () => void,
+        alerts?: AlertContext, afterWrite?: () => void) => {
+        check();
+        active = false;
+        try {
+          return this.write({ ...identity, finishedMs: end.finishedMs, outcome: end.outcome, providers: end.providers,
+            batches: new Map() }, checkpoint, alerts, afterWrite, profile, stage);
+        } finally { close(); }
+      },
+    };
+  }
+
+  private write(run: CollectionRun, checkpoint?: () => void, alerts?: AlertContext, afterWrite?: () => void,
+    profile?: ReturnType<typeof writeProfile>, stage?: RunStage) {
     const imported = run.mode === 'import' && run.id.startsWith('import:') &&
       run.providers.every(s => s.providerId.startsWith('import-') && !s.quality);
     if (run.mode !== 'live' && !imported) return { status: 'skipped' as const, observed: 0, rejected: 0 };
     const db = this.db;
-    return transaction(db, () => {
+    const before = profile ? performance.now() : 0;
+    let entered = 0, committing = 0;
+    const result = transaction(db, () => {
+      if (profile) entered = performance.now();
       // Fencing and the next checkpoint roll back if any inventory write fails.
       checkpoint?.();
       const { insertRun, floors, lookup, insertOffer, append, initialize, advance, extend, outcome, writeQuality } = this.writer;
@@ -132,27 +178,16 @@ export class Ledger {
       let observed = 0, rejected = 0;
       for (const status of run.providers) {
         const source = status.providerId;
-        const listings = run.batches.get(source) ?? [];
-        const seen = new Set<string>();
-        // Cache attribution is per provider attempt. A mixed page set has no
-        // reliable per-offer timestamps, so retain its diagnostics only.
-        const replay = Boolean(status.quality?.cacheHits);
-        let bad = 0, repeated = 0;
-        for (const listing of listings) {
-          if (!this.sources.has(source) || source !== listing.provider.id || listing.kind !== run.kind) {
-            bad++;
-            continue;
-          }
-          if (replay) { repeated++; continue; }
-          const normalized = observation(listing);
-          if (!normalized) { bad++; continue; }
-          if (seen.has(listing.externalId)) { repeated++; continue; }
-          const { observedMs, snapshot: s } = normalized;
-          const current = lookup.get(source, listing.externalId);
+        const cached = Boolean(status.quality?.cacheHits);
+        const rows = stage?.rows(source, cached) ??
+          directRows(source, this.sources.has(source), run.kind, run.batches.get(source) ?? [], cached, profile);
+        let accepted = 0;
+        for (const { observedMs, snapshot: s, externalId } of rows.read()) {
+          const current = lookup.get(source, externalId);
           const id = current ? Number(current.id) : offerId++;
           const sample = sampleId++;
           if (!Number.isSafeInteger(id) || !Number.isSafeInteger(sample)) throw new RangeError('Inventory ID exhausted');
-          if (!current) insertOffer.run(id, source, listing.externalId, observedMs, observedMs);
+          if (!current) insertOffer.run(id, source, externalId, observedMs, observedMs);
           append.run(sample, id, run.id, observedMs, s.title, s.kind, s.category ?? null, s.condition ?? null,
             s.listingType, s.price.amount, s.price.currency, JSON.stringify(s));
           // A late delivery extends history but must never revise a newer product link.
@@ -161,14 +196,18 @@ export class Ledger {
           } else {
             if (current) advance.run(sample, observedMs, s.title, id);
             else initialize.run(sample, s.title, id);
-            this.writer.sellers(id, source, listing.externalId, s.sellerType, !!current);
+            this.writer.sellers(id, source, externalId, s.sellerType, !!current);
+            const deciding = profile ? performance.now() : 0;
             this.catalog.observe(id, sample, s);
+            if (profile) profile.catalogMs += performance.now() - deciding;
           }
-          seen.add(listing.externalId);
+          accepted++;
         }
-        outcome.run(run.id, source, status.state, status.pages, status.elapsedMs, listings.length, seen.size, bad, repeated);
-        if (this.sources.has(source)) writeQuality(run.id, status, listings.length);
-        observed += seen.size;
+        const { normalized, outOfScope, invalid, repeated } = rows.stats;
+        const bad = outOfScope + invalid;
+        outcome.run(run.id, source, status.state, status.pages, status.elapsedMs, normalized, accepted, bad, repeated);
+        if (this.sources.has(source)) writeQuality(run.id, status, normalized);
+        observed += accepted;
         rejected += bad;
       }
       this.writer.metrics(run.id, imported ? 'file' : checkpoint ? 'schedule' : 'search');
@@ -176,8 +215,16 @@ export class Ledger {
         this.alerts.observe(alerts, run.id, run.finishedMs);
       }
       afterWrite?.();
+      if (profile) committing = performance.now();
       return { status: 'stored' as const, observed, rejected };
     });
+    if (profile && result.status === 'stored') {
+      const completed = performance.now();
+      profile.waitMs = entered - before;
+      profile.transactionMs = completed - entered;
+      profile.commitMs = completed - committing;
+    }
+    return result;
   }
 
   benchmarkReport(q: BenchmarkRequest, now = Date.now()) {
@@ -202,13 +249,13 @@ export class Ledger {
     return { ...counts };
   }
 
-  private measuring?: Promise<ReturnType<typeof dataHealth>>;
+  private measuring?: ReturnType<Matrix['pin']>;
 
   /** Coalesce concurrent reads, but never carry a report across refreshes. */
   async measure(now = Date.now()) {
-    if (this.file === ':memory:') return dataHealth(this.db, this.freshness, now);
+    if (this.file === ':memory:') return this.matrix.pin(async () => dataHealth(this.db, this.freshness, now));
     if (this.measuring) return this.measuring;
-    this.measuring = new Promise<ReturnType<typeof dataHealth>>((resolve, reject) => {
+    this.measuring = this.matrix.pin(() => new Promise<ReturnType<typeof dataHealth>>((resolve, reject) => {
       const worker = new Worker(new URL('./measure.mjs', import.meta.url), {
         workerData: { file: this.file, policy: this.freshness, now }, execArgv: [],
       });
@@ -219,7 +266,7 @@ export class Ledger {
         clearTimeout(timeout);
         reject(new Error('Measurement worker exited before sending a report'));
       });
-    }).finally(() => { this.measuring = undefined; });
+    })).finally(() => { this.measuring = undefined; });
     return this.measuring;
   }
 

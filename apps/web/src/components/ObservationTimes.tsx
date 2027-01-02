@@ -27,7 +27,7 @@ function Point({ label, ms }: { label: string; ms: number | null }) {
   </div>;
 }
 
-export function ObservationTimes({ offer }: { offer: ObservedOffer }) {
+export function ObservationTimes({ offer }: { offer: Pick<ObservedOffer, 'offerId' | 'observationId'> & { data: Pick<ObservedOffer['data'], 'listingType'> } }) {
   const [times, setTimes] = useState<Times | null>();
   const { offerId, observationId } = offer;
   useEffect(() => {

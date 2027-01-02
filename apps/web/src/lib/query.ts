@@ -33,6 +33,9 @@ export interface DraftQuery {
   vramMinGB?: number;
   ramMinGB?: number;
   gpuTierMin?: number;
+  requireDiscreteGpu?: boolean;
+  requireNVMe?: boolean;
+  requireHDD?: boolean;
   untestedOk: boolean;
   excludeLots: boolean;
   localPickupOnly: boolean;
@@ -71,6 +74,7 @@ export function toSearchQuery(d: DraftQuery): Partial<SearchQuery> {
       cpuBrands: d.cpuBrands.length ? d.cpuBrands : undefined,
       gpuBrands: d.gpuBrands.length ? d.gpuBrands : undefined,
       vramMinGB: d.vramMinGB, ramMinGB: d.ramMinGB, gpuTierMin: d.gpuTierMin,
+      requireDiscreteGpu: d.requireDiscreteGpu, requireNVMe: d.requireNVMe, requireHDD: d.requireHDD,
       untestedOk: d.untestedOk,
     } as Partial<SearchQuery>;
   }

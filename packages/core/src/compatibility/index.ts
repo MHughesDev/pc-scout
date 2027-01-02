@@ -15,6 +15,7 @@ export interface CompatibilityField {
   license: string;
   confidence: number;
   conflict?: boolean;
+  review?: { decision: number; edition: string; section: string; qualifier: string; unit: string };
 }
 
 export interface CompatibilityCheck {
@@ -202,3 +203,5 @@ export function assessListingCompatibility(
   }
   return report;
 }
+
+export * from './slots.js';

@@ -67,7 +67,7 @@ export function compareBenchmarks(db: DatabaseSync, inputs: ValuationInputs, q: 
       if (!market || !s.condition) return omit('Unknown market or condition');
 
       const observationId = Number(row.observation);
-      const quote = q.basis === 'delivered' ? inputs.quote(observationId, 'ask', q.destination, 1) : null;
+      const quote = q.basis === 'delivered' ? inputs.quote(observationId, 'ask', q.destination, 1, now) : null;
       if (quote && quote.currency !== s.price.currency) return omit('Charge currency mismatch');
       const fx = inputs.rate(s.price.currency, q.currency, observedMs);
       const cost = deliveredCost(s.price.amount, s.price.currency, quote ?? unknownCosts(q.destination, 1),

@@ -194,6 +194,22 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
         </Section>
       )}
 
+      {d.mode === 'pc' && (
+        <Section title="Graphics and drives">
+          {([
+            ['requireDiscreteGpu', 'Discrete graphics card'],
+            ['requireNVMe', 'NVMe drive'],
+            ['requireHDD', 'Hard disk drive'],
+          ] as const).map(([key, label]) => (
+            <label className="checkbox-row" key={key}>
+              <input type="checkbox" checked={d[key] ?? false}
+                onChange={e => set(key, e.target.checked || undefined)} /> {label}
+            </label>
+          ))}
+          <p className="hint">Require every selection. Listings missing those details are excluded.</p>
+        </Section>
+      )}
+
       <Section title="Listing">
         <label className="field-row">Sale format
           <select value={d.listingTypes[0] ?? ''} onChange={(e) => set('listingTypes', e.target.value ? [e.target.value as ListingType] : [])}>
