@@ -166,3 +166,64 @@ export async function reconcile(db, ledger, asOfMs, policy, includeBundles = tru
       unsupported:count('unsupported'), discrepant:count('discrepant'), bundles:includeBundles, rows };
   } finally { await app.close(); }
 }
+
+import { copyFileSync, existsSync, lstatSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
+import { Ledger } from '../src/inventory/ledger.ts';
+import { INVENTORY_SCHEMA_VERSION } from '../src/inventory/database.ts';
+
+export async function audit(file, asOfMs = Date.now(), policy = new Map(), bundles = true) {
+  // Opening a WAL database even read-only can create adjacent SQLite sidecars.
+  // Never open the supplied file with SQLite. Require a closed, standalone backup.
+  if (process.env.PC_SCOUT_ARCHIVE_WITNESS) throw Error('Independent archive validation required');
+  const dir = mkdtempSync(join(tmpdir(),'pc-audit-'));
+  const copy = join(dir,'snapshot.sqlite');
+  let db, ledger;
+  try {
+    if (file) {
+      const inspect = () => {
+        const stat = lstatSync(file,{bigint:true});
+        if (!stat.isFile() || !stat.size || ['-wal','-shm','-journal'].some(s=>existsSync(file+s))) {
+          throw Error('Closed snapshot required');
+        }
+        return [stat.dev,stat.ino,stat.size,stat.ctimeNs].join('/');
+      };
+      const before = inspect();
+      copyFileSync(file,copy);
+      if (before !== inspect()) throw Error('Snapshot changed');
+      const probe = new DatabaseSync(copy,{readOnly:true});
+      try {
+        if (probe.prepare('PRAGMA user_version').get().user_version !== INVENTORY_SCHEMA_VERSION ||
+          probe.prepare("SELECT 1 FROM sqlite_schema WHERE name='archive_seal'").get()) {
+          throw Error('Unsupported snapshot');
+        }
+      } finally { probe.close(); }
+    }
+    ledger = new Ledger(copy,new Set(),policy);
+    db = new DatabaseSync(copy,{readOnly:true});
+    db.exec('PRAGMA query_only=ON; PRAGMA trusted_schema=OFF');
+    return { scope:file?'standalone snapshot':'empty installation',
+      ...await reconcile(db,ledger,asOfMs,policy,bundles) };
+  } finally {
+    db?.close();
+    ledger?.close();
+    rmSync(dir,{recursive:true,force:true});
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const [, , file, cutoff, ...rest] = process.argv;
+    if (rest.length || file === '') throw Error('Invalid arguments');
+    const result = await audit(file,cutoff === undefined ? Date.now() : Number(cutoff),
+      parseFreshnessMinutes(process.env.PC_SCOUT_FRESHNESS_MINUTES));
+    console.log(JSON.stringify(result,null,2));
+    if (result.discrepant) process.exitCode = 1;
+  } catch {
+    console.error('Audit unavailable. Use a closed, current-schema, unenrolled backup and optional epoch milliseconds.');
+    process.exitCode = 2;
+  }
+}

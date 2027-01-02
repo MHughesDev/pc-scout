@@ -1,0 +1,9 @@
+# Check the health report independently
+
+Run `pnpm --filter @pc-scout/server exec node --import tsx bench/reconcile-health.mjs` for an empty installation and the bundled publications. Append a closed, standalone, current-schema SQLite backup and optionally a cutoff in Unix milliseconds for a private check. Use the same freshness policy as the application. Never pass a running database. Keep enough space for a temporary private copy. An enrolled archive requires a separate witness-aware rehearsal and is refused here.
+
+The cutoff freezes stock eligibility and recent windows on the supplied snapshot. It does not reconstruct a database from the past. The report counts retained observation dates, local writes, imports and provider-scoped sellers separately. A read-only SQL connection rebuilds current offers from the observation time and ID index. It checks pointer and foreign key integrity, the ledger summary, and the in-process health API using the identical frozen clock. Only the disposable copy is opened by SQLite. No listener or provider access is needed.
+
+Bundled comparisons recount weekly IDs and published daily lows, regional price points, storage asks, daily catalog asks and model group-days. The audit shares the validated publication loaders and independently totals their rows. It does not validate the original publishers or scan operator downloads. Never add these possibly overlapping units to retained inventory.
+
+Exit 0 means every supported comparison agreed. A null seller or transport measurement on both sides is unsupported. Exit 1 names disagreements with units, expected and actual counts. Exit 2 means the audit could not run. Preserve the unchanged backup, investigate the reported units on a copy, then repeat after repair or restore. No automatic repairs occur. SQL and full audit times exclude copying the input. Removing the bench, tests and this document rolls back the check without changing storage.
