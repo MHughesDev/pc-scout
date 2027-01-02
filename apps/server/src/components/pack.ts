@@ -61,21 +61,30 @@ function fields(input: Record<string, unknown>, allow: string) {
 }
 const paths = releases.techapi.groups.map(k => 'data/' + k);
 const files = committed(api, 'techapi', ['data/LICENSE.md', ...paths]);
-check(files.find(f => f.path === 'data/LICENSE.md')?.text.includes(releases.techapi.terms), 'TechAPI license');
+check(files.find(f => f.path === 'data/LICENSE.md')?.text.includes(releases.techapi.terms) &&
+  digest(Buffer.from(files.find(f => f.path === 'data/LICENSE.md')!.text)) ===
+  '8a21d577379ffe8adc08ab6bb0860ba6f549fc758620ddede7c758bdcb6be073', 'TechAPI license');
+const omitted: string[] = [];
 const techapi: ComponentReference[] = [];
 for (const { path, text } of files) {
   if (path === 'data/LICENSE.md') continue;
   const group = path.split('/')[1]!;
   const r = JSON.parse(text);
   check(basename(path) === r.slug + '.json', 'file identity');
-  if (group === 'monitor' && r.variant?.source_dataset === 'amazon-monitor-durjoychandrapaul') continue;
+  if (group === 'monitor' && r.variant?.source_dataset === 'amazon-monitor-durjoychandrapaul') { omitted.push(r.slug); continue; }
   const precision = r.release_date_precision;
   check(!precision || precision === 'year' || precision === 'month', 'date precision');
   techapi.push({ source: 'techapi', group, id: r.slug, name: r.name, maker: r.manufacturer ?? r.brand,
     base: r.base_model_slug, variant: r.variant, release: r.release_date?.slice(0, precision === 'year' ? 4 : precision === 'month' ? 7 : 10),
     publisherVerified: r.verified, citations: r.source_urls, fields: fields(r, apiKeys) });
 }
-const dataset = JSON.parse(committed(fuel, 'techfuel', ['pc-builder-parts.json'])[0]!.text);
+// A removed provenance marker must never re-admit a withheld monitor.
+check(omitted.length === 231 && digest(Buffer.from(JSON.stringify(omitted.sort()))) ===
+  '0b971aa692b40a025882773d3ce61467a5c29bb0a9490b114dbc3e45e3517d8a', 'monitor exclusion review');
+const filesFuel = committed(fuel, 'techfuel', ['LICENSE', 'pc-builder-parts.json']);
+check(digest(Buffer.from(filesFuel.find(f => f.path === 'LICENSE')!.text)) ===
+  '9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411', 'TechFuel license text');
+const dataset = JSON.parse(filesFuel.find(f => f.path === 'pc-builder-parts.json')!.text);
 check(dataset._meta.license_url === releases.techfuel.terms && dataset._meta.license === releases.techfuel.license, 'TechFuel license');
 const techfuel: ComponentReference[] = [];
 for (const group of releases.techfuel.groups) for (const row of dataset[group]) {
