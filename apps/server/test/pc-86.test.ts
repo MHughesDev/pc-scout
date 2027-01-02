@@ -26,3 +26,30 @@ test('maker hints require exact dates, category, region and directed label evide
   assert.equal(normalizeLabel('cafe\u0301'), normalizeLabel('café'));
   assert.notEqual(normalizeLabel('straße'), normalizeLabel('strasse'));
 });
+
+import { tradeCodes, sellerCandidate } from '../src/inventory/makers/identifiers.js';
+import { manufacturerKey } from '../src/inventory/identity.js';
+
+test('GTIN aliases preserve leading zeros and veto mixed, invalid or compressed codes', () => {
+  const codes = tradeCodes({ gtin: '00036000291452', upc: '036000291452', ean: '0036000291452' });
+  assert.deepEqual(codes, { invalid: [], conflict: false, valid: ['00036000291452'], gtin: '00036000291452' });
+  assert.equal(tradeCodes({ upc: '036000291452', ean: '4006381333931' }).gtin, undefined);
+  assert.equal(tradeCodes({ upc: '036000291452', ean: '4006381333930' }).gtin, undefined);
+  assert.deepEqual(tradeCodes({ upc: '96385074' }).invalid, ['upc']);
+  assert.equal(tradeCodes({ gtin: '96385074' }).gtin, '00000096385074');
+  assert.equal(tradeCodes({ upc: '4260052190043' }).gtin, '04260052190043');
+});
+
+test('seller scopes are opaque and distinct from exact manufacturer keys', () => {
+  const ids = { sku: 'BN501' }, scope = { seller: '01', provider: 'shop', region: 'US' };
+  const key = sellerCandidate(ids, scope);
+  assert.ok(key);
+  assert.equal(sellerCandidate(ids), undefined);
+  for (const change of [{ seller: '02' }, { provider: 'other' }, { region: 'CA' }]) {
+    assert.notEqual(sellerCandidate(ids, { ...scope, ...change }), key);
+  }
+  assert.ok(manufacturerKey('be quiet!', 'BN501'));
+  assert.notEqual(manufacturerKey('be quiet!', 'BN501'), manufacturerKey('be quiet', 'BN501'));
+  assert.notEqual(manufacturerKey('杉木', 'KIT-01'), manufacturerKey('杉木', 'KIT01'));
+  assert.equal(manufacturerKey('café', 'KIT-01'), manufacturerKey('cafe\u0301', 'kit-01'));
+});
