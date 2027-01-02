@@ -1,3 +1,4 @@
+import { review, type ReviewRequest } from './claim-review.js';
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { CPU_SKUS, GPU_MODELS } from '@pc-scout/core';
@@ -35,6 +36,10 @@ export interface VerifiedField {
 
 export class Specifications {
   constructor(private readonly db: DatabaseSync) {}
+
+  reviewClaims(dir: string, request: ReviewRequest) {
+    return review(this.db, this, dir, request, Date.now());
+  }
 
   releases() {
     return Object.values(references).map(({ kind, version, source, rows }) =>

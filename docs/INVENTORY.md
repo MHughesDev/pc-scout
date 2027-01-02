@@ -44,3 +44,24 @@ These times use a bounded, indexed scan of one offer on demand. They follow capt
 Use a private local folder with space for SQLite's WAL and shared memory files. This is a single-user server with no user accounts. Keep both the API and the Vite proxy on loopback. Do not expose the inventory to an untrusted network. The server refuses non-loopback binds. Use a separate instance, private data directory and distinct `PC_SCOUT_ACCESS_TOKEN` per user on a shared workstation. See [access controls, limits and recovery](SCALE.md#operating-limits-and-isolation).
 
 Retention defaults to keeping all observations. Use the [offline maintenance guide](MAINTENANCE.md) for verified snapshots, restore rehearsal, bounded history compaction and removal of individual offers. Back up before upgrading an existing database. Schema version 5 adds maintenance indexes and protects numeric IDs against reuse. Older server code cannot open the newer schema.
+
+## Consistent pagination
+
+Start a traversal with `GET /api/inventory?consistent=1&provider=shop&limit=30` or `GET /api/inventory/42/history?consistent=1&limit=30`. Repeat the same filters and pass the returned opaque `next` as `before` until `next` is null. A versioned token automatically keeps strict mode enabled. The page size may change. The title filter uses literal substring matching with SQLite lowercasing. Percent and underscore have no wildcard meaning. Equal timestamps sort by descending offer ID or, in history, descending observation ID.
+
+Each strict request pins a SQLite read snapshot only for that page. The token binds the page key, issuing ledger, endpoint, offer ID, filters, local changes and other-connection data version. It contains no search text or stored rows. The server rechecks age on each read. A changed database, restart, another ledger instance, modified filter or invalid signature returns HTTP 409 with `restart: true`. Discard accumulated pages and start again. Even an unrelated write can invalidate the token. This is a conservative consistency check. It keeps no server-side traversal cache and does not hold a WAL reader between requests. Malformed parameters still return 400. Inventory and history responses carry `Cache-Control: no-store`.
+
+Without `consistent=1`, legacy pages keep their numeric timestamp and ID cursor. They may change during traversal. Refresh them from the first page after edits. Do not combine a legacy continuation with strict mode. To revert the feature, stop requesting strict pages, discard outstanding tokens and use the existing numeric pages. No schema change is required.
+
+### PC-145 index comparison
+
+Run `node --import tsx bench/pagination.mjs` from `apps/server`. Four isolated 5,000-offer files use tied timestamps, a sparse literal match every 101st title and a deep keyset starting after ID 501. Candidate files extend the provider/time/ID index with lowercase title. A representative provider cursor returned `SEARCH offers USING INDEX offers_source_seen (provider=? AND last_ms<?)` with both indexes. The Node driver does not expose actual rows visited. Each probe warms once, then reports nearest-rank median / p95 milliseconds over 21 requests excluding serialization.
+
+| Index in run order | Seed ms | Miss | Sparse | Deep | Strict page 2 | Closed bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Existing | 5703 | 0.644 / 0.958 | 2.473 / 7.296 | 2.277 / 5.892 | 1.825 / 13.618 | 10530816 |
+| Candidate | 3098 | 0.495 / 5.602 | 2.228 / 44.671 | 3.356 / 15.630 | 1.525 / 17.935 | 10698752 |
+| Candidate | 6086 | 1.106 / 5.148 | 5.478 / 17.230 | 2.182 / 12.176 | 2.043 / 14.355 | 10698752 |
+| Existing | 3388 | 0.642 / 0.829 | 2.059 / 5.651 | 1.589 / 8.556 | 1.032 / 1.382 | 10530816 |
+
+Linux x64, Node 24.24.0, memory-backed scratch and concurrent CPU load. The response sizes in probe order were 24, 44,104, 43,688 and 43,951 bytes. The extra index width cost 167,936 bytes. Seed timing varied too much to establish a write improvement. The sparse median gain did not repeat and tail latency regressed. Keep the existing indexes. Remeasure on the intended filesystem before revisiting this decision.

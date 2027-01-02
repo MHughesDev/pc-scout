@@ -13,7 +13,7 @@ test('source diagnostics never probe, leak credentials or label configured sourc
   const app = Fastify();
   t.after(async () => {
     globalThis.fetch = saved;
-    for (const key of ['GSA_AUCTIONS_API_KEY', 'EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET', 'PC_SCOUT_RETAIL_ROUTES']) {
+    for (const key of ['PC_SCOUT_GSA_APPROVAL', 'GSA_AUCTIONS_API_KEY', 'EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET', 'PC_SCOUT_RETAIL_ROUTES']) {
       if (old[key] === undefined) delete process.env[key];
       else process.env[key] = old[key];
     }
@@ -22,6 +22,7 @@ test('source diagnostics never probe, leak credentials or label configured sourc
   });
   globalThis.fetch = async () => { calls++; throw Error('unexpected outbound request'); };
   delete process.env.PC_SCOUT_RETAIL_ROUTES;
+  process.env.PC_SCOUT_GSA_APPROVAL = 'free-us-comparison-and-history-through:2099-12-31';
   process.env.GSA_AUCTIONS_API_KEY = 'DEMO_KEY';
   process.env.EBAY_CLIENT_ID = 'never-emit-this';
   process.env.EBAY_CLIENT_SECRET = '  ';

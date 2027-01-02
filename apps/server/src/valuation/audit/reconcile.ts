@@ -41,7 +41,10 @@ interface Totals {
 }
 export function auditInventory(path: string, now = Date.now(), options?: AuditDocuments) {
   if (!Number.isSafeInteger(now) || now < 0 || now > 8640000000000000) throw RangeError('Invalid audit time');
-  return withInventory(path, (db, extensions) => {
+  return withInventory(path, (db, extensions) => auditWithin(db, extensions, now, options));
+}
+
+export function auditWithin(db: DatabaseSync, extensions: string[], now: number, options?: AuditDocuments) {
     const sales = extensions.includes('valuation_sales_v1');
     const proofs = extensions.includes('valuation_settlements_v1');
     const observations = Number(db.prepare('SELECT count(*) AS n FROM observations').get()!.n);
@@ -78,5 +81,4 @@ export function auditInventory(path: string, now = Date.now(), options?: AuditDo
     }
     return { asOf: now, tables: { sales, proofs }, observations, claims, settlements,
       orphanProofs: settlements - linked, states, currencies, documents: documentCounts(db, settlements, options) };
-  });
 }

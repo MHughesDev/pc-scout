@@ -1,0 +1,311 @@
+{
+  "revision": "7804823aa65ac996a707529a6f7487b7fac6723e",
+  "parser": 4,
+  "suite": "pc85.synthetic.v1",
+  "groups": [
+    {
+      "label": "all",
+      "forward": {
+        "same": {
+          "linked": 22,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 115
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 32
+        }
+      },
+      "reversed": {
+        "same": {
+          "linked": 22,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 115
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 32
+        }
+      },
+      "disagreements": 0
+    },
+    {
+      "label": "accessory",
+      "forward": {
+        "same": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 16
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 8
+        }
+      },
+      "reversed": {
+        "same": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 16
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 8
+        }
+      },
+      "disagreements": 0
+    },
+    {
+      "label": "lot",
+      "forward": {
+        "same": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 24
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        }
+      },
+      "reversed": {
+        "same": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 24
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        }
+      },
+      "disagreements": 0
+    },
+    {
+      "label": "pc47",
+      "forward": {
+        "same": {
+          "linked": 6,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 19
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        }
+      },
+      "reversed": {
+        "same": {
+          "linked": 6,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 19
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        }
+      },
+      "disagreements": 0
+    },
+    {
+      "label": "ram",
+      "forward": {
+        "same": {
+          "linked": 8,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 16
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        }
+      },
+      "reversed": {
+        "same": {
+          "linked": 8,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 16
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        }
+      },
+      "disagreements": 0
+    },
+    {
+      "label": "recycled",
+      "forward": {
+        "same": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 8
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 16
+        }
+      },
+      "reversed": {
+        "same": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 8
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 16
+        }
+      },
+      "disagreements": 0
+    },
+    {
+      "label": "refurb",
+      "forward": {
+        "same": {
+          "linked": 8,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 16
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        }
+      },
+      "reversed": {
+        "same": {
+          "linked": 8,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 16
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        }
+      },
+      "disagreements": 0
+    },
+    {
+      "label": "suffix",
+      "forward": {
+        "same": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 16
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 8
+        }
+      },
+      "reversed": {
+        "same": {
+          "linked": 0,
+          "separate": 0,
+          "review": 0
+        },
+        "incompatible": {
+          "linked": 0,
+          "separate": 0,
+          "review": 16
+        },
+        "insufficient": {
+          "linked": 0,
+          "separate": 0,
+          "review": 8
+        }
+      },
+      "disagreements": 0
+    }
+  ]
+}
