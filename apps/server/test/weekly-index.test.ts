@@ -106,3 +106,21 @@ test('deep inventory crosses ISO years and a missing boundary, without losing ol
   writeFileSync(join(folder, '2027-W52.json'), release(52).bytes);
   assert.throws(() => weeklyPage({folder,cursor:pages[0].next}), /archive changed/);
 });
+
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+test('a new CLI process resumes the next page and never creates a missing archive', t => {
+  const root = temp(t);
+  const cli = fileURLToPath(new URL('../src/market/weekly-index/cli.mjs', import.meta.url));
+  const run = (...args: string[]) => JSON.parse(execFileSync(process.execPath, [cli, ...args], {
+    env: {...process.env, PC_SCOUT_MARKET_DIR:join(root,'absent')}, encoding:'utf8',
+  }));
+  const page = run('6');
+  const resumed = run('6',page.next);
+  assert.equal(page.rows[5].week,'2026-W47');
+  assert.equal(resumed.rows[0].week,'2026-W46');
+  assert.equal(resumed.next,null);
+  assert.equal(page.counts.observations + resumed.counts.observations,68376);
+  assert.deepEqual(readdirSync(root),[]);
+});
