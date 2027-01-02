@@ -8,6 +8,7 @@ import { readInventory } from '../lib/inventory.js';
 import { duration, num, rate, sourceAdvice } from '../lib/data-health.js';
 import { IdentityQuality } from './IdentityQuality.js';
 import { referenceRows } from '../lib/edition-report.js';
+import { HealthIncidents } from './HealthIncidents.js';
 import { MerchantDepth } from './MerchantDepth.js';
 import type { SourceReport } from '../lib/sources.js';
 import { JobOutcomes } from './JobOutcomes.js';
@@ -205,6 +206,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
         <p>These are parser scores on recorded fields. They do not measure independently verified accuracy.</p>
         <IdentityQuality report={h.linkQuality} /></>}
       {page === 'Collection' && <>
+        <HealthIncidents report={h.incidents} />
         <CollectionTrends />
         <Trend data={h} />
         <ProviderFreshness data={h} />
