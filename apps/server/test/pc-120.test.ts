@@ -19,3 +19,23 @@ test('PC-120 retains collision history across revised model keys', () => {
   assert.ok(rows[0]!.rejected.includes('revised-identifiers'));
   assert.equal(index(rows).get(gtinKey('00036000291452'))!.size,2);
 });
+
+import { evaluate } from '../src/components/crosswalk/evaluate.js';
+import { manufacturerKey } from '../src/inventory/identity.js';
+const key = manufacturerKey('Example','GPU-01')!;
+const a: Candidate = { source:'maker',release:'r1',id:'1',category:'gpu',level:'exact',
+  keys:[key],revision:'A',rejected:[] };
+const b = { ...a, id:'2', revision:'B' };
+const q = { maker:'Example',mpn:'GPU-01',category:'gpu',revision:'A' };
+test('PC-120 holds ambiguous variants, shared GTINs and certification families', () => {
+  assert.ok(evaluate([a,b]).items.every(i => !i.eligible));
+  assert.deepEqual(evaluate([a,b],q).items.map(i => i.eligible),[true,false]);
+  const gtin = gtinKey('00036000291452');
+  const collision = [a,b].map(r => ({ ...r,keys:[key,gtin] }));
+  assert.ok(evaluate(collision,q).items.every(i => i.reasons.includes('shared-gtin')));
+  assert.equal(evaluate([{...a,level:'family'}],q).items[0]!.eligible,false);
+  assert.equal(evaluate([{...a,level:'board'}],q).items[0]!.eligible,false);
+  assert.equal(evaluate([a],{...q,gtin:'036000291452'}).items[0]!.eligible,false);
+  assert.throws(() => evaluate([a],{gtin:'123'}));
+  assert.equal(evaluate(entries,{key:'pci:0001:0002:abcd:aaaa'}).total,0);
+});
