@@ -81,6 +81,7 @@ export interface DataHealth {
   pastDay: number;
   jobs: Record<string, number>;
   databaseBytes: number;
+  footprint: import("./storage-footprint.js").StorageFootprintReport;
   freeBytes: number;
   uniqueSellers: number | null;
   sellerListings: number;
