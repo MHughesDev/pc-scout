@@ -1,3 +1,4 @@
+import { comparePrice, limitBasis } from '../rank/quote.js';
 import { matchesAttributes } from '../hardware/filters.js';
 import { endDayPassed, unavailableOffer } from '../lifecycle.js';
 import type { Listing } from '../types/listing.js';
@@ -20,10 +21,11 @@ function passCommon(l: Listing, q: CommonQuery): boolean {
     if (!hay.includes(q.q.toLowerCase())) return false;
   }
   const currency = q.currency ?? 'USD';
-  const cost = q.includeShippingInPrice ? l.totalPrice : l.price;
-  const price = cost && tryConvert(cost, currency)?.amount;
-  if (q.priceMin !== undefined && (price === undefined || price < q.priceMin)) return false;
-  if (q.priceMax !== undefined && (price === undefined || price > q.priceMax)) return false;
+  if (q.priceMin !== undefined || q.priceMax !== undefined) {
+    const price = comparePrice(l,limitBasis(q),currency,q.shipsTo).amount?.amount;
+    if (price === undefined || (q.priceMin !== undefined && price < q.priceMin) ||
+        (q.priceMax !== undefined && price > q.priceMax)) return false;
+  }
   if (q.maxShipping !== undefined) {
     const ship = l.shipping.free ? 0 : l.shipping.cost && tryConvert(l.shipping.cost, currency)?.amount;
     if (l.shipping.localPickupOnly || ship === undefined || ship > q.maxShipping) return false;

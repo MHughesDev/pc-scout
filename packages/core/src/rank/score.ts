@@ -1,5 +1,5 @@
 import type { Listing, SearchQuery } from '../types/index.js';
-import { tryConvert } from '../normalize/money.js';
+import { comparePrice } from './quote.js';
 import { canonicalUrl } from '../dedupe/cluster.js';
 import { matchTokens } from '../parse/text.js';
 import { CONDITION_RANK } from '../taxonomy/condition.js';
@@ -72,7 +72,7 @@ function comparableAmount(l: Listing, currency: string): number | undefined {
   if (l.listingType !== 'fixed' || !l.totalPrice || l.conditionKnown === false ||
       l.isLot || l.buyerPremium || l.buyerPremiumPercent || l.damageNotes ||
       l.flags.includes('bundle') || l.flags.includes('lot') || l.quantity === 0) return undefined;
-  const amount = tryConvert(l.totalPrice, currency)?.amount;
+  const amount = comparePrice(l,'with_shipping',currency).amount?.amount;
   return amount !== undefined && amount > 0 ? amount : undefined;
 }
 
@@ -88,7 +88,7 @@ export function specSignature(l: Listing): string | null {
   if (s.kind === 'pc') {
     if (!s.cpu?.model || !s.gpu || (!s.gpu.modelId && !s.gpu.integrated) || !ram?.totalGB) return null;
     return JSON.stringify(['pc', ...shared, s.systemType, s.cpu.model, s.gpu.modelId ?? 'integrated',
-      s.gpu.vramGB, ...variant, s.storageTotalGB, s.storage?.map((d) => d.media).sort()]);
+      s.gpu.vramGB, ...variant, s.storageTotalGB, s.storage?.map(d => JSON.stringify([d.media,d.capacityGB,d.solidState])).sort()]);
   }
   const code = (l.identifiers?.mpn ?? s.mpn)?.toLowerCase();
   const id = code || s.gpu?.modelId || s.cpu?.model;
@@ -123,6 +123,7 @@ const SORT_WEIGHTS: Record<string, [r: number, v: number, t: number]> = {
   best_value: [0.25, 0.6, 0.15],
   price_asc: [0.3, 0.5, 0.2],
   price_desc: [0.3, 0.5, 0.2],
+  delivered_price_asc: [0.3, 0.5, 0.2],
   total_price_asc: [0.3, 0.5, 0.2],
   newest: [0.4, 0.3, 0.3],
   ending_soonest: [0.4, 0.3, 0.3],
@@ -131,7 +132,7 @@ const SORT_WEIGHTS: Record<string, [r: number, v: number, t: number]> = {
   seller_rating: [0.35, 0.25, 0.4],
 };
 
-export function scoreListings(listings: Listing[], query: SearchQuery, cohort: Cohort): void {
+export function scoreListings(listings: Listing[], query: SearchQuery, cohort: Cohort, fxAsOf?: number | null): void {
   const queryTokens = matchTokens(query.q ?? '');
   const weights = SORT_WEIGHTS[query.sort ?? 'relevance'] ?? SORT_WEIGHTS.relevance!;
   for (const l of listings) {
@@ -139,23 +140,23 @@ export function scoreListings(listings: Listing[], query: SearchQuery, cohort: C
     const t = trust(l);
     const { score: v, deltaPct } = value(l, cohort);
     const composite = weights[0] * r + weights[1] * v + weights[2] * t;
-    l.score = { relevance: r, value: v, trust: t, composite, valueDeltaPct: deltaPct };
+    const basis = query.sort === 'delivered_price_asc' ? 'delivered' : query.sort === 'total_price_asc' ? 'with_shipping' :
+      query.sort === 'price_asc' || query.sort === 'price_desc' ? 'item' : undefined;
+    const comparison = basis ? comparePrice(l,basis,cohort.currency,query.shipsTo) : undefined;
+    l.score = { ...(comparison ? {comparison} : {}), ...(fxAsOf === undefined ? {} : {fxAsOf}), relevance: r, value: v, trust: t, composite, valueDeltaPct: deltaPct };
   }
 }
 
-export function sortListings(listings: Listing[], sort: SearchQuery['sort'] = 'relevance', currency = 'USD'): Listing[] {
+export function sortListings(listings: Listing[], sort: SearchQuery['sort'] = 'relevance', currency = 'USD', destination?:string): Listing[] {
   const arr = [...listings];
   switch (sort) {
     case 'price_asc':
     case 'price_desc':
+    case 'delivered_price_asc':
     case 'total_price_asc': {
       const direction = sort === 'price_desc' ? -1 : 1;
-      const prices = new Map(arr.map((l) => {
-        // A bulk or fee-bearing price cannot win a unit-price comparison.
-        const cost = l.isLot || l.flags.includes('lot') || l.buyerPremium?.amount || l.buyerPremiumPercent
-          ? undefined : sort === 'total_price_asc' ? l.totalPrice : l.price;
-        return [l, cost && tryConvert(cost, currency)?.amount] as const;
-      }));
+      const basis = sort === 'delivered_price_asc' ? 'delivered' : sort === 'total_price_asc' ? 'with_shipping' : 'item';
+      const prices = new Map(arr.map(l=>[l,comparePrice(l,basis,currency,destination).amount?.amount] as const));
       return arr.sort((a, b) => {
         const pa = prices.get(a), pb = prices.get(b);
         if (pa === undefined) return pb === undefined ? 0 : 1;

@@ -20,7 +20,7 @@ let RATES: Record<string, number> = {
 // for an offer even if the current feed cannot convert it.
 const CURRENCIES = new Set(Intl.supportedValuesOf('currency'));
 const precision = new Map<string, number>();
-function digits(code: string): number {
+export function currencyDigits(code: string): number {
   let places = precision.get(code);
   if (places === undefined) {
     places = new Intl.NumberFormat('en', { style: 'currency', currency: code })
@@ -32,7 +32,7 @@ function digits(code: string): number {
 
 function moneyOf(amount: number, code: string): Money | undefined {
   if (!CURRENCIES.has(code) || !Number.isFinite(amount) || amount < 0) return undefined;
-  const factor = 10 ** digits(code);
+  const factor = 10 ** currencyDigits(code);
   const minor = Math.round((amount + Number.EPSILON) * factor);
   if (!Number.isSafeInteger(minor) || (amount > 0 && !minor)) return undefined;
   return { amount: minor / factor, currency: code };
@@ -121,7 +121,7 @@ export function parsePrice(input: string | number | null | undefined, fallbackCu
   if (!code || !knownCurrency(code) || markers.some((m) => markerCurrency(m, context) !== code)) return null;
 
   const numeric = parts[2]!.trim();
-  const places = digits(code);
+  const places = currencyDigits(code);
   const idx = Math.max(numeric.lastIndexOf(','), numeric.lastIndexOf('.'));
   const fractional = numeric.slice(idx + 1);
   const decimal = idx >= 0 && fractional.length > 0 &&

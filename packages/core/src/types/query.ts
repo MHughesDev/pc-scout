@@ -9,7 +9,7 @@ import type { FaultTypeId, PcIncludeId } from '../taxonomy/hardware.js';
 import type { ListingType, SellerType } from './listing.js';
 
 export const SORT_MODES = [
-  'relevance', 'price_asc', 'price_desc', 'total_price_asc',
+  'relevance', 'price_asc', 'price_desc', 'total_price_asc', 'delivered_price_asc',
   'newest', 'ending_soonest', 'best_value', 'distance', 'discount', 'seller_rating',
 ] as const;
 export type SortMode = (typeof SORT_MODES)[number];

@@ -1,6 +1,7 @@
 import { offerTerms, publicTerm } from './offer-terms.js';
 import { hasActivationMaterial } from './entitlement.js';
 import { detectFaults } from '../parse/specs.js';
+import { normalizeCharges } from '../rank/quote.js';
 import { availabilitySignal } from '../lifecycle.js';
 import { parseCondition } from '../taxonomy/condition.js';
 import type { Condition } from '../taxonomy/condition.js';
@@ -32,6 +33,7 @@ export interface RawListing extends Omit<OfferTerms, 'lotSizeSource'> {
   freeShipping?: boolean;
   localPickupOnly?: boolean;
   shipsTo?: string[];
+  charges?: Shipping['charges'];
   /** Provider's own condition vocabulary; mapped via conditionMap or text. */
   condition?: string;
   conditionId?: string | number;
@@ -139,6 +141,7 @@ export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listi
     cost: shippingCost,
     localPickupOnly: raw.localPickupOnly,
     shipsTo: raw.shipsTo,
+    charges: normalizeCharges(raw.charges, price.currency),
   };
 
   const terms = offerTerms(raw, title, price.currency);

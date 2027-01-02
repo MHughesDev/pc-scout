@@ -76,3 +76,9 @@ test('old deal sources can be read but cannot be newly scheduled', () => {
     assert.throws(() => validateQuery(watch));
   }
 });
+
+test('a full delivered limit is never replayed as an item-price watch',()=>{
+  const unsupported = {...memory,sort:'delivered_price_asc',shipsTo:'US'};
+  assert.throws(()=>validateQuery(unsupported), TypeError);
+  assert.throws(()=>validateQuery(unsupported,'restore'), TypeError);
+});

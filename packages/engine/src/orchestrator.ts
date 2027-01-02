@@ -4,7 +4,7 @@ import { setMaxListeners } from 'node:events';
 import type {
   Listing, ListingGroup, Provider, ProviderPlanEntry, ProviderResult, ResultRow, ProviderRunStatus, ProviderState, SearchEvent, SearchQuery, SearchStats,
 } from '@pc-scout/core';
-import { useSearchRates, offerCandidate, buildCohort, tryConvert, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
+import { useSearchRates, offerCandidate, buildCohort, comparePrice, limitBasis, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
 import { defaultRegistry, providerReadiness, scoutMode, startProviderQuality, type ProviderRegistry } from '@pc-scout/providers';
 import { measureDisplay } from './display-counts.js';
 import { computeFacetCounts } from './facet-counts.js';
@@ -293,10 +293,10 @@ async function execute(opts: RunSearchOptions, startedAt: number, fxAsOf?: numbe
   }
   const currency = opts.query.currency ?? 'USD';
   const cohort = buildCohort(filtered, currency);
-  scoreListings(filtered, opts.query, cohort);
+  scoreListings(filtered, opts.query, cohort, fxAsOf);
   // All query comparators are stable. Resolve equal scores independently of adapter arrival order.
   filtered.sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-  const sorted = sortListings(filtered, opts.query.sort, currency);
+  const sorted = sortListings(filtered, opts.query.sort, currency, opts.query.shipsTo);
   const groups = opts.query.groupDuplicates === false ? [] : dedupeListings(sorted).groups;
   const bySource = new Map<string, ListingGroup>();
   for (const group of groups) {
@@ -327,9 +327,7 @@ async function execute(opts: RunSearchOptions, startedAt: number, fxAsOf?: numbe
   opts.onEvent({ type: 'results.snapshot', rows });
 
   const prices = filtered.flatMap((l) => {
-    const amount = opts.query.includeShippingInPrice ? l.totalPrice : l.price;
-    if (!amount) return [];
-    const converted = tryConvert(amount, currency);
+    const converted = comparePrice(l,limitBasis(opts.query),currency,opts.query.shipsTo).amount;
     return converted && Number.isFinite(converted.amount) ? [converted.amount] : [];
   }).sort((a, b) => a - b);
   const middle = Math.floor(prices.length / 2);
