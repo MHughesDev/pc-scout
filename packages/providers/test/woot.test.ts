@@ -1,9 +1,49 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { retailProvider } from '../src/catalog/retail.js';
 import { startProviderQuality } from '../src/runtime/quality.js';
 
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { initializeWootQuota, reserveWoot } from '../src/transports/woot.js';
+import { bucketFor } from '../src/runtime/rate-limiter.js';
+
+function allowance(t: TestContext, amount: number) {
+  const dir = mkdtempSync(join(tmpdir(), 'woot-quota-'));
+  const path = join(dir, 'daily.sqlite');
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  initializeWootQuota(path, amount);
+  const before = process.env.PC_SCOUT_WOOT_BUDGET_DB;
+  process.env.PC_SCOUT_WOOT_BUDGET_DB = path;
+  t.after(() => {
+    if (before === undefined) delete process.env.PC_SCOUT_WOOT_BUDGET_DB;
+    else process.env.PC_SCOUT_WOOT_BUDGET_DB = before;
+  });
+  t.mock.method(bucketFor('developer.woot.com', 1, 1), 'acquire', async () => {});
+  t.mock.method(Date, 'now', () => Date.UTC(2027, 0, 1, 12));
+  return path;
+}
+
+test('daily Woot reservations persist on reopen and stop at the shared UTC allowance', t => {
+  const path = allowance(t, 2);
+  assert.throws(() => reserveWoot(undefined));
+  assert.throws(() => reserveWoot('relative'));
+  assert.throws(() => initializeWootQuota(path, 1001));
+  assert.throws(() => initializeWootQuota(path, 100));
+  reserveWoot(path);
+  reserveWoot(path);
+  assert.throws(() => reserveWoot(path), /allowance/);
+  const clock = t.mock.method(Date, 'now', () => Date.UTC(2027, 0, 1, 11));
+  assert.throws(() => reserveWoot(path));
+  clock.mock.mockImplementation(() => Date.UTC(2027, 0, 1, 23, 59, 59));
+  assert.throws(() => reserveWoot(path));
+  clock.mock.mockImplementation(() => Date.UTC(2027, 0, 2));
+  reserveWoot(path);
+});
+
 test('Woot Computers follows local pages, resolves variable prices and skips gated and expired deals, and keeps sold-out evidence', async t => {
+  allowance(t, 3);
   for (const [key, v] of Object.entries({ PC_SCOUT_MODE: 'live', WOOT_API_KEY: 'mock' })) {
     const before = process.env[key];
     process.env[key] = v;

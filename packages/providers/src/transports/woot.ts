@@ -4,6 +4,49 @@ import { collectPages } from '../runtime/pages.js';
 import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
 import { decimal, stablePageKey } from './offer-fields.js';
 
+import { closeSync, lstatSync, openSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+
+// Separate from rolling search budgets. Every process sharing the key must
+// reserve here too. An aborted or rejected attempt never releases its slot.
+export function initializeWootQuota(path: string, allowance: number) {
+  if (!isAbsolute(path) || !Number.isSafeInteger(allowance) || allowance < 1 || allowance > 1000)
+    throw Error('Invalid Woot allowance');
+  closeSync(openSync(path, 'wx', 0o600));
+  const db = new DatabaseSync(path);
+  try {
+    db.exec(`CREATE TABLE woot_daily(
+      id INTEGER PRIMARY KEY CHECK(id=1), allowance INTEGER NOT NULL CHECK(allowance BETWEEN 1 AND 1000),
+      used INTEGER NOT NULL CHECK(used BETWEEN 0 AND allowance), last_ms INTEGER NOT NULL
+    ) STRICT`);
+    db.prepare('INSERT INTO woot_daily VALUES(1,?,0,0)').run(allowance);
+  } finally { db.close(); }
+}
+
+export function reserveWoot(path: string | undefined) {
+  try {
+    if (!path || !isAbsolute(path) || /^[/\\]{2}/.test(path)) throw Error();
+    const info = lstatSync(path);
+    if (!info.isFile() || info.nlink !== 1 ||
+        (process.getuid && (info.uid !== process.getuid() || info.mode & 0o077))) throw Error();
+    const db = new DatabaseSync(path);
+    try {
+      db.exec('PRAGMA trusted_schema=OFF; PRAGMA busy_timeout=500; BEGIN IMMEDIATE');
+      const at = Date.now();
+      const midnight = Math.floor(at / 86_400_000) * 86_400_000;
+      // A per-search deadline of at most 60s must not spend yesterday's quota
+      // for a wire attempt that crosses UTC midnight.
+      if (at >= midnight + 86_340_000) throw Error();
+      const change = db.prepare(`UPDATE woot_daily SET last_ms=?, used=CASE WHEN last_ms<? THEN 1 ELSE used+1 END
+        WHERE id=1 AND allowance BETWEEN 1 AND 1000 AND last_ms<=? AND (last_ms<? OR used<allowance)`)
+        .run(at, midnight, at, midnight).changes;
+      if (change !== 1) throw Error();
+      db.exec('COMMIT');
+    } finally { db.close(); }
+  } catch { throw Error('Woot daily allowance unavailable'); }
+}
+
 interface Range { Minimum?: number; Maximum?: number }
 function range(value?: Range | Range[]) {
   return Array.isArray(value) ? value.length === 1 ? value[0] : undefined : value;
@@ -91,13 +134,21 @@ function variants(feed: FeedItem, offer: Offer, emit: (row: RawListing) => void)
 /** Official US Computers feed. Never use the low end of a range as the price. */
 export async function collectWoot(ctx: SearchContext): Promise<RawListing[]> {
   const key = process.env.WOOT_API_KEY?.trim();
-  if (!key) throw new Error('Missing Woot credentials');
+  if (!key || !/^[!-~]{1,512}$/.test(key)) throw new Error('Invalid Woot credentials');
+  const quota = process.env.PC_SCOUT_WOOT_BUDGET_DB;
+  const reserve = () => {
+    ctx.signal.throwIfAborted();
+    if (process.env.WOOT_API_KEY?.trim() !== key || quota !== process.env.PC_SCOUT_WOOT_BUDGET_DB)
+      throw Error('Woot scope changed');
+    reserveWoot(quota);
+  };
   const headers = { 'x-api-key': key, Accept: 'application/json' };
-  const options = { providerId: 'woot', rps: 1, burst: 1, strictOrigin: true, retries: 0, signal: ctx.signal, headers };
+  const options = { providerId: 'woot', rps: 1, burst: 1, strictOrigin: true, retries: 0, signal: AbortSignal.any([ctx.signal, AbortSignal.timeout(60_000)]), headers };
   const terms = ctx.query.q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
   const end = ctx.now() + ctx.budgetMs;
   const seen = new Set<string>();
   return collectPages(ctx, async page => {
+    reserve();
     const reply = await providerFetchJson<{ Items: FeedItem[]; TotalPages?: number } | FeedItem[]>(
       'https://developer.woot.com/feed/Computers?page=' + page, options,
     );
@@ -145,6 +196,7 @@ export async function collectWoot(ctx: SearchContext): Promise<RawListing[]> {
       try {
         ctx.signal.throwIfAborted();
         if (ctx.now() >= end) throw new DOMException('Deadline', 'AbortError');
+        reserve();
         const details = await providerFetchJson<Offer[]>('https://developer.woot.com/getoffers', {
           ...options, method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
           body: JSON.stringify([...ranges.keys()]),
