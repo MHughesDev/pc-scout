@@ -43,3 +43,19 @@ test('merge active, closed and tied UTC boundaries, reject missing periods even 
   unlinkSync(join(folder,'0.sqlite'));
   assert.throws(() => shadowHistory(db, folder, receipt, 1, 1));
 });
+
+test('late corrections require rebuild, erasure cannot be served from older copies', t => {
+  const { db, root, folder, add } = fixture(t);
+  const old = exportPeriods(db, folder, 2*day);
+  add(6,day);
+  assert.throws(() => shadowHistory(db, folder, old.receipt, 1), /Incomplete/);
+  const fresh = join(root, 'second');
+  const { receipt } = exportPeriods(db, fresh, 2*day);
+  const { items } = shadowHistory(db, fresh, receipt, 1);
+  const oracle = db.prepare('SELECT id FROM observations ORDER BY observed_ms DESC,id DESC').all();
+  assert.deepEqual(items.map(i => i.id), oracle.map(i => i.id));
+  assert.equal(JSON.parse(items[0]!.document).price, 5);
+  assert.equal(items[2]!.run, 'run-6');
+  db.exec('DELETE FROM observations WHERE id=6');
+  assert.throws(() => shadowHistory(db, fresh, receipt, 1));
+});

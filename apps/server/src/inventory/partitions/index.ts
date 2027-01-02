@@ -43,15 +43,17 @@ function stable<T>(db: DatabaseSync, read: () => T): T {
   checkOpen(db);
   const version = () => db.prepare('PRAGMA data_version').get()?.data_version;
   const initial = version();
+  let reading = true;
   db.exec('BEGIN');
   try {
     const answer = read();
     db.exec('COMMIT');
+    reading = false;
     checkOpen(db);
     requireEvidence(version() === initial);
     return answer;
   } catch (error) {
-    if (db.isTransaction) db.exec('ROLLBACK');
+    if (reading) db.exec('ROLLBACK');
     throw error;
   }
 }
