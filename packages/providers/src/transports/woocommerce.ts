@@ -52,7 +52,7 @@ export async function collectWooProducts(ctx: SearchContext, store: {
   let catalogPage = 0;
   let moreCatalog = true;
   let batch: { ids: string[]; missing: Set<string>; page: number } | undefined;
-  const partial = () => ctx.progress?.({ phase: 'partial' });
+  let incomplete = false;
   try {
     return await collectPages(ctx, async (_page, size) => {
       if (!batch && pending.length) {
@@ -66,7 +66,7 @@ export async function collectWooProducts(ctx: SearchContext, store: {
       }, children, (id) => {
         if (queued.has(id)) return;
         // Keep the local continuation bounded even on huge or repeated parents.
-        if (queued.size === 401) { countQuality('capped'); partial(); return; }
+        if (queued.size === 401) { countQuality('capped'); incomplete = true; return; }
         pending.push(id);
         queued.add(id);
       }, batch?.missing);
@@ -75,14 +75,15 @@ export async function collectWooProducts(ctx: SearchContext, store: {
       else if (page.childContinuation) batch.page++;
       else {
         countQuality('capped', batch.missing.size);
-        partial();
+        incomplete = true;
         batch = undefined;
       }
       return { ...page, hasMore: moreCatalog || !!batch || pending.length > 0 };
     });
   } finally {
     const unvisited = pending.length + (batch?.missing.size ?? 0);
-    if (unvisited) { countQuality('capped', unvisited); partial(); }
+    if (unvisited) countQuality('capped', unvisited);
+    if (unvisited || incomplete) ctx.progress?.({ phase: 'partial' });
   }
 }
 
