@@ -149,7 +149,7 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
             !reconciles({ ...original, soldMs: at }, proof!, q.through))) {
           exclude('invalid settlement'); continue;
         }
-        const quote = stream === 'observation' ? inputs.quote(id, kind, q.destination, q.quantity) : null;
+        const quote = stream === 'observation' ? inputs.quote(id, kind, q.destination, q.quantity, q.through) : null;
         const charges = reference ? unknownCosts(q.destination, q.quantity) : quote ?? fallback(s, kind, original, q);
         const settledHere = sale && proof?.destination === q.destination;
         if (settledHere) {

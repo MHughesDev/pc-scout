@@ -29,7 +29,9 @@ export interface PricePoint {
   original: Money;
   at: number;
   kind: keyof typeof labels;
-  charges: { shipping: { min: number; max: number } | null; premium?: number | null; fees: number | null; duty: number | null; tax: number | null };
+  charges: {
+    revision?: { terms: string; effectiveMs: number; expiresMs: number; taxBase: string[]; taxMax: number | null };
+    shipping: { min: number; max: number } | null; premium?: number | null; fees: number | null; duty: number | null; tax: number | null };
   conversion: Conversion;
   ineligible: string | null;
   chargeSource: string | null;

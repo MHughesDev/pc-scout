@@ -4,6 +4,7 @@ import { FieldGaps } from './FieldGaps.js';
 import { PART_CATEGORY_LABELS, type DataHealth, type PartCategory } from '@pc-scout/core';
 import { readInventory } from '../lib/inventory.js';
 import { duration, num, rate, sourceAdvice } from '../lib/data-health.js';
+import { IdentityQuality } from './IdentityQuality.js';
 import { referenceRows } from '../lib/edition-report.js';
 import { MerchantDepth } from './MerchantDepth.js';
 import type { SourceReport } from '../lib/sources.js';
@@ -195,7 +196,8 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
       </>}
       {page === 'Specifications' && <><Fields data={h} /><Pairs title="Parser confidence by evidence field"
         rows={[['Below 0.50', h.confidence.low], ['0.50 to below 0.90', h.confidence.medium], ['0.90 and above', h.confidence.high]]} />
-        <p>These are parser scores on recorded fields. They do not measure independently verified accuracy.</p></>}
+        <p>These are parser scores on recorded fields. They do not measure independently verified accuracy.</p>
+        <IdentityQuality report={h.linkQuality} /></>}
       {page === 'Collection' && <>
         <Trend data={h} />
         <ProviderFreshness data={h} />

@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+import { revisionCosts, selectRevision, validateRevision, type Revision } from './quote-revisions.js';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Money } from '@pc-scout/core';
 import { transaction } from '../inventory/database.js';
@@ -23,7 +25,7 @@ export interface Quote extends Costs {
   currency: string;
   source: string;
 }
-export interface Evidence { rates?: FxSnapshot[]; sales?: Sale[]; references?: Reference[]; quotes?: Quote[] }
+export interface Evidence { revisions?: Revision[]; rates?: FxSnapshot[]; sales?: Sale[]; references?: Reference[]; quotes?: Quote[] }
 
 export const maxAgeMs = 72 * 3600_000;
 export function unknownCosts(destination: string, quantity: number): Costs {
@@ -113,10 +115,23 @@ export class ValuationInputs {
     return row ? { from, to, asOf: Number(row.asOf), source: String(row.source), rate: String(row.rate) } : null;
   }
 
-  quote(id: number, kind: PriceKind, destination: string, quantity: number): Quote | null {
+  quote(id: number, kind: PriceKind, destination: string, quantity: number, through = Date.now()): Quote | null {
     const row = this.selectQuote.get(id, kind, destination, quantity);
     if (!row) return null;
-    return { ...JSON.parse(String(row.charges)), observationId: id, kind, destination, quantity,
+    const { history, legacy, ...charges } = JSON.parse(String(row.charges));
+    if (history) {
+      const selected = selectRevision(history, through);
+      if (!selected && !legacy) return null;
+      if (selected) {
+        const r = selected.row;
+        const { offer, data } = observation(this.db, id);
+        const amount = prices(data)[kind];
+        requireValid(amount && offer === r.offerId && r.currency === amount.currency && r.currency === row.currency &&
+          r.destination === destination && r.quantity === quantity && r.observationId === id && r.kind === kind);
+        return { ...revisionCosts(r, amount.amount, through), observationId: id, kind, source: r.source, currency: r.currency };
+      }
+    }
+    return { ...(history ? legacy : charges), observationId: id, kind, destination, quantity,
       currency: String(row.currency), source: String(row.source) };
   }
 
@@ -162,7 +177,7 @@ export class ValuationInputs {
   /** Replays are no-ops. Conflicting evidence rolls back the whole import. */
   private persist(input: Evidence, now: number, publication: boolean, read?: ProofReader) {
     requireValid(Number.isSafeInteger(now) && now >= 0 && now <= 8640000000000000);
-    requireValid(input && Object.keys(input).length && Object.keys(input).every(k => ['rates', 'sales', 'quotes', 'references'].includes(k)));
+    requireValid(input && Object.keys(input).length && Object.keys(input).every(k => ['rates', 'sales', 'quotes', 'references', 'revisions'].includes(k)));
     for (const list of Object.values(input)) requireValid(Array.isArray(list) && list.length <= 2000);
     // Do not hold the writer lock while reading and hashing private receipts.
     const settlements = new Map<Sale, string>();
@@ -249,12 +264,44 @@ export class ValuationInputs {
         const args = [...key, charges, q.source, q.currency] as const;
         if (this.db.prepare('INSERT INTO valuation_quotes_v1 VALUES(?,?,?,?,?,?,?) ON CONFLICT DO NOTHING').run(...args).changes) {
           added.quotes++;
-        } else requireValid(this.db.prepare(`
-          SELECT 1 FROM valuation_quotes_v1 WHERE observation_id=? AND kind=? AND destination=? AND quantity=?
-            AND charges=? AND source=? AND currency=?
-        `).get(...args));
+        } else {
+          const previous = this.selectQuote.get(...key);
+          requireValid(previous && q.source === previous.source && q.currency === previous.currency);
+          const { history, legacy, ...original } = JSON.parse(String(previous.charges));
+          requireValid(isDeepStrictEqual(history ? legacy : original, JSON.parse(charges)));
+        }
       }
-      return input.references ? { ...added, references } : added;
+      let revisions = 0;
+      for (const r of input.revisions ?? []) {
+        validateRevision(r, now);
+        const { data, offer, at } = observation(this.db, r.observationId);
+        const amount = prices(data)[r.kind];
+        requireValid(amount && amount.currency === r.currency && r.offerId === offer && r.recordedMs >= at &&
+          r.effectiveMs >= at && r.expiresMs > r.recordedMs);
+        const when = Math.max(r.effectiveMs, r.recordedMs);
+        const costs = revisionCosts(r, amount.amount, when);
+        requireValid(deliveredCost(amount.amount, r.currency, costs, r.currency, when, null, 0).status !== 'invalid');
+        const key = [r.observationId, r.kind, r.destination, r.quantity] as const;
+        const previous = this.selectQuote.get(...key);
+        requireValid(!previous || previous.currency === r.currency);
+        // Keep the existing retention, backup and erasure boundary. The
+        // original quote can be replayed independently of later revisions.
+        const old = previous ? JSON.parse(String(previous.charges)) :
+          { shipping: null, fees: null, duty: null, tax: null, premium: null };
+        const history: Revision[] = old.history ?? [];
+        const duplicate = history.find(x => x.source === r.source);
+        if (duplicate) { requireValid(isDeepStrictEqual(duplicate, r)); continue; }
+        const prior = history.at(-1);
+        requireValid(history.length < 64 && r.source !== previous?.source && r.replaces === (prior?.source ?? previous?.source ?? null) &&
+          (!prior || r.recordedMs > prior.recordedMs && r.effectiveMs >= prior.effectiveMs));
+        const charges = JSON.stringify({ shipping: null, fees: null, duty: null, tax: null, premium: null,
+          legacy: old.history ? old.legacy : previous ? old : null, history: [...history, r] });
+        this.db.prepare(`INSERT INTO valuation_quotes_v1 VALUES(?,?,?,?,?,?,?)
+          ON CONFLICT(observation_id,kind,destination,quantity) DO UPDATE SET charges=excluded.charges`)
+          .run(...key, charges, previous?.source ?? r.source, r.currency);
+        revisions++;
+      }
+      return { ...added, ...(input.references && { references }), ...(input.revisions && { revisions }) };
     });
   }
 }

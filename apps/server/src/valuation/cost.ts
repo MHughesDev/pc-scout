@@ -17,6 +17,15 @@ export interface Costs {
   fees: number | null;
   /** Separate from fees when applicable. Null means unpriced. */
   premium?: number | null;
+  revision?: {
+    terms: 'confirmed' | 'estimate' | 'pickup' | 'excluded' | 'expired';
+    recordedMs: number;
+    effectiveMs: number;
+    expiresMs: number;
+    taxBase: string[];
+    taxMax: number | null;
+    nativeMinor: Record<string, number | null>;
+  };
 }
 
 export interface DeliveredCost {
@@ -64,7 +73,7 @@ export function validFx(fx: FxSnapshot): boolean {
 }
 
 // Parse the stored decimal representation. Multiplying a JS number by 100 can lose a cent.
-function minor(amount: number, places: number): bigint | null {
+export function minor(amount: number, places: number): bigint | null {
   if (!Number.isFinite(amount) || amount < 0 || (places > 0 && amount * Number.EPSILON >= 10 ** -places)) return null;
   const [whole, fraction = ''] = String(amount).split('.');
   if (!whole || !/^\d+$/.test(whole) || !/^\d*$/.test(fraction) || fraction.length > places) return null;
@@ -121,6 +130,14 @@ export function deliveredCost(
     high += max;
     if (min !== max) reasons.push('shipping-range');
   }
+  if (costs.revision?.taxMax != null && costs.tax !== null) {
+    const lowTax = minor(costs.tax, from);
+    const highTax = minor(costs.revision.taxMax, from);
+    if (lowTax === null || highTax === null || highTax < lowTax) return unavailable('invalid-tax-range');
+    high += highTax - lowTax;
+    if (highTax !== lowTax) reasons.push('tax-range');
+  }
+  if (costs.revision?.terms === 'estimate') reasons.push('quote-estimate');
   if (high > BigInt(Number.MAX_SAFE_INTEGER)) return unavailable('overflow');
 
   if (currency !== target) {
@@ -141,6 +158,9 @@ export function deliveredCost(
   if (convert(high) > BigInt(Number.MAX_SAFE_INTEGER)) return unavailable('overflow');
   const itemMinor = Number(convert(item));
   if (!itemMinor) return unavailable('below-precision');
+  if (costs.revision && !['confirmed', 'estimate'].includes(costs.revision.terms)) {
+    return { ...unavailable('quote-' + costs.revision.terms, 'incomplete'), itemMinor };
+  }
   const minMinor = Number(convert(low));
   const maxMinor = bounded ? Number(convert(high)) : null;
   return {

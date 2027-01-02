@@ -4,21 +4,38 @@ import { countQuality } from './quality.js';
 import type { TokenBucket } from './rate-limiter.js';
 
 /** Bound decompressed responses too, including those without Content-Length. */
-export async function boundedText(res: Response, limit: number) {
+export async function boundedText(res: Response, limit: number, signal?: AbortSignal) {
   const reader = res.body?.getReader();
-  if (!reader) return '';
   const decoder = new TextDecoder('utf-8', { fatal: true });
   let total = 0;
   let text = '';
+  const cancel = () => { void reader?.cancel().catch(() => {}); };
+  signal?.addEventListener('abort', cancel, { once: true });
   try {
-    for (;;) {
+    signal?.throwIfAborted();
+    const encoded = res.headers.get('content-encoding')?.toLowerCase();
+    const length = !encoded || encoded === 'identity' ? res.headers.get('content-length') : null;
+    if (res.status === 206 || res.headers.has('content-range') ||
+        (length !== null && (!/^\d+$/.test(length) || Number(length) > limit))) {
+      throw new Error('Invalid provider response extent');
+    }
+    while (reader) {
       const { done, value } = await reader.read();
-      if (done) return text + decoder.decode();
+      signal?.throwIfAborted();
+      if (done) break;
       if ((total += value.byteLength) > limit) throw new Error('Provider response too large');
       text += decoder.decode(value, { stream: true });
     }
+    if (length !== null && total !== Number(length)) throw new Error('Incomplete provider response');
+    return text + decoder.decode();
+  } catch (error) {
+    // An uncooperative underlying source may never resolve cancel(). The
+    // reader's outstanding read is released synchronously by stream cancellation.
+    cancel();
+    throw error;
   } finally {
-    await reader.cancel().catch(() => {});
+    signal?.removeEventListener('abort', cancel);
+    reader?.releaseLock();
   }
 }
 
@@ -82,16 +99,17 @@ export async function checkAccessPolicy(
     await bucket.acquire(signal);
     signal?.throwIfAborted();
     const timeout = AbortSignal.timeout(5000);
+    const attempt = signal ? AbortSignal.any([signal, timeout]) : timeout;
     const res = await transportFetch(target.origin + '/robots.txt', {
       redirect: 'error', headers: { 'User-Agent': agent, Accept: 'text/plain' },
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      signal: attempt,
     });
     if (res.status !== 200) {
       if (res.status === 429 || res.status === 503) deferRetry(retryAfterMs(res.headers.get('retry-after')));
       void res.body?.cancel().catch(() => {});
       return !strict && (res.status === 404 || res.status === 410);
     }
-    policy = await boundedText(res, 512 * 1024);
+    policy = await boundedText(res, 512 * 1024, attempt);
     globalCache.set(key, policy, 15 * 60_000);
   } else countQuality('policyCacheHits');
   return retailAllowed(policy, target);
