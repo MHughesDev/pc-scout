@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, statSync, statfsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { setImmediate } from 'node:timers/promises';
+import { setImmediate, setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { Worker, workerData, isMainThread, parentPort } from 'node:worker_threads';
 import { Ledger } from '../src/inventory/ledger.ts';
@@ -79,7 +79,7 @@ function context(db, cap, file, start) {
     job.clock = () => now + Math.ceil(performance.now() - began);
     return { job, began };
   }
-  async function dispatch({ job, began }) {
+  async function reserve({ job }) {
     // Simulate a fixed request clock. Ownership is rechecked against elapsed
     // time when writing a result or deferral, independently of response time.
     const blocked = await attempt(() => db.queue.reserve(job, quota, now));
@@ -89,8 +89,14 @@ function context(db, cap, file, start) {
       return;
     }
     trace.awards.push(job.searchId);
+    return true;
+  }
+  async function commit({ job, began }) {
     await attempt(() => complete(db, job, now));
     trace.completions.push(performance.now() - began);
+  }
+  async function dispatch(item) {
+    if (await reserve(item)) await commit(item);
   }
   async function drain() {
     for (let item; (item = await claim());) {
@@ -98,7 +104,7 @@ function context(db, cap, file, start) {
       await setImmediate();
     }
   }
-  return { trace, claim, dispatch, drain };
+  return { trace, claim, dispatch, reserve, commit, drain };
 }
 
 async function peer({ file, cap }) {
@@ -129,7 +135,32 @@ async function contend(worker, file, cap) {
   } finally { await other.terminate(); }
 }
 
-export async function pressure(jobs) {
+function percentile(times, p) {
+  const sorted = times.slice().sort((a,b) => a-b);
+  return +sorted[Math.ceil(p * sorted.length)-1].toFixed(3);
+}
+
+async function compare(mode, worker, file, cap) {
+  if (mode === 'fenced') return contend(worker, file, cap);
+  const stalled = await worker.claim();
+  assert.equal(stalled.job.searchId, 'synthetic-0000');
+  if (mode === 'single') {
+    await setTimeout(50);
+    await worker.dispatch(stalled);
+  } else {
+    // Simulate one authority deciding all reservations, with two clients.
+    // Client A pauses *after* its allocation. B consumes all remaining
+    // capacity through the same authority before A supplies its result.
+    assert.equal(await worker.reserve(stalled), true);
+    while (worker.trace.awards.length < cap) await worker.dispatch(await worker.claim());
+    await worker.commit(stalled);
+  }
+  await worker.drain();
+  return [worker.trace];
+}
+
+export async function pressure(jobs, mode = 'fenced') {
+  assert.ok(['single', 'fenced', 'authority'].includes(mode));
   assert.ok(sizes.includes(jobs));
   const root = mkdtempSync(join(tmpdir(), 'queue-pressure-'));
   const file = join(root, 'queue.sqlite'), cap = jobs / 8;
@@ -144,7 +175,10 @@ export async function pressure(jobs) {
     const count = reader.prepare('SELECT count(*) n FROM observations');
     assert.equal(count.get().n, 1);
     const worker = context(db, cap, file, start);
-    const traces = await contend(worker, file, cap);
+    const began = performance.now();
+    const traces = await compare(mode, worker, file, cap);
+    const drainMs = Math.ceil(performance.now() - began);
+    const walBytes = statSync(file + '-wal').size;
     assert.equal(count.get().n, 1);
     reader.exec('COMMIT');
     assert.equal(count.get().n, cap + 1);
@@ -155,7 +189,17 @@ export async function pressure(jobs) {
     assert.equal(traces.flatMap(t => t.claims).length, jobs);
     assert.equal(reader.prepare('PRAGMA foreign_key_check').get(), undefined);
     assert.equal(reader.prepare('PRAGMA quick_check').get().quick_check, 'ok');
-    return { jobs, cap, awards, staleRejected: 1, claims: traces.map(t => t.claims.length) };
+    const claims = traces.flatMap(t => t.claims), completions = traces.flatMap(t => t.completions);
+    const missed = cap - awards.filter(id => Number(id.slice(-4)) < cap).length;
+    assert.equal(missed, mode === 'fenced' ? 1 : 0);
+    assert.equal(completions.length, cap);
+    assert.ok(drainMs < 60_000, 'Drain crossed the simulated auction deadline');
+    return { jobs, mode, cap, awards, missed, staleRejected: 1, claims: traces.map(t => t.claims.length),
+      claimP95: percentile(claims, .95), commitP95: percentile(completions, .95),
+      slowestClaim: percentile(claims, 1), slowestCommit: percentile(completions, 1),
+      aboveOneSecond: claims.filter(ms => ms >= 1000).length,
+      retries: traces.reduce((n,t) => n + t.retries, 0), drainMs, walBytes,
+      processRss: process.memoryUsage.rss(), elapsedMs: Math.ceil(performance.now() - start) };
   } finally {
     reader?.close();
     db?.close();
@@ -165,5 +209,10 @@ export async function pressure(jobs) {
 
 if (!isMainThread && workerData?.cap) await peer(workerData);
 else if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  console.log(JSON.stringify(await pressure(Number(process.argv[2] ?? 32))));
+  const maximum = Number(process.argv[2] ?? 32);
+  assert.ok(sizes.includes(maximum));
+  console.log(JSON.stringify({ limits, node: process.version, arch: process.arch, seed: at }));
+  for (const jobs of sizes.filter(n => n <= maximum)) {
+    for (const mode of ['single', 'fenced', 'authority']) console.log(JSON.stringify(await pressure(jobs, mode)));
+  }
 }
