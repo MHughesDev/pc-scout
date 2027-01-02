@@ -65,14 +65,18 @@ export function importRetailFile(args: string[], database?: string) {
 // Source-specific file readers can reuse the same immutable batch and optional
 // identity checks inside the writer lock. Preview never opens a database.
 export function saveRetailImport(prepared: Prepared, apply: boolean,
-  database = process.env.PC_SCOUT_DB || join(homedir(), '.pc-scout', 'inventory.sqlite'), checkPrevious?: CheckPrevious) {
+  database = process.env.PC_SCOUT_DB || join(homedir(), '.pc-scout', 'inventory.sqlite'), checkPrevious?: CheckPrevious,
+  beforeWrite?: () => void) {
   const { id, run, rows } = prepared;
   const report = { id, kind: run.kind, observedAt: new Date(run.startedMs).toISOString(), accepted: rows.length };
   if (!apply) return { ...report, status: 'no writes', observed: 0 };
   if (database === ':memory:' || !database) throw new RetailImportError('persistent_database');
   const ledger = new Ledger(database, new Set([id]));
   try {
-    const result = ledger.record(run, () => verifyIdentity(database, prepared, checkPrevious));
+    const result = ledger.record(run, () => {
+      verifyIdentity(database, prepared, checkPrevious);
+      beforeWrite?.(); // Recheck time-limited authorization after acquiring the writer lock.
+    });
     return { ...report, ...result };
   } finally { ledger.close(); }
 }
