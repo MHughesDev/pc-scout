@@ -36,3 +36,24 @@ test('seven UTC days with one restart and exact unique-key additions', () => {
   assert.equal(report.kind,'simulation');
   assert.doesNotMatch(JSON.stringify(report), /hostAlias/);
 });
+
+test('cached evidence may install real dated keys but cannot renew verification', () => {
+  const run=exercise();
+  const row=run.days[2]!.results[0]!;
+  row.status='cached';
+  assert.throws(()=>reconcileTrial(run));
+  row.lastVerified=run.days[1]!.results[0]!.lastVerified;
+  assert.equal(reconcileTrial(run).reports[2]!.channels[0]!.verified,false);
+  row.additions=2;
+  assert.throws(()=>reconcileTrial(run));
+});
+
+test('refuse missing days, absent restart, changed scopes, unaccounted checks, resource excess and future evidence', () => {
+  const edits: ((p:Trial)=>void)[] = [
+    p=>{ p.days.pop(); }, p=>{ delete p.days[3]!.rebootAt; }, p=>{ p.days[4]!.startMs++; },
+    p=>{ p.maxRequests=13; }, p=>{ p.maxBytes=205; }, p=>{ p.days[5]!.results=[]; },
+    p=>{ p.days[3]!.results[0]!.lastAttempt=null; }, p=>{ p.days[4]!.results[0]!.before++; },
+    p=>{ p.days[0]!.results[0]!.status='failed'; }, p=>{ p.kind='private'; },
+  ];
+  for(const edit of edits){ const run=exercise(); edit(run); assert.throws(()=>reconcileTrial(run,day)); }
+});
