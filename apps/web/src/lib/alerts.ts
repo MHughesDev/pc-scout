@@ -29,9 +29,14 @@ export interface Notice {
     basis: 'item' | 'shipped' | 'bid' | 'auction';
     prior?: number;
     deadline?: number;
+    processedMs?: number;
   };
 }
-export interface Inbox { items: Notice[]; next: string | null }
+export interface Inbox {
+  items: Notice[];
+  next: string | null;
+  audit?: { disposition: 'retracted' | 'suppressed'; reason: string; events: number }[];
+}
 
 const base = '/api/saved-searches/';
 export async function localAlerts<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -56,10 +61,48 @@ export function utcMinutes(time: string) {
 }
 
 export function evidenceLabel(notice: Pick<Notice, 'evidence' | 'superseded'>) {
+  if (notice.evidence === 'explicit_discontinuation') return 'Discontinued by source';
   if (notice.evidence === 'explicit_removal') return 'Removed by source';
   if (notice.evidence === 'zero_quantity' || notice.evidence === 'explicit_unavailability') return 'Unavailable at last check';
   if (notice.evidence === 'elapsed_deadline') return 'End time passed';
   if (notice.superseded) return 'Historical · newer observation available';
   if (notice.evidence === 'expired_window') return 'Historical · stale observation';
   return notice.evidence === 'explicit_active' ? 'Active when observed' : 'Stock unknown';
+}
+
+export interface Replay {
+  delivered: number;
+  suppressed: number;
+  deferred: number;
+  more: boolean;
+}
+
+const reasons: Record<string, string> = {
+  disabled: 'Search or rule disabled',
+  legacy_unverified: 'Older reminder lacks a decision record',
+  missing_evidence: 'Evidence missing',
+  policy_changed: 'Rule changed',
+  identity_corrected: 'Catalog assignment changed',
+  identity_changed: 'Listing details changed',
+  baseline_removed: 'Earlier observation unavailable',
+  no_longer_matches: 'Current saved match unconfirmed',
+  price_changed: 'Amount or known costs changed',
+  stock_unconfirmed: 'Restock unconfirmed',
+  deadline_changed: 'End time changed',
+  quiet_past_close: 'Quiet hours extend beyond closing',
+  expired_window: 'Evidence too old',
+  elapsed_deadline: 'Deadline passed',
+  cache_possible: 'Possibly cached',
+  unmeasured_read: 'Unmeasured read',
+  incomplete_read: 'Incomplete read',
+  invalid_time: 'Invalid time',
+  conflicting_signals: 'Conflicting stock signals',
+  zero_quantity: 'Zero quantity',
+  explicit_unavailability: 'Unavailable at last check',
+  explicit_removal: 'Removed by source',
+  explicit_discontinuation: 'Discontinued by source',
+};
+
+export function reasonLabel(reason: string) {
+  return Object.hasOwn(reasons, reason) ? reasons[reason]! : 'Eligibility unconfirmed';
 }

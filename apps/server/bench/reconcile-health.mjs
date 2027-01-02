@@ -128,6 +128,10 @@ async function publications(read) {
   const entries = weeks.flatMap(w => w.rows);
   const regional = ['ram','hdd','ssd-small','ssd-medium','ssd-large'].flatMap(file =>
     JSON.parse(readFileSync(new URL('../src/market/regional/'+file+'.json',import.meta.url),'utf8')));
+  // The fifth panel repeats earlier ZIP observations. Its derivative contains
+  // only incremental title/day/price cells, independently of the API counters.
+  const extension = JSON.parse(readFileSync(new URL('../src/market/regional/ram-extension.json',import.meta.url),'utf8'));
+  regional.push(...extension.rows);
   const expected = [
     ['pricify.ids','publisher IDs',new Set(entries.map(row=>row[0])).size,'','coverage.products'],
     ['pricify.days','daily lows',entries.reduce((n,r)=>n+r[9].filter(d=>d[0]!=null).length,0),'','coverage.observations'],

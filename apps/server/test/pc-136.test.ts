@@ -1,3 +1,4 @@
+import { openDatabase } from '../src/inventory/database.js';
 import { EvidenceStore, ValuationBudget } from '../src/valuation/evidence-store.js';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -104,4 +105,34 @@ test('PC-136 a dated reference cannot use evidence observed after the comparison
   assert.equal(before.excluded['reference observation after cutoff'], 1);
   assert.equal(before.points.some(p => p.kind === 'estimate'), false);
   assert.equal(db.compare(1, q)?.points.find(p => p.kind === 'estimate')?.original.amount, 95);
+});
+
+test('PC-136 repeated snapshots keep each quote, price, decision and variant independent', t => {
+  const folder = mkdtempSync(join(tmpdir(), 'pc136-repeats-'));
+  const file = join(folder, 'check.sqlite');
+  const db = new Ledger(file, sources);
+  const raw = openDatabase(file);
+  t.after(() => { raw.close(); db.close(); rmSync(folder, { recursive: true, force: true }); });
+  const same = { externalId: 'repeated', url: 'https://shop.merchant.org/identical' };
+  for (let i = 1; i <= 5; i++) db.record(run('poll-' + i, same, at + i));
+  db.record(run('separate', { ...same, externalId: 'different' }, at + 6));
+  db.valuations.record({ quotes: [quote(1), quote(5, { fees: 3 })] }, at + 100);
+  assert.equal(raw.prepare('SELECT count(DISTINCT snapshot) AS n FROM observations').get()?.n, 1);
+  const result = db.compare(1, q)!;
+  assert.equal(result.events, 6);
+  assert.equal(result.cheapest?.observationId, 5);
+  assert.equal(result.cheapest?.conversion.totalMinor, 13500);
+  assert.equal(result.points.find(p => p.observationId === 1)?.ineligible, 'superseded');
+  assert.equal(result.points.find(p => p.observationId === 2)?.chargeSource, null);
+
+  // Simulate a corrupt amount, a changed prior variant and a second decision
+  // with incompatible identity evidence despite byte-identical offer data.
+  raw.exec(`UPDATE observations SET amount=99 WHERE id=2;
+    UPDATE observations SET snapshot=json_set(snapshot,'$.title','DDR5 2x16GB UDIMM Rev 3.0') WHERE id=3;
+    UPDATE product_decisions SET evidence=json_set(evidence,'$.identity.mpn','PART-456') WHERE active=1 AND offer_id=2`);
+  const changed = db.compare(1, q)!;
+  assert.equal(changed.excluded['corrupt observation'], 1);
+  assert.equal(changed.excluded['different identity'], 2);
+  assert.deepEqual(changed.points.map(p => p.observationId), [5, 4, 1]);
+  assert.equal(changed.cheapest?.observationId, 5);
 });

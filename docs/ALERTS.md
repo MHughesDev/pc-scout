@@ -14,7 +14,7 @@ Only recorded, matching offers from a successful, measured, uncached scheduled r
 - When several price or stock conditions coincide, the inbox records one reason in priority order of restock, target, drop, then new match. Cooldowns apply per search, offer and reason.
 - **Auction lead** schedules one separate local reminder per exact closing time. A date without an exact time does not qualify. A bid change cannot create a price drop. The reminder retains the amount observed when scheduled. Later matching checks can cancel outstanding reminders on withdrawal or a changed deadline. The recorded end can change before the next check. Confirm it at the source.
 
-Blank numeric alert thresholds turn those signals off. Quiet hours use UTC in whole minutes and can span midnight. A notice during that window is held until the end. A reminder delayed past the close is skipped. This is a local history of observed facts. Newer observations, expiration and withdrawal can supersede one. The inbox links to the latest stored listing for the same offer ID. A historic alert can have a different price than the latest listing. [BidProwl](BIDPROWL.md) notices quote the entire lot. The inbox includes no purchase actions.
+Blank numeric alert thresholds turn those signals off. Quiet hours use UTC in whole minutes and can span midnight. A notice during that window is held until the end. A reminder delayed past the close is skipped. This is a local history of observed facts. Newer observations, expiration and withdrawal can supersede one. The inbox omits the latest link after an observed removal or elapsed deadline. Other links point to the latest listing for that offer ID. A historic alert can have a different price than the latest listing. [BidProwl](BIDPROWL.md) notices quote the entire lot. The inbox includes no purchase actions.
 
 ## Storage and API
 
@@ -26,7 +26,48 @@ Use the same local access controls and `x-pc-scout: local` header as scheduled s
 | --- | --- |
 | `GET /:id/alerts` | Read the rule, its revision and the saved search revision. |
 | `PUT /:id/alerts` | Send the entire object with both current revisions to update the rule. A stale editor gets HTTP 409. |
-| `GET /inbox` | Read up to 30 due items. Use the returned next cursor as the before parameter. |
+| `POST /inbox/replay` | Check up to 100 due pending reminders and return delivered, deferred, suppressed and more. |
+| `GET /inbox` | Read up to 30 published notices and retained reasons for withholding on the first page. Use the returned next cursor as the before parameter. |
 | `POST /inbox/:eventId/read` | Mark one due item read. Replaying the command is safe. |
 
 The tests use generated listings, mock HTTP, fixed clocks and temporary databases. They cover rollback, restart, duplicate deliveries, quiet hours, withdrawal, compatibility of observed prices and restoration. They do not verify actual retailer availability.
+
+## Pending reminders and recovery
+
+Open the inbox or choose **Refresh latest** after downtime. The app requests a local
+eligibility check, then reads the inbox. Check another batch if prompted. This has no
+external delivery and uses the existing private access boundary. Each publication and
+receipt commit in one SQLite transaction. Repeating a request after losing the response
+cannot publish the same event again. A read-only inbox request never releases a queued
+event. Older unread delayed reminders without a pinned rule are withheld.
+
+The latest scheduled match must still have trustworthy evidence for that provider's
+freshness window. A different identity, catalog decision, search revision, alert rule,
+amount for a price notice, withdrawal or revised close can retract a reminder. A revised
+closing time earns its own reminder only on a qualifying observation. A changed bid
+alone preserves the originally observed amount and deadline. A late check during quiet
+hours can defer again. An elapsed auction or a quiet window covering its close prevents
+delivery. The inbox distinguishes delayed notices, retractions and suppressed events.
+Its aggregate reasons describe retained events only. Deleting a search or offer removes
+its history. A policy change or pause can clear future reminders before evaluation.
+
+An explicit structured discontinuation withdraws the individual listing. It says
+nothing about the manufacturer continuing production or a sale. Adapters reporting
+generic unavailability, zero quantity or sold-out status cannot establish this reason.
+Search misses, partial responses and cache hits never create a stock transition.
+A return to stock needs a comparable, measured withdrawal and a later explicit active
+signal. Unknown shipping remains ineligible for delivered-price comparisons.
+
+Run the following from `apps/server` against synthetic fixtures.
+
+```sh
+node --import tsx --test test/alert*.test.ts ../web/test/alerts.test.ts
+```
+
+Three auction reminders were due in the downtime case. One refreshed active auction
+published once and two expired or stale reminders were suppressed. A retry published
+zero. A second case withheld all three after a correction, a cache hit that failed to
+renew freshness and an incomplete check. A changed deadline, withdrawn listing and
+catalog correction retracted three pending events, leaving only the revised deadline
+queued. The forced interruption rolled back both writes. These results describe the
+local synthetic trials only.
