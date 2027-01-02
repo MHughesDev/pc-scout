@@ -57,3 +57,16 @@ test('older files extend history after reopen, without refreshing or reassigning
     assert.equal(latest.data.shippingCost?.amount, 4.99);
   } finally { reopened.close(); }
 });
+
+import { compareBundledNewegg, compareNewegg } from '../src/inventory/newegg/overlap.js';
+
+test('reconcile two dated CC BY reference editions by retailer ID alone', () => {
+  const r = compareBundledNewegg();
+  assert.deepEqual([r.day, r.catalogItems, r.excluded, r.rows, r.sharedItemDays, r.unmatched, r.unknowns],
+    ['2027-01-01', 209, 1, 2, 1, 1, 0]);
+  const item = 'N82E16820985406';
+  const repeated = compareNewegg(r.day, [item, item, undefined], null);
+  assert.deepEqual([repeated.sharedItemDays, repeated.candidateOfferOverlaps,
+    repeated.unknowns, repeated.provenSellerQuotes], [1, 2, 1, 0]);
+  assert.equal(compareNewegg('2026-12-31',[item], null).unknowns, 1);
+});
