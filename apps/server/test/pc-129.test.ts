@@ -35,3 +35,48 @@ test('parent model is scoped to the accessory and unknown labels never become th
   assert.equal(reviewItem({ kind: 'part', category: 'other' }, 'Loose screws').kind, 'miscellaneous');
   assert.equal(reviewItem({ kind: 'part', category: 'gpu' }, 'GPU with Windows 11 license').kind, 'bundle');
 });
+
+import { hasActivationMaterial } from '@pc-scout/core';
+import { observation } from '../src/inventory/observation.js';
+import { Ledger } from '../src/inventory/ledger.js';
+import { run, sources } from './valuation-fixture.js';
+
+test('activation material never reaches search or direct ledger writes', () => {
+  const marker = Array(5).fill('TEST0').join('-');
+  for (const patch of [{ title: marker }, { description: 'Product key: TEST012345' },
+    { structured: { 'License Key': 'opaque' } }, { identifiers: { mpn: marker } },
+    { url: 'https://shop.merchant.org/' + marker.replaceAll('-', '%2D') }]) {
+    assert.equal(hasActivationMaterial(patch), true);
+    assert.equal(listing(patch), null);
+  }
+  const row = listing({ title: 'Windows 11 Pro key only' })!;
+  assert.equal(row.category, 'os_software');
+  assert.equal(observation({ ...row, identifiers: { sku: marker } }), undefined);
+  assert.equal(listing({ title: 'Keyboard with five macro keys' })!.category, 'keyboard');
+});
+
+test('explicit entitlements, miscellaneous, bundles and unknowns retain original offers only in review', () => {
+  const ledger = new Ledger(':memory:', sources);
+  try {
+    ledger.record(run('key', { category: 'os_software', title: 'Windows 11 Pro key only' }));
+    ledger.record(run('extra', { category: 'other', title: 'Screws' }));
+    ledger.record(run('mixed', { category: 'gpu', title: 'GPU with Windows 11 license' }));
+    ledger.record(run('unknown', { category: undefined, title: 'Unclassified item' }));
+    assert.deepEqual(ledger.catalog.review().map(item => item.reason),
+      ['unverified_entitlement','miscellaneous_review','bundled_entitlement','unknown_category']);
+    assert.equal(ledger.catalog.products().length, 0);
+    assert.equal(ledger.summary().observations, 4);
+  } finally { ledger.close(); }
+});
+
+import { summarizeEntitlements } from '@pc-scout/core';
+test('bounded aggregate accounting excludes redacted input from entitlement totals', () => {
+  const counts = summarizeEntitlements([
+    { title: 'Windows 11 Pro 12 months 1 seat digital download', category: 'os_software' },
+    { title: 'Private', structured: { activationKey: 'do-not-copy' } },
+    { title: 'Bracket for GeForce RTX 5090' }, { title: 'Screws', category: 'other' }, { title: 'Unknown' },
+  ]);
+  assert.deepEqual(counts, { redacted: 1, entitlement: 1, complete: 1, accessory: 1,
+    miscellaneous: 1, unclassified: 1, bundle: 0, hardware: 0 });
+  assert.throws(() => summarizeEntitlements(Array(2001).fill({ title: 'test' })));
+});

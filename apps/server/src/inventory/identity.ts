@@ -3,6 +3,8 @@ import { tradeCodes } from './makers/identifiers.js';
 export { canonicalGtin };
 import type { observation } from './observation.js';
 
+import { reviewItem } from '@pc-scout/core';
+
 export type Snapshot = NonNullable<ReturnType<typeof observation>>['snapshot'];
 
 function label(raw: unknown, min = 2): string | undefined {
@@ -80,7 +82,8 @@ export function identityOf(s: IdentityEvidence) {
   else if (new Set(revisions).size > 1 || revisions.some(r => !r || /\d\.X(?:\b|$)|[/*]/.test(r)) ||
       new Set(pack).size > 1 || pack.some(n => typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1) ||
       (spec.kind === 'part' && spec.attributeConflicts?.length)) problem = 'variant_conflict';
-  else if (!keys.length) problem = 'insufficient_evidence';
+  else if (spec.kind === 'part') problem = reviewItem(spec, s.title).reason;
+  if (!problem && !keys.length) problem = 'insufficient_evidence';
   return {
     kind: s.kind, keys, gtin, mpn, manufacturer, model, revision, region: label(s.region), variant, problem,
   };
