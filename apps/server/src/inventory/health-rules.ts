@@ -56,3 +56,91 @@ export function expectedWindows(db: DatabaseSync, now: number, policy: Freshness
   }
   return windows;
 }
+
+export type Check = {
+  at: number;
+  started: number;
+  kind: 'failure' | 'layout' | 'empty' | 'rows' | 'unknown';
+};
+
+type Reason = 'overdue' | 'failure' | 'layout' | 'empty';
+type Issue = { sinceMs: number; support: number; resolvedMs: number | null };
+
+/** Recompute the latest episode per signal. Repeated reads have no side effects.
+ * Terminal jobs supply one vote each, regardless of retries or wire count. */
+export function evaluate(window: ExpectedWindow, checks: Check[], now: number) {
+  const issues = new Map<Reason, Issue>();
+  const open = (reason: Reason, at: number, support: number) => {
+    const previous = issues.get(reason);
+    if (previous && previous.resolvedMs == null) previous.support = Math.max(support, previous.support);
+    else issues.set(reason, { sinceMs: at, support, resolvedMs: null });
+  };
+  let measured = 0, streak = 0, priorRows = 0, lastComplete: number | null = null;
+  let previous: Check['kind'] | undefined;
+  const overdue = (at: number) => {
+    if (measured < minimumJobs || lastComplete === null || window.expectedMs === null) return;
+    const deadline = lastComplete + window.expectedMs;
+    if (at >= deadline) open('overdue', deadline, measured);
+  };
+  if (window.schedule === 'active') for (const check of checks) {
+    const { at, kind } = check;
+    if (kind === 'unknown') continue;
+    overdue(at);
+    measured++;
+    streak = kind === previous ? streak + 1 : 1;
+    previous = kind;
+    if (kind === 'rows' || kind === 'empty') {
+      for (const [reason, issue] of issues) {
+        if (issue.resolvedMs === null && (reason !== 'empty' || kind === 'rows')) issue.resolvedMs = at;
+      }
+      lastComplete = check.started;
+      if (kind === 'rows') priorRows++;
+    }
+    if (streak >= minimumJobs && (kind === 'failure' || kind === 'layout' ||
+        (kind === 'empty' && priorRows >= minimumJobs))) open(kind, at, streak);
+  }
+  overdue(now);
+  const signals = [...issues].map(([reason, issue]) => ({ reason, ...issue,
+    state: issue.resolvedMs !== null ? 'resolved' as const :
+      now - issue.sinceMs >= window.cadenceMs ? 'ongoing' as const : 'new' as const,
+  }));
+  const status = window.schedule !== 'active' ? window.schedule :
+    measured < minimumJobs ? 'sparse' as const : signals.some(s => s.state !== 'resolved') ? 'open' as const :
+      signals.length ? 'resolved' as const : 'quiet' as const;
+  return { ...window, status, sampled: checks.length, measured, lastComplete, signals };
+}
+
+export function healthIncidents(db: DatabaseSync, now: number, policy: FreshnessPolicy) {
+  const windows = expectedWindows(db, now, policy);
+  const samples = new Map<string, Check[]>();
+  const tracking = !!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='scheduled_jobs_v1' AND type='table'").get();
+  if (tracking && windows.size) {
+    const rows = db.prepare(`
+      WITH jobs AS (
+        SELECT j.provider, r.started_ms, r.finished_ms,
+          CASE WHEN q.cache_hits IS NOT 0 OR q.requests IS NULL OR q.requests<1 THEN 'unknown'
+            WHEN q.layout_errors>0 OR q.unreconciled>0 THEN 'layout'
+            WHEN p.state IN ('timeout','rate_limited','error') THEN 'failure'
+            WHEN p.state<>'done' OR r.outcome<>'completed' OR q.partial OR p.rejected>0 THEN 'unknown'
+            WHEN q.source_rows=0 THEN 'empty' ELSE 'rows' END AS kind,
+          row_number() OVER (PARTITION BY j.provider ORDER BY j.finished_ms DESC,j.job DESC) AS n
+        FROM scheduled_jobs_v1 j
+        JOIN scheduled_attempts_v1 a ON a.job=j.job
+        JOIN collection_events e ON e.run_id=a.run_id AND e.origin='schedule'
+        JOIN runs r ON r.id=a.run_id AND r.finished_ms=j.finished_ms
+        JOIN provider_runs p ON p.run_id=a.run_id AND p.provider=j.provider
+        LEFT JOIN provider_quality q ON q.run_id=a.run_id AND q.provider=j.provider
+        WHERE j.finished_ms>? AND j.finished_ms<=? AND r.started_ms BETWEEN j.opened_ms AND j.finished_ms
+          AND j.terminal NOT IN ('deferred','cancelled'))
+      SELECT * FROM jobs WHERE n<=? ORDER BY provider,n DESC`).iterate(now - 168 * hour, now, sampleLimit);
+    for (const row of rows) {
+      const provider = String(row.provider);
+      if (!windows.has(provider)) continue;
+      const checks = samples.get(provider) ?? [];
+      checks.push({ at: Number(row.finished_ms), started: Number(row.started_ms), kind: row.kind as Check['kind'] });
+      samples.set(provider, checks);
+    }
+  }
+  return { tracking, minimumJobs, sampleLimit, providers: [...windows.values()]
+    .map(window => evaluate(window, samples.get(window.provider) ?? [], now)) };
+}
