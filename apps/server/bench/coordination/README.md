@@ -1,0 +1,5 @@
+# Single-authority fault trial
+
+This offline model isolates one synthetic quota window. One coordinator owns permissions, a monotone clock, leases, fencing generations, request slots and a durable result outbox in one SQLite database. Clients own no database connections. The coordinator grants an exclusive 90-second lease and charges a slot in one transaction. Dispatch checks the current generation, grant and expiry again. An abandoned or revoked lease never refunds capacity. No work proceeds without the authority.
+
+Only a dispatched current generation can commit the unique outbox key for a source window. A retry of an identical accepted result can recover an acknowledgment without appending anything. A different payload with the same key and generation is a conflict. One projector consumes the immutable outbox and uses the stable window ID for the ledger run. The acknowledgment follows the ledger commit. Retrying a lost acknowledgment is safe because the ledger deduplicates run IDs. No authority is transferred and there is no shared network volume.
