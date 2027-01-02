@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { evidenceLabel, localAlerts, timeInput, utcMinutes, type Inbox, type Notice, type Settings } from '../lib/alerts.js';
+import { evidenceLabel, reasonLabel, type Replay, localAlerts, timeInput, utcMinutes, type Inbox, type Notice, type Settings } from '../lib/alerts.js';
 import type { SavedSearch } from '../lib/saved.js';
 import { formatPrice, safeOutboundUrl } from '../lib/format.js';
 
@@ -28,6 +28,7 @@ function ListingLink({ item }: { item: Notice }) {
 
 function InboxPage() {
   const [page, setPage] = useState<Inbox>();
+  const [replay, setReplay] = useState<Replay>();
   const [cursor, setCursor] = useState('');
   const [revision, refresh] = useState(0);
   const [error, setError] = useState('');
@@ -36,7 +37,15 @@ function InboxPage() {
     setError('');
     setPage(undefined);
     const query = cursor ? '?before=' + encodeURIComponent(cursor) : '';
-    localAlerts<Inbox>('inbox' + query, { signal: controller.signal })
+    setReplay(undefined);
+    async function load() {
+      if (!cursor) {
+        const result = await localAlerts<Replay>('inbox/replay', { method: 'POST', signal: controller.signal });
+        if (!controller.signal.aborted) setReplay(result);
+      }
+      return localAlerts<Inbox>('inbox' + query, { signal: controller.signal });
+    }
+    load()
       .then(result => { if (!controller.signal.aborted) setPage(result); })
       .catch(e => { if (!controller.signal.aborted) setError(e.message); });
     return () => controller.abort();
@@ -55,6 +64,16 @@ function InboxPage() {
       <button type="button" onClick={() => { setCursor(''); refresh(v => v + 1); }}>Refresh latest</button>
     </div>
     <small>Snapshots from your saved searches. Check current availability and final costs separately.</small>
+    {replay?.more && <p role="status">More reminders are due. Refresh latest to check the next 100.</p>}
+    {replay && replay.deferred > 0 && <p role="status">{replay.deferred} held for quiet hours in this check.</p>}
+    {page?.audit && <details>
+      <summary>Withheld reminders · {page.audit.reduce((n, row) => n + row.events, 0)}</summary>
+      <small>Retained history across saved searches. Retracted reminders changed before delivery.
+        Suppressed reminders failed a later eligibility check.</small>
+      <ul>{page.audit.map(row => <li key={row.disposition + row.reason}>
+        {row.events} {row.disposition} · {reasonLabel(row.reason)}
+      </li>)}</ul>
+    </details>}
     {error && <p role="alert">{error}</p>}
     {!page && !error && <p role="status">Loading local alerts…</p>}
     {page?.items.length === 0 && <p>No alerts here yet. Set alert rules on an enabled search below.</p>}
@@ -65,7 +84,9 @@ function InboxPage() {
       </div>
       <ListingLink item={item} />
       <PriceChange change={item.change} />
-      <small>{item.provider} · {new Date(item.observedMs).toLocaleString()} · {evidenceLabel(item)}</small>
+      {item.change.processedMs !== undefined && item.change.processedMs > item.observedMs &&
+        <small>Delayed local notice · delivered {new Date(item.change.processedMs).toLocaleString()}</small>}
+      <small>{item.provider} · observed {new Date(item.observedMs).toLocaleString()} · {evidenceLabel(item)}</small>
     </article>)}
     {page?.next && <button type="button" onClick={() => setCursor(page.next!)}>Older alerts</button>}
   </>;

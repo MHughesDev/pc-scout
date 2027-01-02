@@ -33,6 +33,7 @@ export function registerSavedSearches(
       routes.get<{ Params: { id: string } }>('/:id/alerts', async req => alerts.settings(req.params.id));
       routes.put<{ Params: { id: string } }>('/:id/alerts', { bodyLimit: 2048 }, async req =>
         alerts.configure(req.params.id, req.body));
+      routes.post('/inbox/replay', async () => alerts.replay());
       routes.get<{ Querystring: { before?: string } }>('/inbox', async req => alerts.page(req.query.before));
       routes.post<{ Params: { eventId: string } }>('/inbox/:eventId/read', async (req, reply) => {
         if (!/^[1-9]\d{0,15}$/.test(req.params.eventId)) throw new InvalidSearch();

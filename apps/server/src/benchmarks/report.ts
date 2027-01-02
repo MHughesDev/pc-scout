@@ -1,3 +1,4 @@
+import { unavailableOffer } from '@pc-scout/core';
 import type { DatabaseSync } from 'node:sqlite';
 import { conflicts, identityOf, type Identity, type Snapshot } from '../inventory/identity.js';
 import { deliveredCost, precision } from '../valuation/cost.js';
@@ -61,7 +62,7 @@ export function compareBenchmarks(db: DatabaseSync, inputs: ValuationInputs, q: 
           JSON.stringify(current) !== JSON.stringify(decision.identity)) return omit('Unconfirmed variant');
       if (s.listingType !== 'fixed' || s.shipping === 'pickup' || s.isLot || s.lotSize && s.lotSize !== 1 ||
           s.buyerPremium || s.buyerPremiumPercent || s.damageNotes) return omit('Ineligible offer terms');
-      if (row.sold_ms != null || s.availability === 'removed' || s.availability === 'unavailable' ||
+      if (row.sold_ms != null || unavailableOffer(s) ||
           (s.quantity ?? 1) < 1 || s.endsAt && !(Date.parse(s.endsAt) > now)) return omit('Sold, ended or unavailable');
       const market = [s.region, s.country].find(v => v && /^[A-Z]{2}$/.test(v));
       if (!market || !s.condition) return omit('Unknown market or condition');

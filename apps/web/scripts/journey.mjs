@@ -128,6 +128,11 @@ export async function check() {
     await until('unmounted rules', () => !saved.querySelector('input[name=enabled]'));
     saved.querySelector('summary').click();
     if (!(await find('.saved-dialog article input[name=enabled]')).checked) throw Error('Rule lost on reload');
+    const inbox = all('.saved-dialog summary').find(node => node.textContent.includes('Local alert inbox'));
+    inbox.click();
+    await until('local replay keeps manual and fixture results out', () =>
+      one('.saved-dialog').textContent.includes('No alerts here yet.'));
+    inbox.click();
     await tab('Data health');
     await until('no fixture pollution', () => all('.dh-metrics strong').length === 4 &&
       all('.dh-metrics strong').every(n => n.textContent === '0'));
