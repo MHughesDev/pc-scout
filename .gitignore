@@ -15,3 +15,13 @@ coverage/
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+
+# Customer web build and disposable, unsigned store previews
+/apps/web/dist-customer/
+/apps/web/native-preview/
+/apps/web/customer/public/icon-*.png
+*.keystore
+*.jks
+*.mobileprovision
+*.p12
+*.p8

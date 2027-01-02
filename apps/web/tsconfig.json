@@ -4,5 +4,5 @@
     "noEmit": true, "types": ["vite/client"], "jsx": "react-jsx", "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "paths": { "@pc-scout/core": ["../../packages/core/src/index.ts"] }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "customer/**/*.ts", "customer/**/*.tsx"]
 }

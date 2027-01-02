@@ -1,0 +1,13 @@
+{
+  "appId": "com.example.pcscout.preview",
+  "appName": "PC Scout",
+  "webDir": "dist-customer",
+  "android": {
+    "path": "native-preview/android",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "path": "native-preview/ios",
+    "contentInset": "never"
+  }
+}
