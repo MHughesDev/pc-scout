@@ -46,3 +46,35 @@ test('configuration counts keep all types and publication denominators independe
   }
   assert.equal(data.automaticJoins, 0);
 });
+
+import { normalizeListing } from '@pc-scout/core';
+import { Ledger } from '../src/inventory/ledger.js';
+import { at, sources, run } from './valuation-fixture.js';
+import { configurationHistory } from '../src/components/systems/history.js';
+
+test('history orders late delivery, keeps mixed configurations and never invents a removal', () => {
+  const db = new Ledger(':memory:', sources);
+  try {
+    for (const day of [3, 1, 2]) {
+      const event = run('r' + day, {}, at + day * 86400000);
+      const listing = normalizeListing({ title: 'Barebones PC', systemType: 'barebones', price: 210,
+        url: 'https://shop.merchant.org/pc', externalId: 'pc', condition: 'seller refurbished',
+        structured: day === 3 ? { 'absent.memory': true } :
+          { 'configured.storage.1': 'DRIVE-' + day, 'configured.storage.2': 'SSD-1',
+            'configured.memory': 'RAM-' + day } },
+        { kind: 'pc', provider: { id: 'shop', name: 'Shop', tier: 'T4', region: 'US' } })!;
+      listing.fetchedAt = new Date(event.startedMs).toISOString();
+      event.kind = 'pc';
+      event.batches.set('shop', [listing]);
+      assert.equal(db.record(event).observed, 1);
+    }
+    const rows = db.history(1).items;
+    const history = configurationHistory(rows);
+    assert.deepEqual(history.map(row => row.observationId), [2, 3, 1]);
+    assert.deepEqual(history[1]!.changes.map(c => c.reason), ['reported_replacement', 'reported_replacement']);
+    assert.deepEqual(history[2]!.changes.map(c => c.reason), ['reported_absent','unreported']);
+    assert.throws(() => configurationHistory([...rows, rows[0]!]));
+    assert.doesNotMatch(JSON.stringify(history), /price|stock|amount/);
+    assert.equal(db.summary().observations, 3);
+  } finally { db.close(); }
+});
