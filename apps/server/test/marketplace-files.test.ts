@@ -39,3 +39,26 @@ test('country-bound product routes match only the selected US file profile', () 
     assert.equal(marketplaceEdition(a,now).accepted,1);
   }
 });
+
+import { marketplaceChanges } from '../src/inventory/marketplace-files/history.js';
+
+test('reused offer IDs, child changes and conditional prices cannot create a price movement', () => {
+  const a = sample(), b = sample();
+  b.observedAt = '2026-12-02T00:00:00.000Z';
+  b.rows[0].price = '115.00';
+  assert.equal(marketplaceChanges(a,b,now).changed,1);
+  assert.equal(marketplaceChanges(a,a,now).additionalDatedAsks,0);
+  assert.throws(() => marketplaceChanges(b,a,now));
+  assert.throws(() => marketplaceChanges(a,{...b,observedAt:a.observedAt},now));
+  for (const patch of [{offer:'02'},{parent:'OTHER'},
+    {child:'TEST000002',selected:'TEST000002',link:'https://www.amazon.com/dp/TEST000002'}]) {
+    const r = marketplaceChanges(a,{...b,rows:[{...b.rows[0],...patch}]},now);
+    assert.deepEqual([r.reused,r.changed,r.additionalDatedAsks],[1,0,0]);
+  }
+  for (const patch of [{minimum:2},{basis:'welcome'},{basis:'membership'},
+    {basis:'negotiated',price:'user quote'},{basis:'range',price:'1-100'}]) {
+    const r = marketplaceChanges(a,{...b,rows:[{...b.rows[0],...patch}]},now);
+    assert.equal(r.laterExclusions[patch.basis ?? 'minimum'],1);
+    assert.deepEqual([r.changed,r.additionalDatedAsks],[0,0]);
+  }
+});
