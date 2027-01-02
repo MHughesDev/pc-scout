@@ -54,3 +54,30 @@ test('conditional spindle speed uses a distinct population from all drive slots'
   assert.equal(rpm.rawRate, 1 / 5);
   assert.equal(rpm.byOrigin.title.present, 1);
 });
+
+import { observation } from '../src/inventory/observation.js';
+
+test('structured key supply, valid extraction and persisted evidence reconcile without retaining rejected text', () => {
+  const counter = fieldCounter('memory');
+  const complete = observation(example('memory', { 'memory.modules': 2 }))!.snapshot;
+  const invalid = observation(example('memory', { 'memory.modules': 'secret-rejected-value', 'operator-key': 'x' }))!.snapshot;
+  const missing = observation(example('memory'))!.snapshot;
+  const old = { ...complete, supply: undefined };
+  const lost = { ...complete, specs: { ...complete.specs, attributes: {} } };
+  assert.doesNotMatch(JSON.stringify(invalid), /secret-rejected-value|operator-key/);
+  for (const row of [complete, invalid, missing, old, lost]) counter.record(JSON.parse(JSON.stringify(row)));
+  const field = counter.report().fields.find(f => f.key === 'memory.modules')!;
+  assert.deepEqual(field.supply, { measured: 4, supplied: 3, extracted: 2, stored: 1 });
+  assert.equal(field.present, 2); // old observations still contribute direct stored evidence
+});
+
+test('clipped inputs do not create false upstream gaps or alter public search DTOs', () => {
+  const items = Object.fromEntries(Array.from({ length: 256 }, (_, i) => ['ignore' + i, true]));
+  const listing = example('memory', { ...items, 'memory.modules': 2 });
+  const counter = fieldCounter('memory');
+  assert.ok(!JSON.stringify(listing).includes('supplied'));
+  const snapshot = observation(listing)!.snapshot;
+  counter.record(snapshot);
+  assert.equal(counter.report().fields.find(f => f.key === 'memory.modules')!.supply.measured, 0);
+  assert.deepEqual(snapshot.supply?.supplied, []);
+});

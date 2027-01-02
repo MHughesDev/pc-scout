@@ -40,15 +40,17 @@ export function fieldCounter(category: PartCategory) {
   const schema = hardwareFields(category);
   const fields = Object.keys(schema).map(key => {
     const rule = conditional[key];
-    return { key, rule, byOrigin: { structured: counts(), title: counts(), description: counts(),
+    return { key, rule, supply: { measured: 0, supplied: 0, extracted: 0, stored: 0 }, byOrigin: { structured: counts(), title: counts(), description: counts(),
       inferred: counts(), unattributed: counts() }, ...counts() };
   });
   let listings = 0;
-  function record(row: Pick<Snapshot, 'specs' | 'provenance'>) {
+  function record(row: Pick<Snapshot, 'specs' | 'provenance'> & Partial<Pick<Snapshot, 'supply'>>) {
     const { specs, provenance } = row;
     const part = specs?.kind === 'part' && specs.category === category ? specs : undefined;
     const values: HardwareAttributes = part?.attributes ?? {};
     const disputed = new Set(part?.attributeConflicts);
+    // A missing trace (including pre-instrumentation data) does not mean missing upstream fields.
+    const trace = part && row.supply?.version === 1 ? row.supply : undefined;
     function observed(key: string) {
       const value = values[key], source = origin(provenance, key);
       return value != null && source !== 'inferred' && source !== 'unattributed' && !disputed.has(key)
@@ -61,7 +63,18 @@ export function fieldCounter(category: PartCategory) {
       const known = observed(key);
       const applicable = !rule ? true : observed(rule.parent) ? rule.applies(values[rule.parent]) : undefined;
       const conflict = disputed.has(key) || (applicable === false && known);
-      const attribution = field.byOrigin[origin(provenance, key)];
+      const source = origin(provenance, key);
+      if (trace && !trace.ambiguous.includes(key)) {
+        if (trace.supplied.includes(key)) {
+          field.supply.measured++;
+          field.supply.supplied++;
+          if (trace.extracted.includes(key)) {
+            field.supply.extracted++;
+            if (source === 'structured' && known && !conflict) field.supply.stored++;
+          }
+        } else if (!trace.clipped) field.supply.measured++;
+      }
+      const attribution = field.byOrigin[source];
       for (const result of [field, attribution]) {
         result.slots++;
         if (applicable === undefined) result.unknown++;
