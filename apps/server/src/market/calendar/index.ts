@@ -1,7 +1,7 @@
 import { weekOf } from '../release.mjs';
 import { cadence, calendarInputs, type Manifest } from './manifest.js';
 export { calendarInputs, cadence };
-export type { Manifest, Source };
+export type { Manifest, Source } from './manifest.js';
 
 const day=86_400_000;
 const utc=(time:number)=>new Date(time).toISOString().slice(0,10);
