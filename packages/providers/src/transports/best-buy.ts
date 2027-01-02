@@ -28,13 +28,16 @@ function productUrl(value: unknown, sku?: string): string | undefined {
 
 export async function collectBestBuy(ctx: SearchContext): Promise<RawListing[]> {
   const key = process.env.BESTBUY_API_KEY?.trim();
-  if (!key) throw new Error('Missing Best Buy key');
+  if (!key || !/^[!-~]{1,512}$/.test(key)) throw new Error('Invalid Best Buy key');
   const text = ctx.query.q?.trim() || (ctx.query.mode === 'part' && ctx.query.category?.replaceAll('_', ' ')) || 'computer';
   const words = text.match(/[\p{L}\p{N}]+(?:[.-][\p{L}\p{N}]+)*/gu);
   if (!words?.length || words.length > 24 || text.length > 240) return [];
   const filter = words.map(word => 'search=' + encodeURIComponent(word)).join('&');
   const checkpoint = bestBuyPage();
   return collectPages(ctx, async (page, size) => {
+    // A pass belongs to a single account. Never spend the previous key's
+    // quota after withdrawal or combine pages from different credentials.
+    if (process.env.BESTBUY_API_KEY?.trim() !== key) throw new Error('Best Buy key changed');
     const params = new URLSearchParams({
       apiKey: key, format: 'json', pageSize: String(size), page: String(page), sort: 'sku.asc',
       show: 'sku,upc,manufacturer,modelNumber,name,salePrice,regularPrice,image,url,condition,active,onlineAvailability,inStoreAvailability,freeShipping,shippingCost,homeDelivery',
