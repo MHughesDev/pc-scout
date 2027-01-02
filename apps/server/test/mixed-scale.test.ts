@@ -30,3 +30,17 @@ test('mixed rehearsal enforces limits before seeding and rejects unsafe override
   await assert.rejects(rehearse(10_000, { reserveBytes: 1 }));
   await assert.rejects(rehearse(10_000_000));
 });
+
+test('a partial second stage cannot displace the reopened, replayed first stage', async () => {
+  const { stages, lastVerified } = await rehearse(100_000, { fileBytes: 96 * 1024 ** 2 });
+  assert.equal(lastVerified, 10_000);
+  assert.equal(stages[0].status, 'verified');
+  assert.equal(stages[0].listings, 1000);
+  assert.equal(stages[0].products, 100);
+  assert.equal(stages[0].addedByReplay, 0);
+  for (const key of ['timelineMs','pageMs','titleMissMs']) assert.ok(stages[0][key].samples > 0);
+  assert.equal(stages[1].status, 'stopped');
+  assert.equal(stages[1].reason, 'file');
+  assert.ok(stages[1].accepted < 100_000);
+  assert.equal(stages[1].observations, undefined);
+});

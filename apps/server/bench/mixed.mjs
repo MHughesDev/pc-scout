@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync, statfsSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { freemem, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Worker, workerData, parentPort, isMainThread } from 'node:worker_threads';
@@ -82,6 +83,50 @@ function readLoop({ file, state }) {
 
 function size(path) { return statSync(path, { throwIfNoEntry: false })?.size ?? 0; }
 
+function check(file, target) {
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    const counts = db.prepare(`SELECT
+      (SELECT count(*) FROM products) AS products, (SELECT count(*) FROM offers) AS listings,
+      (SELECT count(*) FROM observations) AS observations, (SELECT count(*) FROM runs) AS runs,
+      (SELECT count(*) FROM product_decisions WHERE active=1 AND product_id IS NOT NULL) AS linked`).get();
+    assert.equal(counts.products, target / 100);
+    assert.equal(counts.listings, target / 10);
+    assert.equal(counts.linked, target / 10);
+    assert.equal(counts.observations, target);
+    assert.equal(counts.runs, target / batch);
+    assert.equal(db.prepare(`SELECT id FROM products p WHERE
+      (SELECT count(*) FROM product_decisions d WHERE d.product_id=p.id AND active=1) <> 10 LIMIT 1`).get(), undefined);
+    assert.equal(db.prepare(`SELECT o.id FROM offers o LEFT JOIN observations s ON s.id=o.latest
+      LEFT JOIN product_decisions d ON d.offer_id=o.id AND d.active=1
+      WHERE s.offer_id IS NOT o.id OR o.last_ms IS NOT s.observed_ms OR d.product_id IS NOT 1+(o.id-1)/10
+      OR s.amount <> 109+(o.id-1)%10
+      OR o.latest IS NOT (SELECT id FROM observations WHERE offer_id=o.id ORDER BY observed_ms DESC,id DESC LIMIT 1)
+      OR (SELECT count(*) FROM observations WHERE offer_id=o.id) <> 10 LIMIT 1`).get(), undefined);
+    assert.equal(db.prepare('PRAGMA foreign_key_check').get(), undefined);
+    assert.equal(db.prepare('PRAGMA quick_check').get().quick_check, 'ok');
+    return { ...counts };
+  } finally { db.close(); }
+}
+
+function replay(file, target, inspect) {
+  const start = performance.now();
+  const ledger = new Ledger(file, sources);
+  try {
+    assert.equal(ledger.summary().observations, target);
+    assert.equal(ledger.summary().offers, target / 10);
+    assert.equal(ledger.history(1).items.length, 10);
+    const reopenMs = performance.now() - start;
+    for (let i = 0; i < target / batch; i++) {
+      inspect();
+      const result = ledger.record(mixedRun(i));
+      assert.equal(result.status, 'replay');
+      assert.equal(result.observed, 0);
+    }
+    return { reopenMs, replayMs: performance.now() - start - reopenMs, addedByReplay: 0 };
+  } finally { ledger.close(); }
+}
+
 async function stage(root, target, limits) {
   const file = join(root, 'mixed.sqlite');
   const started = performance.now();
@@ -96,14 +141,16 @@ async function stage(root, target, limits) {
     if (usage + 64 * MiB > limits.fileBytes) throw new BudgetStop('file');
     if (fs.bavail * fs.bsize < limits.reserveBytes + 64 * MiB) throw new BudgetStop('reserve');
     if (metrics.peakRssBytes > limits.rssBytes) throw new BudgetStop('rss');
+    if (target >= 1_000_000 && freemem() < 2 * 1024 * MiB) throw new BudgetStop('host-memory');
     if (performance.now() - started >= limits.stageMs) throw new BudgetStop('time');
   }
   const writes = [];
+  let reads;
   const state = new Int32Array(new SharedArrayBuffer(4));
   try {
     inspect();
     const ledger = new Ledger(file, sources);
-    let reader, reads, failure, exited;
+    let reader, failure, exited;
     try {
       for (let i = 0; i < target / batch; i++) {
         inspect();
@@ -130,16 +177,21 @@ async function stage(root, target, limits) {
     assert.ok(reads);
     inspect();
     const writerMs = writes.reduce((a, b) => a + b, 0);
-    return { ...metrics, ...reads, status: 'written', batchMs: stats(writes),
+    const replays = replay(file, target, inspect);
+    inspect();
+    const counts = check(file, target);
+    inspect();
+    return { ...metrics, ...reads, ...replays, ...counts, status: 'verified', batchMs: stats(writes),
       writerRowsPerSecond: Math.round(target * 1000 / writerMs),
       closedBytes: size(file), totalMs: performance.now() - started };
   } catch (error) {
     if (!(error instanceof BudgetStop)) throw error;
-    return { ...metrics, status: 'stopped', reason: error.message, totalMs: performance.now() - started };
+    const batchMs = writes.length ? stats(writes) : null;
+    return { ...metrics, ...reads, batchMs, status: 'stopped', reason: error.message, totalMs: performance.now() - started };
   }
 }
 
-export async function rehearse(maximum = 10_000, limits = {}) {
+export async function rehearse(maximum = 10_000, limits = {}, completed = () => {}) {
   assert.ok(targets.includes(maximum), 'Expected 10000, 100000 or 1000000 observations');
   const budget = { ...defaults, ...limits };
   for (const [key, value] of Object.entries(budget)) {
@@ -152,15 +204,18 @@ export async function rehearse(maximum = 10_000, limits = {}) {
     try {
       const result = await stage(root, target, budget);
       stages.push(result);
+      completed(result);
       if (result.status === 'stopped') break;
     } finally { rmSync(root, { recursive: true, force: true }); }
   }
-  return { seed, batch, node: process.version, platform: process.platform, arch: process.arch, budget, stages };
+  const lastVerified = stages.filter(s => s.status === 'verified').at(-1)?.target ?? 0;
+  return { lastVerified, seed, batch, node: process.version, platform: process.platform, arch: process.arch, budget, stages };
 }
 
 if (!isMainThread && workerData?.state && workerData?.file) readLoop(workerData);
 else if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const report = await rehearse(Number(process.argv[2] ?? 10_000));
+  // Flush each result to stderr even if a later stage is externally interrupted.
+  const report = await rehearse(Number(process.argv[2] ?? 10_000), {}, stage => console.error(JSON.stringify(stage)));
   console.log(JSON.stringify(report));
   if (report.stages.at(-1).status === 'stopped') process.exitCode = 2;
 }
