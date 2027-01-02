@@ -35,3 +35,38 @@ test('preview pins active keys, decisions, latest observations and all affected 
   assert.equal(after.affected[0]?.heldClaims, 1);
   assert.equal(ledger.catalog.members(1).length, 2);
 });
+
+import { applyCorrection } from '../src/inventory/corrections.js';
+test('changed observations or manual corrections invalidate approval and replay', t => {
+  const { db, ledger } = setup(t);
+  const old = previewCorrection(db, split);
+  ledger.record(run('next', { externalId: 'b', price: 98 }, at + 100));
+  assert.throws(() => applyCorrection(db, split, old.pin), /Stale/);
+  const current = previewCorrection(db, split);
+  ledger.catalog.correct(2, current.offers[0]!.decision, 1);
+  assert.throws(() => applyCorrection(db, split, current.pin), /Stale/);
+  assert.throws(() => applyCorrection(db, split, previewCorrection(db, split).pin), /Blocked/);
+  const allowed = { ...split, includeManual: true };
+  const pin = previewCorrection(db, allowed).pin;
+  const result = applyCorrection(db, allowed, pin);
+  assert.equal(result.product, 2);
+  assert.throws(() => applyCorrection(db, allowed, pin), /Stale/);
+  assert.equal(ledger.history(2).items.length, 2);
+});
+
+test('interrupted alias transfer rolls back the full batch, then explicit inverse restores membership and keys', t => {
+  const { db, ledger } = setup(t);
+  const pin = previewCorrection(db, transfer).pin;
+  db.exec("CREATE TRIGGER abort_batch BEFORE INSERT ON product_decisions WHEN NEW.offer_id=2 BEGIN SELECT RAISE(ABORT,'interrupted'); END");
+  assert.throws(() => applyCorrection(db, transfer, pin), /interrupted/);
+  assert.deepEqual(ledger.catalog.products().map(p => p.offers), [2]);
+  assert.equal(previewCorrection(db, transfer).pin, pin);
+  db.exec('DROP TRIGGER abort_batch');
+  const result = applyCorrection(db, transfer, pin);
+  assert.deepEqual(result.after, [{ product: 1, activeKeys: 0, offers: 0 }, { product: 2, activeKeys: 1, offers: 2 }]);
+  const inverse: Correction = { offers: [1, 2], target: 1, transfer: { kind: 'gtin', from: 2 }, includeManual: true };
+  applyCorrection(db, inverse, previewCorrection(db, inverse).pin);
+  assert.equal(ledger.catalog.members(1).length, 2);
+  assert.equal(db.prepare('SELECT product_id FROM product_keys').get()!.product_id, 1);
+  assert.deepEqual(ledger.catalog.decisions(1).map(d => d.productId), [1, 2, 1]);
+});

@@ -77,3 +77,45 @@ function inspect(db: DatabaseSync, input: Correction) {
 export function previewCorrection(db: DatabaseSync, input: Correction) {
   return transaction(db, () => inspect(db, input).preview);
 }
+
+import { nextId } from './local-ids.js';
+
+/** Append decisions and transfer at most one explicitly approved global key.
+ * A stale or replayed preview is rejected before writing any row. */
+export function applyCorrection(db: DatabaseSync, input: Correction, approved: string) {
+  return transaction(db, () => {
+    const { preview, moves, destination, alias } = inspect(db, input);
+    if (preview.pin !== approved) throw new Error('Stale correction');
+    if (preview.blocked.length) throw new Error('Blocked correction');
+    const now = Date.now();
+    const product = preview.target === 'split'
+      ? Number(db.prepare(`INSERT INTO products(id,created_from,identity) VALUES(${nextId('products')},?,?)`)
+        .run(moves[0]!.latest, JSON.stringify(destination)).lastInsertRowid)
+      : preview.target;
+    if (alias && preview.alias && product !== null) {
+      const result = db.prepare('UPDATE product_keys SET product_id=? WHERE alias=? AND product_id=?')
+        .run(product, alias, preview.alias.from);
+      if (result.changes !== 1) throw new Error('Changed alias');
+    }
+    const prior = db.prepare('UPDATE product_decisions SET active=0 WHERE id=? AND offer_id=? AND active=1');
+    const append = db.prepare(`INSERT INTO product_decisions
+      (id,offer_id,observation_id,product_id,reason,evidence,decided_ms,active)
+      VALUES(${nextId('product_decisions')},?,?,?,?,?,?,1)`);
+    const decisions = moves.map(m => {
+      if (prior.run(m.decision, m.offer).changes !== 1) throw new Error('Changed decision');
+      const evidence = { identity: m.identity, candidates: product === null ? [] : [product],
+        correction: { pin: approved, previous: m.decision, alias: preview.alias } };
+      const decision = Number(append.run(m.offer, m.latest, product,
+        product === null ? 'operator_removed' : 'operator_linked', JSON.stringify(evidence), now).lastInsertRowid);
+      return { offer: m.offer, previous: m.decision, decision };
+    });
+    const affected = new Set(preview.affected.map(p => p.product));
+    if (product !== null) affected.add(product);
+    const after = [...affected].map(product => ({
+      product,
+      activeKeys: Number(db.prepare('SELECT count(*) AS n FROM product_keys WHERE product_id=?').get(product)!.n),
+      offers: Number(db.prepare('SELECT count(*) AS n FROM product_decisions WHERE product_id=? AND active=1').get(product)!.n),
+    }));
+    return { product, decisions, after };
+  });
+}
