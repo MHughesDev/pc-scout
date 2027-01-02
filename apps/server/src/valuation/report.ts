@@ -118,6 +118,9 @@ function evaluate(db: DatabaseSync, inputs: ValuationInputs, policy: FreshnessPo
     `).iterate(q.through, unavailable ? offerId : productId, q.from, q.through);
 
     let events = 0;
+    // Reuse only the last matching snapshot and decision, scoped
+    // to this read transaction. Recheck each price, quote, proof and clock.
+    let prior: { raw: string; decision: number; evidence: string; data: Snapshot } | undefined;
     function append(row: ReturnType<typeof read> extends Iterable<infer Row> ? Row : never, stream: Stream) {
       const sale = stream === 'sale';
       const reference = stream === 'reference';
@@ -125,22 +128,26 @@ function evaluate(db: DatabaseSync, inputs: ValuationInputs, policy: FreshnessPo
       if (sale && !proof) return exclude('missing settlement proof');
       if (sale && proof!.settledMs > q.through) return exclude('not yet settled');
       if (sale && proof!.quantity !== q.quantity || reference && row.quantity !== q.quantity) return exclude('different order quantity');
-      const s = JSON.parse(String(row.snapshot)) as Snapshot;
+      const raw = String(row.snapshot);
+      const repeat = prior && prior.decision === row.decision && prior.raw === raw && prior.evidence === row.evidence
+        ? prior.data : undefined;
+      const s = repeat ?? (JSON.parse(raw) as Snapshot);
       const id = Number(row.id);
       const observedMs = Number(row.observed_ms);
       if (reference && observedMs > q.through) return exclude('reference observation after cutoff');
       const at = sale ? Number(row.sold_ms) : reference ? Number(row.as_of) : observedMs;
       if (!s?.price || !s.specs || !Array.isArray(s.flags) || typeof s.title !== 'string' ||
           s.price.amount !== row.amount || s.price.currency !== row.currency) return exclude('corrupt observation');
-      if (!unavailable) {
+      if (!unavailable && !repeat) {
         if (market(s) !== region) return exclude('different market');
         if (s.condition !== condition) return exclude('different condition');
-        // Re-evaluate every historical snapshot. Never project today's link
+        // Re-evaluate every distinct snapshot. Never project today's link
         // back onto an older SKU, mixed lot or incompatible pack.
         const historical = identityOf(s);
         const decision = JSON.parse(String(row.evidence)) as { identity: Identity };
         if (historical.problem === 'mixed_offer' || conflicts(identity!, historical) ||
             JSON.stringify(historical) !== JSON.stringify(decision.identity)) return exclude('different identity');
+        prior = { raw, decision: Number(row.decision), evidence: String(row.evidence), data: s };
       }
       const lifecycle = storedLifecycle(s, row, observedMs, q.through, policy);
       const values: Partial<Record<PriceKind, Money>> = sale
