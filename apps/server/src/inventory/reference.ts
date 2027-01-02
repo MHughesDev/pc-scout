@@ -22,13 +22,6 @@ function evidence(row: Row) {
   return { identity, specs: parsed.specs };
 }
 
-// Finish words can veto an otherwise matching pair. They never supply an
-// identifier or fill missing hardware fields.
-function finishes(title: string) {
-  return [...new Set(title.toLowerCase().replace(/\bgrey\b/g, 'gray')
-    .match(/\b(?:black|white|silver|gray|pink|red|blue)\b/g))].sort().join(' ');
-}
-
 type Sample = { week: Week; row: Row; generated: string };
 const review = (reason: string) => ({ status: 'review' as const, reason });
 const excluded = (reason: string) => ({ status: 'excluded' as const, reason });
@@ -100,9 +93,7 @@ export function referenceIndex(weeks: Week[]) {
     const offerFields = offer.specs.attributes;
     const fieldConflict = Object.entries(specs.attributes ?? {}).some(([name, value]) =>
       !name.startsWith('product.') && offerFields?.[name] !== undefined && offerFields[name] !== value);
-    const listedFinish = finishes(offer.title), archiveFinish = finishes(row[2]);
-    if ((listedFinish && archiveFinish && listedFinish !== archiveFinish) ||
-        reference.problem || fieldConflict || specs.attributeConflicts?.length ||
+    if (reference.problem || fieldConflict || specs.attributeConflicts?.length ||
         identity.keys.some(key => !reference.keys.includes(key)) ||
         (specs.quantity ?? 1) !== 1 || conflicts(identity, reference)) return review('variant_mismatch');
     if (row[1] === 'ram' && (!specs.memory?.modules || !specs.memory.moduleGB ||
