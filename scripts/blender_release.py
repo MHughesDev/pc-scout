@@ -1,7 +1,9 @@
 """Stream a permitted local Blender Open Data ZIP to a resumable SQLite release."""
 import argparse
 from contextlib import closing
+import hashlib
 import json
+from time import perf_counter
 from pathlib import Path
 import sqlite3
 import sys
@@ -43,9 +45,23 @@ def checkpoint(db, before, scanned, eligible, done=False):
     db.commit()
 
 
-def import_zip(path, target):
+def verify_pin(path, expected, published):
+    # Independently reviewed input, never an inferred license from a filename.
+    with checked_stream(path) as (_, digest, _, date):
+        require(digest == expected and date.date().isoformat() == published, "Unapproved ZIP digest or date")
+        return dict(sha256=digest, published=published, license="CC0-1.0", archiveBytes=path.stat().st_size)
+
+
+def check_bytes(path, digest):
+    with path.open("rb") as file:
+        require(hashlib.file_digest(file, "sha256").hexdigest() == digest, "ZIP changed while reading")
+
+
+def import_zip(path, target, *, pin=None, pause=False):
     require(target.suffix == ".sqlite" and not target.is_symlink(), "Use a dedicated .sqlite path")
     with checked_stream(path) as (stream, digest, _, date), closing(sqlite3.connect(target)) as db:
+        if pin:
+            require((digest, date.date().isoformat()) == pin, "Unapproved ZIP digest or date")
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA trusted_schema=OFF")
         db.execute("BEGIN IMMEDIATE")
@@ -77,6 +93,7 @@ def import_zip(path, target):
                 before = scanned
                 db.execute("BEGIN IMMEDIATE")
         require(eligible > 0 and scanned >= before, "No eligible submissions")
+        check_bytes(path, digest)
         # Publish the summaries and the completion marker together.
         db.execute("""CREATE TABLE cohorts AS SELECT device, version, platform, backend, count(*) AS submissions,
             avg(monster) AS monster, avg(junkshop) AS junkshop, avg(classroom) AS classroom,
