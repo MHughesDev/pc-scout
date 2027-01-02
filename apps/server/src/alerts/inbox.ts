@@ -1,3 +1,4 @@
+import { replay, status } from './replay.js';
 import { changed, queue, type Event } from './pending.js';
 import { readEvidence, storedLifecycle } from '../inventory/freshness.js';
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
@@ -71,7 +72,7 @@ export class Alerts {
   observe({ searchId, provider, matched }: AlertContext, runId: string, now: number) {
     const db = this.db;
     const saved = db.prepare(`
-      SELECT a.rule, a.revision, s.query FROM saved_searches s JOIN alert_rules a ON a.search_id = s.id
+      SELECT a.rule, a.revision, s.revision AS search_revision, s.query FROM saved_searches s JOIN alert_rules a ON a.search_id = s.id
       JOIN saved_sources x ON x.search_id = s.id AND x.provider = ? AND x.run_id = ?
       WHERE s.id = ? AND s.enabled = 1 AND s.owner = 'local' AND x.state IN ('done', 'partial')
     `).get(provider, runId, searchId);
@@ -118,18 +119,24 @@ export class Alerts {
       // A queue entry can already be overdue after downtime. It remains
       // retractable until it has actually reached the local inbox.
       const decision = Number(row.decision ?? 0), revision = Number(saved.revision);
+      const searchRevision = Number(saved.search_revision);
       for (const item of pending.all(searchId, row.offer!)) {
         const reason = changed(JSON.parse(String(item.facts)) as Event,
-          item.snapshot ? snapshot(item.snapshot) : undefined, curr, decision, revision);
+          item.snapshot ? snapshot(item.snapshot) : undefined, curr, decision, revision, searchRevision);
         if (reason) retract.run(reason, now, item.id!);
       }
       for (const change of changes) {
         const cutoff = now - rule.cooldownMinutes * 60_000;
         enqueue.run(searchId, row.offer!, row.sample!, change.kind, change.deadline ?? row.sample!,
-          now, change.due, curr.data.title, JSON.stringify(queue(change, decision, revision, now)), searchId, row.offer!, change.kind, cutoff);
+          now, change.due, curr.data.title, JSON.stringify(queue(change, decision, revision, searchRevision, now)),
+          searchId, row.offer!, change.kind, cutoff);
       }
       remember.run(searchId, row.offer!, row.sample!, curr.time, curr.lifecycle.state, Number(curr.matched));
     }
+  }
+
+  replay(now = Date.now()) {
+    return replay(this.db, now, this.freshness);
   }
 
   page(before?: string, now = Date.now()) {
@@ -140,7 +147,7 @@ export class Alerts {
       JOIN saved_searches saved ON saved.id = e.search_id AND saved.owner = 'local'
       JOIN offers o ON o.id = e.offer_id JOIN observations s ON s.id = o.latest
       ${provenance}
-      WHERE coalesce(json_extract(e.facts,'$.status'),'delivered') NOT IN ('retracted','suppressed')
+      WHERE ${status}='delivered'
         AND e.due_ms <= ? AND (e.due_ms, e.id) < (?, ?)
       ORDER BY e.due_ms DESC, e.id DESC LIMIT 31`).all(now, due!, id!);
     const items = rows.slice(0, 30).map(row => {
@@ -150,17 +157,25 @@ export class Alerts {
         title: String(row.title), read: row.read_ms !== null, observedMs: Number(row.created_ms),
         dueMs: Number(row.due_ms), change: JSON.parse(String(row.facts)) as Change,
         // Keep a listing link available even when the notice refers to an older observation.
-        latestUrl: current.data.url,
+        latestUrl: current.lifecycle.state === 'ended' || current.lifecycle.state === 'removed'
+          ? undefined : current.data.url,
         evidence: current.lifecycle.evidence, superseded: row.sample_id !== row.sample,
       };
     });
     const last = items.at(-1);
-    return { items, next: rows.length > 30 && last ? last.dueMs + ':' + last.id : null };
+    const audit = before ? [] : this.db.prepare(`SELECT json_extract(facts,'$.status') AS disposition,
+      json_extract(facts,'$.reason') AS reason,count(*) AS events FROM alert_events e
+      JOIN saved_searches saved ON saved.id=e.search_id AND saved.owner='local'
+      WHERE json_extract(facts,'$.status') IN ('retracted','suppressed')
+      GROUP BY disposition,reason ORDER BY events DESC,reason LIMIT 32`).all();
+    return { items, next: rows.length > 30 && last ? last.dueMs + ':' + last.id : null,
+      ...(audit.length ? { audit } : {}) };
   }
 
   markRead(id: number, now = Date.now()) {
     if (!Number.isSafeInteger(id) || id < 1) throw new InvalidSearch();
-    this.db.prepare('UPDATE alert_events SET read_ms = coalesce(read_ms, ?) WHERE id = ? AND due_ms <= ?')
+    this.db.prepare(`UPDATE alert_events SET read_ms = coalesce(read_ms, ?)
+      WHERE id = ? AND due_ms <= ? AND ${status}='delivered'`)
       .run(now, id, now);
   }
 }

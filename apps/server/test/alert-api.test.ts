@@ -32,6 +32,11 @@ test('alerts are local, revision guarded, opt-in and reset on filter replacement
   assert.equal((await put(payload)).statusCode, 409);
   assert.equal(db.saved.list().items[0]!.enabled, false);
   assert.deepEqual((await app.inject({ url: inbox, headers })).json(), { items: [], next: null });
+  const replay = { method: 'POST' as const, url: inbox + '/replay' };
+  assert.equal((await app.inject(replay)).statusCode, 403);
+  assert.deepEqual((await app.inject({ ...replay, headers })).json(), {
+    delivered: 0, deferred: 0, suppressed: 0, more: false,
+  });
   assert.equal((await app.inject({ url: inbox + '?before=bad', headers })).statusCode, 400);
   assert.equal((await app.inject({ method: 'POST', url: inbox + '/1/read', headers })).statusCode, 204);
   db.saved.save({ ...search, revision: 1, query: { ...search.query, q: 'DDR4' } }, id);

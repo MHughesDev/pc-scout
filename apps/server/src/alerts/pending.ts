@@ -7,18 +7,19 @@ import type { Change, Sample } from './rules.js';
 export type Event = Change & {
   decision?: number;
   revision?: number;
+  searchRevision?: number;
   status?: 'queued' | 'delivered' | 'retracted' | 'suppressed';
   reason?: string;
   processedMs?: number;
 };
 
-export function queue(change: Change, decision: number, revision: number, now: number): Event {
-  return { ...change, decision, revision, ...(change.due > now ? { status: 'queued' } as const :
+export function queue(change: Change, decision: number, revision: number, searchRevision: number, now: number): Event {
+  return { ...change, decision, revision, searchRevision, ...(change.due > now ? { status: 'queued' } as const :
     { status: 'delivered', processedMs: now } as const) };
 }
 
-export function changed(event: Event, original: Snapshot | undefined, current: Sample, decision: number, revision: number) {
-  if (event.revision !== revision) return 'policy_changed';
+export function changed(event: Event, original: Snapshot | undefined, current: Sample, decision: number, revision: number, searchRevision: number) {
+  if (event.revision !== revision || event.searchRevision !== searchRevision) return 'policy_changed';
   if (event.decision !== decision) return 'identity_corrected';
   if (!original) return 'baseline_removed';
   if (!current.matched) return 'no_longer_matches';

@@ -120,6 +120,8 @@ test('a later withdrawal cancels a future auction reminder even after bids chang
   collect(db, 1, rows(130));
   collect(db, 2, [{ ...rows(130)[1], availability: 'removed' }], false);
   assert.equal(db.alerts.page(undefined, at + 44 * minute).items.length, 0);
+  collect(db, 3, [rows(140)[0]!]);
+  assert.equal(db.alerts.replay(at + 45 * minute).delivered, 1);
   const items = db.alerts.page(undefined, at + 45 * minute).items;
   assert.equal(items.length, 1);
   assert.equal(items[0]!.change.kind, 'deadline');
@@ -144,11 +146,14 @@ test('quiet hours, search consent and deletion are enforced across backups and p
   const sql = new DatabaseSync(recovered);
   try {
     const now = at + 2 * 60 * minute;
+    // Refresh all watched offers at the end of quiet hours before publication.
+    collect(book, 8, Array.from({ length: 31 }, () => ({})));
+    assert.equal(book.alerts.replay(now).delivered, 31);
     const page = book.alerts.page(undefined, now);
     assert.equal(page.items.length, 30);
     assert.equal(book.alerts.page(page.next!, now).items.length, 1);
     assert.throws(() => book.alerts.page('bad', now));
-    forgetOffer(sql, 1, 1, () => {});
+    forgetOffer(sql, 1, Number(sql.prepare('SELECT latest FROM offers WHERE id=1').get()!.latest), () => {});
     assert.equal(book.alerts.page(undefined, now).next, null);
     book.saved.delete(id, 1);
     assert.deepEqual(book.alerts.page(undefined, now).items, []);
@@ -191,4 +196,79 @@ test('queued reminders retract after deadline, catalog and withdrawal changes be
     ['deadline_changed', 'explicit_discontinuation', 'identity_corrected']);
   assert.deepEqual(events.filter(e => e.status === 'queued').map(e => e.deadline), [at + 90 * minute]);
   assert.equal(db.alerts.page(undefined, at + 40 * minute).items.length, 0);
+});
+
+test('downtime replay publishes one eligible reminder once and withholds elapsed and stale auctions', t => {
+  const path = fixture(t);
+  const db = new Ledger(path, sources);
+  setup(db, { newOffers: false, deadlineMinutes: 15, cooldownMinutes: 0 });
+  const row = (externalId: string, duration: number) => ({ externalId,
+    auction: { currentBid: 80, endsAt: new Date(at + duration * minute).toISOString() } });
+  const active = row('active', 33);
+  collect(db, 0, [active, row('elapsed', 19), row('stale', 33)]);
+  collect(db, 1, [active]);
+  db.close();
+  const reopened = new Ledger(path, sources);
+  t.after(() => reopened.close());
+  const now = at + 20 * minute;
+  assert.equal(reopened.alerts.page(undefined, now).items.length, 0);
+  assert.deepEqual(reopened.alerts.replay(now), { delivered: 1, suppressed: 2, deferred: 0, more: false });
+  assert.equal(reopened.alerts.replay(now).delivered, 0);
+  const page = reopened.alerts.page(undefined, now);
+  assert.equal(page.items.length, 1);
+  assert.equal(page.items[0]!.dueMs, at + 18 * minute);
+  assert.deepEqual(page.audit!.map(row => row.reason), ['elapsed_deadline', 'expired_window']);
+  assert.equal(reopened.alerts.page(undefined, now + interval).items[0]?.latestUrl, undefined);
+});
+
+test('a catalog correction during downtime, partial refresh and cached refresh cannot release alerts', t => {
+  const path = fixture(t);
+  const db = new Ledger(path, sources, new Map([['US', 40]]));
+  const sql = new DatabaseSync(path);
+  t.after(() => { sql.close(); db.close(); });
+  setup(db, { newOffers: false, deadlineMinutes: 10 });
+  const auction = { currentBid: 55, endsAt: new Date(at + 60 * minute).toISOString() };
+  collect(db, 0, [{ auction }, { auction }, { auction }]);
+  collect(db, 1, [{ externalId: 'offer-0', auction }]);
+  collect(db, 2, [{ externalId: 'offer-1', auction }], true, true);
+  collect(db, 3, [{ externalId: 'offer-2', auction }], true, false, true);
+  const correction = sql.prepare('SELECT offer_id AS offer,id FROM product_decisions WHERE active=1 ORDER BY id').get()!;
+  db.catalog.correct(Number(correction.offer), Number(correction.id), null);
+  const now = at + 51 * minute;
+  assert.equal(db.alerts.replay(now).suppressed, 3);
+  const page = db.alerts.page(undefined, now);
+  assert.deepEqual(page.audit!.map(row => row.reason), ['expired_window', 'identity_corrected', 'incomplete_read']);
+  assert.deepEqual(page.items, []);
+});
+
+test('overdue jobs honor revoked consent and replay receipts roll back atomically', t => {
+  const path = fixture(t);
+  const db = new Ledger(path, sources);
+  const sql = new DatabaseSync(path);
+  t.after(() => { sql.close(); db.close(); });
+  const id = setup(db, { newOffers: false, deadlineMinutes: 15 });
+  const auction = { currentBid: 100, endsAt: new Date(at + 20 * minute).toISOString() };
+  collect(db, 0, [{ auction }, { auction }]);
+  const now = at + 6 * minute;
+  sql.exec(`CREATE TRIGGER stop_replay BEFORE UPDATE ON alert_events WHEN OLD.id=2
+    BEGIN SELECT RAISE(ABORT, 'interrupted'); END`);
+  assert.throws(() => db.alerts.replay(now), /interrupted/);
+  assert.equal(db.alerts.page(undefined, now).items.length, 0);
+  sql.exec('DROP TRIGGER stop_replay');
+  const settings = db.alerts.settings(id);
+  db.alerts.configure(id, { ...settings, rule: { ...settings.rule, enabled: false } }, now);
+  assert.equal(db.alerts.replay(now).suppressed, 2);
+  assert.equal(db.alerts.page(undefined, now).items.length, 0);
+  assert.equal(db.alerts.replay(now).suppressed, 0);
+  assert.equal(db.alerts.page(undefined, now).audit![0]?.reason, 'disabled');
+});
+
+test('a queued target cannot survive a price reversal during quiet hours', t => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  setup(db, { quietStart: 1320, quietEnd: 60, target: 100, newOffers: false });
+  collect(db, 0, [{ price: 75 }]);
+  collect(db, 1, [{ price: 110 }]);
+  assert.equal(db.alerts.page(undefined, at + interval).audit![0]?.reason, 'price_changed');
+  assert.equal(db.alerts.replay(at + 8 * interval).delivered, 0);
 });
