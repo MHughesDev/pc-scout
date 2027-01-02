@@ -1,3 +1,9 @@
+import { retryAfterMs } from './response-policy.mjs';
+import { closeSync, lstatSync, openSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { randomUUID } from 'node:crypto';
+
 // Native ESM is also used by the standalone weekly publication command.
 const channels = ['interactive', 'scheduled', 'publication'];
 const label = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{0,79}$/.test(value);
@@ -38,11 +44,6 @@ export function grantFor(policy, identity) {
     route.channels.includes(identity.channel))?.grant;
 }
 
-import { closeSync, lstatSync, openSync } from 'node:fs';
-import { isAbsolute } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import { randomUUID } from 'node:crypto';
-
 const hour = 3_600_000;
 const dimensions = ['provider', 'host', 'grant_id'];
 function location(path) {
@@ -80,6 +81,8 @@ export function initializeBudget(path, input) {
       CREATE INDEX budget_provider ON budget_slots(provider, at);
       CREATE INDEX budget_host ON budget_slots(host, at);
       CREATE INDEX budget_grant ON budget_slots(grant_id, at);
+      CREATE TABLE budget_pauses(scope TEXT NOT NULL, label TEXT NOT NULL, until_ms INTEGER NOT NULL,
+        PRIMARY KEY(scope,label)) STRICT;
       CREATE TABLE budget_counts(channel TEXT NOT NULL, scope TEXT NOT NULL, outcome TEXT NOT NULL,
         n INTEGER NOT NULL, PRIMARY KEY(channel,scope,outcome)) STRICT;
     `);
@@ -111,6 +114,16 @@ function clock(db, now) {
   return { policy: checkedPolicy(JSON.parse(row.policy)), at };
 }
 
+// Keep an unresolved dispatch fenced if the worker dies or cannot persist
+// headers. A missing response never grants new capacity automatically.
+function pause(db, keys) {
+  const pending = db.prepare(`SELECT 1 FROM budget_slots WHERE dispatched=1 AND
+    (provider=? OR host=? OR grant_id=?) LIMIT 1`).get(keys.provider, keys.host, keys.grant_id);
+  if (pending) return Number.MAX_SAFE_INTEGER;
+  const query = db.prepare('SELECT until_ms FROM budget_pauses WHERE scope=? AND label=?');
+  return Math.max(...dimensions.map(key => query.get(key, keys[key])?.until_ms ?? 0));
+}
+
 export function reserveWire(path, identity, now = Date.now) {
   const { provider, host, channel } = identity;
   return access(path, db => {
@@ -121,8 +134,13 @@ export function reserveWire(path, identity, now = Date.now) {
       return { until: 0 };
     }
     const keys = { provider, host, grant_id };
-    db.prepare('DELETE FROM budget_slots WHERE at<=?').run(at - hour);
-    let until = 0;
+    db.prepare('DELETE FROM budget_slots WHERE dispatched<>1 AND at<=?').run(at - hour);
+    let until = pause(db, keys);
+    if (until > at) {
+      count(db, channel, 'publisher', 'deferred');
+      return { until };
+    }
+    until = 0;
     // Each scope includes both dispatches and reservations abandoned before
     // dispatch. Channels deliberately do not partition these rolling limits.
     for (const key of ['global', ...dimensions]) {
@@ -146,22 +164,53 @@ export function reserveWire(path, identity, now = Date.now) {
 
 export function budgetDispatch(path, identity, signal, send, now = Date.now) {
   signal?.throwIfAborted();
+  let receipt;
   try {
-    const receipt = reserveWire(path, identity, now);
+    receipt = reserveWire(path, identity, now);
     if (!receipt.token) throw new BudgetDenied(receipt.until);
     access(path, db => {
       const { at, policy } = clock(db, now);
       signal?.throwIfAborted();
-      if (grantFor(policy, identity) !== receipt.keys.grant_id ||
-          !db.prepare('UPDATE budget_slots SET dispatched=1 WHERE token=? AND dispatched=0 AND at>?')
-            .run(receipt.token, at - hour).changes) throw new BudgetDenied();
+      if (grantFor(policy, identity) !== receipt.keys.grant_id || pause(db, receipt.keys) > at ||
+          !db.prepare('UPDATE budget_slots SET dispatched=1,at=? WHERE token=? AND dispatched=0 AND at>?')
+            .run(at, receipt.token, at - hour).changes) throw new BudgetDenied();
       count(db, identity.channel, 'all', 'dispatched');
     });
   } catch (error) {
     signal?.throwIfAborted();
     throw error instanceof BudgetDenied ? error : new BudgetDenied();
   }
-  return send();
+  function finish(response) {
+    try {
+      access(path, db => {
+        const { at } = clock(db, now);
+        const headers = response?.headers;
+        if (headers) {
+          const exhausted = response.status === 429 || headers.get('x-ratelimit-remaining') === '0';
+          const reset = headers.get('x-ratelimit-reset');
+          const delay = Math.max(response.status >= 400 ? retryAfterMs(headers.get('retry-after'), at) ?? 0 : 0,
+            exhausted && /^\d+$/.test(reset ?? '') ? Number(reset) * 1000 - at : 0);
+          const until = Math.min(8_640_000_000_000_000, at + (delay || (exhausted ? 60_000 : 0)));
+          if (until > at) {
+            const save = db.prepare(`INSERT INTO budget_pauses VALUES(?,?,?) ON CONFLICT(scope,label)
+              DO UPDATE SET until_ms=max(until_ms, excluded.until_ms)`);
+            for (const key of dimensions) save.run(key, receipt.keys[key], until);
+          }
+        }
+        if (!db.prepare('UPDATE budget_slots SET dispatched=2 WHERE token=? AND dispatched=1')
+          .run(receipt.token).changes) throw new BudgetDenied();
+        count(db, identity.channel, 'all', 'finished');
+      });
+      return response;
+    } catch {
+      void response?.body?.cancel().catch(() => {});
+      throw new BudgetDenied();
+    }
+  }
+  let dispatched;
+  try { dispatched = send(); }
+  catch (error) { finish(); throw error; }
+  return dispatched.then(finish, error => { finish(); throw error; });
 }
 
 export function publicationRequest(provider, url, init, request, now = Date.now) {

@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { countQuality } from './quality.js';
-import { budgetDispatch, wireIdentity } from './wire-budget.mjs';
+import { BudgetDenied, budgetDispatch, wireIdentity } from './wire-budget.mjs';
 
 /** Numeric offsets only, owned by a single scheduled Best Buy request. */
 export interface ScheduledPage { first: number; next?: number }
@@ -59,7 +59,12 @@ export function transportFetch(url: string, init: RequestInit): Promise<Response
   const send = () => {
     const path = process.env.PC_SCOUT_BUDGET_DB;
     if (path === undefined) return dispatch();
-    try { return budgetDispatch(path, requestIdentity(url), init.signal, dispatch); }
+    try {
+      return budgetDispatch(path, requestIdentity(url), init.signal, dispatch).catch(error => {
+        if (error instanceof BudgetDenied) throw new RequestDenied('Shared accounting unavailable');
+        throw error;
+      });
+    }
     catch { init.signal?.throwIfAborted(); throw new RequestDenied('Shared request denied'); }
   };
   if (guard) {

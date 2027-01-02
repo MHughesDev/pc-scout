@@ -97,3 +97,82 @@ test('abandoned reservations consume capacity across providers and survive resta
   assert.equal(sent, 1);
   assert.equal(budgetReport(path).find(r => r.outcome === 'denied')?.n, 1);
 });
+
+import { providerFetch, startProviderQuality } from '@pc-scout/providers';
+import { publicationRequest } from '@pc-scout/providers/wire-budget';
+
+test('real transport spends once per policy, credential, retry and detail attempt, zero on either cache', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'wire-'));
+  const path = join(root, 'test.sqlite');
+  const previous = process.env.PC_SCOUT_BUDGET_DB;
+  t.after(() => {
+    if (previous === undefined) delete process.env.PC_SCOUT_BUDGET_DB;
+    else process.env.PC_SCOUT_BUDGET_DB = previous;
+    rmSync(root, { recursive: true, force: true });
+  });
+  initializeBudget(path, { ...policy, limits: { global: 10, host: 10, provider: 10, grant: 10 } });
+  process.env.PC_SCOUT_BUDGET_DB = path;
+  let wires = 0, first = true;
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    wires++;
+    if (url.endsWith('/robots.txt')) return new Response('User-agent: *\nAllow: /');
+    if (url.endsWith('/detail') && first) { first = false; return new Response(null, { status: 500 }); }
+    return new Response('accepted');
+  });
+  const quality = startProviderQuality();
+  const opts = { providerId: 'sale', rps: 100, burst: 10 };
+  await quality.run(() => withAdapter('sale', async () => {
+    await providerFetch('https://api.example/oauth', { ...opts, method: 'POST', body: 'private' });
+    for (const page of ['/page', '/detail', '/page']) {
+      await providerFetch('https://api.example' + page, { ...opts, checkRobots: true, retries: 1 });
+    }
+  }));
+  const stats = quality.snapshot();
+  assert.equal(stats.requests, 5);
+  assert.equal(stats.cacheHits, 1);
+  assert.equal(stats.policyCacheHits, 1);
+  assert.equal(wires, 5);
+  const report = budgetReport(path);
+  assert.equal(report.find(r => r.outcome === 'dispatched')?.n, 5);
+  assert.equal(report.find(r => r.outcome === 'reserved')?.n, 5);
+  assert.equal(report.find(r => r.outcome === 'finished')?.n, 5);
+  assert.doesNotMatch(JSON.stringify(report), /private|https|example|sale|test/);
+  process.env.PC_SCOUT_BUDGET_DB = join(root, 'missing');
+  await assert.rejects(withAdapter('sale', () => providerFetch('https://api.example/next', opts)), /denied/);
+  assert.equal(wires, 5);
+});
+
+test('publisher pause survives reopen and applies to sibling routes until the longer reset', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'pause-')), path = join(root, 'test.sqlite');
+  const previous = process.env.PC_SCOUT_BUDGET_DB;
+  t.after(() => {
+    if (previous === undefined) delete process.env.PC_SCOUT_BUDGET_DB;
+    else process.env.PC_SCOUT_BUDGET_DB = previous;
+    rmSync(root, { recursive: true, force: true });
+  });
+  initializeBudget(path, { ...policy, limits: { global: 5, host: 5, provider: 5, grant: 5 } });
+  process.env.PC_SCOUT_BUDGET_DB = path;
+  const target = wireIdentity('interactive', 'sale', 'https://api.example');
+  const request = async () => new Response(null, { status: 429, headers: {
+    'retry-after': '60', 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '8000',
+  } });
+  await publicationRequest('weekly', 'https://raw.example', {}, request, () => 500);
+  assert.equal(reserveWire(path, target, () => 7_999_999).until, 8_000_000);
+  assert.ok(reserveWire(path, target, () => 8_000_000).token);
+  assert.equal(budgetReport(path).find(r => r.scope === 'publisher')?.n, 1);
+});
+
+test('if the authority cannot store headers, its open dispatch blocks a second wire attempt', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'budget-failure-')), path = join(dir, 'budget.db');
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  initializeBudget(path, { ...policy, limits: { global: 5, host: 5, provider: 5, grant: 5 } });
+  const id = wireIdentity('scheduled', 'sale', 'https://api.example');
+  let time = 10;
+  await assert.rejects(budgetDispatch(path, id, null, async () => {
+    time--; // fail the monotone-clock check as a response arrives
+    return new Response(null, { status: 429, headers: { 'retry-after': '80000' } });
+  }, () => time), /unavailable/);
+  assert.equal(reserveWire(path, id, () => 7_000_000).until, Number.MAX_SAFE_INTEGER);
+  assert.equal(budgetReport(path).find(r => r.outcome === 'dispatched')?.n, 1);
+  assert.equal(budgetReport(path).find(r => r.outcome === 'finished'), undefined);
+});
