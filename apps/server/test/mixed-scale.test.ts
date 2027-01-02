@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mixedRun } from '../bench/mixed.mjs';
+import { mixedRun, rehearse } from '../bench/mixed.mjs';
 import { Ledger } from '../src/inventory/ledger.js';
 
 test('mixed corpus preserves ten distinct listings per keyed product on every visit', () => {
@@ -16,4 +16,17 @@ test('mixed corpus preserves ten distinct listings per keyed product on every vi
     assert.equal(ledger.record(mixedRun(10)).observed, 250);
     assert.equal(ledger.summary().offers, 500);
   } finally { ledger.close(); }
+});
+
+test('mixed rehearsal enforces limits before seeding and rejects unsafe overrides', async () => {
+  for (const [key, value, reason] of [['fileBytes', 1000, 'file'], ['rssBytes', 1, 'rss'],
+    ['reserveBytes', Number.MAX_SAFE_INTEGER, 'reserve']] as const) {
+    const { stages } = await rehearse(100_000, { [key]: value });
+    assert.equal(stages.length, 1);
+    assert.equal(stages[0].status, 'stopped');
+    assert.equal(stages[0].accepted, 0);
+    assert.equal(stages[0].reason, reason);
+  }
+  await assert.rejects(rehearse(10_000, { reserveBytes: 1 }));
+  await assert.rejects(rehearse(10_000_000));
 });
