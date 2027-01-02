@@ -27,7 +27,8 @@ export function profiles(kit:Kit) {
     if (typeof timings !== 'string' || !/^[1-9]\d{0,2}(?:-[1-9]\d{0,2}){3}$/.test(timings)) {
       issues.push('incomplete-primary-timings');
     } else if (cas !== undefined && cas !== Number(timings.split('-')[0])) issues.push('conflicting-cas');
-    if (family && kit.attributes['memory.' + family.toLowerCase()] === false) issues.push('disputed-support');
+    if (family && kit.claims.some(c => (!c.qualifier || c.qualifier === qualifier) &&
+      c.field === 'memory.' + family.toLowerCase() && c.value === false)) issues.push('disputed-support');
     return { section, qualifier, attributes, issues };
   });
   const seen = new Map<string,Set<string>>();

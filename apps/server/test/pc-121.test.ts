@@ -58,3 +58,23 @@ test('PC-121 filters one complete profile and counts sale units independently of
   assert.equal(memoryOffer(kit,{ ...offer,modulesPerUnit:1,moduleGB:32 },filter).matches.length,0);
   assert.equal(memoryOffer(kit,{ ...offer,units:0 },filter).matches.length,0);
 });
+
+import { identityOf, conflicts } from '../src/inventory/identity.js';
+import { normalizeListing } from '@pc-scout/core';
+test('PC-121 explicit denial on the selected profile vetoes a complete tuple', () => {
+  assert.ok(profiles(load([...base,...xmp,'xmp|false||XMP#1']))[0]!.issues.includes('disputed-support'));
+  assert.deepEqual(profiles(load([...base,...xmp,'xmp|false||XMP#2']))[0]!.issues,[]);
+});
+test('PC-121 same GTIN cannot bridge contradictory sale units or module construction', () => {
+  const identity = (structured:Record<string,string|number>) => identityOf(normalizeListing({
+    title:'DDR5 2x16GB UDIMM Rev A',url:'https://example.org/k',externalId:'1',price:100,category:'memory',
+    identifiers:{upc:'036000291452'},structured,
+  },{provider:{id:'alpha',tier:'T1',name:'alpha',region:'US'},kind:'part'})!);
+  for (const [k,x,y] of [['saleUnits',1,2],['saleUnit','kit','module'],['moduleMpn','DRAM-A1','DRAM-B2'],
+    ['densityGbit',16,32]] as const) {
+    const a=identity({['memory.'+k]:x});
+    assert.equal(conflicts(a,a),false);
+    assert.equal(conflicts(a,identity({['memory.'+k]:y})),true,k);
+    assert.equal(conflicts(a,identity({})),true,k);
+  }
+});
