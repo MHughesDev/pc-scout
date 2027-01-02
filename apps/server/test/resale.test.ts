@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { prepareResale } from '../src/inventory/resale/index.js';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
+import { Ledger } from '../src/inventory/ledger.js';
+import { prepareSecondary } from '../src/inventory/secondary.js';
+import { prepareResale, reconcileResale } from '../src/inventory/resale/index.js';
 
 const meta = {
   version:1, rights:'authorized-for-local-history', supplier:'training', region:'US', kind:'pc',
@@ -47,4 +53,31 @@ test('graded missing drives, mixed pallets and multi-module kits stay independen
   for (const patch of [{missingComponents:['storage','storage']},{grade:'name@private.org'}, {kitModules:2}])
     assert.throws(() => prepareResale({...meta, offers:[{...unit,...patch}]}));
   assert.throws(() => prepareResale({...stock, offers:[{...pallet,manifest:[{line:'a',qty:1},{line:'a',qty:2}]}]}));
+});
+
+test('review against an existing secondary import separates replay, backfill, supplier and conflicts', t => {
+  const dir = mkdtempSync(join(tmpdir(),'resale-'));
+  const path = join(dir,'db.sqlite');
+  t.after(() => rmSync(dir,{recursive:true,force:true}));
+  const input = {...meta,offers:[unit]};
+  const original = prepareSecondary(input);
+  const writer = new Ledger(path,new Set([original.id]));
+  try { assert.equal(writer.record(original.run).observed,1); }
+  finally { writer.close(); }
+  const reader = new DatabaseSync(path,{readOnly:true});
+  try {
+    const review = (patch: object) => reconcileResale(reader,prepareResale({...input,...patch}));
+    assert.equal(review({}).status,'replay');
+    assert.equal(review({}).identical,1);
+    assert.equal(review({offers:[{...unit,price:121}]}).status,'conflict');
+    assert.equal(review({offers:[{...unit,id:'other'}]}).omitted,1);
+    assert.equal(review({supplier:'other'}).newItems,1);
+    assert.equal(review({observedAt:'2025-11-01T12:00:00Z'}).backfills,1);
+    assert.equal(review({observedAt:'2025-11-01T12:00:00Z'}).proposedObservations,1);
+  } finally { reader.close(); }
+  const db = new Ledger(path,new Set([original.id]));
+  try {
+    assert.equal(db.record(prepareResale(input).run).observed,0);
+    assert.equal(db.summary().observations,1);
+  } finally { db.close(); }
 });

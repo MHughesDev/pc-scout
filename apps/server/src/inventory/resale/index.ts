@@ -1,3 +1,6 @@
+import type { DatabaseSync } from 'node:sqlite';
+import { observation } from '../observation.js';
+import { checkOpen } from '../archive-guard.js';
 import { publicTerm } from '@pc-scout/core';
 import { secondarySources } from '@pc-scout/providers';
 import { prepareSecondary } from '../secondary.js';
@@ -73,4 +76,48 @@ function facts(row: Row) {
     new Set(missing).size === missing.length && missing.every(part => components.has(part)), 'components');
   return { grade:term(row.grade), damage:term(row.damageNotes), warranty:term(row.warrantyTerms),
     missing:missing === undefined ? undefined : [...missing] as string[] };
+}
+
+/** Inspect one private ledger snapshot without creating a DB, reporting listing details or assuming
+ * the manifest-only attributes exist in the ledger. The caller owns the SQLite connection. */
+export function reconcileResale(db: DatabaseSync, batch: ReturnType<typeof prepareResale>) {
+  const { id, run } = batch;
+  const rows = run.batches.get(id)!;
+  db.exec('BEGIN');
+  try {
+    checkOpen(db);
+    const existed = !!db.prepare('SELECT 1 FROM runs WHERE id=?').get(run.id);
+    const retained = db.prepare(`
+      SELECT f.external_id, o.snapshot FROM observations o JOIN offers f ON o.offer_id=f.id
+      WHERE o.run_id=? AND f.provider=? AND o.observed_ms=? LIMIT 5001
+    `).all(run.id, id, run.startedMs);
+    const prior = new Map(retained.map(item => [String(item.external_id), String(item.snapshot)]));
+    const lookup = db.prepare(`
+      SELECT f.id, f.last_ms, EXISTS(
+        SELECT 1 FROM observations o WHERE o.offer_id=f.id AND o.observed_ms=?
+      ) AS overlap FROM offers f WHERE f.provider=? AND f.external_id=?
+    `);
+    let overlaps = 0, identical = 0, conflicts = 0, newItems = 0, priorItems = 0, backfills = 0;
+    for (const item of rows) {
+      const previous = prior.get(item.externalId);
+      if (previous !== undefined) {
+        if (JSON.stringify(observation(item)?.snapshot) === previous) identical++;
+        else conflicts++;
+        prior.delete(item.externalId);
+        continue;
+      }
+      const other = lookup.get(run.startedMs,id,item.externalId);
+      if (!other) newItems++;
+      else if (other.overlap) overlaps++;
+      else {
+        priorItems++;
+        if (Number(other.last_ms) > run.startedMs) backfills++;
+      }
+    }
+    const omitted = prior.size;
+    const status = existed ? identical === rows.length && !omitted ? 'replay' : 'conflict'
+      : overlaps ? 'overlap' : 'candidate';
+    return { status, identical, omitted, conflicts, overlaps, priorItems, newItems, backfills,
+      proposedObservations:status === 'candidate' ? rows.length : 0 };
+  } finally { db.exec('ROLLBACK'); }
 }
