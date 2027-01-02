@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { funnelColumns, funnelJoin, funnelSummary } from './source-funnel.js';
 import { QUALITY_REASONS } from '@pc-scout/core';
 
 // Require all facts in the same run. A network attempt followed by a
@@ -50,7 +51,7 @@ function summarize(row: Record<string, unknown> = {}) {
     const n = Number(row['reason_' + code] ?? 0);
     if (n > 0) reasons[code] = n;
   }
-  return { ...values, reasons };
+  return { ...values, reasons, funnel: funnelSummary(row) };
 }
 
 export interface ProviderReport {
@@ -67,12 +68,14 @@ export function qualityReport(db: DatabaseSync, days = 7, asOfMs = Date.now()) {
   if (![1, 7, 30].includes(days)) throw new RangeError('Invalid quality window');
   const span = days * 86_400_000;
   const rows = db.prepare(`
-    SELECT p.provider, (r.finished_ms > ?) AS recent, ${aggregates},
+    SELECT p.provider, (r.finished_ms > ?) AS recent, ${aggregates}, ${funnelColumns},
            MAX(CASE WHEN p.observed > 0 THEN r.finished_ms END) AS lastUsableMs,
            MAX(CASE WHEN p.state = 'done' THEN r.finished_ms END) AS lastSuccessMs
       FROM runs r
       JOIN provider_quality q ON q.run_id = r.id
       JOIN provider_runs p ON p.run_id = q.run_id AND p.provider = q.provider
+      LEFT JOIN http_outcomes h ON h.run_id=q.run_id AND h.provider=q.provider
+      ${funnelJoin(db)}
      WHERE r.finished_ms > ? AND r.finished_ms <= ?
      GROUP BY p.provider, recent
      ORDER BY p.provider, recent

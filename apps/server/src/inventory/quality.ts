@@ -1,3 +1,4 @@
+import { funnelWriter } from './source-funnel.js';
 import { QUALITY_REASONS, type ProviderRunStatus } from '@pc-scout/core';
 import type { DatabaseSync } from 'node:sqlite';
 
@@ -5,6 +6,7 @@ import type { DatabaseSync } from 'node:sqlite';
  * Unmeasured attempts are never silently converted into zero-row reads.
  * Every value is copied explicitly. Never serialize a provider-supplied object. */
 export function qualityWriter(db: DatabaseSync) {
+  const funnel = funnelWriter(db);
   const wire = db.prepare('INSERT INTO http_outcomes(run_id,provider,ok) VALUES(?,?,?)');
   const insert = db.prepare(`
     INSERT INTO provider_quality(
@@ -45,9 +47,18 @@ export function qualityWriter(db: DatabaseSync) {
     const filtered = count(status.postFiltered ?? 0);
     const kept = count(status.kept);
     const layouts = count(q.layoutErrors);
+    const display = status.display;
+    const unique = display ? count(display.unique) : null;
+    const duplicatesAfter = display ? count(display.duplicateIds) : null;
+    const visible = display ? count(display.visible) : null;
+    const grouped = display ? count(display.grouped) : null;
+    const omitted = display ? count(display.omitted) : null;
+    const retries = q.retryRequests != null || display ? count(q.retryRequests ?? 0) : null;
+    const residual = unique === null ? null : Math.abs(normalized - unique - duplicatesAfter!) +
+      Math.abs(unique - kept - filtered) + Math.abs(kept - visible! - grouped! - omitted!);
     // Normalized duplicates can reach the storage stage. Display filters only
     // see unique offers. Explicitly unavailable offers remain in inventory.
-    const inconsistent = invalid || source !== excluded + duplicates + capped + input ||
+    const inconsistent = invalid || !!residual || (retries ?? 0) > requests || source !== excluded + duplicates + capped + input ||
       input !== rejected + normalized || status.fetched !== normalized ||
       explained !== excluded + rejected + layouts || unavailable > normalized ||
       kept + filtered > normalized;
@@ -55,6 +66,7 @@ export function qualityWriter(db: DatabaseSync) {
     insert.run(runId, status.providerId, requests, cacheHits, source, excluded, duplicates, capped,
       input, rejected, unavailable, filtered, kept, layouts, Number(!!status.truncated),
       Number(inconsistent), JSON.stringify(reasons));
+    funnel.run(runId, status.providerId, unique, duplicatesAfter, visible, grouped, omitted, retries, residual);
     if (measured && requests) wire.run(runId, status.providerId, q.successfulRequests!);
   };
 }

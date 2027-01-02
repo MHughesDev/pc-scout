@@ -105,6 +105,8 @@ export interface ProviderQuality {
   requests: number;
   /** Observed transport responses with HTTP 2xx. Absent for older adapters. */
   successfulRequests?: number;
+  /** Shared HTTP transport retries sent after any budget reservation. */
+  retryRequests?: number;
   /** Reused listing responses. Historical counts may also include access rules. */
   cacheHits: number;
   /** Warm access policies in this execution only, separate from listing evidence. */

@@ -91,7 +91,7 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
           redirect: 'error',
           headers: { 'User-Agent': DEFAULT_UA, Accept: 'application/json, text/html, */*', ...opts.headers },
           signal: controller.signal,
-        });
+        }, attempt > 0);
         // Keep cancellation and the HTTP timeout active through the body read.
         if (res.ok) text = opts.strictOrigin || opts.checkRobots ? await boundedText(res, 8 * 1024 * 1024) : await res.text();
         else void res.body?.cancel().catch(() => {});

@@ -1,4 +1,11 @@
 export interface QualitySummary {
+  funnel?: {
+    completeNetwork: number; httpMeasured: number; httpOk: number | null;
+    retries: number | null; retrySupport: number; cacheHolds: number; storageRepeats: number;
+    displaySupport: number; uniqueIds: number | null; duplicateIds: number | null;
+    visibleRows: number | null; groupedMembers: number | null; omittedByLimit: number | null;
+    extractionGap: number; normalizationGap: number; storageGap: number; displayGap: number | null;
+  };
   attempts: number;
   successes: number;
   failures: number;
