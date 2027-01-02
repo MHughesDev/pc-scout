@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { localServer } from '../src/access.js';
+import { auditBlender } from '../src/benchmarks/blender-audit.js';
 import { registerBlender } from '../src/benchmarks/blender.js';
 
 test('full archive is optional and no fallback invents submissions', async t => {
@@ -45,6 +46,13 @@ test('a partial checkpoint stays hidden, a complete release pages cohorts and re
   assert.equal(page.items.length, 30);
   assert.deepEqual(page.comparison, { sampleDate: sample.date, sample: 2000, shared: 2, identical: 1, changed: 1,
     sampleOnly: 1998, releaseOnly: 31, sameArchive: false });
+  const audit = await auditBlender(file);
+  assert.equal(audit.pages, 2);
+  assert.equal(audit.submissions, 33);
+  assert.deepEqual(audit.workloads, { monster:33, junkshop:33, classroom:33 });
+  assert.equal(audit.excluded,7);
+  assert.deepEqual(audit.comparison,page.comparison);
+  assert.ok(!JSON.stringify(audit).includes(sample.rows[0][0]));
   const last = (await get('q=test&offset=30')).json();
   assert.equal(last.items.length, 1);
   assert.equal(last.items[0].classroom, 30);
