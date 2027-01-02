@@ -159,5 +159,12 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFo
   });
 
   app.get('/api/collection/runs', async () => ({ runs: ledger.recentRuns() }));
+  app.get<{ Querystring: { range: '24h'|'30d'|'365d' } }>('/api/collection/trends', {
+    schema: { querystring: { type: 'object', additionalProperties: false, required: ['range'],
+      properties: { range: { type: 'string', enum: ['24h','30d','365d'] } } } },
+  }, async (req, reply) => {
+    reply.header('Cache-Control','no-store');
+    return ledger.trends(req.query.range);
+  });
   app.get('/api/collection/summary', async () => ledger.summary());
 }
