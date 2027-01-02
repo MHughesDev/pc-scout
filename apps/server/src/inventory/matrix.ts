@@ -44,7 +44,7 @@ export function scanCell(db: DatabaseSync, policy: FreshnessPolicy, query: Scan)
       if (state && life.state !== state) continue;
       if (++selected <= after || items.length === pageSize) continue;
       items.push({offerId:Number(row.id),observationId:Number(row.sample),observedMs,
-        title:data.title,url:data.url,state:life.state,evidence:life.evidence});
+        title:data.title,url:data.url,listingType:data.listingType,state:life.state,evidence:life.evidence});
     }
     return {provider,category,asOfMs,counts,items,total,selected,offset:after};
   } finally { db.exec('ROLLBACK'); }
