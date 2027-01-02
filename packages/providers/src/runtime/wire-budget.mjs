@@ -136,11 +136,10 @@ export function reserveWire(path, identity, now = Date.now) {
     const keys = { provider, host, grant_id };
     db.prepare('DELETE FROM budget_slots WHERE dispatched<>1 AND at<=?').run(at - hour);
     let until = pause(db, keys);
-    if (until > at) {
-      count(db, channel, 'publisher', 'deferred');
-      return { until };
-    }
-    until = 0;
+    // A competing client may observe the in-flight fence before the first
+    // response arrives. Attribute *all* saturated dimensions in either order.
+    if (until > at) count(db, channel, 'publisher', 'deferred');
+    else until = 0;
     // Each scope includes both dispatches and reservations abandoned before
     // dispatch. Channels deliberately do not partition these rolling limits.
     for (const key of ['global', ...dimensions]) {

@@ -176,3 +176,21 @@ test('if the authority cannot store headers, its open dispatch blocks a second w
   assert.equal(budgetReport(path).find(r => r.outcome === 'dispatched')?.n, 1);
   assert.equal(budgetReport(path).find(r => r.outcome === 'finished'), undefined);
 });
+
+test('an unresolved first dispatch reports both the publisher fence and the occupied grant', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'budget-overlap-')), path = join(dir, 'budget.db');
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  initializeBudget(path, policy);
+  const id = wireIdentity('interactive', 'sale', 'https://api.example');
+  const pending = Promise.withResolvers<Response>();
+  const first = budgetDispatch(path, id, null, () => pending.promise, () => 100);
+  try {
+    assert.equal(reserveWire(path, { ...id, channel: 'scheduled' }, () => 100).until, Number.MAX_SAFE_INTEGER);
+    assert.deepEqual(budgetReport(path).filter(r => r.outcome === 'deferred').map(r => r.scope), ['grant_id', 'publisher']);
+  } finally {
+    pending.resolve(new Response());
+    await first;
+  }
+  assert.equal(reserveWire(path, { ...id, channel: 'scheduled' }, () => 101).until, 3_600_100);
+  assert.equal(budgetReport(path).find(r => r.scope === 'grant_id')?.n, 2);
+});
