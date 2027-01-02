@@ -45,3 +45,18 @@
   .dh-tabs button { padding: 6px; font-size: 13px; }
   .dh section { padding: 12px; }
 }
+.dh-matrix td button { min-width: 40px; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.dh-matrix tfoot td { font-weight: 650; background: var(--panel-2); }
+.dh-matrix meter { display: block; margin-left: auto; width: 64px; accent-color: var(--accent); }
+.dh-cell article { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--border); padding: 14px 0; }
+.dh-cell article > div:first-child { flex: 1 1 300px; overflow-wrap: anywhere; }
+.dh-cell article > section { flex-basis: 100%; }
+.dh-cell a { color: var(--accent); }
+.dh-cell button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.dh button:disabled { opacity: .55; cursor: default; }
+.dh-cell h3 { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .dh-matrix th:first-child { max-width: 132px; white-space: normal; overflow-wrap: anywhere; }
+  .dh-details { grid-template-columns: minmax(0,1fr); }
+  .dh-grid, .dh-metrics { grid-auto-columns: minmax(0,1fr); }
+}

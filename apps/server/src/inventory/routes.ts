@@ -1,3 +1,4 @@
+import { registerMatrix } from './matrix.js';
 import { registerBlender } from '../benchmarks/blender.js';
 import { archiveVersion, loadWeeks } from '../market/refresh.mjs';
 import { referenceIndex } from './reference.js';
@@ -29,6 +30,7 @@ const filters = {
 
 export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFolder?: string | null) {
   registerBlender(app);
+  registerMatrix(app, ledger.matrix);
   let version: string | undefined;
   let index: ReturnType<typeof referenceIndex> | undefined;
   const references = () => {
