@@ -1,3 +1,4 @@
+import { SystemConfiguration } from './SystemConfiguration.js';
 import { HardwareEvidence, type Installation } from './HardwareEvidence.js';
 import type { Listing, ListingGroup, OfferRelation, ResultRow } from '@pc-scout/core';
 import { groupPrice, relationText } from '../lib/offer-groups.js';
@@ -117,6 +118,7 @@ export function ListingCard({ row, view, live, relation, installation }: {
           <span>{shippingText(listing)}</span>
         </div>
         <HardwareEvidence listing={listing} installation={installation} />
+        <SystemConfiguration listing={listing} />
         {'primary' in row && <SourceComparison group={row} live={live} />}
         {relation && <RelatedOffer relation={relation} live={live} />}
       </div>
