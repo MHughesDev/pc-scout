@@ -12,3 +12,8 @@ PC Scout reconciled daily CSV, JSON and the published curve. It converted USD pr
 to integer cents, factored out repeated brand/title strings and retained conflicting
 curve values alongside the daily release. Runtime annotations and deltas are PC Scout's.
 No live offer, verified SKU, sale, seller or available inventory is inferred.
+
+The revision supplement also adapts HDDHunt's [first August 20 publication](https://github.com/AdamDudley/hddhunt-price-index/tree/66eb6d1418f62d1772468539936f1261be41ba83)
+and [same-day replacement](https://github.com/AdamDudley/hddhunt-price-index/tree/ab85cf5a3937ce9518dbe6ccc7aa5c487f4a8510)
+under the same terms. It extracts superseded picks and dated curve summaries, converts
+amounts to cents, and records publication identifiers and source hashes.

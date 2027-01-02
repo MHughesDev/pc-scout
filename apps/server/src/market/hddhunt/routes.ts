@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { FastifyInstance } from 'fastify';
+import { bundledOverlap } from './overlap.js';
 
 const sha = '6b9452114aeb33e5661a331ba942e1d5785361dcef68414e4563aaa9f637367b';
 const tiers = Array.from({ length: 11 }, (_, i) => 4 + i * 2);
@@ -25,7 +26,50 @@ export function readEdition(bytes = readFileSync(new URL('./index-data.json', im
   return JSON.parse(bytes.toString('utf8'));
 }
 
-export function hddIndex(edition = readEdition()) {
+type Publication = { commit: string; committed: string; series: string; csv: string; json: string };
+type Previous = { tb: number; price: number; low: number; listings: number; brand: string; title: string; updated: string };
+interface Supplement {
+  commit: string; series: string;
+  revision: { date: string; original: Publication; replacement: Publication; previous: Previous[] };
+  headlines: [date: string, minTb: number, min: number, maxTb: number, max: number, median16Plus: number | null][];
+}
+
+export function readSupplement(bytes = readFileSync(new URL('./revisions.json', import.meta.url))): Supplement {
+  check(bytes.length <= 100_000 && createHash('sha256').update(bytes).digest('hex') ===
+    '60676f983a0dd6e7543d297ba6cc9bb8c456080a6141f4e7cbce5a93deab15ab', 'supplement checksum');
+  return JSON.parse(bytes.toString('utf8'));
+}
+
+function reconcile(edition: Edition, supplement: Supplement) {
+  const { revision, headlines } = supplement;
+  const { date, original, replacement, previous } = revision;
+  const selected = edition.days.find(d => d.date === date);
+  check(supplement.commit === edition.commit && supplement.series === edition.series &&
+    selected && selected.csv === replacement.csv && selected.json === replacement.json &&
+    [original, replacement].every(p => /^[a-f0-9]{40}$/.test(p.commit) && [p.series, p.csv, p.json].every(digest)) &&
+    Date.parse(original.committed) < Date.parse(replacement.committed) &&
+    Date.parse(replacement.committed) <= Date.parse(edition.committed), 'revision lineage');
+  check(previous.length === tiers.length && previous.every((row, i) => row.tb === tiers[i] &&
+    amount(row.low) && Number.isSafeInteger(row.price) && Math.abs(row.price - row.low * row.tb) <= row.tb / 2 &&
+    Number.isSafeInteger(row.listings) && row.listings > 0 && row.brand && row.title &&
+    Date.parse(row.updated) <= Date.parse(original.committed)), 'superseded tiers');
+  check(headlines.length === edition.days.length, 'headline count');
+  const summaries = new Map(headlines.map(([day, minTb, min, maxTb, max, median16Plus], i) => {
+    const snapshot = edition.days[i]!;
+    const rates = new Map(snapshot.tiers.map(([tb, , low, , , , , , curve]) => [tb, curve ?? low]));
+    const large = snapshot.tiers.flatMap(([tb, , , median]) => tb >= 16 && median !== null ? [median] : [])
+      .sort((a, b) => a - b);
+    // All reviewed days have either five published large-drive medians or none.
+    check(day === snapshot.date && min === rates.get(minTb) && min === Math.min(...rates.values()) &&
+      max === rates.get(maxTb) && max === Math.max(...rates.values()) &&
+      (large.length === 5 ? median16Plus === large[2] : !large.length && median16Plus === null), 'curve headline');
+    return [day, { date: day, minTb, min, maxTb, max, median16Plus }];
+  }));
+  return { revision: { date, original, replacement }, previous, summaries };
+}
+
+export function hddIndex(edition = readEdition(), supplement = readSupplement()) {
+  const { revision, previous, summaries } = reconcile(edition, supplement);
   const { labels, days, ...publication } = edition;
   check(publication.credit === 'HDDHunt' && publication.license === 'CC BY 4.0' &&
     publication.terms === 'https://creativecommons.org/licenses/by/4.0/' && publication.url === 'https://hddhunt.com/' &&
@@ -81,19 +125,23 @@ export function hddIndex(edition = readEdition()) {
       if (medianChange !== null) stats.medianComparisons++;
       last.set(tb, { low, median, flags });
       return { date, tb, price, low, curve, median, n, listings, brand, title, updated, flags,
-        lowHold, lowChange, medianHold, medianChange };
+        lowHold, lowChange, medianHold, medianChange,
+        ...(date === revision.date ? { superseded: previous[i] } : {}) };
     });
   });
   const dates = days.map(d => d.date).reverse();
-  const coverage = { ...publication, ...stats, country: 'US', currency: 'USD', unit: 'cents per nominal TB',
+  const coverage = { ...publication, ...stats, revision, country: 'US', currency: 'USD', unit: 'cents per nominal TB',
     scope: 'Amazon.com · new internal 3.5-inch SATA HDDs', startGuard, tiers, dates, missing, cells: items.length,
+    cutoff: dates[0], withheldLow: items.length - stats.lowComparisons,
+    withheldMedian: items.length - stats.medianComparisons, overlap: bundledOverlap(items),
     labels: labels.length, distinctPicks: seen.size };
   return ({ date, tier, offset = 0 }: Query) => {
     if (tier && date) return;
     const selected = date ?? dates[0]!;
     if (!dates.includes(selected)) return;
     const rows = tier ? items.filter(r => r.tb === tier).reverse() : items.filter(r => r.date === selected);
-    return { coverage, total: rows.length, offset, items: rows.slice(offset, offset + 25) };
+    return { coverage, total: rows.length, offset, items: rows.slice(offset, offset + 25),
+      ...(!tier ? { curveSummary: summaries.get(selected) } : {}) };
   };
 }
 
