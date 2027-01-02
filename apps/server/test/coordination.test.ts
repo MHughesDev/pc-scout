@@ -34,3 +34,19 @@ test('synthetic authority fences both dispatch and outbox, with one spent slot p
   now--;
   assert.throws(() => store.claim(4, 'b'), /Clock/);
 });
+
+test('synthetic local outage and acknowledgment loss preserve exact ledger parity after reopen', async () => {
+  const { rehearse } = await import('../bench/coordination/trial.mjs');
+  const rows = await rehearse();
+  assert.equal(rows.capacity, 72);
+  assert.equal(rows.spent, 72);
+  assert.equal(rows.staleRejected, 16);
+  assert.equal(rows.unavailable, 24);
+  assert.equal(rows.revocations, 16);
+  assert.equal(rows.duplicateResults, 8);
+  assert.equal(rows.lostAcknowledgments, 16);
+  assert.equal(rows.replayed, 8);
+  assert.equal(rows.appended, 48);
+  assert.equal(rows.delivered, 48);
+  assert.ok(rows.maxRecoveryLagMs > 0);
+});
