@@ -140,6 +140,7 @@ test('attempts include HTTP retries and exclude cached reads', async (t) => {
   const quality = reconcile(stats.byProvider[0]!);
   assert.equal(calls, 2);
   assert.equal(quality.requests, calls);
+  assert.equal(quality.retryRequests, 1);
   assert.equal(quality.cacheHits, 1);
 });
 

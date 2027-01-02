@@ -1,3 +1,4 @@
+import { hasActivationMaterial } from './entitlement.js';
 import { offerTerms } from './offer-terms.js';
 import { detectFaults } from '../parse/specs.js';
 import { availabilitySignal } from '../lifecycle.js';
@@ -96,6 +97,8 @@ function resolveCondition(raw: RawListing, opts: NormalizeOptions, title: string
  * payload shapes end up genuinely comparable.
  */
 export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listing | null {
+  // Ignore an unused raw transport payload, but check anything that can escape.
+  if (hasActivationMaterial(opts.keepRaw ? raw : { ...raw, raw: undefined })) return null;
   const title = (raw.title ?? '').trim();
   const externalId = String(raw.externalId ?? '').trim();
   if (!title || !externalId || /^(undefined|null|nan)$/i.test(externalId)) return null;

@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import { PART_CATEGORIES, type DataHealth, type FreshnessPolicy, type OfferLifecycle } from '@pc-scout/core';
 import { defaultRegistry } from '@pc-scout/providers';
 import { readEvidence, storedLifecycle } from './freshness.js';
+import { scanFields, type FieldRequest } from './field-gaps.js';
 import type { Snapshot } from './identity.js';
 
 export type State = OfferLifecycle['state'];
@@ -51,7 +52,9 @@ export function scanCell(db: DatabaseSync, policy: FreshnessPolicy, query: Scan)
 }
 
 type Result = ReturnType<typeof scanCell>;
-function offThread(file: string, policy: FreshnessPolicy, query: Scan): Promise<Result> {
+function offThread(file: string, policy: FreshnessPolicy, query: Scan): Promise<Result>;
+function offThread(file: string, policy: FreshnessPolicy, query: FieldRequest): Promise<ReturnType<typeof scanFields>>;
+function offThread(file: string, policy: FreshnessPolicy, query: Scan | FieldRequest): Promise<unknown> {
   return new Promise((resolve,reject) => {
     const worker = new Worker(new URL('./matrix-worker.mjs',import.meta.url),{
       workerData:{file,policy,query},execArgv:[],
@@ -90,6 +93,18 @@ export class Matrix {
     const token = stamp === this.stamp() ? remember(this.samples,{stamp,asOfMs:h.asOfMs,expires:this.clock()+ttl}) : null;
     return {...h,matrixToken:token};
   }
+  // Field reports share the matrix's revision check, time limit and single reader.
+  async fields(q: FieldRequest) {
+    const sample = this.samples.get(q.token);
+    if (!sample || sample.expires <= this.clock() || sample.stamp !== this.stamp()) return;
+    if (this.reading) throw Error('Reader busy');
+    this.reading = true;
+    try {
+      const report = this.file === ':memory:' ? scanFields(this.db, q) : await offThread(this.file, this.policy, q);
+      if (sample.stamp !== this.stamp() || sample.expires <= this.clock()) return;
+      return { ...report, asOfMs: sample.asOfMs };
+    } finally { this.reading = false; }
+  }
   async page(q: Page) {
     const sample = this.samples.get(q.token);
     const key = JSON.stringify([q.token,q.provider,q.category,q.state]);
@@ -111,6 +126,17 @@ export class Matrix {
 
 export function registerMatrix(app: FastifyInstance, matrix: Matrix) {
   const token = {type:'string',pattern:'^[0-9a-f-]{36}$'};
+  app.get<{Querystring: FieldRequest}>('/api/collection/field-gaps', { schema: { querystring: {
+    type:'object', required:['category','token'], additionalProperties:false,
+    properties:{provider:{type:'string',minLength:1,maxLength:160},category:{type:'string',enum:PART_CATEGORIES},token},
+  } } }, async (req, reply) => {
+    reply.header('Cache-Control','no-store');
+    try {
+      const result = await matrix.fields(req.query);
+      if (!result) return reply.code(409).send({error:'Measurement expired or changed. Refresh measures.'});
+      return result;
+    } catch { return reply.code(503).send({error:'Field reader unavailable. Retry shortly.'}); }
+  });
   app.get<{Querystring: Page}>('/api/collection/matrix',{schema:{querystring:{
     type:'object',required:['provider','category','token'],additionalProperties:false,
     properties:{provider:{type:'string',minLength:1,maxLength:160}, category:{type:'string',enum:categories},

@@ -1,3 +1,4 @@
+import { accessoryParent } from '../hardware/miscellaneous.js';
 import { attachAttributes } from '../hardware/attributes.js';
 import { findCpu } from '../taxonomy/cpu.js';
 import { findGpu, findAllGpus, IGPU_PATTERNS, GPU_AIB_BRANDS } from '../taxonomy/gpu.js';
@@ -555,6 +556,9 @@ function structuredMemory(specs: PcSpecs | PartSpecs, key: string, value: string
   for (const field of Object.keys(parsed)) prov.set('memory.' + field, 'structured', 0.98);
 }
 
+import { applyConfiguration } from './configuration.js';
+export { configurations, roles as configurationRoles, type Role as ComponentRole, type Configuration } from './configuration.js';
+
 export function extractPcSpecs(input: ExtractInput): ExtractResult<PcSpecs> {
   const text = textOf(input);
   const qs = scanQuantities(text);
@@ -588,6 +592,7 @@ export function extractPcSpecs(input: ExtractInput): ExtractResult<PcSpecs> {
   };
 
   applyStructured(input.structured, prov, (k, v) => {
+    if (/^(?:configured|optional|absent)\./.test(k)) return null;
     if (/processor|cpu/.test(k)) {
       const parsed = extractCpu(v);
       if (!parsed) return null;
@@ -625,6 +630,7 @@ export function extractPcSpecs(input: ExtractInput): ExtractResult<PcSpecs> {
     return null;
   });
 
+  applyConfiguration(specs, input);
   specs.perfIndex = computePerfIndex(specs.cpu, specs.gpu, specs.memory);
   if (specs.systemType) prov.set('systemType', input.systemType ? 'structured' : 'title', input.systemType ? 0.95 : 0.75);
   if (specs.brand) prov.set('brand', 'title', 0.8);
@@ -639,7 +645,11 @@ export function extractPartSpecs(input: ExtractInput): ExtractResult<PartSpecs> 
   const label = String(input.structured?.category ?? '').trim().toLowerCase();
   const provided = input.category ?? PART_CATEGORIES.find(key => key === label || PART_CATEGORY_LABELS[key].toLowerCase() === label);
   const titleCategory = detectPartCategory(input.title);
-  const category = provided ?? titleCategory ?? detectPartCategory(text);
+  // A parent model is compatibility context, not the item offered.
+  const parent = accessoryParent(input.title);
+  const unknown = (provided && !PART_CATEGORIES.includes(provided)) || (!!label && !provided);
+  const accessory = parent && (!provided || ['gpu', 'cpu', 'memory', 'motherboard', 'storage', 'monitor'].includes(provided));
+  const category = unknown ? undefined : accessory ? 'other' : provided ?? titleCategory ?? detectPartCategory(text);
   const brandText = category === 'memory'
     ? input.title.replace(/\b(?:Intel\s+XMP|AMD\s+EXPO)\b/gi, '') : input.title;
   const brand = findBrand(brandText, 'part');
@@ -659,7 +669,7 @@ export function extractPartSpecs(input: ExtractInput): ExtractResult<PartSpecs> 
   if (qty) specs.quantity = Number(qty[1]);
 
   if (specs.brand) prov.set('brand', 'title', 0.8);
-  if (category) prov.set('category', provided ? 'structured' : titleCategory ? 'title' : 'description', provided ? 0.98 : 0.7);
+  if (category) prov.set('category', accessory ? 'title' : provided ? 'structured' : titleCategory ? 'title' : 'description', provided && !accessory ? 0.98 : 0.7);
   attachAttributes(input, specs, prov.map);
 
   return { specs, provenance: prov.map, flags: detectFlags(text) };
