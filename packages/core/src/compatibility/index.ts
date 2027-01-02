@@ -1,3 +1,4 @@
+export { assessInstallation, type PowerPlan, type CoolingLayout } from './power.js';
 import type { Listing } from '../types/listing.js';
 import type { PartCategory } from '../taxonomy/categories.js';
 import { productField, rules } from './rules.js';
@@ -15,6 +16,7 @@ export interface CompatibilityField {
   license: string;
   confidence: number;
   conflict?: boolean;
+  review?: { decision: number; edition: string; section: string; qualifier: string; unit: string };
 }
 
 export interface CompatibilityCheck {
@@ -202,3 +204,5 @@ export function assessListingCompatibility(
   }
   return report;
 }
+
+export * from './slots.js';

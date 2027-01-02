@@ -4,6 +4,10 @@ import { groupPrice, relationText } from '../lib/offer-groups.js';
 import { CONDITION_LABELS } from '@pc-scout/core';
 import { auctionText, offerDetails, priceText, safeOutboundUrl, shippingText, stockLabel, timeAgo } from '../lib/format.js';
 
+const mediaNames = {
+  nvme: 'NVMe', hdd: 'HDD', ssd_sata: 'SATA SSD', emmc: 'eMMC', hybrid: 'hybrid', optane: 'Optane', sas: 'SAS',
+};
+
 function specLine(listing: Listing): string {
   const s = listing.specs;
   const ram = s.memory;
@@ -12,8 +16,12 @@ function specLine(listing: Listing): string {
     ram?.type, ram?.formFactor, ram?.speedMTs && `${ram.speedMTs} MT/s`, ram?.cas && `CL${ram.cas}`,
   ].filter(Boolean).join(' ');
   const storage = s.kind === 'pc' ? s.storageTotalGB : s.storage?.capacityGB;
+  const drives = s.kind === 'pc' && s.storage?.length
+    ? s.storage.map(drive => drive.capacityGB + ' GB ' + (drive.media ? mediaNames[drive.media]
+      : drive.solidState ? 'SSD' : 'drive')).join(' + ')
+    : storage && storage + ' GB storage';
   return [s.cpu?.model, s.gpu?.model ?? (s.gpu?.integrated ? 'Integrated GPU' : undefined),
-    memory, storage && `${storage} GB storage`].filter(Boolean).join(' · ');
+    memory, drives].filter(Boolean).join(' · ');
 }
 
 function ConditionBadge({ l }: { l: Listing }) {
