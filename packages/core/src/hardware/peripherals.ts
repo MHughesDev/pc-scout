@@ -310,7 +310,18 @@ export const peripherals = {
     'os_software.license': choice('Advertised license type', {
       OEM: /\bOEM\b/i, Retail: /\bRetail\b/i, Volume: /\bVolume licen[cs]e\b/i, Subscription: /\bsubscription\b/i,
     }, ['License type']),
-    'os_software.devices': measure('Licensed devices', '', /\b(\d{1,4})[- ]*(?:devices?|PCs?|seats?)\b/i, ['Number of devices']),
+    'os_software.devices': measure('Licensed devices', '', /\b(\d{1,4})[- ]*(?:devices?|PCs?)\b/i, ['Number of devices']),
+    'os_software.seats': measure('Licensed seats', '', /\b(\d{1,4})[- ]*seats?\b/i, ['Seats']),
+    'os_software.platform': choice('Platform', {
+      Windows: /\bWindows\b/i, macOS: /\bmacOS\b/i, Linux: /\bLinux\b/i, Android: /\bAndroid\b/i,
+    }),
+    'os_software.medium': choice('Package medium', {
+      Download: /\b(?:digital download|download only)\b/i, DVD: /\bDVD\b/i, USB: /\bUSB (?:stick|drive|media)\b/i,
+      'Key only': /\bkey only\b/i,
+    }, ['Distribution medium']),
+    'os_software.termMonths': measure('Advertised term', 'months', t => single(t,
+      /\b(\d{1,3})[- ]*(months?|years?)\b(?!\s+warranty)/i, m => Number(m[1]) * (/year/i.test(m[2]!) ? 12 : 1)),
+      ['Subscription months']),
     'os_software.architecture': choice('Architecture', { x64: /\bx64\b/i, ARM64: /\bARM64\b/i, x86: /\bx86\b(?!-64)/i }),
   },
   keyboard: {
