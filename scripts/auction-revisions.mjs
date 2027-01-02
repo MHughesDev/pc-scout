@@ -61,6 +61,8 @@ export function reviewEditions(previous, candidate) {
     if (!fields.length) continue;
     if (old.page !== next.page) blockers.add('changed destination');
     if (old.bids > 0 && next.bids === 0) blockers.add('bid withdrawn');
+    if (old.bids > 0 && next.bids > 0 && (next.bids < old.bids || next.usd < old.usd)) blockers.add('bid regression');
+    if (!old.bids && next.bids && next.usd < old.openingUsd) blockers.add('below prior opening');
     const transition = !old.bids && next.bids > 0;
     if (transition) counts.openingToBid++;
     else {

@@ -42,7 +42,19 @@ Run from the repository root with Node 22.13 or newer. This optional one-time ch
 node scripts/refresh-auction-archive.mjs --check c8428c51a7b1bedc7d414817a42db8f5aaf32821
 ```
 
-For a later edition, review the upstream license, schema and publication date, then inspect the proposed change with `node scripts/refresh-auction-archive.mjs --preview <sha>`. Supply the same full reviewed upstream commit SHA to `node scripts/refresh-auction-archive.mjs --write <sha>`. The command validates the response before replacing only `apps/web/src/data/gsa-archive.json`. An identical edition is a no-op. An older or same-day replacement, a smaller publication, or a missing or changed historical record in either series stops the write for manual review. The command holds an exclusive `gsa-archive.pending` file during replacement. If a crash leaves this file behind, verify no writer is running before removing it. Inspect the diff, update the edition and counts in this guide, re-run the check with the same SHA, and run `pnpm verify` before publishing. Network access is confined to the explicit refresh command. CI uses the committed snapshot and offline test inputs.
+For a later authorized edition, review the license, schema and date at the publisher. Run the first command once with the full reviewed Git commit. The next commands work offline using the review ticket returned by staging. They require no repeat retrieval.
+
+```sh
+node scripts/refresh-auction-archive.mjs --stage <reviewed-commit>
+node scripts/refresh-auction-archive.mjs --inspect <ticket>
+node scripts/refresh-auction-archive.mjs --approve <ticket>
+```
+
+- Staging writes only the selected prior and proposed derivatives with the source digest to the ignored `.pc-scout/gsa-review/` directory. An exact replay issues no ticket. `--preview <sha>` remains a read-only network alternative. Direct CLI `--write` has been retired to require review.
+- Compare both edition IDs, dates, source SHA-256, all changed fields and any missing or added lots. A reported bid replacing an opening is one transition on a single lot ID. Count revised prices only within their original evidence class. Reject unsupported facts. Check publication permission again before adoption.
+- A ticket is the SHA-256 of both selected snapshots, their source revisions, the proposed CSV digest and format. Record it independently at staging. Trust only tickets from an authorized operator's reviewed staging run. It detects local modification and cannot independently authenticate the publisher or authorize a use.
+- Approval fails on regressed dates, reused revisions, a shrinking source, changed credit, missing lots, changed or reassigned links, lower bids or counts, and bids below a previous opening. A concurrent replacement invalidates the old review base. The exclusive `gsa-archive.pending` file guards publication. If a crash leaves this file behind, first confirm there is no active writer.
+- Inspect the change to `apps/web/src/data/gsa-archive.json`, update the dated edition counts and regression tests, and run `pnpm verify` before merging. CI reads only committed files and local tests.
 
 For current auctions, see the separately configured [GSA API](GSA.md). Those access requirements remain unchanged.
 
