@@ -1,3 +1,7 @@
 packages:
   - 'packages/*'
   - 'apps/*'
+
+# Capacitor sync rewrites a plugin's Package.swift for the local Xcode project.
+# Keep those edits out of pnpm's content-addressed store and other checkouts.
+packageImportMethod: clone-or-copy
