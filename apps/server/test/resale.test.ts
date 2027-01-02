@@ -26,3 +26,25 @@ test('a supplier-authorized resale file requires direct pricing evidence and con
     assert.throws(() => prepareResale({...stock, offers:[{...pallet,...patch}]}));
   assert.throws(() => prepareResale({...meta, offers:[{...unit,priceEvidence:'msrp'}]}));
 });
+
+test('graded missing drives, mixed pallets and multi-module kits stay independent of condition and quantity', () => {
+  const damaged = {...unit, grade:'Grade B', missingComponents:['storage'], damageNotes:'Screen crack', warrantyTerms:'90 days'};
+  const file = prepareResale({...meta, offers:[damaged]});
+  assert.deepEqual(file.metrics,{wholeLots:0,fixedUnits:1,knownGrades:1,excludedFromUnitComparison:1});
+  assert.equal(file.run.batches.get(file.id)![0]!.conditionKnown,false);
+  assert.deepEqual(file.evidence[0]!.missing,['storage']);
+  assert.equal(file.evidence[0]!.warranty,'90 days');
+  const mixed = prepareResale(stock);
+  assert.equal(mixed.metrics.wholeLots,1);
+  assert.equal(mixed.evidence[0]!.manifest?.length,2);
+  assert.equal(mixed.run.batches.get(mixed.id)![0]!.price.amount,125);
+  assert.doesNotMatch(JSON.stringify(mixed.evidence), /msrp/i);
+  const ram = {...unit, title:'32GB DDR5 (2x16GB) kit', condition:'refurb_seller', kitModules:2, missingComponents:[]};
+  const kits = prepareResale({...meta, kind:'part', category:'memory', offers:[ram]});
+  assert.equal(kits.metrics.fixedUnits,1);
+  assert.equal(kits.evidence[0]!.kitModules,2);
+  assert.equal(kits.run.batches.get(kits.id)![0]!.lotSize,undefined);
+  for (const patch of [{missingComponents:['storage','storage']},{grade:'name@private.org'}, {kitModules:2}])
+    assert.throws(() => prepareResale({...meta, offers:[{...unit,...patch}]}));
+  assert.throws(() => prepareResale({...stock, offers:[{...pallet,manifest:[{line:'a',qty:1},{line:'a',qty:2}]}]}));
+});
