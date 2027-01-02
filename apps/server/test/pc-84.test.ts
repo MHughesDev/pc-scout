@@ -70,3 +70,17 @@ test('PC-84 conflicting evidence beyond page one vetoes passing selection', t =>
   assert.equal(r.conflicts,1);
   assert.throws(() => review(db,specs,dir,{...input,host:[{ ...input.host[0],field:'memory.ecc' }]},12),/invalid-host/);
 });
+
+test('PC-121 a reviewed profile cannot hide an explicit denial outside the selection', t => {
+  const {db,specs,dir}=fixture(t);
+  const scope: Scope = { maker:'Example', category:'memory', source:'https://maker.example/spec', edition:'2',
+    license:'generated', attribution:'Example', approvedMs:1, observedMs:1, expiresMs:200, uses:['compatibility','local-review'],
+    fields:['memory.xmp','memory.profile'],parts:[{mpn:'KIT-01',revision:'A',section:'kit'}] };
+  const tsv=[header,'KIT-01\tA\tkit\tmemory.xmp\tfalse\t\tP1','KIT-01\tA\tkit\tmemory.profile\tXMP\t\tP1'].join('\n');
+  publish(dir,scope,tsv,5,preview(dir,scope,tsv,5));
+  const {token,rows}=review(db,specs,dir,input,10);
+  const id=rows.find(r=>r.field==='memory.profile')!.id;
+  const out=review(db,specs,dir,{...input,change:{token,selected:[id]}},11);
+  assert.ok(out.rows.find(r=>r.selected)!.conflict);
+  assert.ok(out.report.checks.filter(c=>c.fields.includes('memory.profile')).every(c=>c.status==='unknown'));
+});

@@ -3,6 +3,7 @@ import type { Listing } from '../types/listing.js';
 // Only explicit evidence. A missing dimension on one side must not bridge
 // incompatible board layouts, densities or drive configurations.
 const fields = [
+  'memory.moduleMpn', 'memory.saleUnit', 'memory.saleUnits', 'memory.densityGbit',
   'memory.deviceWidth', 'memory.pins', 'memory.heightMm', 'memory.rgb', 'memory.heatSpreader',
   'cpu.socket', 'cpu.cores', 'cpu.igpu', 'motherboard.socket', 'motherboard.chipset', 'motherboard.wifi',
   'gpu.lengthMm', 'gpu.heightMm', 'gpu.thicknessMm', 'gpu.slots', 'gpu.busBits', 'gpu.lowProfile',

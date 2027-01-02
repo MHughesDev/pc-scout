@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -106,7 +106,48 @@ async function checkWeeks(revision, folder, request, signal, onInstalled) {
   return { revision: repo.revision, latest: latest.week, installed, remaining: due.slice(completed) };
 }
 
-async function install(repo, manifest, folder, signal) {
+// Measure source product-day keys, separately from the number of incoming rows.
+function compareDays(previous, candidate) {
+  const points = week => {
+    const values = new Map();
+    for (const row of week?.rows ?? []) row[9].forEach(([amount], day) => {
+      if (amount !== null) values.set(row[0] + '/' + day, amount);
+    });
+    return values;
+  };
+  const old = points(previous);
+  let added = 0, corrected = 0, unchanged = 0;
+  for (const [key, value] of points(candidate)) {
+    if (!old.has(key)) added++;
+    else if (old.get(key) === value) unchanged++;
+    else corrected++;
+    old.delete(key);
+  }
+  return { added, corrected, unchanged, withdrawn: old.size };
+}
+
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+
+// An interrupted copy is never published. A repeated archive write must agree
+// byte-for-byte with the earlier saved edition before replacing its active file.
+function preserve(folder, week, bytes) {
+  const target = join(folder, '.prior-' + week + '-' + digest(bytes) + '.json');
+  if (existsSync(target)) {
+    const st = lstatSync(target);
+    if (!st.isFile() || st.size !== bytes.length || !readFileSync(target).equals(bytes))
+      throw Error('Prior edition mismatch');
+    return;
+  }
+  const temp = join(folder, '.prior-pending-' + randomUUID());
+  try {
+    writeFileSync(temp, bytes, { flag: 'wx', mode: 0o600, flush: true });
+    renameSync(temp, target);
+  } finally {
+    if (existsSync(temp)) unlinkSync(temp);
+  }
+}
+
+async function install(repo, manifest, folder, signal, expected) {
   const ref = repo.revision;
   const documents = await repo.download(manifest);
   signal?.throwIfAborted();
@@ -122,10 +163,11 @@ async function install(repo, manifest, folder, signal) {
   // Use an OS-backed SQLite writer lock so interruption never strands a lockfile.
   // The lock belongs to the price folder, never the user's offer ledger.
   const { DatabaseSync } = await import('node:sqlite');
-  let changed = false;
+  let changed = false, delta;
   const lock = new DatabaseSync(join(folder, '.market-writer.sqlite'));
   try {
     lock.exec('PRAGMA busy_timeout = 5000; BEGIN IMMEDIATE');
+    signal?.throwIfAborted();
     const packaged = join(bundle, file);
     const bundled = existsSync(packaged) ? packagedWeek(file) : undefined;
     checkRecency(result, bundled);
@@ -141,6 +183,16 @@ async function install(repo, manifest, folder, signal) {
     checkRecency(result, previous);
     const baseline = previous ?? (existsSync(target) ? undefined : bundled);
     changed = !baseline || !isDeepStrictEqual(baseline, { ...result, revision: baseline.revision });
+    if (expected !== undefined) {
+      const info = lstatSync(target, { throwIfNoEntry: false });
+      if (info && (!info.isFile() || info.size > 5_000_000 || !previous))
+        throw Error('Cannot replace an unverified release');
+      const bytes = info && readFileSync(target);
+      const actual = bytes ? digest(bytes) : bundled ? digest(JSON.stringify(bundled)) : null;
+      if (changed && actual !== expected) throw Error('Backfill base changed');
+      if (changed && bytes) preserve(folder, result.week, bytes);
+      delta = compareDays(baseline, result);
+    }
     if (changed) {
       writeFileSync(stage, data, { flag: 'wx', mode: 0o600, flush: true });
       renameSync(stage, target);
@@ -149,7 +201,7 @@ async function install(repo, manifest, folder, signal) {
     lock.close();
     if (existsSync(stage)) unlinkSync(stage);
   }
-  return { week: result.week, revision: ref, changed, products: result.rows.length, through: result.to,
+  return { ...(delta && { delta }), week: result.week, revision: ref, changed, products: result.rows.length, through: result.to,
     observations: result.rows.reduce((n, row) => n + row[9].filter(d => d[0] !== null).length, 0) };
 }
 
@@ -194,4 +246,49 @@ export function loadWeeks(folder = directory()) {
   }
   return { ignored, retention: { loaded, omitted, limit: updateLimit },
     weeks: [...releases.values()].sort((a,b) => a.week.localeCompare(b.week)) };
+}
+
+// Manual only. Unlike the rolling worker, do not infer a moving latest pin,
+// authorize corrections by age, or advance the worker's verification clock.
+export async function deepCatchUp({ from, through, revision, corrections, folder = directory(),
+  request = fetch, signal, now = Date.now, preview = false } = {}) {
+  signal?.throwIfAborted();
+  const { deepPlan } = await import('./deep-plan.mjs');
+  const plan = deepPlan({ from, through, revision, folder, corrections });
+  const report = { ...plan, installed: [], unchanged: [], requests: 0, cached: false,
+    remaining: plan.due.map(item => item.week), latest: null };
+  if (preview || !plan.due.length) return report;
+  const timeout = AbortSignal.timeout(120_000);
+  const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const counted = (...args) => {
+    if (report.requests >= 35) throw Error('Weekly request cap reached');
+    report.requests++;
+    return request(...args);
+  };
+  return withWeeklyPolicy(folder, counted, now, async read => {
+    const repo = await publication(revision, read, deadline);
+    try {
+      const latest = await repo.manifest();
+      report.latest = latest.week;
+      const pending = plan.due.filter(({ week }) => week <= latest.week);
+      report.unsupported.push(...report.remaining.filter(w => w > latest.week));
+      report.remaining = pending.map(item => item.week);
+      report.missing = report.missing.filter(w => w <= latest.week);
+      report.due = pending;
+      for (const { week, expected } of pending.slice(0, 3)) {
+        deadline.throwIfAborted();
+        const manifest = week === latest.week ? latest : await repo.manifest(week);
+        const result = await install(repo, manifest, folder, deadline, expected);
+        if (result.changed) report.installed.push(result);
+        else report.unchanged.push(week);
+        report.remaining.shift();
+      }
+      return report;
+    } catch (cause) {
+      // Keep the completed checkpoints and counts even when the last file fails.
+      const error = new Error('Backfill interrupted after ' + report.requests + ' requests', { cause });
+      error.progress = { ...report, cached: null };
+      throw error;
+    }
+  });
 }

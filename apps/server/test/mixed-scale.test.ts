@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mixedRun, rehearse } from '../bench/mixed.mjs';
+import { mixedRun, rehearse, forecast, recoveryTrial } from '../bench/mixed.mjs';
 import { Ledger } from '../src/inventory/ledger.js';
 
 test('mixed corpus preserves ten distinct listings per keyed product on every visit', () => {
@@ -43,4 +43,57 @@ test('a partial second stage cannot displace the reopened, replayed first stage'
   assert.equal(stages[1].reason, 'file');
   assert.ok(stages[1].accepted < 100_000);
   assert.equal(stages[1].observations, undefined);
+});
+
+test('scale plans reserve four copies and WAL and refuse incomplete measurements', () => {
+  const prior = { status: 'verified', target: 100_000, closedBytes: 155_000_000,
+    totalMs: 50_000, peakWalBytes: 60_000_000 };
+  const plan = forecast(1_000_000, prior);
+  assert.equal(plan.copyBytes, 1_860_000_000);
+  assert.equal(plan.walBytes, 120_000_000);
+  assert.ok(plan.scratchBytes > 4 * plan.copyBytes + plan.walBytes);
+  assert.equal(plan.projectedMs, 625_000);
+  assert.throws(() => forecast(1_000_000, { ...prior, status: 'stopped' }));
+  assert.throws(() => forecast(100_000_000, prior));
+  assert.throws(() => forecast(10_000_000, { ...prior, target: 1_000_000, totalMs: NaN }));
+});
+
+test('an ambient witness prevents synthetic runs before opening any ledger', async () => {
+  const key = 'PC_SCOUT_ARCHIVE_WITNESS';
+  const previous = process.env[key];
+  process.env[key] = 'never-open-this-witness';
+  try { await assert.rejects(rehearse(), /without a witness/); }
+  finally {
+    if (previous === undefined) delete process.env[key];
+    else process.env[key] = previous;
+  }
+});
+
+test('larger recovery trials require explicit host eligibility, ceilings and a completed prior stage', async () => {
+  const budget = { stageSeconds: 900, scratchMiB: 100 };
+  for (const population of [1_000_000, 10_000_000, 100_000_000]) {
+    await assert.rejects(recoveryTrial(population, budget), /private host/);
+    const report = await recoveryTrial(population, { ...budget, privateHost: true });
+    assert.equal(report.lastVerified, 0);
+    assert.equal(report.stages.length, 1);
+    assert.equal(report.stages[0].reason, 'projected-file');
+    assert.equal(report.stages[0].accepted, 0);
+  }
+  await assert.rejects(recoveryTrial(10_000, { stageSeconds: Infinity, scratchMiB: 10 }));
+  await assert.rejects(recoveryTrial(10_000, { stageSeconds: 30, scratchMiB: 0 }));
+  const report = await recoveryTrial(10_000, { stageSeconds: 1, scratchMiB: 512 });
+  assert.equal(report.stages[0].reason, 'projected-time');
+});
+
+test('a small synthetic recovery verifies both copies, replay and the independent recount', async () => {
+  const report = await recoveryTrial(10_000, { stageSeconds: 300, scratchMiB: 512 });
+  assert.equal(report.lastRecovered, 10_000);
+  assert.equal(report.lastVerified, 10_000);
+  const { recovery, peakBytes } = report.stages[0];
+  assert.equal(recovery.restoredReplayAdditions, 0);
+  assert.deepEqual(recovery.restoredCounts, {
+    runs: 40, observations: 10_000, products: 100, listings: 1_000, linked: 1_000,
+  });
+  assert.ok(recovery.backupBytes > 0 && recovery.restoredBytes > 0);
+  assert.ok(peakBytes > recovery.backupBytes + recovery.restoredBytes);
 });
