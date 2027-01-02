@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Fastify from 'fastify';
 import { createMarket, registerMarket } from '../src/market/index.js';
-import { catchUp, refreshWeek, loadWeeks } from '../src/market/refresh.mjs';
+import { catchUp, refreshWeek, loadWeeks, deepCatchUp } from '../src/market/refresh.mjs';
 
 test('all packaged weeks reconcile repeated products, missing prices and real retailer lows', () => {
   const { weeks } = loadWeeks(null);
@@ -498,4 +498,77 @@ test('read-only weekly status covers manual pauses and preserves legacy reservat
   assert.equal(worker.read(now).attempted, 2);
   assert.equal(worker.claim(now), false);
   assert.equal(worker.claim(now + 3600_000), true);
+});
+
+test('pinned deep recovery uses full archive, bounded installs and a restart after interruption', async t => {
+  t.mock.method(Date, 'now', () => Date.parse('2028-02-01T12:00Z'));
+  const folder = mkdtempSync(join(tmpdir(), 'pc-deep-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  let failed = true;
+  let calls = 0;
+  const request: typeof fetch = async (url, init) => {
+    calls++;
+    const num = Number(/2027\/W(\d+)/.exec(String(url))?.[1] ?? (String(url).includes('latest') ? 32 : 0));
+    const { week, monday } = futureWeek(num);
+    const response = await mockRequest(failed && num === 3 ? 'down' : '', week, monday)(url, init);
+    response.headers.set('age', '10');
+    return response;
+  };
+  const opts = { from: '2026-W40', through: '2027-W04', revision, folder, request };
+  for (const override of [{revision: ''}, {through: '2027-W53'}, {from: '2027-W05'},
+    {from: '2010-W10'}, {corrections: ['2027-W01@abc']}]) await assert.rejects(deepCatchUp({...opts,...override}));
+  const plan = await deepCatchUp({...opts,preview:true});
+  assert.deepEqual(plan.unsupported,['2026-W40']);
+  assert.equal(plan.present.length, 12);
+  assert.equal(plan.missing.length, 5);
+  assert.equal(calls, 0);
+  await assert.rejects(deepCatchUp(opts), (e: any) => {
+    assert.equal(e.progress.requests, calls);
+    return e.progress.installed.length === 1 && e.progress.remaining[0] === '2027-W03';
+  });
+  failed = false;
+  const resumed = await deepCatchUp(opts);
+  assert.equal(resumed.requests, 34);
+  assert.equal(resumed.cached, true);
+  assert.deepEqual(resumed.installed.map(w => w.delta.added), [70,70,70]);
+  assert.deepEqual(resumed.remaining,['2026-W53']);
+  assert.equal((await deepCatchUp(opts)).installed.length, 1);
+  for (let n = 5; n <= 32; n++) await refreshWeek({ week: futureWeek(n).week, folder, revision, request });
+  assert.equal(loadWeeks(folder).weeks.some(w => w.week === '2026-W53'), false);
+  const { readIndexedWeek } = await import('../src/market/weekly-index/index.mjs');
+  assert.equal(readIndexedWeek('2026-W53',{folder}).rows.length,10);
+  const replay = await deepCatchUp(opts);
+  assert.equal(replay.requests,0);
+  assert.equal(replay.present.length,17);
+  assert.deepEqual((await deepCatchUp({...opts,from:'2027-W33',through:'2027-W34'})).unsupported,
+    ['2027-W34','2027-W33']);
+});
+
+test('deep recovery honors pauses and pinned correction scope, preserving prior bytes', async t => {
+  t.mock.method(Date, 'now', () => Date.parse('2027-02-01T12:00Z'));
+  const folder = mkdtempSync(join(tmpdir(), 'pc-deep-pause-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const { week, monday } = futureWeek(0);
+  let now = Date.now(), attempts = 0;
+  const opts = { from: week, through: week, revision, folder, now: () => now };
+  const paused = async () => { attempts++; return new Response(null,{ status:429,headers:{'retry-after':'60'} }); };
+  await assert.rejects(deepCatchUp({...opts,request:paused}));
+  await assert.rejects(deepCatchUp({...opts,request:paused}));
+  assert.equal(attempts,1);
+  now += 60000;
+  const data = mockRequest('',week,monday);
+  const matches = await Promise.all([1,2].map(() => deepCatchUp({...opts, request:data})));
+  assert.equal(matches.flatMap(r => r.installed).length,1);
+  const bytes = readFileSync(join(folder,week+'.json'));
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  const pin = 'b'.repeat(40);
+  const request: typeof fetch = (url, init) => mockRequest('newer',week,monday)(String(url).replace(pin,revision),init);
+  const correction = { ...opts, revision:pin, corrections:[week+'@'+digest], request };
+  await assert.rejects(deepCatchUp({...correction,corrections:[week+'@'+'0'.repeat(64)]}),/base changed/);
+  const fixed = await deepCatchUp(correction);
+  assert.deepEqual(fixed.installed[0].delta,{ added:0, corrected:0, withdrawn:0, unchanged:70 });
+  assert.deepEqual(readFileSync(join(folder,'.prior-'+week+'-'+digest+'.json')),bytes);
+  assert.equal((await deepCatchUp(correction)).requests,0);
+  writeFileSync(join(folder,week+'.json'),'broken');
+  assert.equal((await deepCatchUp(opts)).blocked[0].week,week);
 });
