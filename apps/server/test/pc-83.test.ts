@@ -68,3 +68,21 @@ test('PC-83 preview, replay, stale writers, interruption, rollback, damaged edit
   writeFileSync(join(dir,a.candidate+'.json'),'{}');
   assert.throws(() => current(dir,50),/damaged/);
 });
+
+test('PC-83 cannot displace a different publication or persist undeclared scope metadata', t => {
+  const dir = mkdtempSync(join(tmpdir(),'bound-scope-'));
+  t.after(()=>rmSync(dir,{recursive:true}));
+  const input = table(ecc,voltage);
+  const first = preview(dir,scope,input,50);
+  publish(dir,scope,input,50,first);
+  for (const other of [{...scope,maker:'Different'},{...scope,source:'https://other.example/sheet'}]) {
+    assert.throws(()=>preview(dir,other,input,51),/wrong-publication/);
+    assert.throws(()=>publish(dir,other,input,51,{active:first.candidate,candidate:first.candidate}),/wrong-publication/);
+  }
+  assert.throws(()=>preview(dir,{...scope,extra:'unapproved'} as Scope,input,51),/unexpected-scope/);
+  assert.throws(()=>preview(dir,{...scope,parts:scope.parts.map(p=>({...p,extra:true}))},input,51),/unexpected-scope/);
+  const next = preview(dir,{...scope,edition:'next'},table(ecc),51);
+  assert.equal(next.removed,1);
+  assert.equal(next.totals.unchanged,1);
+  assert.equal(current(dir,51)!.active,first.candidate);
+});

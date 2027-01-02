@@ -24,7 +24,7 @@ async function offline(mock: (url: URL, headers: Headers) => Response, scenario:
     process.env.EBAY_CLIENT_SECRET = 'demo-secret';
     process.env.REDDIT_OAUTH_TOKEN = 'mock-token';
     process.env.REDDIT_USER_AGENT = 'test:pcscout:0.1 (by /u/example)';
-    process.env.REDDIT_APPROVED_HARDWARESWAP = 'history-and-deletions-managed';
+    process.env.REDDIT_APPROVED_HARDWARESWAP = 'history-and-deletions-managed:backups-and-caches:2099-12-31:60';
     globalThis.fetch = async (input, init) => mock(new URL(String(input)), new Headers(init?.headers));
     await scenario();
   } finally {

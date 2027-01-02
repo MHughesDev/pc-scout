@@ -1,3 +1,4 @@
+import { EvidenceTrace } from './EvidenceTrace.js';
 import { useEffect, useState } from 'react';
 import { observedAt, readInventory, type ObservedOffer } from '../lib/inventory.js';
 
@@ -57,5 +58,6 @@ export function ObservationTimes({ offer }: { offer: Pick<ObservedOffer, 'offerI
     <p>{times.verified} verified reads across {times.considered} retained observations.
       {' '}Changes show when a difference was first observed. A verified read alone cannot establish current stock.
       {times.boundary && ' ' + boundaries[times.boundary]}</p>
+    <EvidenceTrace offer={offerId} observation={observationId} initial={offer.data.listingType === "auction" ? "bid" : "ask"} />
   </section>;
 }

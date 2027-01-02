@@ -27,6 +27,8 @@ export interface RunSearchOptions {
   budgetMs?: number;
   /** Simultaneous in-flight adapters. Does not truncate the candidate list. */
   maxConcurrent?: number;
+  /** Private search session sink. Never send the full set over SSE or persist it as observations. */
+  retainRanked?: (rows: readonly ResultRow[], size: number) => string | undefined;
   onEvent: (event: SearchEvent) => void;
 }
 
@@ -292,6 +294,8 @@ async function execute(opts: RunSearchOptions, startedAt: number, fxAsOf?: numbe
   const currency = opts.query.currency ?? 'USD';
   const cohort = buildCohort(filtered, currency);
   scoreListings(filtered, opts.query, cohort);
+  // All query comparators are stable. Resolve equal scores independently of adapter arrival order.
+  filtered.sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   const sorted = sortListings(filtered, opts.query.sort, currency);
   const groups = opts.query.groupDuplicates === false ? [] : dedupeListings(sorted).groups;
   const bySource = new Map<string, ListingGroup>();
@@ -302,17 +306,20 @@ async function execute(opts: RunSearchOptions, startedAt: number, fxAsOf?: numbe
   // One limit across the interleaved stream of singletons and groups. The
   // first source in query order wins, even when relevance favors another.
   const emitted = new Set<string>();
-  const rows: ResultRow[] = [];
+  const ranked: ResultRow[] = [];
   const limit = Math.max(0, Math.floor(opts.query.limit ?? 500));
   for (const listing of sorted) {
-    if (rows.length >= limit) break;
     const group = bySource.get(listing.id);
-    if (!group) rows.push(listing);
+    if (!group) ranked.push(listing);
     else if (!emitted.has(group.id)) {
       emitted.add(group.id);
-      rows.push({ ...group, primary: listing });
+      ranked.push({ ...group, primary: listing });
     }
   }
+  const rows = ranked.slice(0, limit);
+  const size = Math.min(50, limit);
+  const token = size > 0 && ranked.length > size && !opts.signal?.aborted
+    ? opts.retainRanked?.(ranked, size) : undefined;
   measureDisplay(statuses, allListings.values(), rows);
   const duplicatesMerged = bySource.size - groups.length;
   emitProgress(duplicatesMerged);
@@ -363,6 +370,16 @@ async function execute(opts: RunSearchOptions, startedAt: number, fxAsOf?: numbe
     totalKept: filtered.length,
     duplicatesMerged,
     resultCount: rows.length,
+    depth: {
+      normalized: allListings.size, filteredOut: allListings.size - filtered.length,
+      groupedRows: ranked.length, outsideSnapshot: ranked.length - rows.length,
+      adapterCapped: [...statuses.values()].reduce((n,p) => n + (p.quality?.capped ?? 0), 0),
+      withoutCounters: [...statuses.values()].filter(p => !p.quality).length,
+      timeouts: [...statuses.values()].filter(p => p.state === 'timeout').length,
+      skippedBeforeStart: planned.length - attempted,
+      partialWithoutTimeout: [...statuses.values()].filter(p => p.truncated && p.state !== 'timeout').length,
+      ...(token ? {pages:{size,total:ranked.length,token}} : {}),
+    },
     byProvider: [...statuses.values()],
     priceStats,
   };

@@ -162,3 +162,72 @@ test('WooCommerce variation discovery shares the five-read cap and obeys cancell
   await assert.rejects(collectWooProducts({ ...ctx, signal: AbortSignal.abort() }, store), { name: 'AbortError' });
   assert.equal(requests.length, 5);
 });
+
+test('three independent merchants stay offline without a corresponding store grant', async t => {
+  const { retailProvider } = await import('../src/catalog/retail.js');
+  const { ctx } = mock(t, 'unapproved-independent', () => { throw Error('must stay offline'); });
+  const old = process.env.PC_SCOUT_MODE;
+  process.env.PC_SCOUT_MODE = 'live';
+  t.after(() => { if (old === undefined) delete process.env.PC_SCOUT_MODE; else process.env.PC_SCOUT_MODE = old; });
+  const network = t.mock.method(globalThis, 'fetch', async () => { throw Error('unapproved'); });
+  for (const id of ['memoryc-us', 'centralcomputer', 'titanrig']) {
+    await assert.rejects(retailProvider(id, '{}').search(ctx), { code: 'fixture_only' });
+    const grant = { until: new Date(Date.now() + 1000).toISOString(), permission: 'collection-comparison-and-history',
+      region: 'US', currency: 'USD', route: 'woo', host: 'another.example.org' };
+    await assert.rejects(retailProvider(id, JSON.stringify({ [id]: grant })).search(ctx), { code: 'fixture_only' });
+  }
+  assert.equal(network.mock.callCount(), 0);
+});
+
+test('WooCommerce continues a split child result before returning to its next parent page', async t => {
+  const { ctx, store, requests } = mock(t, 'woo-continued', url => {
+    const page = Number(url.searchParams.get('page'));
+    const include = url.searchParams.get('include');
+    const items = include
+      ? (page === 1 ? [11, 12] : [12, 13]).map(id => ({ ...woo, id, type: 'variation', is_in_stock: id !== 13,
+        low_stock_remaining: id === 11 ? 2 : null }))
+      : [page === 1 ? { ...woo, type: 'variable', variations: [11, 12, 13] } : { ...woo, id: 99 }];
+    return Response.json(items, { headers: { 'X-WP-TotalPages': '2' } });
+  });
+  const quality = startProviderQuality();
+  const first = await quality.run(() => collectWooProducts(ctx, store));
+  assert.deepEqual(first.map(row => row.externalId), ['11', '12', '13', '99']);
+  assert.deepEqual(first.slice(0, 3).map(row => row.quantity), [2, undefined, 0]);
+  assert.equal(quality.snapshot().duplicates, 1);
+  assert.equal(quality.snapshot().capped, 0);
+  assert.deepEqual(requests.map(url => [url.searchParams.get('include'), url.searchParams.get('page')]),
+    [[null, '1'], ['11,12,13', '1'], ['11,12,13', '2'], [null, '2']]);
+  const replay = await collectWooProducts(ctx, store);
+  assert.deepEqual(replay, first);
+});
+
+for (const failure of ['missing', 'error', 'repeat']) {
+  test('WooCommerce reports unvisited children on ' + failure, async t => {
+    const { ctx, store, progress, requests } = mock(t, 'woo-' + failure, url => {
+      if (!url.searchParams.has('include'))
+        return Response.json([woo, { ...woo, id: 20, type: 'variable', variations: [11, 12] }]);
+      if (failure === 'error') return new Response(null, { status: 500 });
+      return Response.json([{ ...woo, id: 11, type: 'variation' }],
+        { headers: { 'X-WP-TotalPages': failure === 'repeat' ? '3' : '1' } });
+    });
+    const quality = startProviderQuality();
+    const rows = await quality.run(() => collectWooProducts(ctx, store));
+    assert.equal(quality.snapshot().capped, failure === 'error' ? 2 : 1);
+    assert.equal(requests.length, failure === 'repeat' ? 3 : 2);
+    assert.equal(progress.at(-1)?.phase, 'partial');
+    assert.deepEqual(rows.map(r => r.externalId), failure === 'error' ? ['10'] : ['10', '11']);
+  });
+}
+
+test('Shopify preserves distinct option states but never certifies conflicting duplicate evidence', async t => {
+  const { ctx, store, progress } = mock(t, 'shop-conflict', () => Response.json({ products: [
+    { id: 1, title: 'DDR5', handle: 'kit', variants: [
+      { id: 11, available: true, price: '20' }, { id: 12, available: false, price: '30' },
+      { id: 11, available: false, price: '20' },
+    ] },
+  ] }));
+  const rows = await collectShopifyProducts(ctx, store);
+  assert.deepEqual(rows.map(r => r.externalId), ['1:11', '1:12']);
+  assert.equal(rows[1]?.quantity, 0);
+  assert.ok(progress.some(p => p.phase === 'partial'));
+});

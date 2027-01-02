@@ -176,3 +176,21 @@ test('schema predicates reconcile streamed and final results and count missing e
     attributeFilters: { 'memory.modules': 4 } }, provider('one', [offer('kit', 125)]));
   assert.equal(other.late.rows.length, 0);
 });
+
+test('full depth precedes stream cutoff and breaks equal price ties by scoped identity', async () => {
+  for (const ids of [['b','c','a'],['c','a','b']]) {
+    const sources = ids.map(id => provider(id,[offer(id,100, 'https://shop.example/'+id,id)]));
+    let ranking:string[]=[];
+    const stats = await runSearch({
+      query:{mode:'part',limit:1,sort:'price_asc',groupDuplicates:false},
+      registry:new ProviderRegistry(sources),onEvent:()=>{},
+      retainRanked(rows,size){ assert.equal(size,1); ranking=rows.map(r=>r.id); return 'page-key'; },
+    });
+    assert.deepEqual(ranking,[...ranking].sort());
+    assert.equal(ranking.length,3);
+    assert.equal(stats.resultCount,1);
+    assert.equal(stats.depth?.outsideSnapshot,2);
+    assert.equal(stats.depth?.normalized,3);
+    assert.equal(stats.depth?.pages?.total,3);
+  }
+});

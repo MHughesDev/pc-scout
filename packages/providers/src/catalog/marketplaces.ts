@@ -1,8 +1,5 @@
-import { invalidLayout, rejectRow } from '../runtime/quality.js';
-import { decimal, offerId } from '../transports/offer-fields.js';
+import { collectMla, mlaAuthorized } from './mla.js';
 import { defineProvider } from './define.js';
-import { getJson } from '../transports/rest-json.js';
-import type { RawListing } from '@pc-scout/core';
 import { ebayMarket } from './ebay.js';
 
 export const marketplaceProviders = [
@@ -30,38 +27,14 @@ export const marketplaceProviders = [
       nativeFacets: ['q'], rateLimit: { rps: 1, burst: 1 },
       credentials: {
         env: ['MELI_ACCESS_TOKEN', 'PC_SCOUT_MLA_APPROVAL'], free: true,
-        configured: () => process.env.PC_SCOUT_MLA_APPROVAL === 'search-and-history' &&
-          /^[A-Za-z0-9._~-]{8,2048}$/.test(process.env.MELI_ACCESS_TOKEN ?? ''),
+        configured: mlaAuthorized,
         howTo: 'Requires approved free MLA keyword search and local comparison/history rights. Seller-only access is insufficient.',
       },
       notes: 'Argentina only. General keyword availability remains unverified.',
     },
     fixtureCount: 40,
-    async fetch(ctx) {
-      const data = await getJson<{ results?: Array<Record<string, unknown>> }>(
-        `https://api.mercadolibre.com/sites/MLA/search?q=${encodeURIComponent(ctx.query.q ?? 'computadora')}`,
-        { providerId: 'mercadolibre-ar', rateLimit: { rps: 1, burst: 1 }, signal: ctx.signal,
-          headers: { Authorization: 'Bearer ' + process.env.MELI_ACCESS_TOKEN } },
-      );
-      if (!Array.isArray(data?.results)) invalidLayout('Invalid MercadoLibre response');
-      const items: RawListing[] = [];
-      for (const it of data.results) {
-        const id = offerId(it?.id);
-        const price = decimal(it?.price);
-        if (!id) { rejectRow('missing_id'); continue; }
-        if (!price) { rejectRow('missing_price'); continue; }
-        if (typeof it.title !== 'string' || !it.title.trim()) { rejectRow('parse_drift'); continue; }
-        if (typeof it.permalink !== 'string' || !/^https:\/\/(?:www|articulo)\.mercadolibre\.com\.ar\/[^\s\\]+$/i.test(it.permalink)) { rejectRow('invalid_link'); continue; }
-        if (typeof it.currency_id !== 'string' || !it.currency_id.trim()) { rejectRow('invalid_currency'); continue; }
-        items.push({
-          externalId: id, url: it.permalink, title: it.title, price, currency: it.currency_id,
-          images: typeof it.thumbnail === 'string' ? [it.thumbnail] : [],
-          quantity: it.available_quantity === 0 ? 0 : undefined,
-          condition: typeof it.condition === 'string' ? it.condition : undefined, seller: { type: 'unknown' },
-        });
-      }
-      return items;
-    },
+    conditionMap: { nuevo: 'new', usado: 'used_good', reacondicionado: 'refurb_seller', 'para repuestos': 'for_parts' },
+    fetch: collectMla,
   }),
 
   defineProvider({
