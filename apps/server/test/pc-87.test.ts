@@ -49,3 +49,25 @@ test('missing middle variants never bridge distinct chip widths, finishes or car
   assert.notEqual(variantEvidence(listing('a', { title: 'GPU white' })).signature,
     variantEvidence(listing('b', { title: 'GPU black' })).signature);
 });
+
+import { inspectOfferLinks } from '@pc-scout/core';
+
+test('repeat observations, exact mirrors, independent sellers and possible reposts remain distinct', () => {
+  const a = listing('a'), b = listing('b'), c = listing('c', { url: 'https://shop.merchant.org/item/2' });
+  const d = listing('d', { seller: { name: 'Independent' } });
+  const before = structuredClone(a);
+  const page = [a, a, b, c, d];
+  const report = inspectOfferLinks(page);
+  assert.deepEqual(report, inspectOfferLinks([...page].reverse()));
+  assert.equal(report.duplicateObservations, 1);
+  assert.equal(report.uniqueOffers, 4);
+  assert.deepEqual(report.mirrors, [{ reason: 'matching_seller_url_terms', ids: ['a:1', 'b:1'] }]);
+  assert.equal(report.possibleReposts.length, 1);
+  assert.equal(report.productLinks.length, 1);
+  assert.deepEqual(a, before);
+  assert.doesNotMatch(JSON.stringify(report), /merchant.org|Independent/);
+  const changed = inspectOfferLinks([a, b, { ...a, price: { amount: 50, currency: 'USD' } }]);
+  assert.deepEqual(changed.heldRevisions, ['a:1']);
+  assert.equal(changed.mirrors.length, 0);
+  assert.throws(() => inspectOfferLinks(Array(10001).fill(a)));
+});

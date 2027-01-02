@@ -146,3 +146,40 @@ export function relatedOffers(listings: Listing[]): Map<string, OfferRelation> {
   }
   return related;
 }
+
+/** Direct links on one page only. Do not mutate source rows, enumerate all
+ * pairs in a large block, or expose seller labels and profile URLs. */
+export function inspectOfferLinks(observations: readonly Listing[]) {
+  if (observations.length > 10_000) throw new RangeError('Offer page too large');
+  const unique = new Map<string, Listing>();
+  const events = new Set<string>(), revised = new Set<string>();
+  let duplicateObservations = 0;
+  for (const l of observations) {
+    const event = key([l.id, l.fetchedAt, l.url, l.title, l.identifiers, l.specs, l.seller, l.condition,
+      l.price, l.shipping, l.listingType, l.quantity, l.flags, l.lotSize, l.isLot, l.availability, l.auction,
+      l.endsAt, l.endsOn, l.buyerPremium, l.buyerPremiumPercent, l.location, l.provider, l.conditionKnown,
+      l.conditionRaw, l.pickupTerms, l.pickupAvailable, l.warrantyTerms, l.damageNotes]);
+    if (events.has(event)) { duplicateObservations++; continue; }
+    events.add(event);
+    if (unique.has(l.id)) revised.add(l.id);
+    else unique.set(l.id, { ...l });
+  }
+  const page = [...unique.values()].filter(l => !revised.has(l.id)).sort((a, b) => a.id < b.id ? -1 : 1);
+  const groups = dedupeListings(page).groups;
+  const mirrors = groups.map(g => ({ reason: 'matching_seller_url_terms' as const, ids: g.sources.map(s => s.id) }));
+  const links = new Map<string, { reason: 'matching_product' | 'shared_profile_and_terms'; ids: string[] }>();
+  // Compare one representative per exact group so a duplicate feed cannot
+  // manufacture or hide a second seller. No transitive closure is inferred.
+  const representatives = new Set(groups.map(g => g.primary.id));
+  for (const [id, edge] of relatedOffers(page.filter(l => !l.groupId || representatives.has(l.id)))) {
+    const ids = [id, edge.other.id].sort();
+    const reason = edge.kind === 'possible_repost' ? 'shared_profile_and_terms' : 'matching_product';
+    links.set(key(ids), { ids, reason });
+  }
+  return {
+    observations: observations.length, uniqueOffers: unique.size, duplicateObservations,
+    heldRevisions: [...revised].sort(), mirrors,
+    productLinks: [...links.values()].filter(link => link.reason === 'matching_product'),
+    possibleReposts: [...links.values()].filter(link => link.reason === 'shared_profile_and_terms'),
+  };
+}
