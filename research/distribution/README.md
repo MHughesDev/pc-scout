@@ -1,20 +1,22 @@
 # How PC Scout can acquire paying subscribers
 
-**January 1, 2027 · US launch hypothesis · 80 routes reviewed**
+**January 1, 2027 · US launch hypothesis · 84 routes reviewed**
 
 Start with small repair shops and managed service providers who quote computers for customers. Lead with a costly, repeatable mistake. A shop needs two 16 GB modules and sees a cheaper 32 GB listing. Is it one stick? Is the price a bid? Does it include delivery? Turn one answer into an indexed guide, a two-minute video and a parts-list worksheet. Then let subscribers repeat the comparison in their browser or preferred assistant. Compare those shops with people buying for one build before committing to a segment.
 
-[Complete CSV](channels.csv) · [Buyer evidence and drafts](BUYER-CHANNELS.md) · [Search and repeat use](WEB-CHANNELS.md) · [AI clients and directories](AI-AND-DEVELOPER.md) · [Statistics and competing products](BENCHMARKS.md) · [AWS design and cost model](../../ops/aws/README.md) · [Delivery plan](../../docs/plan/DISTRIBUTION.md)
+[Store requirements and listing drafts](STORES.md) · [Complete CSV](channels.csv) · [Buyer evidence and drafts](BUYER-CHANNELS.md) · [Search and repeat use](WEB-CHANNELS.md) · [AI clients and directories](AI-AND-DEVELOPER.md) · [Statistics and competing products](BENCHMARKS.md) · [AWS design and cost model](../../ops/aws/README.md) · [Delivery plan](../../docs/plan/DISTRIBUTION.md)
 
 ## The offer
 
-One paid account covers the responsive website, Claude Code, Codex and ChatGPT as clients pass review. No native mobile apps, required extensions or second subscription to PC Scout. Pricing and payment provider are open. Make the scope, supported markets, illustrative results and cancellation terms public on the site. Require sign-up and payment before searches, price history, compatibility, saved lists or alerts. Account and cancellation controls must remain accessible after expiry. No checkout, affiliate links or subscription promotions inside the OpenAI experience.
+One subscription covers the AWS PWA, iPhone and iPad, Android, Claude Code, Codex and ChatGPT as each channel passes review. Use the same interface and account across all surfaces. Price and web payment provider remain open. StoreKit and Play Billing are the planned store purchase paths. Make the scope, supported markets, illustrative results and cancellation terms public on the site. Require sign-up and payment before searches, price history, compatibility, saved lists or alerts. Account and cancellation controls must remain accessible after expiry. No checkout, affiliate links or subscription promotions inside the OpenAI experience.
 
 The repository has **no measured subscriber funnel for this launch**. [Newegg reported](https://investors.newegg.com/pressrelease/newegg-announces-third-quarter-2026-results) that 20.9% of active customers bought twice or more in Q3 2026. Some may have made a second purchase for the same build. [GPUWatch](https://gpuwatch.com/pricing) and [PC Parts Lens](https://pcpartslens.com/pricing) advertise free capabilities and paid options at $5 and $9 per month respectively. These give a visitor credible alternatives. Demonstrate a specific avoided mistake before asking for payment.
 
 [Postman](https://blog.postman.com/the-2026-state-of-the-api-report-agents-are-in-production-and-most-apis-arent-ready/) found 23.8% of respondents using MCP in production. [Vercel](https://vercel.com/blog/state-of-agent-skills) found 375 skills took 62% of installs. Neither measures PC shopping or paid conversion. There is no credible fixed conversion rate for “agentic micro SaaS” in this evidence. The [benchmark appendix](BENCHMARKS.md) preserves sample sizes, dates, definitions, caveats and the distinction between trials, first payments and purchases of hardware.
 
 ## What to set up, in order
+
+Start Apple and Google publisher preparation alongside the first three acquisition tests. Build the website first. Package its reviewed customer assets for each store. Independently verify the purchasing account, offer, renewals, restoration, data rights, device behavior and publisher review. Track new paying accounts by first discovery, store of purchase and connected assistant separately. Include store fees in contribution. A download is not a first payment.
 
 | Order | Investment | Why it might work | Decision signal |
 | --- | --- | --- | --- |
@@ -25,19 +27,19 @@ The repository has **no measured subscriber funnel for this launch**. [Newegg re
 | 5 | A shareable, sanitized parts brief and an opt-in alert digest | The first brings another buyer into the workflow. The second gives the original buyer a reason to return. | Referred first payers per shared brief and repeat usage among consenting subscribers |
 | 6 | LM Studio, Open WebUI, VS Code, selected creators and shop partnerships | GPU-intensive use and frequent quoting could compensate for smaller audience sizes. | Start only after observing requests or attributable paying users. Compare support burden and renewal. |
 
-The first three can be built in parallel. Keep paid media, broad sponsorships, new native apps, storefront billing, unsupported integrations and high-maintenance communities out of the first experiment. Hosting on AWS does not enroll the service in [AWS Marketplace](https://docs.aws.amazon.com/marketplace/latest/userguide/integrating-api-ai-agents-tools.html).
+The first three can be built in parallel. Keep paid media, broad sponsorships, unsupported integrations and high-maintenance communities out of the first experiment. Hosting on AWS does not enroll the service in [AWS Marketplace](https://docs.aws.amazon.com/marketplace/latest/userguide/integrating-api-ai-agents-tools.html).
 
 ### What the list counts
 
-The list covers 28 [AI and developer](ai.json), 23 [web and workflow](web.json), 28 [buyer and community](buyers.json) and one [cloud marketplace](aws.json) routes. It includes deliberate exclusions. An integration, a directory that lists it and a web search result have different work and evidence. Their audiences overlap. Never add them up as independent prospective users.
+The list covers four [storefronts](stores.json), 28 [AI and developer](ai.json), 23 [web and workflow](web.json), 28 [buyer and community](buyers.json) and one [cloud marketplace](aws.json) routes. It includes deliberate exclusions. An integration, a directory that lists it and a web search result have different work and evidence. Their audiences overlap. Never add them up as independent prospective users.
 
 | Label | Meaning |
 | --- | --- |
-| first · 16 | Prepare the earliest assets or tests. Includes mandated clients and their review paths. |
+| first · 19 | Prepare the earliest assets or tests. Includes mandated clients and their review paths. |
 | next · 18 | Reuse something that already works, after demonstrating demand. |
-| test · 27 | Small conditional experiment with a named trigger or prerequisite. |
+| test · 28 | Small conditional experiment with a named trigger or prerequisite. |
 | hold · 19 | Poor fit, cost, policy or unproven demand blocks a recommendation. |
-| discover · 49 | Can plausibly introduce a new buyer. Attribute a paid account once. |
+| discover · 53 | Can plausibly introduce a new buyer. Attribute a paid account once. |
 | activate · 25 | Mainly useful after discovery. Measure first successful use. |
 | retain · 6 | Mainly valuable to a current subscriber. Measure return and renewal. |
 
@@ -45,7 +47,7 @@ These are editorial priorities. Favor repeat buying intent, organic reach, exist
 
 ## Four-week pilot after release approval
 
-1. **Prepare now.** Use the [fictional page](../../ops/aws/site/index.html), [shop worksheet and draft](BUYER-CHANNELS.md) and [client examples](../../integrations/README.md). The page illustrates the delivered-price step after matching. The connector cannot yet match manufacturers or kit contents. Do not advertise missing functionality.
+1. **Prepare now.** Use the [shared PWA preview](../../docs/CUSTOMER_APP.md), [fictional page](../../ops/aws/site/index.html), [shop worksheet and draft](BUYER-CHANNELS.md) and [client examples](../../integrations/README.md). The page illustrates the delivered-price step after matching. The connector cannot yet match manufacturers or kit contents. Do not advertise missing functionality.
 2. **Week 1.** After PC-204 and channel-specific approval, publish a kit guide and an auction-cost guide. Verify indexing controls, public canonical URLs, coverage statements, paid account isolation and cancellation. Record the date each page actually becomes searchable. Zero impressions cannot diagnose an offer.
 3. **Week 2.** Reuse the kit example for the first three buyer placements. Proposed cap of three production hours and no purchased placement. Start the separate listing reviews when eligible. Keep price, region and offer constant across referrals. A directory is a separate cohort starting on its actual publication date.
 4. **Weeks 3–4.** Compare one optional sanitized template against the guide traffic. Record which accounts first connect each host, try a comparison and return. Stop any placement immediately if permission changes. After the time cap, pause repeated manual posting without qualified visits. If visitors arrive without paying, inspect the offer and coverage before expanding.

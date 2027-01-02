@@ -2,7 +2,7 @@
 
 [Master](../../MASTER_BUILD_PLAN.md) · [Channel research and analytics](../../research/distribution/README.md) · [AWS preview](../../ops/aws/README.md) · [Client setup](../../integrations/README.md) · [Registry drafts](../../integrations/REGISTRIES.md) · [Supplier and release dependencies](AGGREGATION.md)
 
-The product is a responsive website on AWS. One paid PC Scout account unlocks the website and eligible assistants. Keep payment, cancellation and identity management on the website. No native store release, mandatory extension, public collector, purchases or bidding. Keep billing management available to former subscribers.
+The [customer PWA](../CUSTOMER_APP.md) on AWS supplies the shared interface for [Apple and Google](../../research/distribution/STORES.md). One paid PC Scout account unlocks the PWA, store applications and eligible assistants. Web, StoreKit and Play Billing feed the same subscription decision. Route management to the original payment provider. Keep billing management available to former subscribers. Keep the collector private and exclude hardware purchases and bidding.
 
 ## Execution and status
 
