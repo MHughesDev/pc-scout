@@ -1,3 +1,4 @@
+import { withAdapter } from '../runtime/request-guard.js';
 import { ProviderHttpError } from '../runtime/http.js';
 import type {
   Provider, ProviderDefinition, SearchContext, SearchQuery, ProviderResult, RawListing, ProviderProbe,
@@ -115,14 +116,14 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
       if (live) {
         const state = providerReadiness({ definition });
         if (state !== 'ready' || !opts.fetch) throw Object.assign(new Error(state), { code: state });
-        raw = await opts.fetch({
+        raw = await withAdapter(definition.id, () => opts.fetch!({
           ...ctx,
           progress: (update) => {
             if (update.pages !== undefined) pages = update.pages;
             if (update.phase === 'partial') truncated = true;
             ctx.progress?.(update);
           },
-        });
+        }));
       } else {
         const behavior = opts.fixtureBehavior ?? 'normal';
         if (behavior === 'needs_credentials') throw Object.assign(new Error('needs_credentials'), { code: 'needs_credentials' });
@@ -162,10 +163,10 @@ export function defineProvider(opts: DefineProviderOptions): Provider {
         const query: SearchQuery = opts.probeQuery ?? (definition.kinds.includes('pc')
           ? { mode: 'pc', limit: 10 } : { mode: 'part', limit: 10 });
         let partial = false;
-        const raw = await opts.fetch({
+        const raw = await withAdapter(definition.id, () => opts.fetch!({
           query, signal, budgetMs: 8000, limit: 10, now: Date.now, log: () => {},
           progress: update => { if (update.phase === 'partial') partial = true; },
-        });
+        }));
         signal.throwIfAborted();
         const usable = normalize(raw, query, true).filter(row => offerCandidate(row)).length;
         return {

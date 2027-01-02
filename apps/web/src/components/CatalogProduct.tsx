@@ -12,7 +12,7 @@ export function CatalogProduct({ row, date, revision }: { row: CatalogItem; date
       {linked ? <a href={row.url} target="_blank" rel="noreferrer">Newegg item {row.item} ↗</a> : row.item}
       <details style={{overflowWrap: 'anywhere'}}>
         <summary>Source and revision<span className="catalog-sr"> for {row.mpn}</span></summary>
-        <p><a href="https://techfuelhq.com/data/pc-parts-deal-finder/" target="_blank" rel="noreferrer">TechFuel HQ</a>
+        <p>TechFuel HQ
           {' '}· US Newegg catalog · {date} UTC deposit. USD catalog asks converted to cents.
           The publisher supplied these specifications. Stock, delivery and exact observation time are unverified.</p>
         <p>Selected edition SHA-256 {revision && /^[a-f0-9]{64}$/.test(revision) ? revision : 'unavailable'}</p>

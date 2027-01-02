@@ -1,3 +1,4 @@
+import { publicationRequest } from '@pc-scout/providers/wire-budget';
 import { validFx, type FxSnapshot } from './valuation/cost.js';
 import type { ValuationInputs } from './valuation/inputs.js';
 
@@ -53,9 +54,9 @@ async function readPublication(response: Response): Promise<Feed> {
 export async function refreshRates(inputs: ValuationInputs): Promise<void> {
   try {
     if (!inputs.reserveFxRefresh(Date.now())) return;
-    const res = await fetch('https://open.er-api.com/v6/latest/USD', {
+    const res = await publicationRequest('fx', 'https://open.er-api.com/v6/latest/USD', {
       signal: AbortSignal.timeout(5000), redirect: 'error', headers: { Accept: 'application/json' },
-    });
+    }, fetch);
     const data = await readPublication(res);
     const now = Date.now();
     const rates = publishedRates(data, now);

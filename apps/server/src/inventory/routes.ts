@@ -3,11 +3,11 @@ import { registerBlender } from '../benchmarks/blender.js';
 import { archiveVersion, loadWeeks } from '../market/refresh.mjs';
 import { referenceIndex } from './reference.js';
 import { validRequest, type Request as BenchmarkRequest } from '../benchmarks/report.js';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
 import { precision } from '../valuation/cost.js';
 import { destinationPattern } from '../valuation/inputs.js';
 import type { Comparison } from '../valuation/report.js';
-import type { Ledger, PageFilters } from './ledger.js';
+import { RestartPage, type Ledger, type PageFilters } from './ledger.js';
 
 const filters = {
   querystring: {
@@ -19,7 +19,8 @@ const filters = {
       provider: { type: 'string', maxLength: 100 },
       condition: { type: 'string', maxLength: 40 },
       format: { type: 'string', maxLength: 40 },
-      before: { type: 'string', pattern: '^[0-9]{1,15}:[1-9][0-9]{0,14}$' },
+      consistent: { type: 'integer', enum: [1] },
+      before: { type: 'string', maxLength: 128, pattern: '^([0-9]{1,15}:[1-9][0-9]{0,14}|v1:[a-zA-Z0-9:_-]+)$' },
       since: { type: 'integer', minimum: 0, maximum: 8640000000000000 },
       until: { type: 'integer', minimum: 0, maximum: 8640000000000000 },
       limit: { type: 'integer', minimum: 1, maximum: 100 },
@@ -27,6 +28,15 @@ const filters = {
     additionalProperties: false,
   },
 };
+
+function sendPage(reply: FastifyReply, read: () => ReturnType<Ledger['inventory']>) {
+  reply.header('Cache-Control', 'no-store');
+  try { return read(); }
+  catch (error) {
+    if (error instanceof RestartPage) return reply.code(409).send({ error: error.message, restart: true });
+    throw error;
+  }
+}
 
 export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFolder?: string | null) {
   registerBlender(app);
@@ -94,7 +104,8 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFo
     return { offerId: req.params.id, observationId: subject.observationId, ...result };
   });
 
-  app.get<{ Querystring: PageFilters }>('/api/inventory', { schema: filters }, async (req) => ledger.inventory(req.query));
+  app.get<{ Querystring: PageFilters }>('/api/inventory', { schema: filters }, async (req, reply) =>
+    sendPage(reply, () => ledger.inventory(req.query)));
   app.get<{ Params: { id: number }; Querystring: PageFilters }>('/api/inventory/:id/history', {
     schema: {
       ...filters,
@@ -104,7 +115,7 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFo
         properties: { id: { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER } },
       },
     },
-  }, async (req) => ledger.history(req.params.id, req.query));
+  }, async (req, reply) => sendPage(reply, () => ledger.history(req.params.id, req.query)));
 
   app.get<{ Params: { id: number }; Querystring: Comparison }>('/api/inventory/:id/valuation', {
     schema: {
@@ -160,5 +171,12 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFo
   });
 
   app.get('/api/collection/runs', async () => ({ runs: ledger.recentRuns() }));
+  app.get<{ Querystring: { range: '24h'|'30d'|'365d' } }>('/api/collection/trends', {
+    schema: { querystring: { type: 'object', additionalProperties: false, required: ['range'],
+      properties: { range: { type: 'string', enum: ['24h','30d','365d'] } } } },
+  }, async (req, reply) => {
+    reply.header('Cache-Control','no-store');
+    return ledger.trends(req.query.range);
+  });
   app.get('/api/collection/summary', async () => ledger.summary());
 }
