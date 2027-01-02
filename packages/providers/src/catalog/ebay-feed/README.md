@@ -1,0 +1,5 @@
+# Private eBay Feed file review
+
+PC-108 · January 1, 2027. No approved production [Buy Feed v1](https://developer.ebay.com/api-docs/buy/feed/v1/feed/overview.html) grant, licensed category files or Browse comparison sample were available. A [Buy API agreement](https://developer.ebay.com/api-docs/buy/static/buy-requirements.html) and account approval must cover this separate feed type, US marketplace, specific category, no-cost quota, retention, deletion deadlines and private display and comparison. No redistribution. Confirm category availability and cadence against the current agreement. Do not use a Browse key alone or assume rights from a [legacy feed](https://developer.ebay.com/develop/api-deprecation-status).
+
+No provider was enabled. The staging tool reads private normalized files. It has no credentials, HTTP client, quota usage, merchant verification or ability to update Browse. Direct retained additions and network requests are zero. Live category coverage, update age, rejected and duplicate rows, file sizes, missing intervals, overlap and recovery times remain unknown.
