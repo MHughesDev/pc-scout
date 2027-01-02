@@ -5,6 +5,7 @@ import type { DataHealth, FreshnessPolicy, ProviderHealth } from '@pc-scout/core
 import type { DatabaseSync } from 'node:sqlite';
 import { qualityReport } from './quality-report.js';
 import type { Snapshot } from './identity.js';
+import { merchantDepth } from './merchant-depth.js';
 
 const day = 86_400_000;
 const date = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -35,6 +36,7 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
       page_count * page_size AS bytes, freelist_count * page_size AS free
       FROM pragma_page_count, pragma_page_size, pragma_freelist_count`).get(now)!;
     const result: DataHealth = {
+      merchants: merchantDepth(db, policy, now),
       asOfMs: now, products: Number(total.products), listings: Number(total.listings),
       observations: Number(total.observations), imported: { listings: 0, observations: Number(total.imported) },
       linked: 0, priced: 0, competing: 0, recent: 0,
