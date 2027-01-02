@@ -38,7 +38,9 @@ export function localServer(options: { token?: string; logLevel?: string; now?: 
     // Malformed paths can fail in the router before the request hooks execute.
     frameworkErrors(error, _req, reply) {
       const status = error.statusCode === 414 ? 414 : error.statusCode === 400 ? 400 : 500;
-      reply.header('Cache-Control', 'no-store').code(status).send({ error: 'Request rejected' });
+      // No matched route or response schema exists at this point.
+      reply.raw.writeHead(status, { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' })
+        .end(JSON.stringify({ error: 'Request rejected' }));
     },
     bodyLimit: 32 * 1024,
     requestTimeout: 15_000,
