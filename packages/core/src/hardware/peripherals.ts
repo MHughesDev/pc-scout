@@ -1,3 +1,4 @@
+import { accessoryParent } from './miscellaneous.js';
 import type { HardwareSchema } from './schema.js';
 import { KEY_SWITCHES, PANEL_TYPES } from '../taxonomy/hardware.js';
 
@@ -444,6 +445,8 @@ export const peripherals = {
     'kvm.usbVersion': field('USB version', t => t.match(/\bUSB\s*(2\.0|3\.[012]|4)\b/i)?.[1]),
   },
   other: {
+    'other.parentModel': field('Advertised accessory parent', accessoryParent, ['Compatible model']),
+    'other.includedCount': measure('Included items', '', /\bincludes?\s+(\d{1,3})\s+(?:pieces|units|items|brackets|fans)\b/i, ['Included items']),
     'other.type': choice('Accessory type', {
       Controller: /\b(?:gamepad|game controller)\b/i, 'Mouse pad': /\bmouse\s*(?:pad|mat)\b/i,
       'Monitor arm': /\bmonitor arm\b/i, 'Laptop stand': /\blaptop stand\b/i, 'Card reader': /\bcard reader\b/i,

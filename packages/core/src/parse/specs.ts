@@ -1,3 +1,4 @@
+import { accessoryParent } from '../hardware/miscellaneous.js';
 import { attachAttributes } from '../hardware/attributes.js';
 import { findCpu } from '../taxonomy/cpu.js';
 import { findGpu, findAllGpus, IGPU_PATTERNS, GPU_AIB_BRANDS } from '../taxonomy/gpu.js';
@@ -639,7 +640,11 @@ export function extractPartSpecs(input: ExtractInput): ExtractResult<PartSpecs> 
   const label = String(input.structured?.category ?? '').trim().toLowerCase();
   const provided = input.category ?? PART_CATEGORIES.find(key => key === label || PART_CATEGORY_LABELS[key].toLowerCase() === label);
   const titleCategory = detectPartCategory(input.title);
-  const category = provided ?? titleCategory ?? detectPartCategory(text);
+  // A parent model is compatibility context, not the item offered.
+  const parent = accessoryParent(input.title);
+  const unknown = (provided && !PART_CATEGORIES.includes(provided)) || (!!label && !provided);
+  const accessory = parent && (!provided || ['gpu', 'cpu', 'memory', 'motherboard', 'storage', 'monitor'].includes(provided));
+  const category = unknown ? undefined : accessory ? 'other' : provided ?? titleCategory ?? detectPartCategory(text);
   const brandText = category === 'memory'
     ? input.title.replace(/\b(?:Intel\s+XMP|AMD\s+EXPO)\b/gi, '') : input.title;
   const brand = findBrand(brandText, 'part');
@@ -659,7 +664,7 @@ export function extractPartSpecs(input: ExtractInput): ExtractResult<PartSpecs> 
   if (qty) specs.quantity = Number(qty[1]);
 
   if (specs.brand) prov.set('brand', 'title', 0.8);
-  if (category) prov.set('category', provided ? 'structured' : titleCategory ? 'title' : 'description', provided ? 0.98 : 0.7);
+  if (category) prov.set('category', accessory ? 'title' : provided ? 'structured' : titleCategory ? 'title' : 'description', provided && !accessory ? 0.98 : 0.7);
   attachAttributes(input, specs, prov.map);
 
   return { specs, provenance: prov.map, flags: detectFlags(text) };
