@@ -6,13 +6,19 @@ import { basename, join } from 'node:path';
 import type { ComponentReference, ReferenceSource } from '@pc-scout/core';
 import { check, decode, digest, releases, validate } from './snapshot.js';
 
-const [, , api, fuel, output] = process.argv;
-check(api && fuel && output && process.argv.length === 5, 'usage: pack.ts TECHAPI_CLONE TECHFUEL_CLONE NEW_DIRECTORY');
+const [, , api, fuel, output, apiSha, fuelSha] = process.argv;
+check(api && fuel && output && [5,7].includes(process.argv.length),
+  'usage: pack.ts TECHAPI_CLONE TECHFUEL_CLONE NEW_DIRECTORY [TECHAPI_COMMIT TECHFUEL_COMMIT]');
+const selected = structuredClone(releases);
 function committed(cwd: string, source: ReferenceSource, paths: string[]) {
-  const { commit, committed } = releases[source];
+  const override = source === 'techapi' ? apiSha : fuelSha;
+  const commit = override ?? releases[source].commit;
+  check(/^[a-f0-9]{40}$/.test(commit), 'commit');
   const git = (args: string[], input?: string) => execFileSync('git', ['--no-replace-objects', ...args],
     { cwd, input, maxBuffer: 40_000_000, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
-  check(git(['show', '-s', '--format=%cI', commit]).toString().trim() === committed, 'commit date');
+  const committed = git(['show', '-s', '--format=%cI', commit]).toString().trim();
+  check(override || committed === releases[source].committed, 'commit date');
+  selected[source] = { ...releases[source], commit, committed };
   const entries = git(['ls-tree', '-r', commit, '--', ...paths]).toString().trimEnd().split('\n').map(line => {
     const match = /^100644 blob ([0-9a-f]{40})\t(.+)$/.exec(line);
     check(match, 'unexpected upstream tree entry');
@@ -113,7 +119,7 @@ function publish(source: ReferenceSource, rows: ComponentReference[]) {
     bytes += Buffer.byteLength(line);
   }
   if (bytes) flush();
-  const manifest = { ...releases[source], chunks };
+  const manifest = { ...selected[source], chunks };
   writeFileSync(join(root, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' });
   console.log(source, rows.length, chunks.length);
 }
