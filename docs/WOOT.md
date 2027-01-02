@@ -11,3 +11,9 @@ node --import tsx --input-type=module -e "import { initializeWootQuota } from '.
 ```
 
 Unconfigured, missing, exhausted or inaccessible quota files stop the transport before a provider request. The final minute before UTC midnight is held back for in-flight calls. The first subsequent reservation resets the counter for a new UTC day. Clock rollback behind the last reservation blocks access. Operator grants, worker request caps and any shared transport accounting apply separately.
+
+## Reproduce offline
+
+Run `node --import tsx --test ../../packages/providers/test/woot.test.ts` from `apps/server`. Intercepted checks exercise uniform price parents and one detail batch per page for up to 25 mixed-price parents. The mixed test saw two requests for one valid child, one duplicate, one price outside the advertised range and one omitted detail. The child count behind an omitted parent remains unknown. Such reads are partial. No inferred option stock, Prime delivery, parent minimum or evidence of sale is assigned.
+
+The expiry scenario had one priced child before the deadline, zero when its detail arrived at expiry and zero on the next feed read. It used five intercepted requests. Availability remained unknown. No example is retained. Actual lifecycle verification requires an authorized read, private ledger reopen, second due check and comparison to the API and UI.

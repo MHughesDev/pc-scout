@@ -149,3 +149,24 @@ test('exhaustion before detail keeps the fixed parent unverified and suppresses 
   await assert.rejects(run(), /allowance/);
   assert.equal(calls.mock.callCount(), 1);
 });
+
+test('Woot drops ended offers on a due read, including expiry between parent and detail', async t => {
+  const run = search(t, 6);
+  let now = Date.parse(end) - 1;
+  let closing = false;
+  const calls = t.mock.method(globalThis, 'fetch', async (url: string) => {
+    if (!url.endsWith('getoffers')) return Response.json([
+      deal(1, true), { ...deal(2), IsAvailableOnMobileAppOnly: true },
+      { ...deal(3), EndDate: '2027-02-30T12:00:00Z' },
+    ]);
+    if (closing) now++;
+    return Response.json([{ Id: uuid(1), Items: [{ Id: uuid(9), SalePrice: 123 }] }]);
+  });
+  const before = await run(() => now);
+  assert.equal(before.listings.length, 1);
+  assert.equal(before.listings[0]?.endsAt, new Date(end).toISOString());
+  closing = true;
+  assert.equal((await run(() => now)).listings.length, 0);
+  assert.equal((await run(() => now)).listings.length, 0);
+  assert.equal(calls.mock.callCount(), 5);
+});
