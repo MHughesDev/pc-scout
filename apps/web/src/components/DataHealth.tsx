@@ -3,6 +3,7 @@ import { hardwareFields, PART_CATEGORY_LABELS, type DataHealth, type PartCategor
 import { readInventory } from '../lib/inventory.js';
 import { duration, fieldRows, num, rate, sourceAdvice } from '../lib/data-health.js';
 import { referenceRows } from '../lib/edition-report.js';
+import { MerchantDepth } from './MerchantDepth.js';
 import type { SourceReport } from '../lib/sources.js';
 import './data-health.css';
 
@@ -159,6 +160,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
           <Pairs title="Product pricing" rows={[[ 'Verified fixed price', h.priced ], ['Multiple active providers', h.competing],
             ['No verified fixed price', h.products - h.priced], ['Linked listings', h.linked], ['Unlinked listings', h.listings - h.linked]]} />
           <Pairs title="Selling format" rows={h.formats} /></div>
+        <MerchantDepth report={h.merchants} />
         <p>Identification rate · {rate(h.linked, h.listings)} of listings linked. Linkage does not measure match accuracy.
           Competing providers can represent the same seller, or different conditions.</p>
         <button onClick={() => open('inventory')}>Inspect listings →</button>
