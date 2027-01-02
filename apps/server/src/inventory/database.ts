@@ -186,8 +186,9 @@ export function openDatabase(file: string): DatabaseSync {
   if (file !== ':memory:') mkdirSync(dirname(resolve(file)), { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(file);
   try {
+    db.exec('PRAGMA busy_timeout = 1000');
     inventoryVersion(db); // Refuse a future schema before converting journal mode.
-    db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 1000; PRAGMA journal_mode = WAL;');
+    db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
     transaction(db, () => {
       const version = inventoryVersion(db); // Recheck under the writer lock.
       for (let i = version; i < inventoryMigrations.length; i++) {

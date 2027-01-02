@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
-import { INVENTORY_SCHEMA_VERSION } from '../src/inventory/database.js';
 import { inventoryExtensions } from '../src/inventory/extensions.js';
 import { combinations, historical } from './fixtures/migration.js';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { planMigration } from '../src/inventory/migration-plan.js';
+import { inspect } from '../src/inventory/backup.js';
+import { enroll, invalidateArchive } from '../src/inventory/archive-guard.js';
+import { ValuationInputs } from '../src/valuation/inputs.js';
+import { copyFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { INVENTORY_SCHEMA_VERSION, openDatabase } from '../src/inventory/database.js';
 
 test('every historical DDL prefix supports the applicable extension and alert combinations', () => {
   for (let version = 0; version <= INVENTORY_SCHEMA_VERSION; version++) {
@@ -22,12 +29,6 @@ test('every historical DDL prefix supports the applicable extension and alert co
     }
   }
 });
-
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
-import { openDatabase } from '../src/inventory/database.js';
-import { planMigration } from '../src/inventory/migration-plan.js';
 
 test('offline planner refuses low headroom, unsupported versions, unrelated files and live sidecars without writes', t => {
   const root = mkdtempSync(join(tmpdir(), 'migration-plan-'));
@@ -64,4 +65,125 @@ test('offline planner refuses low headroom, unsupported versions, unrelated file
   assert.throws(() => planMigration(unknown, 1, ''), /Unsupported/);
   assert.throws(() => openDatabase(unknown), /Unsupported/);
   assert.deepEqual(readFileSync(unknown), unchanged);
+});
+
+// Only run on generated fixtures. Preserve all columns, including identifiers,
+// except the wall-clock timestamp on newly installed bundled lookup releases.
+function retained(db: DatabaseSync) {
+  const tables = db.prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name").all();
+  return Object.fromEntries(tables.map(({ name }) => {
+    const rows = db.prepare('SELECT * FROM ' + name).all();
+    if (name === 'hardware_releases') for (const row of rows) if (row.version !== 'old') delete row.loaded_ms;
+    return [String(name), rows];
+  }));
+}
+
+test('interrupted upgrade, clean upgrade and reopen agree across every starting version', t => {
+  const root = mkdtempSync(join(tmpdir(), 'migration-rehearsal-'));
+  const witness = process.env.PC_SCOUT_ARCHIVE_WITNESS;
+  delete process.env.PC_SCOUT_ARCHIVE_WITNESS;
+  t.after(() => {
+    rmSync(root, { recursive: true, force: true });
+    if (witness !== undefined) process.env.PC_SCOUT_ARCHIVE_WITNESS = witness;
+  });
+  const exec = DatabaseSync.prototype.exec;
+  let interrupt = false, locked = 0, longest = 0;
+  t.mock.method(DatabaseSync.prototype, 'exec', function (this: DatabaseSync, sql: string) {
+    exec.call(this, sql);
+    if (sql === 'BEGIN IMMEDIATE') locked = performance.now();
+    if (sql === 'COMMIT' || sql === 'ROLLBACK') longest = Math.max(longest, performance.now() - locked);
+    if (interrupt && sql === 'PRAGMA user_version = ' + INVENTORY_SCHEMA_VERSION) throw Error('interrupted DDL');
+  });
+  for (let version = 0; version <= INVENTORY_SCHEMA_VERSION; version++) {
+    let cases = 0, elapsed = 0, input = 0, output = 0, before = 0, after = 0;
+    longest = 0;
+    for (const config of combinations(version)) {
+      const source = join(root, version + '-' + (++cases) + '.sqlite');
+      const retry = source + '.retry';
+      const seed = new DatabaseSync(source);
+      historical(seed, config);
+      const prior = retained(seed);
+      seed.close();
+      const plan = planMigration(source, 1);
+      input += plan.bytes;
+      before += Object.values(plan.counts).reduce((n, count) => n + count, 0);
+      copyFileSync(source, retry);
+      if (version < INVENTORY_SCHEMA_VERSION) {
+        interrupt = true;
+        try { assert.throws(() => openDatabase(retry), /interrupted DDL/); }
+        finally { interrupt = false; }
+        const check = new DatabaseSync(retry);
+        assert.equal(check.prepare('PRAGMA user_version').get()!.user_version, version);
+        assert.deepEqual(retained(check), prior);
+        check.close();
+      }
+      const start = performance.now();
+      const db = openDatabase(retry);
+      elapsed += performance.now() - start;
+      const snapshot = inspect(db);
+      assert.equal(snapshot.schemaVersion, INVENTORY_SCHEMA_VERSION);
+      assert.deepEqual(inventoryExtensions(db, 'all'), plan.extensions);
+      const result = retained(db);
+      for (const [name, rows] of Object.entries(prior)) {
+        if (name === 'offers' && version < 7) rows[0]!.title_lower = 'original kit';
+        if (name.startsWith('hardware_')) {
+          assert.deepEqual(result[name]!.filter(row => row.version === 'old'), rows);
+        } else assert.deepEqual(result[name], rows);
+      }
+      after += Object.values(snapshot.counts).reduce((n, count) => n + count, 0);
+      db.close();
+      output += statSync(retry).size;
+      for (const file of [source, retry]) {
+        const reopened = openDatabase(file);
+        assert.deepEqual(inspect(reopened), snapshot);
+        assert.deepEqual(retained(reopened), result);
+        reopened.close();
+      }
+    }
+    t.diagnostic(JSON.stringify({ version, cases, input, output, before, after, elapsed, longest }));
+  }
+});
+
+test('failed optional extension installation rolls back independently and leaves the ledger retryable', () => {
+  const db = openDatabase(':memory:');
+  try {
+    db.exec("CREATE TABLE valuation_sales_time(reason TEXT); INSERT INTO valuation_sales_time VALUES('collision')");
+    assert.throws(() => new ValuationInputs(db), /already|table/i);
+    assert.deepEqual(inventoryExtensions(db, 'all'), []);
+    assert.equal(db.prepare('SELECT reason FROM valuation_sales_time').get()!.reason, 'collision');
+    db.exec('DROP TABLE valuation_sales_time');
+    new ValuationInputs(db);
+    assert.equal(inventoryExtensions(db, 'all').length, 6);
+    assert.equal(inspect(db).counts.valuation_sales_v1, 0);
+  } finally { db.close(); }
+});
+
+test('planning and upgrade reject an older epoch and do not roll back the witness', t => {
+  const root = mkdtempSync(join(tmpdir(), 'migration-seal-'));
+  const prior = process.env.PC_SCOUT_ARCHIVE_WITNESS;
+  const file = join(root, 'v6.sqlite'), path = join(root, 'authority.sqlite');
+  process.env.PC_SCOUT_ARCHIVE_WITNESS = path;
+  t.after(() => {
+    if (prior === undefined) delete process.env.PC_SCOUT_ARCHIVE_WITNESS;
+    else process.env.PC_SCOUT_ARCHIVE_WITNESS = prior;
+    rmSync(root, { recursive: true, force: true });
+  });
+  const db = new DatabaseSync(file);
+  historical(db, { version: 6, alerts: false, valuation: false, benchmarks: false });
+  enroll(db);
+  db.close();
+  assert.equal(planMigration(file, 1).enrolled, true);
+  assert.throws(() => planMigration(file, 1, ''), /witness/);
+  const interrupted = new DatabaseSync(file);
+  interrupted.exec('BEGIN IMMEDIATE');
+  invalidateArchive(interrupted);
+  interrupted.exec('ROLLBACK');
+  interrupted.close();
+  const epoch = readFileSync(path);
+  assert.throws(() => planMigration(file, 1), /epoch/);
+  assert.throws(() => openDatabase(file), /epoch/);
+  assert.deepEqual(readFileSync(path), epoch);
+  const check = new DatabaseSync(file);
+  assert.equal(check.prepare('PRAGMA user_version').get()!.user_version, 6);
+  check.close();
 });
