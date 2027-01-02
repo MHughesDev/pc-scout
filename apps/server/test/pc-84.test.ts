@@ -15,8 +15,10 @@ function fixture(t: { after: (cb: () => void) => void }) {
   const db = new DatabaseSync(':memory:');
   t.after(() => { db.close(); rmSync(dir,{ recursive:true }); });
   db.exec(`CREATE TABLE products(id INTEGER, identity TEXT, created_from INTEGER);
-    CREATE TABLE product_decisions(id INTEGER,product_id INTEGER,active INTEGER);
-    INSERT INTO product_decisions VALUES(1,1,1);
+    CREATE TABLE offers(id INTEGER PRIMARY KEY, provider TEXT, external_id TEXT);
+    INSERT INTO offers VALUES(1,'example','part');
+    CREATE TABLE product_decisions(id INTEGER,product_id INTEGER,active INTEGER,offer_id INTEGER);
+    INSERT INTO product_decisions VALUES(1,1,1,1);
     CREATE TABLE product_specifications(id INTEGER PRIMARY KEY, product_id INTEGER,field TEXT,value TEXT,
     source TEXT,license TEXT,verified_ms INTEGER,recorded_ms INTEGER,confidence REAL);`);
   const identity = { manufacturer: 'EXAMPLE', mpn:'KIT-01', revision:'A', kind:'part', variant:{type:'memory'},

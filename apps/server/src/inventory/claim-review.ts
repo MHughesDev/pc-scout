@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { membership } from './membership.js';
 import { hardwareFields, validAttributeFilters, type PartCategory } from '@pc-scout/core';
 import { current, hash } from '../components/claims/store.js';
 import { exact } from '../components/claims/scope.js';
@@ -20,9 +21,8 @@ export function candidates(db: DatabaseSync, specs: Specifications, dir: string,
   if (identity.problem || identity.kind !== 'part' || identity.variant.type !== category ||
     !exact(identity.revision) || !exact(identity.mpn) || identity.manufacturer !== scope.maker.toUpperCase() ||
     !identity.keys.includes(manufacturerKey(scope.maker,identity.mpn) ?? '')) throw Error('unresolved-product');
-  const links = db.prepare('SELECT id FROM product_decisions WHERE product_id=? AND active=1 ORDER BY id LIMIT 10001')
-    .all(productId);
-  if (!links.length || links.length > 10000) throw Error('unresolved-links');
+  const links = membership(db, productId);
+  if (!links.offers.length || links.offers.length > 10000) throw Error('unresolved-links');
   const facts = claims.flatMap((c,index) => {
     if (manufacturerKey(scope.maker,c.mpn) !== manufacturerKey(identity.manufacturer,identity.mpn) ||
         c.revision.toUpperCase() !== identity.revision || c.revision.length !== identity.revision.length ||

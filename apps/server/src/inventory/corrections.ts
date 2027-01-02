@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { conflicts, identityOf, type Identity, type Snapshot } from './identity.js';
+import { membership } from './membership.js';
+import { conflicts, identityOf, sameCatalogIdentifiers, type Identity, type Snapshot } from './identity.js';
 import { comparable } from './freshness.js';
 import { transaction } from './database.js';
 
@@ -28,12 +29,14 @@ function inspect(db: DatabaseSync, input: Correction) {
   if (transfer !== undefined && (!transfer || !['gtin','mpn'].includes(transfer.kind) || target === null ||
       target === id(transfer.from))) throw new RangeError('Invalid alias transfer');
   const lookup = db.prepare(`
-    SELECT o.latest, s.snapshot, d.id, d.product_id, d.reason
+    SELECT o.latest, o.provider, o.external_id, s.snapshot, s.observed_ms, s.run_id, d.*
     FROM offers o JOIN observations s ON s.id=o.latest
     JOIN product_decisions d ON d.offer_id=o.id AND d.active=1 WHERE o.id=?`);
+  const records: string[] = [];
   const moves = ids.map(offer => {
     const row = lookup.get(offer);
     if (!row) throw new Error('Offer unavailable');
+    records.push(digest(row));
     const identity = identityOf(JSON.parse(String(row.snapshot)) as Snapshot);
     return { offer, decision: Number(row.id), latest: Number(row.latest),
       product: row.product_id == null ? null : Number(row.product_id), reason: String(row.reason), identity };
@@ -44,25 +47,30 @@ function inspect(db: DatabaseSync, input: Correction) {
   const products = [...affected].sort((a, b) => a - b).map(product => {
     const row = db.prepare('SELECT identity,created_from FROM products WHERE id=?').get(product);
     if (!row) throw new Error('Missing product');
-    const links = db.prepare(`SELECT id,offer_id FROM product_decisions WHERE active=1 AND product_id=?
-      ORDER BY id LIMIT 10001`).all(product);
-    const claims = db.prepare('SELECT id FROM product_specifications WHERE product_id=? ORDER BY id LIMIT 10001').all(product);
+    const links = membership(db, product);
+    const claims = createHash('sha256');
+    let claimCount = 0;
+    for (const claim of db.prepare('SELECT * FROM product_specifications WHERE product_id=? ORDER BY id LIMIT 10001').iterate(product)) {
+      claims.update(JSON.stringify(claim)).update('\n');
+      claimCount++;
+    }
     const keys = db.prepare('SELECT alias FROM product_keys WHERE product_id=? ORDER BY alias LIMIT 101').all(product);
-    if (links.length > 10000 || claims.length > 10000 || keys.length > 100) throw new RangeError('Correction scope too large');
-    return { product, identity: JSON.parse(String(row.identity)) as Identity, origin: row.created_from, links, claims, keys };
+    if (links.offers.length > 10000 || claimCount > 10000 || keys.length > 100) throw new RangeError('Correction scope too large');
+    return { product, identity: JSON.parse(String(row.identity)) as Identity, origin: row.created_from,
+      links, claims: claims.digest('hex'), claimCount, keys };
   });
   const destination = target === 'split' ? moves[0]!.identity : products.find(p => p.product === target)?.identity;
   const blocked: string[] = [];
   const manual = moves.filter(m => m.reason.startsWith('operator_')).length;
   if (manual && !input.includeManual) blocked.push('manual_approval_required');
   if (destination && (destination.problem || moves.some(m => m.identity.problem || conflicts(destination, m.identity) ||
-      !m.identity.keys.some(key => destination.keys.includes(key))))) blocked.push('conflicting_target');
+      !sameCatalogIdentifiers(destination, m.identity)))) blocked.push('conflicting_target');
   const alias = transfer && destination?.keys.find(k => transfer.kind === 'gtin' ? k.startsWith('gtin:') : k.startsWith('["mpn",'));
   if (transfer) {
     const source = products.find(p => p.product === transfer.from)!;
     if (!alias || !source.keys.some(k => k.alias === alias) ||
         !moves.every(m => m.identity.keys.includes(alias))) blocked.push('alias_conflict');
-    if (source.links.some(l => !ids.includes(Number(l.offer_id)))) blocked.push('unselected_members');
+    if (source.links.offers.some(offer => !ids.includes(offer))) blocked.push('unselected_members');
   }
   const watches = moves.map(move => {
     const latest = db.prepare('SELECT snapshot FROM observations WHERE id=?').get(move.latest)!;
@@ -77,7 +85,7 @@ function inspect(db: DatabaseSync, input: Correction) {
       return { search: String(w.search_id), sample: w.sample_id, reset };
     }) };
   });
-  const pin = digest([moves, products, watches, target, !!input.includeManual, transfer?.kind, transfer?.from]);
+  const pin = digest([moves, records, products, watches, target, !!input.includeManual, transfer?.kind, transfer?.from]);
   const preview = {
     pin, target, manual, blocked, affectedOffers: moves.length,
     impact: {
@@ -87,7 +95,7 @@ function inspect(db: DatabaseSync, input: Correction) {
       resetBaselines: watches.reduce((n, w) => n + w.decisions.filter(d => d.reset).length, 0),
     },
     affected: products.map(p => ({ product: p.product, activeKeys: p.keys.length,
-      offers: p.links.length, heldClaims: p.claims.length })),
+      offers: p.links.offers.length, heldClaims: p.claimCount })),
     offers: moves.map(({ identity, ...row }) => ({ ...row, problem: identity.problem ?? null })),
     alias: transfer ? { kind: transfer.kind, from: transfer.from } : null,
   };
