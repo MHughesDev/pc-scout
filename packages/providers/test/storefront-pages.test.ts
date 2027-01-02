@@ -162,3 +162,19 @@ test('WooCommerce variation discovery shares the five-read cap and obeys cancell
   await assert.rejects(collectWooProducts({ ...ctx, signal: AbortSignal.abort() }, store), { name: 'AbortError' });
   assert.equal(requests.length, 5);
 });
+
+test('three independent merchants stay offline without a corresponding store grant', async t => {
+  const { retailProvider } = await import('../src/catalog/retail.js');
+  const { ctx } = mock(t, 'unapproved-independent', () => { throw Error('must stay offline'); });
+  const old = process.env.PC_SCOUT_MODE;
+  process.env.PC_SCOUT_MODE = 'live';
+  t.after(() => { if (old === undefined) delete process.env.PC_SCOUT_MODE; else process.env.PC_SCOUT_MODE = old; });
+  const network = t.mock.method(globalThis, 'fetch', async () => { throw Error('unapproved'); });
+  for (const id of ['memoryc-us', 'centralcomputer', 'titanrig']) {
+    await assert.rejects(retailProvider(id, '{}').search(ctx), { code: 'fixture_only' });
+    const grant = { until: new Date(Date.now() + 1000).toISOString(), permission: 'collection-comparison-and-history',
+      region: 'US', currency: 'USD', route: 'woo', host: 'another.example.org' };
+    await assert.rejects(retailProvider(id, JSON.stringify({ [id]: grant })).search(ctx), { code: 'fixture_only' });
+  }
+  assert.equal(network.mock.callCount(), 0);
+});
