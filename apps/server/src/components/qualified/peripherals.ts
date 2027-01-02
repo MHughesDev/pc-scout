@@ -19,7 +19,7 @@ export interface Peripheral extends Part {
   capture?: VideoMode[]; passthrough?: VideoMode[];
 }
 
-export function peripheralKey(r: Peripheral) {
+export function peripheralKey(r: Request) {
   return JSON.stringify([partKey(r), r.sku, r.category, r.region, r.layout]);
 }
 export function identity(row: Record<string, unknown>, category: string) {
@@ -65,4 +65,43 @@ function attributes(row: Record<string, unknown>) {
     if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 1e6 || (!n && key !== 'inputPowerV')) return false;
   }
   return true;
+}
+
+import { readTable, type Adapter } from './table.js';
+function mode(value: unknown): value is VideoMode {
+  if (!value || typeof value !== 'object' || Object.keys(value).length !== 4) return false;
+  const v = value as VideoMode;
+  return Number.isInteger(v.width) && v.width > 0 && v.width <= 32768 &&
+    Number.isInteger(v.height) && v.height > 0 && v.height <= 32768 &&
+    typeof v.fps === 'number' && v.fps > 0 && v.fps <= 2000 && literal(v.codec);
+}
+export const peripherals: Adapter<Peripheral> = {
+  parser: 'pc-127.v1', categories: Object.keys(applicability), key: peripheralKey,
+  parse(row, scope) {
+    if (!identity(row, scope.category) || !attributes(row)) return null;
+    for (const key of ['capture','passthrough']) {
+      const modes = row[key];
+      if (key in row && (!Array.isArray(modes) || !modes.length || modes.length > 128 || !modes.every(mode))) return null;
+    }
+    return row as unknown as Peripheral;
+  },
+};
+
+type Request = Pick<Peripheral, 'category'|'sku'|'region'|'mpn'|'revision'|'layout'|'section'>;
+export function assessPeripheral(dir: string, request: Request, host: Host, now: number) {
+  const release = readTable(peripherals,dir,now);
+  const row = release?.table.rows.find(r => peripheralKey(r) === peripheralKey(request));
+  if (!release || !row) return { status: 'unknown', reason: 'no-exact-row' };
+  const checks = hostChecks(row, host);
+  if ('capture' in row || 'passthrough' in row || row.category === 'webcam' || row.category === 'capture_card') {
+    const formats = host.purpose && row[host.purpose];
+    const m = host.mode;
+    checks.mode = formats && mode(m) ? formats.some(f => f.width === m.width && f.height === m.height &&
+      f.fps === m.fps && f.codec === m.codec) : undefined;
+  }
+  const results = Object.values(checks);
+  const { source, edition, verifiedMs, license } = release.table.scope;
+  return { status: results.includes(false) ? 'incompatible' : results.includes(undefined) ? 'unknown' : 'compatible',
+    missing: Object.keys(checks).filter(key => checks[key] === undefined), checks,
+    source, edition, verifiedMs, license, record: row };
 }

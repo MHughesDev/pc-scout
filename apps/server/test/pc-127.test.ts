@@ -35,3 +35,53 @@ test('input, microphone, headset, speakers and sound card each need the applicab
   assert.equal(hostChecks(devices[2]!,{ ...host, inputPowerV: 5 }).inputPowerV, false);
   assert.equal(hostChecks(devices[4]!,{ ...host, amplifier: false }).amplifier, false);
 });
+
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { peripherals, assessPeripheral } from '../src/components/qualified/peripherals.js';
+import { importTable, type Permission } from '../src/components/qualified/table.js';
+test('recording and pass-through modes do not combine rate, codec or resolution', t => {
+  for (const category of ['webcam','capture_card'] as const) {
+    const dir = mkdtempSync(join(tmpdir(), 'pc-127-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const path = join(dir, 'data.json');
+    const full = { width: 3840, height: 2160, fps: 30, codec: 'MJPEG' };
+    const fast = { width: 1920, height: 1080, fps: 60, codec: 'NV12' };
+    const passthrough = { ...full, fps: 60 };
+    const row = { ...base, category, capture: [full,fast], ...(category === 'capture_card' && { passthrough: [passthrough] }) };
+    const grant: Permission = { source: 'https://av.example/data', maker: 'Vendor', edition: 'fixture',
+      attribution: 'AV', license: 'fixture', category, approvedMs: 1, observedMs: 1, verifiedMs: 2, expiresMs: 10,
+      uses: ['local-review','compatibility'], parts: [{ mpn: base.mpn, revision: base.revision, section: base.section }],
+      fields: [category === 'webcam' ? 'webcam.width' : 'capture_card.captureMode'], columns: Object.keys(row) };
+    writeFileSync(path,JSON.stringify([row]));
+    importTable(peripherals,dir,grant,path,3,importTable(peripherals,dir,grant,path,3));
+    const assess = (mode?: typeof full, purpose: 'capture' | 'passthrough' = 'capture') =>
+      assessPeripheral(dir, row, { mode, purpose, connection: 'USB' }, 3);
+    assert.equal(assess(full).status, 'compatible');
+    assert.equal(assess(passthrough).status, 'incompatible');
+    assert.equal(assess({ ...full, codec: 'NV12' }).status, 'incompatible');
+    assert.equal(assess(passthrough,'passthrough').status, category === 'webcam' ? 'unknown' : 'compatible');
+    assert.equal(assess().status, 'unknown');
+  }
+});
+
+import { facetsForQuery, hardwareFields, normalizeListing, passesQuery } from '@pc-scout/core';
+import { validateQuery } from '../src/saved/validation.js';
+
+test('PC-127 preserves structured units and saved predicates', () => {
+  const examples = [["keyboard","peripheral.layout","ANSI"],["mouse","peripheral.dpi",1200],["microphone","microphone.xlr",true],["headset","headset.impedance",32],["speakers","speakers.rmsW",40],["webcam","webcam.width",1920],["sound_card","sound_card.bitDepth",16],["capture_card","capture_card.inputs",2]] as const;
+  for (const [category,field,value] of examples) {
+    const listing = normalizeListing({ title: 'Expansion board', category, price: 20,
+      externalId: 'card', url: 'https://shop.example/card', structured: { [field]: value } },
+      { kind: 'part', provider: { name: 'Example', id: 'mock', tier: 'T1' } })!;
+    const facet = facetsForQuery('part', category).find(f => f.key === field)!;
+    assert.equal(facet.unit, hardwareFields(category)[field]!.unit);
+    assert.equal(listing.provenance?.[field]?.source, 'structured');
+    const query = (v: number | boolean | string | null) => validateQuery({ mode: 'part', category, includeProviders: ['ebay-us'],
+      attributeFilters: { [field]: v } });
+    assert.ok(passesQuery(listing, query(value)));
+
+    assert.ok(!passesQuery(listing, query(null)));
+  }
+});
