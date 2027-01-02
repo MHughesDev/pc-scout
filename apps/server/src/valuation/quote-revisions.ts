@@ -1,5 +1,5 @@
 import { destinationPattern } from './proof.js';
-import { precision } from './cost.js';
+import { minor, precision, type Costs } from './cost.js';
 
 type Charge = 'item' | 'shipping' | 'premium' | 'fees' | 'duty';
 type Range = { min: number; max: number };
@@ -74,4 +74,59 @@ export function selectRevision(rows: Revision[], through: number) {
   const row = rows.findLast(r => r.recordedMs <= through && r.effectiveMs <= through);
   if (!row) return null;
   return { row, status: through >= row.expiresMs ? 'expired' as const : row.terms };
+}
+
+const roundBps = (scaled: bigint) => (scaled + 5000n) / 10000n;
+function checked(n: bigint) {
+  requireTerm(n >= 0n && n <= BigInt(Number.MAX_SAFE_INTEGER));
+  return Number(n);
+}
+function charge(item: number, premium: Premium | null) {
+  if (!premium) return null;
+  const tier = premium.tiers.findLast(t => t.fromMinor <= item)!;
+  const variable = roundBps(BigInt(item) * BigInt(tier.bps));
+  const total = checked(BigInt(premium.fixedMinor) + variable);
+  return Math.min(premium.capMinor ?? Number.MAX_SAFE_INTEGER, Math.max(premium.minMinor ?? 0, total));
+}
+
+export function revisionCosts(r: Revision, amount: number, through: number): Costs {
+  validateRevision(r, through);
+  const selected = selectRevision([r], through);
+  requireTerm(selected);
+  const digits = precision(r.currency)!;
+  const item = minor(amount, digits);
+  requireTerm(item && item > 0n);
+  const total = checked(item * BigInt(r.quantity));
+  const premium = charge(total, r.premium);
+  const shipping = r.freight && r.freight.freeFromMinor !== undefined && total >= r.freight.freeFromMinor
+    ? { min: 0, max: 0 } : r.freight?.totalMinor ?? null;
+  const tax = (endpoint: 'min' | 'max') => {
+    if (!r.tax) return null;
+    const amounts = { item: total, premium, shipping: shipping?.[endpoint] ?? null, fees: r.feesMinor, duty: r.dutyMinor };
+    let sum = 0n;
+    for (const key of r.tax.base) {
+      const value = amounts[key];
+      if (value === null) return null;
+      sum += BigInt(value);
+    }
+    return checked(roundBps(sum * BigInt(r.tax.bps)));
+  };
+  const taxMin = tax('min'), taxMax = tax('max');
+  function major(value: number) {
+    const result = value / 10 ** digits;
+    requireTerm(minor(result, digits) === BigInt(value));
+    return result;
+  }
+  const optional = (value: number | null) => value === null ? null : major(value);
+  return {
+    destination: r.destination, quantity: r.quantity, premium: optional(premium), tax: optional(taxMin),
+    fees: optional(r.feesMinor), duty: optional(r.dutyMinor),
+    shipping: shipping && { min: major(shipping.min), max: major(shipping.max) },
+    revision: {
+      terms: selected.status, recordedMs: r.recordedMs, effectiveMs: r.effectiveMs, expiresMs: r.expiresMs,
+      taxBase: r.tax?.base ?? [], taxMax: optional(taxMax),
+      nativeMinor: { item: total, premium, fees: r.feesMinor, duty: r.dutyMinor,
+        freightMin: shipping?.min ?? null, freightMax: shipping?.max ?? null, taxMin, taxMax },
+    },
+  };
 }
