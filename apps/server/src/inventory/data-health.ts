@@ -1,4 +1,5 @@
 import { compliance, countVerification, providerAges } from './age-breakdown.js';
+import { jobOutcomes } from './job-outcomes.js';
 import { measureOperations } from './measure-operations.js';
 import { physicalUsage, storageSeries } from './footprint.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
@@ -49,6 +50,7 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
       ages: { measured: Number(total.measured), meanMs: null, medianMs: null, p95Ms: null },
       linkQuality: linkQuality(),
       confidence: { low: 0, medium: 0, high: 0 }, providers: [], fields: [], brands: [], regions: [],
+      jobOutcomes: jobOutcomes(db, now),
       formats: [], decisions: [], jobs: {}, pastHour: 0, pastDay: 0,
       databaseBytes: Number(total.bytes), freeBytes: Number(total.free),
       footprint: { ...disk, series: storageSeries(db, now) },
