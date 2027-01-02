@@ -19,8 +19,11 @@ export function recoveryPlan(manifest: Manifest, schedule: Timing, now: number) 
   const calendar = classify(manifest, now);
   const today = utc(now);
   const clocks = [schedule.attempted, schedule.succeeded, schedule.lastVerified];
+  const invalidSchedule = !Number.isSafeInteger(schedule.next) ||
+    [schedule.next, schedule.retryAfter, schedule.publisherBusyUntil].some(t =>
+      t != null && (!Number.isSafeInteger(t) || t < 0));
   const paused = calendar.incomplete ? 'incomplete_manifest'
-    : !Number.isSafeInteger(schedule.next) || schedule.next < 0 ? 'invalid_schedule'
+    : invalidSchedule ? 'invalid_schedule'
     : clocks.some(t => t != null && (!Number.isSafeInteger(t) || t > now || t < 0)) ||
       (schedule.attemptedDay && schedule.attemptedDay > today) ? 'clock_reversal'
     : (schedule.retryAfter ?? 0) > now ? 'publisher_cooldown'

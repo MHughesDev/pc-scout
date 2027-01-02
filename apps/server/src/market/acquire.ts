@@ -2,7 +2,7 @@ import { isAbsolute } from 'node:path';
 import { AutomaticMarket } from './automatic.js';
 import { loadCatalog } from './catalog/store.js';
 import { publicationFolder, publicationPeer, refreshDaily, type Publisher } from './daily-refresh.js';
-import { dailyStatus } from './daily-state.js';
+import { dailyStatus, dayMs } from './daily-state.js';
 import { refreshHistories } from './histories/refresh.js';
 import { historiesFolder, loadHistories } from './histories/store.js';
 import { identifierStatus, refreshSellerIds } from './storage/identifiers.js';
@@ -115,7 +115,7 @@ async function recoverWeeks(plan: ReturnType<typeof recoveryPlan>, { root, now, 
   const guard = () => {
     deadline.throwIfAborted();
     const time = now();
-    if (time < at || new Date(time).toISOString().slice(0,10) !== new Date(at).toISOString().slice(0,10)
+    if (time < at || Math.floor(time / dayMs) !== Math.floor(at / dayMs)
       || store.read(time).attempted !== at) throw new Error('Superseded recovery');
   };
   const limited: typeof fetch = async (url, init) => {
@@ -125,7 +125,9 @@ async function recoverWeeks(plan: ReturnType<typeof recoveryPlan>, { root, now, 
   };
   try {
     deadline.throwIfAborted();
-    if (at < plan.asOf || !store.claim(at)) return { status: 'deferred' };
+    if (at < plan.asOf || Math.floor(at / dayMs) !== Math.floor(plan.asOf / dayMs) || !store.claim(at)) {
+      return { status: 'deferred' };
+    }
     claimed = true;
     for (const item of plan.queue) {
       guard();
@@ -144,8 +146,11 @@ async function recoverWeeks(plan: ReturnType<typeof recoveryPlan>, { root, now, 
     store.finish(at, now(), cached ? 'cached' : installed ? 'success' : 'interrupted', plan.remaining);
     return { status: cached ? 'cached' : installed ? 'checked' : 'deferred', installedWeeks: installed };
   } catch (error) {
-    if (claimed) store.finish(at, Math.max(at, now()), deadline.aborted ? 'interrupted' : 'failed');
-    throw error;
+    if (!claimed) throw error;
+    const status = deadline.aborted ? 'interrupted' : 'failed';
+    store.finish(at, Math.max(at, now()), status, plan.remaining + plan.queue.length - processed);
+    // Reconcile the first installations even if a subsequent edition failed.
+    return { status, installedWeeks: installed };
   } finally { store.close(); }
 }
 
@@ -159,7 +164,7 @@ async function recover(source: Channel, action: Plan['action'], context: Context
   if (action === 'recovery-plan') return { ...report, status: 'local' };
   if (signal.aborted) return { ...report, status: 'interrupted' };
   const time = now();
-  if (!recovery.due || time < at || Math.floor(time / 86_400_000) !== Math.floor(at / 86_400_000)) {
+  if (!recovery.due || time < at || Math.floor(time / dayMs) !== Math.floor(at / dayMs)) {
     return { ...report, status: 'deferred' };
   }
   const result = source === 'weekly' ? await recoverWeeks(recovery, context) :
