@@ -56,3 +56,17 @@ test('read-only inspection leaves a private, closed WAL installation untouched',
   writeFileSync(join(root, '.market-writer.sqlite'), 'corrupt', { mode: 0o600 });
   assert.throws(() => checkHost(pub, disk), /store_unreadable/);
 });
+
+import { preview } from '../src/host/preflight.js';
+test('invalid private paths and configuration never leak into diagnostics', () => {
+  const root = mkdtempSync(join(tmpdir(), 'pc-secret-'));
+  try {
+    const file = join(root, 'secret.json');
+    writeFileSync(file, '{"authorization":"Bearer secret"}', { mode: 0o600 });
+    for (const name of [file, file + 'secret', 'secret']) {
+      const report = preview(name);
+      assert.equal(report.ok, false);
+      assert.doesNotMatch(JSON.stringify(report), /secret|Bearer|tmp\//);
+    }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

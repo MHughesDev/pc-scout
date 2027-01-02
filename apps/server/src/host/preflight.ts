@@ -1,6 +1,15 @@
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { selection } from '../market/acquire.js';
 import { requestLimits } from '../saved/queue.js';
+import { lstatSync, realpathSync, statfsSync } from 'node:fs';
+import { join, sep } from 'node:path';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
+import { INVENTORY_SCHEMA_VERSION } from '../inventory/database.js';
+import { seal } from '../inventory/archive-guard.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 export type HostProfile = {
   root: string;
@@ -47,13 +56,6 @@ export function profile(input: unknown, env = process.env): HostProfile {
   return p;
 }
 
-import { lstatSync, realpathSync, statfsSync } from 'node:fs';
-import { join, sep } from 'node:path';
-import { tmpdir } from 'node:os';
-import { pathToFileURL } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
-import { INVENTORY_SCHEMA_VERSION } from '../inventory/database.js';
-import { seal } from '../inventory/archive-guard.js';
 
 function privatePath(path: string, directory: boolean) {
   const stat = lstatSync(path);
@@ -150,4 +152,32 @@ export function checkHost(p: HostProfile, checkStorage = persistent, uid: number
     if (err instanceof Refusal) throw err;
     throw new Refusal('store_unreadable');
   }
+}
+
+
+export function readProfile(file: string) {
+  requireHost(local(file), 'invalid_profile_path');
+  requireHost(process.platform === 'linux' && process.getuid, 'permissions_unknown');
+  privatePath(dirname(file), true);
+  privatePath(file, false);
+  requireHost(lstatSync(file).size <= 16_384, 'invalid_profile');
+  const p = profile(JSON.parse(readFileSync(file, 'utf8')));
+  checkHost(p);
+  return p;
+}
+
+export function preview(file: string) {
+  try {
+    const p = readProfile(file);
+    return { ok: true, family: p.family, channels: p.channels, reserveBytes: p.reserveBytes,
+      command: p.family === 'saved' ? 'collect --run --db=<private>' : 'acquire --run=' + p.channels.join(',') };
+  } catch (err) {
+    return { ok: false, reason: err instanceof Refusal ? err.message : 'inspection_failed' };
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const result = preview(process.argv.length === 3 ? process.argv[2]! : '');
+  console.log(JSON.stringify(result));
+  process.exitCode = result.ok ? 0 : 2;
 }
