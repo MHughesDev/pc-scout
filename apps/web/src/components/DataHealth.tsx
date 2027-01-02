@@ -1,12 +1,19 @@
+import { CollectionTrends } from './CollectionTrends.js';
+import { MatrixCell } from './MatrixCell.js';
 import { useEffect, useState } from 'react';
-import { hardwareFields, PART_CATEGORY_LABELS, type DataHealth, type PartCategory } from '@pc-scout/core';
+import { FieldGaps } from './FieldGaps.js';
+import { PART_CATEGORY_LABELS, type DataHealth, type PartCategory } from '@pc-scout/core';
 import { readInventory } from '../lib/inventory.js';
-import { duration, fieldRows, num, rate, sourceAdvice } from '../lib/data-health.js';
+import { duration, num, rate, sourceAdvice } from '../lib/data-health.js';
+import { IdentityQuality } from './IdentityQuality.js';
 import { referenceRows } from '../lib/edition-report.js';
+import { MerchantDepth } from './MerchantDepth.js';
 import type { SourceReport } from '../lib/sources.js';
+import { StorageFootprint } from './StorageFootprint.js';
+import { ProviderFreshness } from './ProviderFreshness.js';
 import './data-health.css';
 
-const label = (category: string) => category === 'pc' ? 'Whole computers'
+const label = (category: string) => category === 'unknown' ? 'Unclassified' : category === 'pc' ? 'Whole computers'
   : PART_CATEGORY_LABELS[category as PartCategory] ?? category;
 
 function Pairs({ title, rows }: { title: string; rows: [string, number][] }) {
@@ -38,34 +45,52 @@ function Matrix({ data, sources }: { data: DataHealth; sources?: SourceReport })
   const [filter, setFilter] = useState('');
   const [all, setAll] = useState(false);
   const [selection, select] = useState('');
+  const [category, setCategory] = useState('');
+  const [cell, drill] = useState<{provider:string;category:string;title:string;name:string;token:string;expected:number}>();
+  const [origin, returnTo] = useState<HTMLButtonElement>();
+  const token = (data as DataHealth & {matrixToken?:string}).matrixToken;
   const rows = new Map(data.providers.map(p => [p.provider, p]));
   const names = new Map(sources?.rows.map(r => [r.id, r.name]));
   const ids = [...new Set([...rows.keys(), ...(all ? names.keys() : [])])].filter(id =>
     (id + ' ' + (names.get(id) ?? '')).toLowerCase().includes(filter.toLowerCase()));
   const categories = [...new Set([...data.fields.map(f => f.category), 'pc', 'unknown',
     ...data.providers.flatMap(p => Object.keys(p.categories))])];
-  const visible = categories.filter(k => all || data.providers.some(p => p.categories[k]));
+  const visible = categories.filter(k => category ? category===k : all || data.providers.some(p => p.categories[k]));
+  const totals = visible.map(k=>ids.reduce((n,key)=>n+(rows.get(key)?.categories[k]??0),0));
+  const peak = Math.max(1,...totals);
   const id = ids.includes(selection) ? selection : ids[0];
   const p = id ? rows.get(id) : undefined;
   return <>
-    <section className="dh-matrix">
+    {cell && <MatrixCell cell={cell} close={()=>{drill(undefined);requestAnimationFrame(()=>origin?.focus());}}/>}
+    <section className="dh-matrix" hidden={!!cell}>
       <div className="dh-row"><h3>Latest listings by provider and category</h3>
         <input type="search" placeholder="Filter providers" aria-label="Filter providers" value={filter}
           onChange={e => setFilter(e.target.value)} />
+        <select aria-label="Filter matrix categories" value={category} onChange={e=>setCategory(e.target.value)}>
+          <option value="">All categories</option>{categories.map(k=><option value={k} key={k}>{label(k)}</option>)}
+        </select>
         <label><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> Include empty rows and columns</label>
       </div>
-      <p>Select a provider for details. Counts include authorized imports. Zero says nothing about external inventory.</p>
+      <p>Select a count for listings or a provider for collection details. Counts include authorized imports. Zero says nothing about external inventory.</p>
+      {!token && <p role="status">Inventory changed during measurement. Refresh measures to inspect records.</p>}
       {!ids.length ? <p>No matching providers. Include empty rows to see registrations.</p> :
-        <div className="dh-scroll"><table><thead><tr><th>Provider</th><th>Listings</th><th>Verified</th>
+        <div className="dh-scroll"><table><thead><tr><th>Provider</th><th>All listings</th><th>All verified</th>
           {visible.map(k => <th key={k}>{label(k)}</th>)}</tr></thead>
           <tbody>{ids.map(key => {
             const row = rows.get(key);
             return <tr key={key} className={key === id ? 'dh-picked' : ''}>
               <th><button aria-pressed={key === id} onClick={() => select(key)}>{names.get(key) ?? key}</button></th>
               <td>{num(row?.listings ?? 0)}</td><td>{num(row?.verified ?? 0)}</td>
-              {visible.map(k => <td key={k} className={row?.categories[k] ? 'dh-count' : ''}>{num(row?.categories[k] ?? 0)}</td>)}
+              {visible.map(k => <td key={k} className={row?.categories[k] ? 'dh-count' : ''}><button disabled={!token}
+                aria-label={(names.get(key) ?? key)+' · '+label(k)+' · '+(row?.categories[k]??0)+' listings'}
+                onClick={e=>{select(key);returnTo(e.currentTarget);drill({provider:key,category:k,title:label(k),
+                  token:token!,name:names.get(key)??key,expected:row?.categories[k]??0});}}>{num(row?.categories[k] ?? 0)}</button></td>)}
             </tr>;
           })}</tbody>
+          <tfoot><tr><th>Filtered providers</th><td>{num(ids.reduce((n,key)=>n+(rows.get(key)?.listings??0),0))}</td>
+            <td>{num(ids.reduce((n,key)=>n+(rows.get(key)?.verified??0),0))}</td>
+            {visible.map((k,i)=><td key={k}>{num(totals[i]!)}<meter aria-label={label(k)+' listing count'} min={0} max={peak} value={totals[i]}/></td>)}
+          </tr></tfoot>
         </table></div>}
     </section>
     {id && <section><h3>{names.get(id) ?? id} · seven-day collection</h3>
@@ -91,19 +116,14 @@ function Matrix({ data, sources }: { data: DataHealth; sources?: SourceReport })
 function Fields({ data }: { data: DataHealth }) {
   const [category, set] = useState(data.fields.find(g => g.listings)?.category ?? 'memory');
   const group = data.fields.find(g => g.category === category)!;
-  const schema = hardwareFields(category as PartCategory);
+  const token = (data as DataHealth & { matrixToken?: string }).matrixToken;
   return <section>
     <div className="dh-row"><h3>Field completeness by category</h3>
       <select aria-label="Hardware category" value={category} onChange={e => set(e.target.value)}>
         {data.fields.map(g => <option key={g.category} value={g.category}>{label(g.category)} ({num(g.listings)})</option>)}
       </select>
     </div>
-    <p>Latest retained listings in this category. Missing and disputed values are excluded from populated counts.
-      Conditional fields can be inapplicable.</p>
-    <div className="dh-scroll"><table><thead><tr><th>Parsed field</th><th>Populated</th><th>Missing</th><th>Share</th></tr></thead>
-      <tbody>{fieldRows(group).map(([key, n]) => <tr key={key}>
-        <th>{schema[key]?.label ?? key}<small>{key}</small></th><td>{num(n)}</td><td>{num(group.listings - n)}</td>
-        <td>{rate(n, group.listings)}</td></tr>)}</tbody></table></div>
+    <FieldGaps key={category + token} category={category} token={token} expected={group.listings} />
   </section>;
 }
 
@@ -159,6 +179,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
           <Pairs title="Product pricing" rows={[[ 'Verified fixed price', h.priced ], ['Multiple active providers', h.competing],
             ['No verified fixed price', h.products - h.priced], ['Linked listings', h.linked], ['Unlinked listings', h.listings - h.linked]]} />
           <Pairs title="Selling format" rows={h.formats} /></div>
+        <MerchantDepth report={h.merchants} />
         <p>Identification rate · {rate(h.linked, h.listings)} of listings linked. Linkage does not measure match accuracy.
           Competing providers can represent the same seller, or different conditions.</p>
         <button onClick={() => open('inventory')}>Inspect listings →</button>
@@ -177,18 +198,20 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
       </>}
       {page === 'Specifications' && <><Fields data={h} /><Pairs title="Parser confidence by evidence field"
         rows={[['Below 0.50', h.confidence.low], ['0.50 to below 0.90', h.confidence.medium], ['0.90 and above', h.confidence.high]]} />
-        <p>These are parser scores on recorded fields. They do not measure independently verified accuracy.</p></>}
+        <p>These are parser scores on recorded fields. They do not measure independently verified accuracy.</p>
+        <IdentityQuality report={h.linkQuality} /></>}
       {page === 'Collection' && <>
+        <CollectionTrends />
         <Trend data={h} />
+        <ProviderFreshness data={h} />
         <div className="dh-grid"><section><h3>Latest observation age</h3><dl>
           <div><dt>Average</dt><dd>{duration(h.ages.meanMs)}</dd></div>
           <div><dt>Median</dt><dd>{duration(h.ages.medianMs)}</dd></div>
           <div><dt>P95</dt><dd>{duration(h.ages.p95Ms)}</dd></div>
           <div><dt>Within search window</dt><dd>{rate(h.recent, h.listings - h.imported.listings)}</dd></div>
-        </dl><small>Age includes imports. Window compliance uses search start and excludes imports, regardless of stock.</small></section>
+        </dl><small>Age includes imports. Search recency uses search start and excludes imports, regardless of stock.</small></section>
           <Pairs title="Saved searches by latest status" rows={Object.entries(h.jobs)} />
-          <Pairs title="Observation volume" rows={[[ 'Last hour', h.pastHour ], ['Last 24 hours', h.pastDay],
-            ['Database bytes', h.databaseBytes], ['Reusable bytes', h.freeBytes]]} /></div>
+          <Pairs title="Observation volume" rows={[[ 'Last hour', h.pastHour ], ['Last 24 hours', h.pastDay]]} /></div>
         <div className="dh-grid">
           <Pairs title="Scheduled source attempts · 7 days" rows={Object.entries(h.scheduled)} />
           <section><h3>Collection backlog</h3><dl>
@@ -196,13 +219,10 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
             <div><dt>Longest wait</dt><dd>{duration(h.overdueMs)}</dd></div>
             <div><dt>Rows saved · hour / day</dt><dd>{num(h.savedHour)} / {num(h.savedDay)}</dd></div>
           </dl></section>
-          <section><h3>Daily storage · bytes</h3>
-            {h.storage.length > 1 ? <p>Net change · {num(h.storage.at(-1)!.bytes - h.storage[0]!.bytes)} bytes</p>
-              : <p>Two sampled days needed for growth.</p>}
-            <dl>{h.storage.map(r => <div key={r.ms}><dt>{new Date(r.ms).toISOString().slice(0, 10)}</dt><dd>{num(r.bytes)}</dd></div>)}</dl>
-            <small>Last recorded run per UTC day. Unsampled dates omitted.</small>
-          </section>
+          <Pairs title="Database pages · bytes" rows={[[ 'Logical', h.databaseBytes ], [ 'Reusable', h.freeBytes ],
+            [ 'In use', h.databaseBytes - h.freeBytes ]]} />
         </div>
+        <StorageFootprint data={h} />
         <p>Rolling counts exclude file imports. SQLite size includes reusable pages and excludes WAL files and public archives.</p>
       </>}
     </>}

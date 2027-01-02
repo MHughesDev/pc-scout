@@ -4,6 +4,9 @@ import { transaction } from './database.js';
 import { Specifications } from './specifications.js';
 import { conflicts, identityOf, type Identity, type Snapshot } from './identity.js';
 
+export type ApprovedReview = {
+  offerId: number; decisionId: number; observationId: number; productId: number; reason: string;
+};
 export interface CatalogPage { after?: number; limit?: number }
 
 function checked(value: number, min = 1, max = Number.MAX_SAFE_INTEGER) {
@@ -186,7 +189,7 @@ export class ProductCatalog {
   /** Reassess only existing automatic links. Scan a bounded offer page even
    * when most offers are unlinked. Applying always reads again under the
    * same write lock as the append, never trusts IDs returned by a preview. */
-  recheck(page: CatalogPage = {}, apply = false) {
+  recheck(page: CatalogPage = {}, apply = false, approved?: readonly ApprovedReview[]) {
     const scan = () => {
       const [after, limit] = bounds(page);
       const batch = this.db.prepare(`
@@ -201,7 +204,7 @@ export class ProductCatalog {
         ORDER BY o.id
       `).all(after, limit);
       let checked = 0;
-      const flagged = [];
+      const flagged: (ApprovedReview & { reviewId: number | null })[] = [];
       for (const row of batch) {
         if (row.decision == null) continue;
         checked++;
@@ -212,10 +215,18 @@ export class ProductCatalog {
           identity.keys.some(k => !product.keys.includes(k)) ? 'unconfirmed_alias' : null);
         if (!reason) continue;
         const offerId = Number(row.id), productId = Number(row.product_id);
-        const reviewId = apply ? this.replace(offerId, Number(row.latest), null, reason,
+        if (approved) {
+          const pin: ApprovedReview | undefined = approved[flagged.length];
+          if (!apply || !pin || pin.offerId !== offerId || pin.productId !== productId ||
+              pin.decisionId !== row.decision || pin.observationId !== row.latest || pin.reason !== reason) {
+            throw new Error('Stale catalog recheck');
+          }
+        }
+        const reviewId: number | null = apply ? this.replace(offerId, Number(row.latest), null, reason,
           { identity, candidates: [productId] }) : null;
-        flagged.push({ offerId, productId, decisionId: Number(row.decision), reason, reviewId });
+        flagged.push({ offerId, productId, observationId: Number(row.latest), decisionId: Number(row.decision), reason, reviewId });
       }
+      if (approved && approved.length !== flagged.length) throw new Error('Stale catalog recheck');
       return { scanned: batch.length, checked, flagged, applied: apply,
         nextAfter: batch.length < limit ? null : Number(batch.at(-1)!.id) };
     };

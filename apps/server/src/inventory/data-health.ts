@@ -1,10 +1,14 @@
+import { compliance, countVerification, providerAges } from './age-breakdown.js';
 import { measureOperations } from './measure-operations.js';
+import { physicalUsage, storageSeries } from './footprint.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
+import { linkQuality, observeDecision } from './link-quality.js';
 import { hardwareFields, PART_CATEGORIES } from '@pc-scout/core';
 import type { DataHealth, FreshnessPolicy, ProviderHealth } from '@pc-scout/core';
 import type { DatabaseSync } from 'node:sqlite';
 import { qualityReport } from './quality-report.js';
 import type { Snapshot } from './identity.js';
+import { merchantDepth } from './merchant-depth.js';
 
 const day = 86_400_000;
 const date = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -18,7 +22,7 @@ function histogram() {
 }
 
 function providerRow(provider: string): ProviderHealth {
-  return { provider, listings: 0, verified: 0, linked: 0, recent: 0, categories: Object.create(null),
+  return { provider, verification: compliance(), listings: 0, verified: 0, linked: 0, recent: 0, categories: Object.create(null),
     uniqueSellers: null, sellerListings: 0, measuredRequests: 0, successfulRequests: null,
     attempts: 0, complete: 0, failed: 0, partial: 0, requests: 0, networkMatches: 0,
     rows: 0, rejected: 0, duplicates: 0, capped: 0, repeats: 0, inconsistent: 0 };
@@ -26,6 +30,8 @@ function providerRow(provider: string): ProviderHealth {
 
 /** One consistent SQLite snapshot. Scan each current offer once, never its full JSON history. */
 export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: number): DataHealth {
+  // Sample files separately so the optional directory walks cannot pin WAL pages.
+  const disk = physicalUsage(db);
   db.exec('BEGIN');
   try {
     const total = db.prepare(`SELECT (SELECT count(*) FROM products) AS products,
@@ -35,14 +41,17 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
       page_count * page_size AS bytes, freelist_count * page_size AS free
       FROM pragma_page_count, pragma_page_size, pragma_freelist_count`).get(now)!;
     const result: DataHealth = {
+      merchants: merchantDepth(db, policy, now),
       asOfMs: now, products: Number(total.products), listings: Number(total.listings),
       observations: Number(total.observations), imported: { listings: 0, observations: Number(total.imported) },
       linked: 0, priced: 0, competing: 0, recent: 0,
       lifecycle: { verified_active: 0, ended: 0, unknown: 0, unavailable: 0, removed: 0, stale: 0 },
       ages: { measured: Number(total.measured), meanMs: null, medianMs: null, p95Ms: null },
+      linkQuality: linkQuality(),
       confidence: { low: 0, medium: 0, high: 0 }, providers: [], fields: [], brands: [], regions: [],
       formats: [], decisions: [], jobs: {}, pastHour: 0, pastDay: 0,
       databaseBytes: Number(total.bytes), freeBytes: Number(total.free),
+      footprint: { ...disk, series: storageSeries(db, now) },
       uniqueSellers: null, sellerListings: 0, directStores: 0, successfulRequests: null, measuredRequests: 0,
       savedHour: 0, savedDay: 0, scheduled: {}, due: 0, overdueMs: null, storage: [],
       days: Array.from({ length: 14 }, (_, i) => ({
@@ -113,7 +122,8 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
     const ages = result.ages;
     let seen = 0, mean = 0, middle = 0;
     // Ordered last-seen index supports nearest-rank P95 and the midpoint median without retaining all ages.
-    const current = db.prepare(`SELECT o.last_ms, o.provider, s.snapshot, d.product_id, d.reason,
+    const clocks = providerAges(db, now, policy);
+    const current = db.prepare(`SELECT o.id, o.last_ms, o.provider, s.snapshot, d.product_id, d.reason, r.parser_version,
         ${readEvidence}
       FROM offers o JOIN observations s ON s.id=o.latest JOIN runs r ON s.run_id=r.id
       LEFT JOIN product_decisions d ON d.offer_id=o.id AND d.active=1
@@ -131,6 +141,8 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
       const category = s.kind === 'pc' ? 'pc' : s.category ?? 'unknown';
       source.categories[category] = (source.categories[category] ?? 0) + 1;
       const life = storedLifecycle(s, row, Number(row.last_ms), now, policy);
+      countVerification(source.verification, provider, s.listingType, life, policy);
+      clocks.observe(source, row);
       result.lifecycle[life.state]++;
       if (life.state === 'verified_active') source.verified++;
       if (!imported && life.evidence !== 'invalid_time' && now - Number(row.started_ms) < life.windowMinutes * 60_000) {
@@ -156,6 +168,8 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
           else if (prior !== provider && prior !== '') { result.competing++; priced.set(id, ''); }
         }
       }
+      const version = observeDecision(result.linkQuality, Number(row.parser_version),
+        row.reason == null ? null : String(row.reason), row.product_id != null);
       decisions.add(String(row.reason ?? 'unclassified'));
       formats.add(s.listingType);
       regions.add(/^[A-Z]{2}$/.test(s.region ?? '') ? s.region! : 'Unknown');
@@ -173,10 +187,14 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
       for (const entry of Object.values(s.provenance ?? {})) {
         const score = entry.confidence;
         if (Number.isFinite(score) && score >= 0 && score <= 1) {
-          result.confidence[score < .5 ? 'low' : score < .9 ? 'medium' : 'high']++;
+          const band = score < .5 ? 'low' : score < .9 ? 'medium' : 'high';
+          result.confidence[band]++;
+          result.linkQuality.observed.fields[band]++;
+          version.fields[band]++;
         }
       }
     }
+    clocks.finish();
     if (seen) ages.meanMs = mean;
     result.priced = priced.size;
     result.providers = [...providers.values()].sort((a, b) => b.listings - a.listings || a.provider.localeCompare(b.provider));

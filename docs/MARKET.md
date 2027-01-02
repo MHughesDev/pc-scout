@@ -96,3 +96,20 @@ Model or series was supplied for 8,568 product-weeks. Of all 10,027 product-week
 From the repository root, run `node scripts/pricify-depth.mjs /path/to/pc-hardware-prices` against a local checkout at `9da85f23a3f9847f5141842992456ae1d9aedae0`. This command makes no network requests. It checks publication and license metadata, verifies all 105 JSON feed digests against 12 manifests, recompiles each week, compares every previously retained value, then reconciles just the additional fields against the per-week files. Append `--write` on a working branch to regenerate those files after validation. On January 1 every original weekly row reconciled. Later downloads derive context from their own source documents.
 
 For comparisons by drive capacity, see the [US HDD price index](HDD_INDEX.md).
+
+## Recover an explicit historical range
+
+PC-114 uses the [local full index](../apps/server/src/market/weekly-index/README.md) instead of the rolling window. Pin the reviewed Pricify Git revision. Example from the baseline release, with no downloads needed:
+
+```sh
+pnpm market:refresh --plan-deep 9da85f23a3f9847f5141842992456ae1d9aedae0 2026-W40 2026-W52
+pnpm market:refresh --deep 9da85f23a3f9847f5141842992456ae1d9aedae0 2026-W41 2026-W52
+```
+
+The local plan validates inclusive ISO bounds up to 260 weeks. The January 1, 2027 check returned one unsupported week before W41, 12 present, zero missing or blocked, zero requests and zero added or corrected prices. The 68,376 existing daily lows and 1,813 unpriced days were untouched. The preview cannot tell whether a later week is published. Only run the network form after checking free publisher terms, request allowance and current access.
+
+The network form checks the pinned latest manifest when work exists. It separates out-of-range weeks, attempts up to three due weeks newest first, and stops on the first failure. Each successful atomic file is a checkpoint. Rerun the same command to resume. The original policy covers the 120-second timeout, response limits, publisher cooldown, cache detection and writer serialization. At most 34 requests are needed with an explicit pin. No worker verification time is updated. A refused request can still leave prior progress. Inspect blocked files separately. Never replace them based solely on a gap.
+
+To authorize a specific correction append a quoted argument of the form `YYYY-Www@digest` using the full 64-character selected digest from the index. Each correction needs its own argument. A changed base, older feed or same-time price conflict prevents replacement. For a changed download the old bytes survive in `.prior-YYYY-Www-DIGEST.json` in the private folder. The original bundle remains intact. To restore a previous edition, stop writers, verify the digest, save the active file separately and rename the saved predecessor into place. Recheck the index before resuming. Revert the PR to remove the command.
+
+The result counts new, corrected, unchanged and withdrawn priced product-days within each installed week, keyed by source product ID and day. A change to shop metadata alone adds no prices. Later dates can roll an older file out of Market. Use `readIndexedWeek` with its selected digest to inspect it locally. Synthetic tests cover interruption, concurrent writers, pauses, revisions, replay and a 33-week download directory.

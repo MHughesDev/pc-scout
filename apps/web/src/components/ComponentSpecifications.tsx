@@ -13,6 +13,8 @@ const label = (key: string) => key.replaceAll('_', ' ');
 
 export function ReferenceDetail({ row }: { row: ComponentReference }) {
   const fields = Object.entries(row.fields);
+  const level = row.group === 'chipset' ? 'Chipset' : row.group === 'soc' ? 'Controller'
+    : row.group === 'motherboard' ? 'Board' : row.group === 'gpu' ? 'Family' : 'Model';
   return <details className="epa-record">
     <summary><strong>{row.name}</strong>
       <small>{names[row.source]} · {groups[row.group]} · {row.id} · {fields.length} fields</small>
@@ -23,6 +25,8 @@ export function ReferenceDetail({ row }: { row: ComponentReference }) {
       <p>{row.maker && <>Maker or brand · {row.maker}. </>}{row.release && <>Reported release · {row.release}. </>}
         {row.publisherCheckDate ? 'Publisher check · ' + row.publisherCheckDate :
           (row.publisherVerified ? 'TechAPI marks this record verified.' : 'TechAPI does not mark this record verified.')}</p>
+      <p>{level} reference · <code>{row.source}:{row.group}:{row.id}</code>.
+        This publisher ID alone cannot identify a sellable part. Check its maker, part number and revision.</p>
       {row.base && <p>Base model · {row.base}{row.variant && <> · Variant from {row.variant.source_dataset}, row {row.variant.source_row}</>}</p>}
       <p>{row.citations.map((url, i) => <React.Fragment key={url}>
         <a href={url} target="_blank" rel="noreferrer">{new URL(url).hostname} [{i + 1}]</a>{' '}

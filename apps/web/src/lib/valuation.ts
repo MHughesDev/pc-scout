@@ -9,6 +9,11 @@ interface Stats {
   p90: number | null;
   confidence: string;
   factors: string[];
+  composition?: { paired: number; pairedChangePercent: number | null; sellers: number; unknownSellers: number;
+    entered: number; exited: number; possibleMirrorOffers: number };
+  forecast?: { training: number; targets: number; meanAbsoluteErrorMinor: number | null;
+    interval: { inside: number } | null };
+  medianIncludingOutliers?: number | null;
   omitted: number;
   excluded: { outliers: number; duplicates: number };
   depreciation: { earlierCount: number; laterCount: number; changePercent: number | null };
@@ -19,9 +24,11 @@ interface Conversion {
   totalMinor: number | null;
   minMinor: number | null;
   maxMinor: number | null;
-  fx: { rate: string; asOf: number; source: string } | null;
+  fx: { rate: string; asOf: number; source: string;
+    reference?: { day: string; availableMs: number; edition: string; original: string; quote: string; inverse: boolean } } | null;
 }
 export interface PricePoint {
+  possibleMirror?: boolean;
   id: string;
   provider: string;
   observationId: number;
@@ -29,7 +36,9 @@ export interface PricePoint {
   original: Money;
   at: number;
   kind: keyof typeof labels;
-  charges: { shipping: { min: number; max: number } | null; premium?: number | null; fees: number | null; duty: number | null; tax: number | null };
+  charges: {
+    revision?: { terms: string; effectiveMs: number; expiresMs: number; taxBase: string[]; taxMax: number | null };
+    shipping: { min: number; max: number } | null; premium?: number | null; fees: number | null; duty: number | null; tax: number | null };
   conversion: Conversion;
   ineligible: string | null;
   chargeSource: string | null;

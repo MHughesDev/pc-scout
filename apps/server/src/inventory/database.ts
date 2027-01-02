@@ -1,3 +1,4 @@
+import { trendSchema } from './trends/schema.js';
 import { checkOpen } from './archive-guard.js';
 import { alertsSchema } from '../alerts/schema.js';
 import { DatabaseSync } from 'node:sqlite';
@@ -8,7 +9,8 @@ import { dirname, resolve } from 'node:path';
 
 import { metricsSchema } from './metrics.js';
 
-const migrations = [
+// Rehearsals replay these exact DDL statements on disposable historical fixtures.
+export const inventoryMigrations = Object.freeze([
   `
   CREATE TABLE runs (
     id TEXT PRIMARY KEY,
@@ -168,23 +170,31 @@ const migrations = [
   DROP INDEX offers_seen;
   CREATE INDEX offers_seen ON offers(last_ms DESC, id DESC, title_lower);
   `,
-];
+  trendSchema,
+]);
 
-export const INVENTORY_SCHEMA_VERSION = migrations.length;
+export const INVENTORY_SCHEMA_VERSION = inventoryMigrations.length;
+
+export function inventoryVersion(db: DatabaseSync) {
+  const version = Number(db.prepare('PRAGMA user_version').get()?.user_version);
+  if (!Number.isInteger(version) || version < 0 || version > INVENTORY_SCHEMA_VERSION) {
+    throw new Error('Unsupported inventory schema version');
+  }
+  return version;
+}
 
 /** A migration and its version marker are committed together, even after an interrupted upgrade. */
 export function openDatabase(file: string): DatabaseSync {
   if (file !== ':memory:') mkdirSync(dirname(resolve(file)), { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(file);
   try {
-    db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 1000; PRAGMA journal_mode = WAL;');
+    db.exec('PRAGMA busy_timeout = 1000');
+    inventoryVersion(db); // Refuse a future schema before converting journal mode.
+    db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
     transaction(db, () => {
-      const version = Number(db.prepare('PRAGMA user_version').get()?.user_version);
-      if (!Number.isInteger(version) || version < 0 || version > migrations.length) {
-        throw new Error('Unsupported inventory schema version');
-      }
-      for (let i = version; i < migrations.length; i++) {
-        db.exec(migrations[i]!);
+      const version = inventoryVersion(db); // Recheck under the writer lock.
+      for (let i = version; i < inventoryMigrations.length; i++) {
+        db.exec(inventoryMigrations[i]!);
         db.exec('PRAGMA user_version = ' + (i + 1));
       }
       if (file !== ':memory:') checkOpen(db);

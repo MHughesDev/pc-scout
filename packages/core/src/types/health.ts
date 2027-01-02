@@ -1,3 +1,4 @@
+import type { LinkQuality } from './link-quality.js';
 import type { OfferLifecycle } from '../lifecycle.js';
 
 export interface ProviderHealth {
@@ -6,6 +7,8 @@ export interface ProviderHealth {
   verified: number;
   linked: number;
   recent: number;
+  verification: VerificationCompliance;
+  ageBreakdown?: ProviderAges;
   categories: Record<string, number>;
   attempts: number;
   complete: number;
@@ -25,7 +28,35 @@ export interface ProviderHealth {
   inconsistent: number;
 }
 
+export interface MerchantSample {
+  productId: number;
+  asks: number;
+  comparable: number;
+  unknown: number;
+  sellers: number;
+  providers: number;
+  independent: number;
+  delivered: number;
+}
+
+export interface MerchantDepthReport {
+  products: number;
+  priced: number;
+  unpriced: number;
+  competingProviders: number;
+  independentCompetition: number;
+  deliveredCompetition: number | null;
+  asks: number;
+  direct: number;
+  marketplace: number;
+  unknown: number;
+  withheld: number;
+  incompleteDelivery: number | null;
+  groups: Record<'zero' | 'one' | 'multiple', { total: number; examples: MerchantSample[] }>;
+}
+
 export interface DataHealth {
+  merchants: MerchantDepthReport;
   asOfMs: number;
   products: number;
   listings: number;
@@ -38,6 +69,7 @@ export interface DataHealth {
   lifecycle: Record<OfferLifecycle['state'], number>;
   ages: { measured: number; meanMs: number | null; medianMs: number | null; p95Ms: number | null };
   confidence: { low: number; medium: number; high: number };
+  linkQuality: LinkQuality;
   fields: { category: string; listings: number; counts: Record<string, number> }[];
   brands: [string, number][];
   regions: [string, number][];
@@ -49,6 +81,7 @@ export interface DataHealth {
   pastDay: number;
   jobs: Record<string, number>;
   databaseBytes: number;
+  footprint: import("./storage-footprint.js").StorageFootprintReport;
   freeBytes: number;
   uniqueSellers: number | null;
   sellerListings: number;
@@ -61,4 +94,31 @@ export interface DataHealth {
   due: number;
   overdueMs: number | null;
   storage: { ms: number; bytes: number }[];
+}
+
+/** A configured freshness target is independent of the fallback display window. */
+export interface VerificationCompliance {
+  eligible: number;
+  compliant: number;
+  overdue: number;
+  inconclusive: number;
+  excluded: { file: number; inactive: number; invalidTime: number; noTarget: number };
+  targets: Record<number, number>;
+}
+
+export interface AgeDistribution {
+  measured: number;
+  excluded: number;
+  meanMs: number | null;
+  medianMs: number | null;
+  p95Ms: number | null;
+}
+
+export interface ProviderAges {
+  sampled: number;
+  omitted: number;
+  historyLimit: number;
+  stopped: { time_tie: number; new_series: number; history_limit: number };
+  clocks: Record<'observation' | 'publication' | 'collection' | 'verification' |
+    'stockSignal' | 'priceChange' | 'stockChange', AgeDistribution>;
 }

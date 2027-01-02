@@ -1,3 +1,4 @@
+import { AuctionTimeline } from './AuctionTimeline.js';
 import { useEffect, useMemo, useState } from 'react';
 import {
   defaultBidFilters, lotAmount, lotUrl, matchingLots, sourceUrl, type AuctionArchiveData, type BidFilters,
@@ -68,7 +69,7 @@ function ArchiveTable({ archive }: { archive: AuctionArchiveData }) {
               <td><a href={lotUrl(lot.page)} target="_blank" rel="noopener noreferrer">{lot.title} ↗</a>
                 <small>{lot.id} · {lot.condition ?? 'Condition unknown'}</small></td>
               <td>{lot.group}</td><td>{[lot.city, lot.state].filter(Boolean).join(', ')}</td><td>{lot.ended}</td>
-              <td>{lot.bids}</td><td>{dollars.format(lotAmount(lot))}</td>
+              <td>{lot.bids}</td><td>{dollars.format(lotAmount(lot))}<AuctionTimeline archive={archive} lot={lot} /></td>
             </tr>)}</tbody>
         </table>
       </div>}

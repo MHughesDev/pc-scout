@@ -1,3 +1,4 @@
+import { accessoryParent } from './miscellaneous.js';
 import type { HardwareSchema } from './schema.js';
 import { KEY_SWITCHES, PANEL_TYPES } from '../taxonomy/hardware.js';
 
@@ -195,6 +196,9 @@ export const peripherals = {
     'capture_card.inputs': measure('Input count', '', /\b(\d{1,2})[- ]*(?:HDMI |SDI )?inputs?\b/i, ['Number of inputs']),
   },
   optical_drive: {
+    'optical_drive.readMedia': field('Read medium', () => undefined),
+    'optical_drive.writeMedia': field('Write medium', () => undefined),
+    'optical_drive.powerW': measure('Stated drive load', 'W', () => undefined),
     'optical_drive.format': choice('Disc format', {
       'Blu-ray': /\b(?:blu[- ]?ray|BD[- ](?:ROM|R|RE))\b/i,
       DVD: /\bDVD(?:[-+±]?RW)?\b/i, CD: /\bCD(?:[-+]?RW)?\b/i,
@@ -310,7 +314,18 @@ export const peripherals = {
     'os_software.license': choice('Advertised license type', {
       OEM: /\bOEM\b/i, Retail: /\bRetail\b/i, Volume: /\bVolume licen[cs]e\b/i, Subscription: /\bsubscription\b/i,
     }, ['License type']),
-    'os_software.devices': measure('Licensed devices', '', /\b(\d{1,4})[- ]*(?:devices?|PCs?|seats?)\b/i, ['Number of devices']),
+    'os_software.devices': measure('Licensed devices', '', /\b(\d{1,4})[- ]*(?:devices?|PCs?)\b/i, ['Number of devices']),
+    'os_software.seats': measure('Licensed seats', '', /\b(\d{1,4})[- ]*seats?\b/i, ['Seats']),
+    'os_software.platform': choice('Platform', {
+      Windows: /\bWindows\b/i, macOS: /\bmacOS\b/i, Linux: /\bLinux\b/i, Android: /\bAndroid\b/i,
+    }),
+    'os_software.medium': choice('Package medium', {
+      Download: /\b(?:digital download|download only)\b/i, DVD: /\bDVD\b/i, USB: /\bUSB (?:stick|drive|media)\b/i,
+      'Key only': /\bkey only\b/i,
+    }, ['Distribution medium']),
+    'os_software.termMonths': measure('Advertised term', 'months', t => single(t,
+      /\b(\d{1,3})[- ]*(months?|years?)\b(?!\s+warranty)/i, m => Number(m[1]) * (/year/i.test(m[2]!) ? 12 : 1)),
+      ['Subscription months']),
     'os_software.architecture': choice('Architecture', { x64: /\bx64\b/i, ARM64: /\bARM64\b/i, x86: /\bx86\b(?!-64)/i }),
   },
   keyboard: {
@@ -392,6 +407,11 @@ export const peripherals = {
     'peripheral.bluetooth': bluetooth,
   },
   external_storage: {
+    'external_storage.bridge': field('External bridge', () => undefined),
+    'external_storage.internalProtocol': field('Internal drive protocol', () => undefined),
+    'external_storage.bay': field('Bay size', () => undefined),
+    'external_storage.enclosureOnly': { kind: 'boolean', label: 'Empty enclosure', read: () => undefined },
+    'external_storage.powerW': measure('Stated enclosure load', 'W', () => undefined),
     'external_storage.type': choice('Device type', {
       SSD: /\bSSD\b(?!\s*enclosure)/i, HDD: /\b(?:HDD|hard drive)\b(?!\s*enclosure)/i,
       Flash: /\b(?:USB flash|thumb drive)\b/i, Enclosure: /\benclosure\b/i,
@@ -433,6 +453,8 @@ export const peripherals = {
     'kvm.usbVersion': field('USB version', t => t.match(/\bUSB\s*(2\.0|3\.[012]|4)\b/i)?.[1]),
   },
   other: {
+    'other.parentModel': field('Advertised accessory parent', accessoryParent, ['Compatible model']),
+    'other.includedCount': measure('Included items', '', /\bincludes?\s+(\d{1,3})\s+(?:pieces|units|items|brackets|fans)\b/i, ['Included items']),
     'other.type': choice('Accessory type', {
       Controller: /\b(?:gamepad|game controller)\b/i, 'Mouse pad': /\bmouse\s*(?:pad|mat)\b/i,
       'Monitor arm': /\bmonitor arm\b/i, 'Laptop stand': /\blaptop stand\b/i, 'Card reader': /\bcard reader\b/i,

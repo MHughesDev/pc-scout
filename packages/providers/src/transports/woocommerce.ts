@@ -1,6 +1,6 @@
 import { canonicalGtin, knownCurrency, type RawListing, type RateLimitConfig, type SearchContext } from '@pc-scout/core';
 import { collectPages, type NumberedPage } from '../runtime/pages.js';
-import { invalidLayout, rejectRow } from '../runtime/quality.js';
+import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
 import { providerFetch } from '../runtime/http.js';
 import { offerId, stablePageKey, publicProductLink } from './offer-fields.js';
 
@@ -44,37 +44,55 @@ function productLink(value: unknown, origin: string) {
 
 /** Page and variation reads share the same deadline, offer cap and five-page
  * budget. Only use numeric IDs declared by the catalog, never remote links. */
-export function collectWooProducts(ctx: SearchContext, store: {
+export async function collectWooProducts(ctx: SearchContext, store: {
   domain: string; providerId: string; rateLimit: RateLimitConfig; currency: string;
 }) {
   const queued = new Set<string>();
   const pending: string[] = [];
   let catalogPage = 0;
   let moreCatalog = true;
-  return collectPages(ctx, async (_page, size) => {
-    const children = pending.splice(0, 100);
-    const variants = children.length > 0;
-    const page = await readWooPage({
-      ...store, signal: ctx.signal, page: variants ? 1 : ++catalogPage,
-      query: variants ? undefined : ctx.query.q, perPage: variants ? children.length : size,
-    }, children, (id) => {
-      // Four remaining reads can fetch 400. Keep one extra pending ID so
-      // collectPages marks the five-page result partial when more exist.
-      if (!queued.has(id) && queued.size < 401) {
+  let batch: { ids: string[]; missing: Set<string>; page: number } | undefined;
+  let incomplete = false;
+  try {
+    return await collectPages(ctx, async (_page, size) => {
+      if (!batch && pending.length) {
+        const ids = pending.splice(0, 100);
+        batch = { ids, missing: new Set(ids), page: 1 };
+      }
+      const children = batch?.ids ?? [];
+      const page = await readWooPage({
+        ...store, signal: ctx.signal, page: batch ? batch.page : ++catalogPage,
+        query: batch ? undefined : ctx.query.q, perPage: batch ? children.length : size,
+      }, children, (id) => {
+        if (queued.has(id)) return;
+        // Keep the local continuation bounded even on huge or repeated parents.
+        if (queued.size === 401) { countQuality('capped'); incomplete = true; return; }
         pending.push(id);
         queued.add(id);
+      }, batch?.missing);
+      if (!batch) moreCatalog = page.hasMore;
+      else if (!batch.missing.size) batch = undefined;
+      else if (page.childContinuation) batch.page++;
+      else {
+        countQuality('capped', batch.missing.size);
+        incomplete = true;
+        batch = undefined;
       }
+      return { ...page, hasMore: moreCatalog || !!batch || pending.length > 0 };
     });
-    if (!variants) moreCatalog = page.hasMore;
-    return { ...page, hasMore: moreCatalog || pending.length > 0 };
-  });
+  } finally {
+    const unvisited = pending.length + (batch?.missing.size ?? 0);
+    if (unvisited) countQuality('capped', unvisited);
+    if (unvisited || incomplete) ctx.progress?.({ phase: 'partial' });
+  }
 }
 
 export function fetchWooProducts(opts: WooSearchOpts): Promise<NumberedPage> {
   return readWooPage(opts, []);
 }
 
-async function readWooPage(opts: WooSearchOpts, children: string[], enqueue?: (id: string) => void): Promise<NumberedPage> {
+async function readWooPage(opts: WooSearchOpts, children: string[], enqueue?: (id: string) => void,
+  missing?: Set<string>): Promise<NumberedPage & { childContinuation: boolean }> {
   if (!/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(opts.domain)) throw new Error('Invalid catalog host');
   const origin = 'https://' + opts.domain;
   const perPage = Math.max(1, Math.min(opts.perPage ?? 50, 100));
@@ -96,6 +114,7 @@ async function readWooPage(opts: WooSearchOpts, children: string[], enqueue?: (i
   for (const p of products) {
     const id = productId(p?.id);
     if (!id) { rejectRow('missing_id'); continue; }
+    if (p.type === 'variation') missing?.delete(id);
     if (p.is_password_protected === true) { rejectRow('not_offer'); continue; }
     if (children.length && (p.type !== 'variation' || !children.includes(id))) {
       rejectRow('unsupported_layout'); continue;
@@ -149,5 +168,8 @@ async function readWooPage(opts: WooSearchOpts, children: string[], enqueue?: (i
   }
   const pages = Number(headers.get('x-wp-totalpages'));
   const hasMore = Number.isSafeInteger(pages) && pages > 0 ? (opts.page ?? 1) < pages : products.length >= perPage;
-  return { items, hasMore, cursorKey: stablePageKey(products.map((p) => p?.id)) };
+  const childContinuation = products.length > 0 && Number.isSafeInteger(pages) && pages > (opts.page ?? 1);
+  const signature = stablePageKey(products.map(p => p?.id));
+  return { items, hasMore, childContinuation,
+    cursorKey: signature && (children.length ? 'variations:' : 'parents:') + signature };
 }

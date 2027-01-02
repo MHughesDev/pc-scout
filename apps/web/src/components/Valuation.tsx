@@ -13,16 +13,24 @@ function Evidence({ point, places }: { point: PricePoint; places: number }) {
       <td>{observedAt(point.at)}<small>{point.provider} · offer {point.offerId} · #{point.observationId}</small></td>
       <td>{labels[point.kind]}<small>{point.original.amount} {point.original.currency} {point.saleSource ?? point.referenceSource}</small>
         {proof && <small>{proof.kind.replaceAll('_', ' ')} · settled {observedAt(proof.settledMs)} · {proof.destination} · paid {formattedMinor(proof.paidMinor, proof.places)} {point.original.currency}</small>}
+        {point.possibleMirror && <small>Possible mirror · shared item link</small>}
         {point.outliers.length > 0 && <small>Outlier · {point.outliers.join(' and ')}</small>}
       </td>
       <td>{totalLabel(point.conversion, places)}
         <small>{point.conversion.reasons.join(', ').replaceAll('-', ' ') || point.ineligible || 'Eligible'}</small>
       </td>
-      <td>Shipping {shipping} · Tax {c.tax ?? '?'} · Duty {c.duty ?? '?'} · Fees {c.fees ?? '?'}
+      <td>Shipping {shipping} · Tax {c.tax ?? '?'}{c.revision?.taxMax != null && c.revision.taxMax !== c.tax && <>–{c.revision.taxMax}</>} · Duty {c.duty ?? '?'} · Fees {c.fees ?? '?'}
         {c.premium !== undefined && <> · Buyer premium {c.premium ?? '?'}</>}
+        {c.revision && <small>Quote {c.revision.terms} · {observedAt(c.revision.effectiveMs)} to {observedAt(c.revision.expiresMs)}
+          {' · '}Tax base {c.revision.taxBase.join(' + ') || 'unknown'}</small>}
         {point.advertisedPremium && <small>Advertised premium {point.advertisedPremium.amount} {point.advertisedPremium.currency}</small>}
         {point.advertisedPremiumPercent !== null && <small>Advertised premium {point.advertisedPremiumPercent}%</small>}
         <small>{point.original.currency} · {point.chargeSource ?? (point.referenceSource ? 'Reference only' : proof ? 'Other destination' : 'Listing only')}</small>
+        {fx?.reference && <small>Source: ECB statistics · {fx.reference.day} · EUR 1 = {fx.reference.original} {fx.reference.quote}
+          {' · '}available {observedAt(fx.reference.availableMs)} · edition {fx.reference.edition.slice(0, 8)}
+          {' · '}PC Scout {fx.reference.inverse ? 'inverse and conversion' : 'conversion'} ·{' '}
+          <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
+            target="_blank" rel="noopener noreferrer">Free ECB data</a></small>}
         {fx && <small>FX {fx.rate} · {fx.source} · {observedAt(fx.asOf)}</small>}
       </td>
     </tr>
@@ -54,12 +62,22 @@ function Summary({ data }: { data: ValuationReport }) {
           <tbody>{data.groups.map(g => {
             const stats = g[basis];
             const trend = stats.depreciation;
+            const mix = stats.composition;
+            const forecast = stats.forecast;
             return <tr key={g.kind}>
-              <td>{labels[g.kind]}</td><td>{stats.count}</td><td><strong>{fmt(stats.median)}</strong></td>
+              <td>{labels[g.kind]}</td><td>{stats.count}
+                {mix && stats.count > 0 && <small>{mix.sellers} known sellers · {mix.unknownSellers} unknown · {mix.possibleMirrorOffers} possible mirrors</small>}</td>
+              <td><strong>{fmt(stats.median)}</strong>
+                {stats.excluded.outliers > 0 && <small>Including outliers {fmt(stats.medianIncludingOutliers ?? null)}</small>}</td>
               <td>{stats.count ? fmt(stats.p10) + ' – ' + fmt(stats.p90) : '—'}</td>
               <td>{trend.changePercent === null ? 'Insufficient data' : trend.changePercent + '%'}
-                <small>{trend.earlierCount} early · {trend.laterCount} late</small></td>
-              <td>{stats.confidence}<small>{stats.factors.slice(1).join(' · ')}</small></td>
+                <small>{trend.earlierCount} early · {trend.laterCount} late</small>
+                {mix && stats.count > 0 && <small>{mix.paired} paired · {mix.pairedChangePercent === null ? 'change withheld' : mix.pairedChangePercent + '%'}
+                  {' · '}{mix.entered} sellers entered · {mix.exited} exited</small>}</td>
+              <td>{stats.confidence}<small>{stats.factors.slice(1).join(' · ')}</small>
+                {forecast && g.kind === 'ask' && basis === 'item' && <small>Historical test · {forecast.training} training · {forecast.targets} targets
+                  {' · '}{forecast.meanAbsoluteErrorMinor === null ? 'error withheld' : 'mean absolute error ' + fmt(forecast.meanAbsoluteErrorMinor)}
+                  {forecast.interval && <> · {forecast.interval.inside}/{forecast.targets} in prior range</>}</small>}</td>
               <td>{stats.omitted} missing · {stats.excluded.duplicates} repeats · {stats.excluded.outliers} outliers</td>
             </tr>;
           })}</tbody>

@@ -1,3 +1,4 @@
+import { stage } from './review.js';
 // Offline release builder. Read only committed objects at the reviewed pins.
 // Never execute upstream scripts, follow URLs or include worktree changes.
 import { execFileSync } from 'node:child_process';
@@ -6,13 +7,19 @@ import { basename, join } from 'node:path';
 import type { ComponentReference, ReferenceSource } from '@pc-scout/core';
 import { check, decode, digest, releases, validate } from './snapshot.js';
 
-const [, , api, fuel, output] = process.argv;
-check(api && fuel && output && process.argv.length === 5, 'usage: pack.ts TECHAPI_CLONE TECHFUEL_CLONE NEW_DIRECTORY');
+const [, , api, fuel, output, apiSha, fuelSha] = process.argv;
+check(api && fuel && output && [5,7].includes(process.argv.length),
+  'usage: pack.ts TECHAPI_CLONE TECHFUEL_CLONE NEW_DIRECTORY [TECHAPI_COMMIT TECHFUEL_COMMIT]');
+const selected = structuredClone(releases);
 function committed(cwd: string, source: ReferenceSource, paths: string[]) {
-  const { commit, committed } = releases[source];
+  const override = source === 'techapi' ? apiSha : fuelSha;
+  const commit = override ?? releases[source].commit;
+  check(/^[a-f0-9]{40}$/.test(commit), 'commit');
   const git = (args: string[], input?: string) => execFileSync('git', ['--no-replace-objects', ...args],
     { cwd, input, maxBuffer: 40_000_000, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
-  check(git(['show', '-s', '--format=%cI', commit]).toString().trim() === committed, 'commit date');
+  const committed = git(['show', '-s', '--format=%cI', commit]).toString().trim();
+  check(override || committed === releases[source].committed, 'commit date');
+  selected[source] = { ...releases[source], commit, committed };
   const entries = git(['ls-tree', '-r', commit, '--', ...paths]).toString().trimEnd().split('\n').map(line => {
     const match = /^100644 blob ([0-9a-f]{40})\t(.+)$/.exec(line);
     check(match, 'unexpected upstream tree entry');
@@ -61,21 +68,30 @@ function fields(input: Record<string, unknown>, allow: string) {
 }
 const paths = releases.techapi.groups.map(k => 'data/' + k);
 const files = committed(api, 'techapi', ['data/LICENSE.md', ...paths]);
-check(files.find(f => f.path === 'data/LICENSE.md')?.text.includes(releases.techapi.terms), 'TechAPI license');
+check(files.find(f => f.path === 'data/LICENSE.md')?.text.includes(releases.techapi.terms) &&
+  digest(Buffer.from(files.find(f => f.path === 'data/LICENSE.md')!.text)) ===
+  '8a21d577379ffe8adc08ab6bb0860ba6f549fc758620ddede7c758bdcb6be073', 'TechAPI license');
+const omitted: string[] = [];
 const techapi: ComponentReference[] = [];
 for (const { path, text } of files) {
   if (path === 'data/LICENSE.md') continue;
   const group = path.split('/')[1]!;
   const r = JSON.parse(text);
   check(basename(path) === r.slug + '.json', 'file identity');
-  if (group === 'monitor' && r.variant?.source_dataset === 'amazon-monitor-durjoychandrapaul') continue;
+  if (group === 'monitor' && r.variant?.source_dataset === 'amazon-monitor-durjoychandrapaul') { omitted.push(r.slug); continue; }
   const precision = r.release_date_precision;
   check(!precision || precision === 'year' || precision === 'month', 'date precision');
   techapi.push({ source: 'techapi', group, id: r.slug, name: r.name, maker: r.manufacturer ?? r.brand,
     base: r.base_model_slug, variant: r.variant, release: r.release_date?.slice(0, precision === 'year' ? 4 : precision === 'month' ? 7 : 10),
     publisherVerified: r.verified, citations: r.source_urls, fields: fields(r, apiKeys) });
 }
-const dataset = JSON.parse(committed(fuel, 'techfuel', ['pc-builder-parts.json'])[0]!.text);
+// A removed provenance marker must never re-admit a withheld monitor.
+check(omitted.length === 231 && digest(Buffer.from(JSON.stringify(omitted.sort()))) ===
+  '0b971aa692b40a025882773d3ce61467a5c29bb0a9490b114dbc3e45e3517d8a', 'monitor exclusion review');
+const filesFuel = committed(fuel, 'techfuel', ['LICENSE', 'pc-builder-parts.json']);
+check(digest(Buffer.from(filesFuel.find(f => f.path === 'LICENSE')!.text)) ===
+  '9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411', 'TechFuel license text');
+const dataset = JSON.parse(filesFuel.find(f => f.path === 'pc-builder-parts.json')!.text);
 check(dataset._meta.license_url === releases.techfuel.terms && dataset._meta.license === releases.techfuel.license, 'TechFuel license');
 const techfuel: ComponentReference[] = [];
 for (const group of releases.techfuel.groups) for (const row of dataset[group]) {
@@ -83,8 +99,8 @@ for (const group of releases.techfuel.groups) for (const row of dataset[group]) 
     publisherCheckDate: row.last_verified, citations: row.source ? [row.source] : [], fields: fields(row, fuelKeys) });
 }
 
-function publish(source: ReferenceSource, rows: ComponentReference[]) {
-  const root = join(output!, source);
+function publish(dir: string, source: ReferenceSource, rows: ComponentReference[]) {
+  const root = join(dir, source);
   mkdirSync(root);
   const chunks: { sha256: string; records: number }[] = [];
   const lines: string[] = [];
@@ -104,12 +120,13 @@ function publish(source: ReferenceSource, rows: ComponentReference[]) {
     bytes += Buffer.byteLength(line);
   }
   if (bytes) flush();
-  const manifest = { ...releases[source], chunks };
+  const manifest = { ...selected[source], chunks };
   writeFileSync(join(root, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' });
   console.log(source, rows.length, chunks.length);
 }
 validate('techapi', techapi);
 validate('techfuel', techfuel);
-mkdirSync(output);
-publish('techapi', techapi);
-publish('techfuel', techfuel);
+stage(output, dir => {
+  publish(dir, 'techapi', techapi);
+  publish(dir, 'techfuel', techfuel);
+});

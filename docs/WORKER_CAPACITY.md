@@ -65,3 +65,40 @@ These are proposed operating thresholds, not measured service commitments.
 Before any cutover, take a verified backup with writers stopped. Rehearse on a private copy with collection disabled. Preserve stable run and offer IDs, timestamps, consent, scopes, cooldowns, reservations, deletion watermarks and the [current archive witness](ARCHIVE.md). Compare counts by source and time, latest observations, distinct IDs, timelines and deletion behavior after restart. Shadow reads only until parity is exact. Switch one writer authority at a time after draining in-flight claims.
 
 Stop immediately on any accepted stale token, duplicate window, quota breach, lost checkpoint, erased row returning or count mismatch. Route reads back to the verified local ledger. If writes occurred after cutover, keep workers paused and reconcile all later committed records, deletions and consumed budgets by stable IDs before reverting authority. An older backup alone cannot safely roll back newer writes or an advanced deletion epoch.
+
+## PC-95 · Comparing reservation order on one host
+
+**Keep one local authority and one normal writer.** The displaced reservation below justifies giving the urgent claimant its first budget decision in the claim transaction (PC-139). Centralizing the decision locally leaves no measured requirement for a remote broker. Defer remote rollout. PC-149 is a fault-injection rehearsal only unless a remote worker is separately justified and approved.
+
+From `apps/server`, run `node --import tsx bench/queue-pressure.mjs 1000` for all twelve cases, or omit the argument for three small cases. The harness uses temporary synthetic SQLite files only. Each case allows 120 seconds, 768 MiB RSS, 512 MiB SQLite and sidecar space, a 16 MiB batch margin and 1,536 MiB free scratch reserve. Checks run between jobs. Timing assertions refuse a drain that would cross the modeled auction deadline. No wire requests are made.
+
+The workload seeds deterministic IDs starting at zero, hourly intervals and a deadline one minute away for the first eighth. Source and global request caps both equal that eighth. A reader pins the initial observation count throughout the drain, checks its snapshot, then sees the exact committed increment after release. In every case a separate lease takeover at 90 seconds retains the run ID, spends both reservations and fences the delayed response. One committed observation survives the takeover. These older reservations expire before the pressure wave.
+
+- **Single** pauses the first claimant for 50 ms. No other process can overtake it.
+- **Fenced** pauses worker A after lease acquisition until a second independent worker thread has consumed the quota. Both connections then contend for remaining deferrals. This deliberately reproduces the race. It measures the consequence of an injected pause, not its frequency.
+- **Authority** uses a serialized local simulation with two logical clients. A pauses after receiving its reservation. B drains remaining slots through the same authority before A commits. This assumes one decision maker and adds no network or broker cost. It does not exercise a remote lock or transaction across services.
+
+The paired workloads use the same jobs and budgets. Pause duration and thread startup differ. Linux x64, Node 24.24.0, temporary memory-backed storage on a heavily shared runner, production queue at `741bd3d`, harness from PC-95.2. Claim latency includes lock and retry time. Commit latency spans the claim attempt through success and excludes deferred jobs. All percentiles use nearest rank. WAL is sampled before releasing the pinned reader.
+
+| Jobs | Case | Slots | Missed deadlines | Claim p95 ms | Claim to commit p95 ms | Slowest claim ms | WAL bytes |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 32 | single | 4 | 0 | 55.489 | 96.937 | 84.362 | 3353712 |
+| 32 | fenced | 4 | 1 | 301.913 | 94.547 | 306.304 | 3349592 |
+| 32 | authority | 4 | 0 | 33.122 | 314.317 | 62.816 | 3353712 |
+| 128 | single | 16 | 0 | 35.691 | 151.823 | 72.619 | 7271832 |
+| 128 | fenced | 16 | 1 | 66.133 | 141.874 | 155.223 | 7292432 |
+| 128 | authority | 16 | 0 | 38.306 | 298.112 | 270.153 | 7296552 |
+| 512 | single | 64 | 0 | 51.891 | 45.906 | 408.254 | 33499752 |
+| 512 | fenced | 64 | 1 | 108.362 | 103.266 | 664.78 | 33524472 |
+| 512 | authority | 64 | 0 | 51.528 | 205.351 | 207.824 | 33442072 |
+| 1000 | single | 125 | 0 | 47.852 | 54.96 | 982.26 | 62553992 |
+| 1000 | fenced | 125 | 1 | 105.855 | 166.388 | 993.488 | 62455112 |
+| 1000 | authority | 125 | 0 | 46.667 | 24.061 | 473.796 | 62397432 |
+
+All twelve runs passed integrity and foreign-key checks with zero stale commits, duplicate awards, quota overruns, writer retry exhaustion or claims waiting at least one second. At 1,000 schedules, the two workers claimed 378 and 622 jobs. All fenced runs awarded IDs 1 through cap, excluding ID 0. Both other cases awarded IDs 0 through cap minus one. The displaced urgent job was deferred until the next hourly window, beyond its auction deadline. All remaining jobs reached a decision within 60 seconds. A single such wave cannot establish long-term fairness.
+
+### Decision and reversal
+
+Keep schedule consent, provider grants, tokens, cooldowns, reservation history and the run outbox under exactly one transactional writer authority. The ledger owns immutable observations, catalog relationships and deletion history. Any future analytical warehouse is a rebuildable read projection. Compare machine and storage cost, backup and restore workspace, peak journal, operations hours, network charges and dual-read migration time before changing architecture. This experiment incurred no managed-service charges and measured no cloud prices.
+
+Use the thresholds above across three **normal** collection windows before proposing a separate queue unless adding a remote worker first. These forced-stall tests cannot satisfy that trigger. Repeated busy exhaustion calls for one writer immediately. Evaluate read partitions independently against the measured maintenance and 30-day capacity thresholds. During a transfer, stop claims, resolve outstanding deliveries, fence the old writer, record the last accepted token and reconcile every stable run, grant, erasure and spent slot. Resume under exactly one authority only after shadow-read parity. On mismatch hold dispatch and revert reads. Replay newer accepted results idempotently and reconcile spent slots and deletions before restoring writer authority.

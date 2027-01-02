@@ -26,7 +26,8 @@ export interface Timeline {
 /** Compute from retained snapshots in observation order. No clock can be advanced by
  * insert order, failed runs, stale historical cache records or maintenance jobs.
  * One indexed statement pins the latest row and history to the same WAL snapshot. */
-export function timeline(db: DatabaseSync, offerId: number, now: number, policy: FreshnessPolicy): Timeline | undefined {
+export function timeline(db: DatabaseSync, offerId: number, now: number, policy: FreshnessPolicy, limit = LIMIT): Timeline | undefined {
+  if (!Number.isInteger(limit) || limit < 1 || limit > LIMIT) throw new RangeError('Invalid timeline depth');
   const rows = db.prepare(`
     SELECT o.provider, s.id, s.observed_ms, s.snapshot, ${readEvidence}
     FROM observations s JOIN offers o ON o.id = s.offer_id
@@ -34,7 +35,7 @@ export function timeline(db: DatabaseSync, offerId: number, now: number, policy:
       LEFT JOIN provider_runs p ON p.run_id = s.run_id AND p.provider = o.provider
       LEFT JOIN provider_quality q ON q.run_id = s.run_id AND q.provider = o.provider
     WHERE s.offer_id = ? ORDER BY s.observed_ms DESC, s.id DESC LIMIT ?
-  `).iterate(offerId, LIMIT + 1);
+  `).iterate(offerId, limit + 1);
 
   let result: Timeline | undefined;
   let latest: Snapshot | undefined;
@@ -49,7 +50,7 @@ export function timeline(db: DatabaseSync, offerId: number, now: number, policy:
       return result;
     }
     pending?.accept();
-    if (result && result.considered >= LIMIT) {
+    if (result && result.considered >= limit) {
       result.boundary = 'history_limit';
       return result;
     }
