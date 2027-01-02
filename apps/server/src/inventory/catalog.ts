@@ -216,7 +216,7 @@ export class ProductCatalog {
         if (!reason) continue;
         const offerId = Number(row.id), productId = Number(row.product_id);
         if (approved) {
-          const pin = approved[flagged.length];
+          const pin: ApprovedReview | undefined = approved[flagged.length];
           if (!apply || !pin || pin.offerId !== offerId || pin.productId !== productId ||
               pin.decisionId !== row.decision || pin.observationId !== row.latest || pin.reason !== reason) {
             throw new Error('Stale catalog recheck');
