@@ -7,6 +7,7 @@ import { duration, fieldRows, num, rate, sourceAdvice } from '../lib/data-health
 import { referenceRows } from '../lib/edition-report.js';
 import { MerchantDepth } from './MerchantDepth.js';
 import type { SourceReport } from '../lib/sources.js';
+import { JobOutcomes } from './JobOutcomes.js';
 import { ProviderFreshness } from './ProviderFreshness.js';
 import './data-health.css';
 
@@ -205,6 +206,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
       {page === 'Collection' && <>
         <Trend data={h} />
         <ProviderFreshness data={h} />
+        <JobOutcomes report={h.jobOutcomes} />
         <div className="dh-grid"><section><h3>Latest observation age</h3><dl>
           <div><dt>Average</dt><dd>{duration(h.ages.meanMs)}</dd></div>
           <div><dt>Median</dt><dd>{duration(h.ages.medianMs)}</dd></div>

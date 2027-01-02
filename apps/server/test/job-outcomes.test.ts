@@ -1,4 +1,5 @@
-import { jobCounts } from '../src/inventory/job-outcomes.js';
+import { run } from './valuation-fixture.js';
+import { jobCounts, jobOutcomes } from '../src/inventory/job-outcomes.js';
 import { LEASE_MS } from '../src/saved/queue.js';
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -105,4 +106,42 @@ test('three failed attempts close one job', t => {
   }
   const j = jobCounts(db, at + 90_003);
   assert.deepEqual([j.jobs, j.failed, j.attempts, j.linked, j.residual], [1, 1, 3, 3, 0]);
+});
+
+test('dashboard reports unopened source count, wait and complete clock separately from persisted throughput', async t => {
+  const { ledger, queue, db } = fixture(t);
+  const hour = 3_600_000;
+  const now = Date.now();
+  const before = (await ledger.measure(now)).jobOutcomes!;
+  assert.deepEqual([before.dueBeforeOpen, before.jobs, before.p95Ms, before.lastCompleteMs], [1, 0, null, null]);
+  for (let i = 0; i < 20; i++) {
+    const due = Number(db.prepare('SELECT next_ms FROM saved_searches').get()!.next_ms);
+    const start = due + 1000 * i;
+    queue.finish(queue.claim(start)!, attempt(start));
+  }
+  const last = at + 19 * hour + 190_000 + 1;
+  const report = (await ledger.measure(last)).jobOutcomes!;
+  assert.deepEqual([report.jobs, report.claimed, report.timed, report.p95Ms], [20, 20, 20, 18_000]);
+  assert.deepEqual([report.rowsHour, report.rowsDay, report.lastCompleteMs], [0, 0, last]);
+  db.exec('UPDATE scheduled_jobs_v1 SET due_ms=NULL');
+  const legacy = (await ledger.measure(last)).jobOutcomes!;
+  assert.deepEqual([legacy.claimed, legacy.timed, legacy.p95Ms], [20, 0, null]);
+});
+
+test('throughput includes only retained scheduled saves and exposes attempts without mappings', t => {
+  const { ledger, queue, db } = fixture(t);
+  const scheduled = run('tracked', {}, at);
+  scheduled.providers[0]!.providerId = provider;
+  const rows = scheduled.batches.get('shop')!;
+  rows[0]!.provider.id = provider;
+  scheduled.batches = new Map([[provider, rows]]);
+  const job = queue.claim(at)!;
+  queue.finish(job, scheduled);
+  ledger.record({ ...scheduled, id: 'interactive' });
+  db.prepare('UPDATE collection_events SET saved_ms=?').run(at + 1_000);
+  const report = jobOutcomes(db, at + 2_000)!;
+  assert.deepEqual([report.rowsHour, report.rowsDay, report.unmapped], [1, 1, 0]);
+  db.exec('DELETE FROM scheduled_attempts_v1');
+  const later = jobOutcomes(db, at + 3_601_000)!;
+  assert.deepEqual([later.rowsHour, later.rowsDay, later.unmapped], [0, 1, 1]);
 });

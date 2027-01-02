@@ -1,3 +1,4 @@
+import type { JobCounters, JobReport } from '@pc-scout/core';
 import type { DatabaseSync } from 'node:sqlite';
 
 const WEEK = 7 * 86_400_000;
@@ -109,5 +110,36 @@ export function jobCounts(db: DatabaseSync, now: number) {
       sum(terminal IS NULL AND retry_ms<=:now AND coalesce(lease_ms,0)<=:now) AS due,
       sum(finished_ms BETWEEN claimed_ms AND :now AND due_ms>=0 AND finished_ms>=due_ms+interval_ms) AS late
     FROM jobs`).get(args)!;
-  return Object.fromEntries(Object.entries(result).map(([key, n]) => [key, Number(n)]));
+  return Object.fromEntries(Object.entries(result).map(([key, n]) => [key, Number(n)])) as JobCounters;
+}
+
+export function jobOutcomes(db: DatabaseSync, now: number): JobReport | null {
+  if (!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='scheduled_jobs_v1' AND type='table'").get()) return null;
+  const args = { now, since: now - WEEK };
+  const counts = jobCounts(db, now);
+  const clocks = db.prepare(`WITH jobs AS (${jobs})
+    SELECT count(claimed_ms) AS claimed,
+      count(*) FILTER (WHERE due_ms>=0 AND claimed_ms BETWEEN due_ms AND :now) AS timed,
+      max(finished_ms) FILTER (WHERE outcome='complete') AS lastCompleteMs FROM jobs`).get(args)!;
+  const timed = Number(clocks.timed);
+  const wait = timed ? db.prepare(`SELECT claimed_ms-due_ms AS ms FROM scheduled_jobs_v1
+    WHERE (opened_ms>:since OR terminal IS NULL) AND opened_ms<=:now
+      AND due_ms>=0 AND claimed_ms BETWEEN due_ms AND :now ORDER BY ms LIMIT 1 OFFSET :i`)
+    .get({ ...args, i: Math.ceil(.95 * timed) - 1 }) : null;
+  // Count retained observations at their actual save clock, even if the
+  // attempt mapping is unavailable. Erasure and compaction reduce these rows.
+  const work = db.prepare(`SELECT sum(e.saved_ms>:hour) AS rowsHour, count(*) AS rowsDay
+    FROM collection_events e CROSS JOIN observations o ON o.run_id=e.run_id
+    WHERE e.origin='schedule' AND e.saved_ms>:day AND e.saved_ms<=:now`)
+    .get({ now, day: now - 86_400_000, hour: now - 3_600_000 })!;
+  const missing = db.prepare(`SELECT count(*) AS unmapped FROM collection_events e
+    LEFT JOIN scheduled_attempts_v1 a USING(run_id)
+    WHERE e.origin='schedule' AND e.saved_ms>:since AND e.saved_ms<=:now AND a.job IS NULL`).get(args)!;
+  const due = db.prepare(`SELECT sum(json_array_length(query,'$.includeProviders')) AS n FROM saved_searches
+    WHERE enabled=1 AND owner='local' AND window_ms IS NULL AND next_ms<=?
+      AND json_type(query,'$.includeProviders')='array'`).get(now)!;
+  return { ...counts, timed, claimed: Number(clocks.claimed), p95Ms: wait ? Number(wait.ms) : null,
+    lastCompleteMs: clocks.lastCompleteMs == null ? null : Number(clocks.lastCompleteMs),
+    rowsHour: Number(work.rowsHour), rowsDay: Number(work.rowsDay), unmapped: Number(missing.unmapped),
+    dueBeforeOpen: Number(due.n) };
 }
