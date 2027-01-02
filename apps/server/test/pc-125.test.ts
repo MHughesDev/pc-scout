@@ -15,3 +15,29 @@ test('PC-125 nominal capacities retain their unit basis and reconcile across all
   assert.equal(find({...q,size:'500 GiB'}).group,null);
   assert.equal(find({...q,kind:'SSD',size:'500 GB'}).group,null);
 });
+
+import { driveFit, type Drive, type Mount } from '../src/storage-models/configurations.js';
+import { validAttributeFilters } from '@pc-scout/core';
+const disk:Drive = { id:'drive',kind:'storage',protocol:'SATA',bay:'2.5',size:'500 GB',logicalBytes:512,physicalBytes:4096,watts:6 };
+const mount:Mount = { id:'bay',bay:'2.5',protocols:['SATA'],sectors:[512],watts:6 };
+test('PC-125 internal protocol, sector format, size and power are independent constraints', () => {
+  assert.equal(driveFit(disk,mount).status,'compatible');
+  assert.equal(driveFit({...disk,protocol:'SAS'},mount).status,'incompatible');
+  assert.equal(driveFit({...disk,physicalBytes:undefined},mount).status,'unknown');
+  assert.equal(driveFit({...disk,disputed:['protocol']},mount).status,'unknown');
+  assert.equal(driveFit(disk,{...mount,watts:5}).status,'incompatible');
+  assert.ok(validAttributeFilters('storage',{'storage.binaryGiB':500,'storage.physicalSectorBytes':4096}));
+});
+test('PC-125 bridge cannot supply inner protocol and disc readers need separate write evidence', () => {
+  const m={...mount,bridges:['USB']};
+  const ext:Drive = {...disk,kind:'external_storage',bridge:'USB'};
+  assert.equal(driveFit(ext,m).status,'compatible');
+  assert.equal(driveFit({...ext,protocol:'SAS'},m).status,'incompatible');
+  assert.equal(driveFit(ext,mount).status,'unknown');
+  const dvd:Drive = {...disk,kind:'optical_drive',read:['DVD'],write:['CD']};
+  assert.equal(driveFit(dvd,{...m,medium:{action:'write',name:'DVD'}}).status,'incompatible');
+  assert.equal(driveFit(dvd,{...m,medium:{action:'read',name:'DVD'}}).status,'compatible');
+  assert.equal(driveFit({...dvd,read:undefined},{...m,medium:{action:'read',name:'DVD'}}).status,'unknown');
+  assert.ok(validAttributeFilters('external_storage',{'external_storage.enclosureOnly':false}));
+  assert.ok(validAttributeFilters('optical_drive',{'optical_drive.readMedia':'DVD'}));
+});
