@@ -1,0 +1,198 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: PC Scout pre-release origin and paid read gateway. Both entry points stay disabled.
+Parameters:
+  ArtifactBucket:
+    Type: String
+    Description: Reviewed private versioned deployment bucket in this region
+  ArtifactKey:
+    Type: String
+    MinLength: 1
+  ArtifactVersion:
+    Type: String
+    MinLength: 1
+    AllowedPattern: '(?!null$)[a-zA-Z0-9._+-]+'
+  PoolId:
+    Type: String
+    Description: Approved subscriber Cognito user pool in this region
+    AllowedPattern: '[a-z0-9-]+_[a-zA-Z0-9]+'
+  Audience:
+    Type: String
+    Description: Approved access token audience or app client ID for this preview
+    MinLength: 1
+Resources:
+  PublicCopy:
+    Type: AWS::S3::Bucket
+    Properties:
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration: { Status: Enabled }
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+  OriginControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub 'pc-scout-${AWS::Region}-${PublicCopy}'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  Site:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: false
+        DefaultRootObject: index.html
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: copy
+            DomainName: !GetAtt PublicCopy.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginControl.Id
+            S3OriginConfig: { OriginAccessIdentity: '' }
+        DefaultCacheBehavior:
+          TargetOriginId: copy
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          MinTTL: 0
+          DefaultTTL: 300
+          MaxTTL: 3600
+          ForwardedValues:
+            QueryString: false
+            Cookies: { Forward: none }
+  PublicCopyPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref PublicCopy
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub '${PublicCopy.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Site}'
+  Subscriptions:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification: { SSEEnabled: true }
+      AttributeDefinitions:
+        - { AttributeName: subject, AttributeType: S }
+      KeySchema:
+        - { AttributeName: subject, KeyType: HASH }
+  ApprovedHistory:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification: { SSEEnabled: true }
+      AttributeDefinitions:
+        - { AttributeName: partNumber, AttributeType: S }
+      KeySchema:
+        - { AttributeName: partNumber, KeyType: HASH }
+  ConnectorLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+  ReaderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ReadOne
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:GetItem
+                Resource: [!GetAtt Subscriptions.Arn, !GetAtt ApprovedHistory.Arn]
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt ConnectorLogs.Arn
+  Connector:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: nodejs24.x
+      Handler: index.handler
+      MemorySize: 256
+      Timeout: 8
+      ReservedConcurrentExecutions: 4
+      Role: !GetAtt ReaderRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref ConnectorLogs
+      Code:
+        S3Bucket: !Ref ArtifactBucket
+        S3Key: !Ref ArtifactKey
+        S3ObjectVersion: !Ref ArtifactVersion
+      Environment:
+        Variables:
+          ENTITLEMENTS: !Ref Subscriptions
+          EDITIONS: !Ref ApprovedHistory
+  ConnectorApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub '${AWS::StackName}-mcp'
+      ProtocolType: HTTP
+      DisableExecuteApiEndpoint: true
+  SubscriberJwt:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref ConnectorApi
+      AuthorizerType: JWT
+      IdentitySource: ['$request.header.Authorization']
+      Name: SubscriberAccess
+      JwtConfiguration:
+        Audience: [!Ref Audience]
+        Issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${PoolId}'
+  ConnectorIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref ConnectorApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt Connector.Arn
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 10000
+  PaidRead:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref ConnectorApi
+      RouteKey: 'POST /mcp'
+      Target: !Sub 'integrations/${ConnectorIntegration}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref SubscriberJwt
+      AuthorizationScopes: [pc-scout/read]
+  InvokeOnlyPaidRoute:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref Connector
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ConnectorApi}/preview/POST/mcp'
+  Preview:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn: PaidRead
+    Properties:
+      ApiId: !Ref ConnectorApi
+      StageName: preview
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 3
+        ThrottlingBurstLimit: 6

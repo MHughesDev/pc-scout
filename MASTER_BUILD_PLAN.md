@@ -4,9 +4,9 @@ PC Scout should be able to explain every price it shows. A shopper should be abl
 
 This is the execution plan. [Search design](docs/SPEC.md) and [source research](docs/PROVIDERS.md) describe intent and candidates. Use runtime evidence and merged milestone PRs to judge delivery. The README status at the original baseline overstated live readiness.
 
-## Current work · PC-172 through PC-204
+## Data acquisition · PC-172 through PC-204
 
-Prioritize real data entering PC Scout through publisher APIs, approved supplier webhooks and permitted bulk feeds. [API and webhook delivery](docs/plan/AGGREGATION.md) is the current backlog. Each of its **33 milestones and 99 tasks** includes ownership, prerequisites, tests and evidence. The previous 100 milestones have merged implementations or decisions at `b62451a`. Their open acceptance requirements carry forward. The older planning snapshots below explain prior scope.
+Prioritize real data entering PC Scout through publisher APIs, approved supplier webhooks and permitted bulk feeds. [API and webhook delivery](docs/plan/AGGREGATION.md) covers supplier and release work. Each of its **33 milestones and 99 tasks** includes ownership, prerequisites, tests and evidence. The previous 100 milestones have merged implementations or decisions at `b62451a`. Their open acceptance requirements carry forward. The older planning snapshots below explain prior scope.
 
 | Stage | IDs | Outcome |
 | --- | --- | --- |
@@ -25,7 +25,27 @@ Use `node scripts/plan.mjs --stage=1` to list the four independent starting assi
 | `file` | 6 | Eligible exports, labels or artifact evidence. |
 | `host` | 5 | Persistent operation, recovery, scale or release decisions. |
 
-The historical chapters cover 100 milestones and 300 tasks. The combined assignment tool covers 133 milestones and 399 tasks, including work already merged. Check the actual PR and evidence before starting.
+The historical chapters cover 100 milestones and 300 tasks. Including distribution, the combined assignment tool covers 153 milestones and 459 tasks from PC-72 through PC-224, including work already merged. Check the actual PR and evidence before starting.
+
+## AWS website and distribution · PC-205 through PC-224
+
+The [distribution chapter](docs/plan/DISTRIBUTION.md) adds **20 milestones and 60 tasks** alongside the supplier work. [Research and priorities](research/distribution/README.md) cover [80 candidate routes](research/distribution/channels.csv). Target a responsive paid website on AWS with a single PC Scout subscription across browser, Claude Code, Codex and ChatGPT. No native mobile app or store billing. Keep pricing and payment provider open. Keep the existing collector private.
+
+| Stage | IDs | Outcome |
+| --- | --- | --- |
+| 5 | 205–209 | Offline research, AWS template, MCP reader, illustrative landing page, client and registry previews. |
+| 6 | 210–214 | Identity, payment state, OAuth, reviewed history and paid website. |
+| 7 | 215–219 | Staging proof, per-client checks, search and directory reviews behind PC-204. |
+| 8 | 220–224 | Test buyer segments, referrals, repeat use, additional clients and cost per renewed subscriber. |
+
+| Access to finish | Added milestones | Meaning |
+| --- | ---: | --- |
+| `offline` | 12 | Isolated implementation and tests with synthetic evidence. |
+| `file` | 2 | Reviewed rights manifest or aggregate outcome evidence. |
+| `grant` | 2 | Approved publisher and directory access. |
+| `host` | 4 | Hosted compatibility, launch or pilot observations. |
+
+Run `node scripts/plan.mjs --stage=5` for the opening assignments and `node scripts/plan.mjs PC-210` for the identity brief. Check [preview status](docs/plan/DISTRIBUTION.md#execution-and-status) and prior merges before claiming. Stage 5 can advance independently of active source branches. [AWS configuration](ops/aws/README.md) keeps public entry points disabled. Check PC-198, PC-199, PC-202, PC-203 and PC-204 before enabling any external service. The distribution plan cannot authorize release.
 
 ## Historical plan for PC-72 through PC-171
 

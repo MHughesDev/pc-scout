@@ -1,0 +1,63 @@
+# Web search, referrals and recurring use
+
+**PC Scout • Research reviewed January 1, 2027 • US-first, browser-based, subscription required**
+
+Start with one original buying guide that answers a costly question, one reusable demonstration and one opt-in price alert. The same guide can appear in several search systems at little extra cost. Count the resulting paying account once. A browser install or a notification from a subscriber measures continued use.
+
+Everything below is a proposal. No search console has been connected, no pages or stores have been published and no subscribers have been measured. Public release still depends on the host, data rights, isolation and billing reviews. Monitor publisher rules again before applying.
+
+## What can be public
+
+| Audience | Example | Boundary |
+| --- | --- | --- |
+| Curious buyer | “Is that 32 GB listing one stick or two?” with an original labeled illustration and a fictional comparison | Show how to tell, what PC Scout verifies and which capabilities require payment. Keep the example visibly fictional and self-contained. |
+| Repeated purchaser | Worked example showing how buyer premiums, pickup conditions and missing freight affect the price of an auction lot | An unknown cost stays unknown. Show no real seller data without explicit publication rights. |
+| Friend or client | A subscriber chooses to share a blank parts-list template or a sanitized, user-authored list | A recipient may see the shared brief. A fresh lookup requires a paid account. |
+| Paying member | Search, sourced comparisons, price history, watchlists and notifications | Enforce entitlement on the server for every access path, including exports. Keep paid content out of page source, public metadata and shared caches. |
+
+Give crawlers and anonymous visitors the same public response. Keep member URLs, callback routes, searches, exports and share tokens out of the public sitemap. Authentication protects private records. For public pages that should stay out of Google results, see [Google’s noindex guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing). A crawler blocked from reading a page may never see its indexing directive.
+
+## One set of pages, several discovery routes
+
+| Where | Initial setup and useful signal |
+| --- | --- |
+| [Google Search, AI Overviews and AI Mode](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) | Start with original, directly linked pages and accurate public snippets. Avoid automatically publishing permutation pages for every part, ZIP or price. Inspect indexed URLs, query families, clicks and impressions in [Search Console](https://developers.google.com/search/docs/monitor-debug/search-console-start). Its separate [generative AI report](https://support.google.com/webmasters/answer/16984139?hl=en) may need more impressions to appear. Keep this as a breakdown, never an additional set of subscribers. |
+| [Google Images](https://developers.google.com/search/docs/appearance/google-images) | Include an original side-by-side RAM diagram with descriptive text on its own guide. Measure visits to the underlying page and their attributed first payments. |
+| [Bing and Copilot](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/) | Verify Bing Webmaster Tools and the public sitemap. Use [IndexNow](https://www.indexnow.org/documentation) for changed or removed public articles only. An HTTP 200 acknowledges delivery. Bing’s AI performance report counts citations, which can occur without visits. |
+| [ChatGPT Search](https://developers.openai.com/api/docs/bots) | Confirm `OAI-SearchBot` can read the public guide. Set the separate `GPTBot` training policy intentionally. A web referral and someone connecting a plugin are different events. |
+| [Claude web search](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler) | Evaluate `Claude-SearchBot` access independently from `ClaudeBot` training and `Claude-User` requests. The same subscription check applies to every caller. |
+| [Perplexity](https://docs.perplexity.ai/docs/resources/perplexity-crawlers) and [Brave](https://search.brave.com/help/brave-search-crawler) | Check public access for `PerplexityBot` and `BraveSearchBot`. No extra landing-page copies needed. Treat missing referrers as unknown. |
+
+**Why traffic alone is a poor launch goal.** [Pew Research Center](https://www.pewresearch.org/short-reads/2025/07/22/google-users-are-less-likely-to-click-on-links-when-an-ai-summary-appears-in-the-results/) studied 68,879 unique Google searches from 900 US adults in March 2025, reconstructing results in April. Visits with AI summaries produced traditional result clicks 8% of the time, compared with 15% without summaries. Links inside summaries received a click on 1% of visits with summaries. These are observational browsing figures. They cannot establish causation, PC hardware demand or the percentage of visitors who will pay.
+
+## Channels to exclude under this business model
+
+- **Google hardware shopping feeds.** [Merchant Center’s ordinary store requirements](https://support.google.com/merchants/answer/12160471?hl=en) call for buying directly on the store. [Merchant listing markup](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing) excludes pages that just direct buyers to another seller. Selling a software subscription does not make PC Scout the seller of the memory kit. Keep structured data factual and limited to visible, eligible content.
+- **Google Comparison Shopping Services.** The [CSS program](https://support.google.com/css-center/answer/7524491) requires access without signup, a registration and address in an eligible country and at least 50 distinct merchant domains per country served, among other conditions. A gated US comparison service fails the current fit test even if it has many data sources.
+- **Google Business Profile.** [Online-only businesses are ineligible](https://support.google.com/business/answer/13763036?hl=en). Avoid using a mailing address as a storefront.
+
+## Referrals and repeat use
+
+**First referral experiment.** Offer “Share parts list” after a useful comparison. Preview an allowlist of fields and require deliberate sharing. Omit account identity, precise location, saved targets, seller links, paid analysis and private notes. Use [Web Share](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share) after a user gesture over HTTPS, with a copy-link fallback. Prefer an original static template for the first test. If supporting generated links, make them expiring, revocable and excluded from indexing. Keep raw link tokens out of analytics and external referrers. Link previews must be safe even if a messaging service fetches the page without the recipient.
+
+**First retention experiment.** At the first saved target, offer a requested email digest. Link back to the authenticated product. Recheck subscription status and alert consent before every send, suppress duplicate observations and provide an opt-out. Follow [sender authentication and unsubscribe guidance](https://support.google.com/a/answer/81126?hl=en). Track useful return visits and renewals. Report delivery costs separately. An email open by a scanner is weak evidence.
+
+**Browser installation and push.** Offer an optional [installable website](https://web.dev/learn/pwa/installation) after a returning user saves a list. Keep ordinary mobile browsing fully usable. [WebKit documents Home Screen web push](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) on supported iOS and iPadOS versions following a direct user action, without Apple Developer Program membership. Check browser support, use generic lock-screen text, isolate devices per account and unlink expired endpoints. No native store package is required.
+
+## Optional integrations after demonstrated demand
+
+| Candidate | Evidence and decision |
+| --- | --- |
+| Chrome, Edge, Firefox | First test pasting a model number into the website. If paying buyers repeatedly need it while shopping, test an extension that shows a useful comparison directly on request. Prefer [temporary active-tab permission](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab) and a confirmed selection. Avoid broad browsing history collection. Chrome prohibits [launcher-only extensions](https://developer.chrome.com/docs/webstore/program-policies/minimum-functionality) and requires [paid-access disclosure](https://developer.chrome.com/docs/webstore/program-policies/accepting-payment). |
+| Browser publisher costs | [Chrome registration](https://developer.chrome.com/docs/webstore/register/) requires a one-time fee. The [2010 Chromium announcement](https://blog.chromium.org/2010/08/?version=published) named US$5. Confirm today's actual amount before payment. [Edge](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/create-dev-account) has no extension registration fee. [Firefox](https://extensionworkshop.com/documentation/publish/make-money-from-browser-extensions/) offers free user downloads and requires disclosure of paid features. A free download says nothing about developer maintenance costs. |
+| Google Sheets, then Excel | For repair shops, check customer-supplied part numbers in an authenticated side panel. Keep private pricing out of shared cells, formula caches and public templates. [Workspace Marketplace](https://developers.google.com/workspace/marketplace/overview) charges no listing fee. [Public listings require review](https://developers.google.com/workspace/marketplace/how-to-publish) and may require OAuth verification. [Microsoft’s checklist](https://learn.microsoft.com/en-us/partner-center/marketplace-offers/checklist) calls for external-service disclosures and reviewer access. |
+| Zapier | [No publishing fee](https://docs.zapier.com/integrations/publish/public-integration). Users fund their own Zapier plans. Expose a watchlist event and a private return link. Its [publishing rules](https://docs.zapier.com/integrations/publish/integration-publishing-requirements) bar financial transactions and actions aimed at extracting data from named third-party sites. Use PC Scout’s own authorized events. |
+| Make and n8n | Reuse the event only after repeated demand. [Make](https://developers.make.com/custom-apps-documentation/app-review/prerequisites) evaluates distinct API-backed integrations and credentials. [n8n](https://docs.n8n.io/connect/create-nodes/deploy-your-node/submit-community-nodes/) requires GitHub Actions publishing with provenance for verification from May 2026. A public adapter must contain no protected data. |
+| Slack Marketplace | Delay until usage supports review. [Slack’s install guidance](https://docs.slack.dev/changelog/2026/09/01/slack-marketplace-install-requirement/) calls for 10 active workspaces through review. The [November 2026 low-usage rule](https://docs.slack.dev/changelog/2026/11/02/slack-marketplace-submission-criteria/) combines fewer than 10 active workspaces with fewer than 20 monthly active users and a 30-day resubmission delay. Recheck both at submission. |
+
+## How to decide whether to expand
+
+1. **Before release**, use fabricated fixtures to verify identical public pages for anonymous humans and crawlers, member access denial without payment, sanitized sharing, consent withdrawal and alert suppression after expiry.
+2. **After clearance**, compare two original guides against one shareable template for a proposed four-week acquisition window. Give every page a stable identifier. Use an allowlisted source code, a cohort date and a pseudonymous account key. Keep free-text queries, raw URLs and billing details out of channel analytics.
+3. **Report by cohort.** Count qualified human visits, distinct newly paid accounts, first successful comparison, first saved target and first renewal when due. Capture one first-discovery source per payer, with optional self-report when referrals are missing. Exclude bots, test traffic and previously paying accounts. A returning subscriber can affect retention but cannot produce another first payment.
+4. **Control spend.** Divide channel-specific promotional spend and labor by distinct new payers observed within the same window. With zero payers, show the spend and an undefined acquisition cost. Keep the shared cost of one guide in one ledger entry. Check margin after provider and hosting costs before expanding. Wait for a mature renewal cohort before concluding that a reminder improved retention.

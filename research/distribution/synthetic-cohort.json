@@ -1,0 +1,13 @@
+{
+  "channel": "buyer-youtube",
+  "visitors": 200,
+  "signups": 20,
+  "paid": 5,
+  "activated": 4,
+  "repeat": 3,
+  "renewalsDue": 5,
+  "renewed": 3,
+  "spendCents": 0,
+  "minutes": 180,
+  "hourlyCents": 4000
+}

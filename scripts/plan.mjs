@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const chapters = ['OPERATIONS', 'SOURCES', 'CATALOG', 'MEASUREMENT', 'AGGREGATION'];
+const chapters = ['OPERATIONS', 'SOURCES', 'CATALOG', 'MEASUREMENT', 'AGGREGATION', 'DISTRIBUTION'];
 const gates = {
   offline: 'Use offline evidence and disposable local tests.',
   public: 'Review current rights, robots policy, quotas and attribution before a permitted public read.',
@@ -41,7 +41,7 @@ export function parsePlan(documents) {
       byId.set(id, { id, title: match[2], path, depends, gate, owner, tasks, acceptance, evidence });
     }
   }
-  for (let id = 72; id <= 204; id++) if (!byId.has(id)) throw Error('Missing PC-' + id);
+  for (let id = 72; id <= 224; id++) if (!byId.has(id)) throw Error('Missing PC-' + id);
   const done = new Set();
   const stack = new Set();
   function visit(id) {
@@ -58,7 +58,7 @@ export function parsePlan(documents) {
 }
 
 export function stageRows(rows, stage) {
-  const bounds = [171, 175, 186, 196, 204];
+  const bounds = [171, 175, 186, 196, 204, 209, 214, 219, 224];
   if (!Number.isInteger(stage) || stage < 1 || stage >= bounds.length) throw Error('Unknown stage');
   return rows.filter(row => row.id > bounds[stage - 1] && row.id <= bounds[stage]);
 }
@@ -78,6 +78,7 @@ export function brief(r) {
     'Stay within the following scope and coordinate any shared integration before editing.',
     r.owner,
     gates[r.gate] + ' No paid use, purchases, bids, access bypasses or deployments.',
+    ...(r.id >= 205 ? ['Use approved offline fixtures. No external posts, account creation or listing submissions.'] : []),
     ...r.tasks.map((task, i) => key + '.' + (i + 1) + ' ' + task),
     'Acceptance tests', r.acceptance,
     'Evidence to report', r.evidence,
@@ -92,7 +93,7 @@ function main(args) {
   if (!args.length) {
     console.log(rows.length + ' milestones, ' + rows.length * 3 + ' tasks, ' + first.length + ' Stage 1 assignments. Counts include previously merged work.');
     for (const gate of Object.keys(gates)) console.log(gate, rows.filter(r => r.gate === gate).length);
-  } else if (args.length === 1 && (arg === '--first' || /^--stage=[1-4]$/.test(arg))) {
+  } else if (args.length === 1 && (arg === '--first' || /^--stage=[1-8]$/.test(arg))) {
     const stage = arg === '--first' ? 1 : Number(arg.at(-1));
     console.log('Stage ' + stage + ' plan only. Check claims and merges on GitHub.');
     for (const r of stageRows(rows, stage)) console.log('PC-' + r.id, r.title, r.path);
@@ -100,7 +101,7 @@ function main(args) {
     console.log(JSON.stringify(rows, null, 2));
   } else {
     const row = rows.find(r => arg === 'PC-' + r.id);
-    if (!row || args.length !== 1) throw Error('Usage: node scripts/plan.mjs [--first | --stage=1..4 | --json | PC-172]');
+    if (!row || args.length !== 1) throw Error('Usage: node scripts/plan.mjs [--first | --stage=1..8 | --json | PC-172]');
     console.log(brief(row));
   }
 }

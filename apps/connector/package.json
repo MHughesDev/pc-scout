@@ -1,0 +1,22 @@
+{
+  "name": "@pc-scout/connector",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/lambda.ts --bundle --platform=node --target=node22 --outfile=dist/index.cjs --format=cjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.950.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.149",
+    "@types/node": "^22.15.0",
+    "esbuild": "0.28.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.2"
+  }
+}
