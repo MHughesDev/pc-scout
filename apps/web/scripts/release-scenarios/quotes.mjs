@@ -78,7 +78,7 @@ try {
       const {cards,overflow}=await evaluate(exercise);
       assert.equal(overflow,false);
       const rows=events.find(e=>e.type==='results.snapshot')?.rows;
-      assert.deepEqual(rows?.map(l=>l.score.comparison.excluded??'included'),['included','incomplete','review']);
+      assert.deepEqual(rows?.map(l=>l.score.comparison.excluded??'included'),['included','review','incomplete']);
       assert.equal(rows[0].score.comparison.amount.amount,95.44);
       assert.equal(cards.length,3);
       assert.equal(cards[0].href,kit.url);
@@ -86,8 +86,8 @@ try {
           'Returns final','FX publication · '+new Date(asOf).toISOString().slice(0,10)]) {
         assert.ok(cards[0].details.includes(value),value+' missing from '+cards[0].details);
       }
-      assert.match(cards[1].details,/Unranked · Incomplete charges/);
-      assert.match(cards[2].details,/packaging only/);
+      assert.match(cards[2].details,/Unranked · Incomplete charges/);
+      assert.match(cards[1].details,/packaging only/);
       console.log(JSON.stringify({width,included:1,incomplete:1,review:1,nativeMinor:9544,variantPreserved:true,overflow}));
     }
   });

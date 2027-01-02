@@ -25,6 +25,8 @@ export function StorageCoverage({ coverage: c }: Pick<Page, 'coverage'>) {
       <summary>How {count(c.raw)} source rows were reconciled</summary>
       <p>We withheld every row for {count(c.conflictKeys)} conflicting report keys and collapsed the remaining repeats.
         Other exclusions include ambiguous labels, conflicting capacities and groups with only one report.
+        Capacities use decimal GB and TB. Binary GiB and TiB differ. Check whether a drive is included,
+        its sector format and power, the internal protocol and the external bridge independently.
         Classes follow the publisher. SSD alone does not establish a drive interface.</p>
       <div role="region" aria-label="Storage source coverage" tabIndex={0}>
         <table><thead><tr><th>Class</th><th>Raw rows</th><th>Conflict rows</th><th>Repeats</th>

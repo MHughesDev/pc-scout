@@ -3,6 +3,7 @@ import type { ProviderPlanEntry, ProviderRunStatus, ResultRow, SearchEvent, Sear
 export interface SearchState {
   status: 'idle' | 'running' | 'done' | 'error';
   mode?: 'fixtures' | 'live';
+  searchId?: string;
   providers: ProviderPlanEntry[];
   providerStatus: Record<string, ProviderRunStatus>;
   rows: ResultRow[];
@@ -21,7 +22,7 @@ export const initialSearch: SearchState = {
 export function reduceSearch(state: SearchState, event: SearchEvent): SearchState {
   if (event.type === 'search.started') {
     return {
-      ...initialSearch, status: 'running', providers: event.providers, mode: event.mode,
+      ...initialSearch, status: 'running', searchId: event.searchId, providers: event.providers, mode: event.mode,
       limit: Math.max(0, Math.floor(event.query.limit ?? 500)),
     };
   }

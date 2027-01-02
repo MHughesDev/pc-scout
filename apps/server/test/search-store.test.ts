@@ -104,3 +104,36 @@ test('browser ownership, active limits, byte eviction and server shutdown', () =
   assert.ok(pending.output.destroyed);
   assert.equal(store.get('b', 'second'), undefined);
 });
+
+test('frozen ranked union exceeds the 2,000 stream cap and is immutable, scoped and terminal-only', t => {
+  const store = new SearchStore();
+  const session = store.create('frozen','owner')!;
+  t.after(()=>store.close());
+  const offer = normalizeListing({
+    externalId:'a', title:'DDR5 2x16GB', url:'https://shop.example/a', price:100,
+  },{kind:'part',provider:{id:'p',name:'p',tier:'T1'}})!;
+  const rows = Array.from({length:2503},(_,i)=>({...offer,id:'v'+i}));
+  const token = session.retain(rows,50)!;
+  assert.ok(token);
+  assert.equal(session.page(token,0),undefined);
+  rows[0]!.id='mutated';
+  session.push({ type:'results.snapshot',rows:rows.slice(0,300) });
+  session.push(complete);
+  assert.equal(store.get('frozen','wrong'),undefined);
+  assert.equal(session.page('wrong',0),undefined);
+  assert.equal(session.page(token,51),undefined);
+  const ids:string[]=[];
+  for(let i=0;i<=50;i++) {
+    const start=performance.now();
+    const page=session.page(token,i)!;
+    if(i===0 || i===50) t.diagnostic('Page '+(i+1)+' decode ms '+(performance.now()-start).toFixed(3));
+    ids.push(...page.rows.map(row=>row.id));
+  }
+  assert.deepEqual(ids,Array.from({length:2503},(_,i)=>'v'+i));
+  const aborted=store.create('cancel')!;
+  const other=aborted.retain(rows,50)!;
+  aborted.push(failure);
+  assert.equal(aborted.page(other,0),undefined);
+  store.close();
+  assert.equal(session.page(token,0),undefined);
+});

@@ -134,6 +134,9 @@ const dataRate = (direction: 'read' | 'write') => measure('Advertised ' + direct
 
 export const peripherals = {
   monitor: {
+    'display.direction': field('Documented signal direction', () => undefined),
+    'display.altMode': { kind:'boolean', label:'DisplayPort Alternate Mode', read: () => undefined },
+    'display.videoSupported': { kind:'boolean', label:'Video support', read: () => undefined },
     'display.sizeInches': screenInches,
     'display.width': videoWidth,
     'display.height': videoHeight,
@@ -196,6 +199,9 @@ export const peripherals = {
     'capture_card.inputs': measure('Input count', '', /\b(\d{1,2})[- ]*(?:HDMI |SDI )?inputs?\b/i, ['Number of inputs']),
   },
   optical_drive: {
+    'optical_drive.readMedia': field('Read medium', () => undefined),
+    'optical_drive.writeMedia': field('Write medium', () => undefined),
+    'optical_drive.powerW': measure('Stated drive load', 'W', () => undefined),
     'optical_drive.format': choice('Disc format', {
       'Blu-ray': /\b(?:blu[- ]?ray|BD[- ](?:ROM|R|RE))\b/i,
       DVD: /\bDVD(?:[-+±]?RW)?\b/i, CD: /\bCD(?:[-+]?RW)?\b/i,
@@ -284,6 +290,9 @@ export const peripherals = {
     'ups.battery': choice('Battery technology', { 'Li-ion': /\b(?:Li|Lithium)[- ]ion\b/i, 'Lead acid': /\b(?:lead[- ]acid|VRLA)\b/i, LiFePO4: /\bLiFePO4\b/i }),
   },
   cables_adapters: {
+    'cables_adapters.direction': field('Documented signal direction', () => undefined),
+    'cables_adapters.altMode': { kind:'boolean', label:'DisplayPort Alternate Mode', read: () => undefined },
+    'cables_adapters.videoSupported': { kind:'boolean', label:'Video support', read: () => undefined },
     'cables_adapters.type': choice('Type', { Cable: /\bcable\b/i, Adapter: /\badapt[oe]r\b/i, Riser: /\briser\b/i, 'Extension': /\bextension\b/i }),
     'cables_adapters.lengthM': measure('Length', 'm', t => single(t, /\b(\d{1,4}(?:[.,]\d+)?)\s*(mm|cm|m|met(?:res?|ers?)|ft|feet)\b/i, m => {
       const scale = ({ mm: 0.001, cm: 0.01, ft: 0.3048, feet: 0.3048 } as Record<string, number>)[m[2]!.toLowerCase()] ?? 1;
@@ -404,6 +413,11 @@ export const peripherals = {
     'peripheral.bluetooth': bluetooth,
   },
   external_storage: {
+    'external_storage.bridge': field('External bridge', () => undefined),
+    'external_storage.internalProtocol': field('Internal drive protocol', () => undefined),
+    'external_storage.bay': field('Bay size', () => undefined),
+    'external_storage.enclosureOnly': { kind: 'boolean', label: 'Empty enclosure', read: () => undefined },
+    'external_storage.powerW': measure('Stated enclosure load', 'W', () => undefined),
     'external_storage.type': choice('Device type', {
       SSD: /\bSSD\b(?!\s*enclosure)/i, HDD: /\b(?:HDD|hard drive)\b(?!\s*enclosure)/i,
       Flash: /\b(?:USB flash|thumb drive)\b/i, Enclosure: /\benclosure\b/i,
@@ -424,6 +438,9 @@ export const peripherals = {
     'external_storage.ruggedRating': field('IP rating', t => t.match(/\bIP[0-6X][0-9X]\b/i)?.[0]?.toUpperCase()),
   },
   docking_station: {
+    'docking_station.direction': field('Documented signal direction', () => undefined),
+    'docking_station.altMode': { kind:'boolean', label:'DisplayPort Alternate Mode', read: () => undefined },
+    'docking_station.videoSupported': { kind:'boolean', label:'Video support', read: () => undefined },
     'docking_station.hdmi': hdmi,
     'docking_station.displayPort': displayPort,
     'docking_station.displays': displays,
@@ -435,6 +452,9 @@ export const peripherals = {
     'docking_station.displayLink': flag('DisplayLink', /\bDisplayLink\b/i),
   },
   kvm: {
+    'kvm.direction': field('Documented signal direction', () => undefined),
+    'kvm.altMode': { kind:'boolean', label:'DisplayPort Alternate Mode', read: () => undefined },
+    'kvm.videoSupported': { kind:'boolean', label:'Video support', read: () => undefined },
     'kvm.hosts': measure('Host computers', '', /\b(\d{1,2})[- ]*(?:PCs?|computers?|hosts?)\b/i, ['Computer connections', 'Number of computers']),
     'kvm.displays': displays,
     'kvm.hdmi': hdmi,

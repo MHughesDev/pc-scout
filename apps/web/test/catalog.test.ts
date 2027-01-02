@@ -37,3 +37,11 @@ test('catalog rows never link to unrelated items or off-site destinations', () =
     assert.doesNotMatch(render({ ...row, url }), /href=/);
   }
 });
+
+test('a revision is scoped to the edition and cannot inject an arbitrary link', () => {
+  const renderRevision = (revision:string) => renderToStaticMarkup(createElement(CatalogProduct,
+    {row, date:'2027-01-01', revision}));
+  assert.match(renderRevision('a'.repeat(64)), /Selected edition SHA-256 a{64}/);
+  assert.match(renderRevision('https://untrusted.example/'), /SHA-256 unavailable/);
+  assert.doesNotMatch(renderRevision('https://untrusted.example/'),/untrusted/);
+});

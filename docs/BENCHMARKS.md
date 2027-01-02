@@ -125,3 +125,18 @@ Each row links to the test and seller and identifies the exact dated observation
 **Item** uses the price before charges. **Delivered** requires a complete [destination quote](VALUATION.md) for a single listing with known shipping, tax, fees and duty. Currency conversion uses PC-14 arithmetic and a direct dated rate published at or before observation, at most 72 hours old. The API reports exclusions and withholds the entire result above 500 candidate test and offer pairs for the workload.
 
 Rankings never mix measured tests and estimates, parts and systems, versions, profiles, units, score direction, market, category or condition. Higher-is-better scores are divided by price. For lower-is-better metrics the ratio is `1 / (score × price)`. Each compatible test and offer pair is shown separately. Repeatability confidence is a descriptive heuristic, low for one to four measured samples and moderate for five or more. An estimate never receives a measured grade. This is not a statistical confidence interval or an endorsement of a source.
+
+## Rehearse and reconcile a full edition
+
+Use only a separately authorized ZIP. No automated snapshot requests. Run the rehearsal in a private folder with space for the database and SQLite journal. Replace the digest and date below together after an independent review if using another edition.
+
+```sh
+python3 -B scripts/blender_release.py /local/approved.zip /local/fresh.sqlite --rehearse f5766e9d30b2cdbb8b2f6ac552cde909a330785b2f41f79f1f3045f233d3aad0 2027-01-01
+pnpm --filter @pc-scout/server exec node --import tsx src/benchmarks/blender-audit.ts /local/fresh.sqlite
+```
+
+The first command requires a new file. It checks the embedded CC0 notice, archive SHA-256 and dated member before creating the database. It stops at 2,000 scanned records, reopens and resumes, checks the source bytes again before completion and reopens for an identical replay. The JSON includes elapsed seconds, database and archive sizes, peak process RSS on Linux or macOS, eligible and excluded rows and one count per workload. If interrupted, the ordinary import can resume against the same input. Use a fresh path to repeat the full rehearsal.
+
+The second command checks all pages from the existing release API in process, without a listening socket. It checks cohort uniqueness, counts submissions and reconciles the 2,000 distributed IDs, including changed and missing rows. A same-digest release with any changed or missing sample fails. A different edition needs review before replacing the configured database. Do not combine the sample and the full edition by addition. To revert, leave the previous file configured and remove only the disposable rehearsal database after closing readers.
+
+January 1, 2027 · No authorized full ZIP supplied. Five Python importer tests and two local endpoint tests passed using synthetic inputs. The 33-run endpoint exercise included two sample keys, one changed, 1,998 missing from the sample comparison and 31 additional synthetic runs. No new public measurements, full-release performance numbers or proof of full import.

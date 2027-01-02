@@ -18,7 +18,7 @@ export function scheduleSummary(db: DatabaseSync, now: number) {
       count(*) FILTER (WHERE status = 'retrying') AS retrying,
       count(*) FILTER (WHERE status = 'partial') AS partial,
       count(*) FILTER (WHERE status = 'failed') AS failed,
-      (SELECT count(*) FROM scheduled_pages_v1 WHERE saved_ms BETWEEN :after AND :now) AS pageCheckpoints
+      (SELECT count(*) FROM scheduled_pages_v2 WHERE saved_ms BETWEEN :after AND :now) AS pageCheckpoints
     FROM saved_searches WHERE owner = 'local'
   `).get({ now, after: now - pageLifetime })!;
 }

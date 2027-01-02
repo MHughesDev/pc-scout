@@ -1,6 +1,7 @@
 import { readTrends, type Range } from './trends/read.js';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Matrix } from './matrix.js';
+import { evidenceTrace } from './evidence-trace.js';
 import { timeline } from './timeline.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
 import { Worker } from 'node:worker_threads';
@@ -309,6 +310,10 @@ export class Ledger {
 
   inventory(filters: PageFilters = {}, asOfMs = Date.now()) {
     return this.page(undefined, filters, asOfMs);
+  }
+
+  trace(offerId: number, observationId: number, field: string) {
+    return evidenceTrace(this.db, this.freshness, offerId, observationId, field);
   }
 
   timeline(offerId: number, asOfMs = Date.now()) {
