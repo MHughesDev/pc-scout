@@ -127,6 +127,9 @@ export interface ProviderQuality {
 export interface ProviderRunStatus extends NormalizationCounts {
   /** Present on terminal statuses for attempted live providers only. */
   quality?: ProviderQuality;
+  /** One final engine snapshot. Hidden members of a visible group and offers
+   * omitted by the global limit belong to distinct populations. */
+  display?: { unique: number; duplicateIds: number; visible: number; grouped: number; omitted: number };
   providerId: string;
   name: string;
   tier: AccessTier;

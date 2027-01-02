@@ -6,6 +6,7 @@ import type {
 } from '@pc-scout/core';
 import { useSearchRates, offerCandidate, buildCohort, tryConvert, dedupeListings, filterListings, scoreListings, sortListings } from '@pc-scout/core';
 import { defaultRegistry, providerReadiness, scoutMode, startProviderQuality, type ProviderRegistry } from '@pc-scout/providers';
+import { measureDisplay } from './display-counts.js';
 import { computeFacetCounts } from './facet-counts.js';
 
 export type ReadFx = (now: number) => { rates: Record<string, number>; asOf: number; maxAgeMs: number } | null;
@@ -312,6 +313,7 @@ async function execute(opts: RunSearchOptions, startedAt: number, fxAsOf?: numbe
       rows.push({ ...group, primary: listing });
     }
   }
+  measureDisplay(statuses, allListings.values(), rows);
   const duplicatesMerged = bySource.size - groups.length;
   emitProgress(duplicatesMerged);
   opts.onEvent({ type: 'facets.updated', counts: computeFacetCounts(filtered) });
