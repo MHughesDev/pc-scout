@@ -33,3 +33,14 @@ test('PC-121 kit and module identities, density and ECC scope survive publicatio
   assert.ok(load(base.map(x=>x.replace('32','64'))).reasons.includes('disputed-total'));
   assert.ok(load(base.map(x=>x.replace('kit','module'))).reasons.includes('disputed-module'));
 });
+
+import { profiles } from '../src/components/memory/profiles.js';
+const xmp = ['profile|XMP||XMP#1','speedMTs|6000|MT/s|XMP#1','voltageV|1.4|V|XMP#1','timings|30-36-36-76||XMP#1'];
+const expo = ['profile|EXPO||EXPO#0','speedMTs|5600|MT/s|EXPO#0','voltageV|1.25|V|EXPO#0','timings|40-40-40||EXPO#0'];
+test('PC-121 incomplete timings and contradictory CAS cannot borrow from another profile', () => {
+  const rows = profiles(load([...base,...xmp,...expo,'profile|JEDEC||JEDEC']));
+  assert.deepEqual(rows.filter(r=>!r.issues.length).map(r=>r.qualifier),['XMP#1']);
+  assert.ok(rows.find(r=>r.qualifier==='EXPO#0')!.issues.includes('incomplete-primary-timings'));
+  assert.ok(profiles(load([...base,...xmp,'cas|32||XMP#1']))[0]!.issues.includes('conflicting-cas'));
+  assert.ok(profiles(load([...base,...xmp,'xmp|false||']))[0]!.issues.includes('disputed-support'));
+});
