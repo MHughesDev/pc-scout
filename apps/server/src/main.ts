@@ -14,6 +14,7 @@ import { registerStorageModels } from './storage-models/routes.js';
 import { registerMarket } from './market/index.js';
 import { registerEnergy } from './energy/routes.js';
 import { registerComponents } from './components/routes.js';
+import { gpuCloudRoutes } from './components/gpu-cloud/routes.js';
 import { refreshRates } from './fx.js';
 
 // Serve the SPA through the same-origin Vite proxy. Inventory is local to this installation.
@@ -59,6 +60,7 @@ registerStorageModels(app);
 registerMarket(app);
 registerEnergy(app);
 registerComponents(app);
+gpuCloudRoutes(app);
 registerSearch(app, ledger, mode, () => { writeFailures++; });
 
 const port = Number(process.env.PORT ?? 8787);
