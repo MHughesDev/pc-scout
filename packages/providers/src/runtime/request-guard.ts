@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { countQuality } from './quality.js';
-import { wireIdentity } from './wire-budget.mjs';
+import { budgetDispatch, wireIdentity } from './wire-budget.mjs';
 
 /** Numeric offsets only, owned by a single scheduled Best Buy request. */
 export interface ScheduledPage { first: number; next?: number }
@@ -47,7 +47,7 @@ export class RequestDenied extends Error {}
 export function transportFetch(url: string, init: RequestInit): Promise<Response> {
   init.signal?.throwIfAborted();
   const guard = active.getStore();
-  const send = () => {
+  const dispatch = () => {
     init.signal?.throwIfAborted();
     countQuality('requests');
     countQuality('successfulRequests', 0);
@@ -55,6 +55,12 @@ export function transportFetch(url: string, init: RequestInit): Promise<Response
       if (response.ok) countQuality('successfulRequests');
       return response;
     });
+  };
+  const send = () => {
+    const path = process.env.PC_SCOUT_BUDGET_DB;
+    if (path === undefined) return dispatch();
+    try { return budgetDispatch(path, requestIdentity(url), init.signal, dispatch); }
+    catch { init.signal?.throwIfAborted(); throw new RequestDenied('Shared request denied'); }
   };
   if (guard) {
     // Synchronous guards still fail synchronously. A pending reservation must
