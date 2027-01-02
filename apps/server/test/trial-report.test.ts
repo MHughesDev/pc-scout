@@ -11,3 +11,28 @@ test('no automatic scope expansion, unbounded host or missing planned restart', 
     assert.throws(() => reviewTrial({ ...base,...change } as Trial));
   }
 });
+
+import { reconcileTrial } from '../src/host/trial-report.js';
+
+function exercise(): Trial {
+  return { ...base, days: Array.from({length:7}, (_,i) => {
+    const startMs=base.startMs+i*day;
+    return { startMs, downtimeMs:i===3?60000:0, storageBytes:200+i,
+      rebootAt:i===3?base.restartMs:undefined, results:[{
+        source:'storage', due:true, status:'checked', requests:2, before:i, reopened:i+1,
+        additions:1, removed:0, reportedAdded:1, recoverableGaps:0, lostGaps:0,
+        lastAttempt:startMs+2000, lastVerified:startMs+3000,
+      }] };
+  }) };
+}
+
+test('seven UTC days with one restart and exact unique-key additions', () => {
+  const report = reconcileTrial(exercise());
+  assert.equal(report.requests,14);
+  assert.equal(report.downtimeMs,60000);
+  assert.equal(report.reports.filter(r=>r.restarted).length,1);
+  assert.equal(report.collectionEnabled,false);
+  assert.equal(report.reports[6]?.channels[0]?.reopened,7);
+  assert.equal(report.kind,'simulation');
+  assert.doesNotMatch(JSON.stringify(report), /hostAlias/);
+});
