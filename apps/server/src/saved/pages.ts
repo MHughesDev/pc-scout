@@ -78,35 +78,39 @@ export function scopedPage(db: DatabaseSync, id: string, provider: string, now: 
       confirmed: 0, withheld: 0, repeated: 0, ids: [] } };
 }
 
-export function resumePage(db: DatabaseSync, id: string, provider: string, now: number): ScheduledPage | undefined {
-  if (provider !== 'bestbuy' || process.env.PC_SCOUT_BESTBUY_BACKFILL !== '1') return;
-  const row = db.prepare('SELECT next_page FROM scheduled_pages_v1 WHERE search_id = ? AND saved_ms BETWEEN ? AND ?')
-    .get(id, now - pageLifetime, now);
-  return { first: Number(row?.next_page ?? 1) };
-}
+// A legacy offset has no authenticated scope or previous public key.
+// Revalidate the first slice before replacing its compatibility projection.
+export const resumePage = scopedPage;
 
-export function savePage(db: DatabaseSync, job: Job, now: number) {
-  if (job.provider !== 'bestbuy') return;
-  const next = job.page?.next;
-  if (!job.page) {
-    db.prepare('DELETE FROM scheduled_pages_v1 WHERE search_id = ?').run(job.searchId);
-    return;
-  }
-  if (next === undefined || !Number.isInteger(next) || (next !== 1 && next <= job.page.first) || next > 5) return;
-  // Partial reads may have complete leading pages. Keep their continuation
-  // alongside those observations, but never upgrade the lifecycle evidence.
-  const quality = db.prepare(`SELECT 1 FROM provider_quality q
-    JOIN provider_runs p ON p.run_id = q.run_id AND p.provider = q.provider
-    WHERE q.run_id = ? AND q.provider = 'bestbuy' AND p.state = 'done'
-      AND q.requests > 0 AND q.cache_hits = 0 AND q.layout_errors = 0 AND q.unreconciled = 0
-      AND q.extraction_rejected = coalesce(json_extract(q.reasons, '$.query_mismatch'), 0)
-      AND q.normalization_rejected = 0 AND p.rejected = 0`).get(job.runId);
+export function savePage(db: DatabaseSync, job: Pick<Job, 'searchId' | 'provider' | 'runId' | 'page'>,
+  now: number, adapter = configured(job.provider)) {
+  const { searchId, provider, page } = job;
+  if (!adapter && provider !== 'bestbuy') return;
+  const clear = () => {
+    db.prepare('DELETE FROM scheduled_pages_v2 WHERE search_id=? AND provider=?').run(searchId, provider);
+    if (provider === 'bestbuy') db.prepare('DELETE FROM scheduled_pages_v1 WHERE search_id=?').run(searchId);
+  };
+  if (!page || !adapter) return clear();
+  if (adapter.provider !== provider || binding(adapter, searchId, page.revision) !== page.binding ||
+      !db.prepare('SELECT 1 FROM saved_searches WHERE id=? AND enabled=1 AND revision=?').get(searchId, page.revision)) return;
+  const { next, stable } = page;
+  if (next === undefined || !Number.isInteger(next) || next < 1 || next > 5) return;
+  // This runs after observation writes, inside the same lease-fenced transaction.
+  const quality = db.prepare(`SELECT p.observed FROM provider_quality q
+    JOIN provider_runs p ON p.run_id=q.run_id AND p.provider=q.provider
+    WHERE q.run_id=? AND q.provider=? AND p.state='done'
+      AND q.requests>0 AND q.cache_hits=0 AND q.layout_errors=0 AND q.unreconciled=0
+      AND q.extraction_rejected=0 AND q.normalization_rejected=0 AND p.rejected=0 AND p.repeated=0`)
+    .get(job.runId, provider);
   if (!quality) return;
-  if (next === 1) {
-    db.prepare('DELETE FROM scheduled_pages_v1 WHERE search_id = ?').run(job.searchId);
-    return;
-  }
-  db.prepare(`INSERT INTO scheduled_pages_v1 VALUES(?, ?, ?)
+  if (next === 1) return clear();
+  if (!stable.total || next > stable.total || stable.confirmed < 1 || next !== page.first + stable.confirmed ||
+      stable.withheld || stable.repeated || stable.ids.reduce((a, b) => a + b, 0) !== quality.observed) return;
+  db.prepare(`INSERT INTO scheduled_pages_v2 VALUES(?,?,?,?,?,?,?,?)
+    ON CONFLICT(search_id,provider) DO UPDATE SET revision=excluded.revision,binding=excluded.binding,
+      next_page=excluded.next_page,total_pages=excluded.total_pages,after_id=excluded.after_id,saved_ms=excluded.saved_ms`)
+    .run(searchId, provider, page.revision, page.binding, next, stable.total, stable.after, now);
+  if (provider === 'bestbuy') db.prepare(`INSERT INTO scheduled_pages_v1 VALUES(?,?,?)
     ON CONFLICT(search_id) DO UPDATE SET next_page=excluded.next_page, saved_ms=excluded.saved_ms`)
-    .run(job.searchId, next, now);
+    .run(searchId, next, now);
 }

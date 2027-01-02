@@ -83,7 +83,7 @@ export async function collectBestBuy(ctx: SearchContext): Promise<RawListing[]> 
       });
     }
     return {
-      items, confirmedPage, hasMore: data.totalPages !== undefined ? page < data.totalPages : data.products.length === size,
+      items, confirmedPage, totalPages: data.totalPages, hasMore: data.totalPages !== undefined ? page < data.totalPages : data.products.length === size,
       cursorKey: stablePageKey(data.products.map(p => p?.sku)),
     };
   }, checkpoint);

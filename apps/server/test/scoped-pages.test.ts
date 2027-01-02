@@ -34,3 +34,67 @@ test('continuations bind provider, revision, current credentials, numeric key an
   db.exec("UPDATE saved_searches SET revision=2 WHERE id='q'");
   assert.equal(db.prepare('SELECT 1 FROM scheduled_pages_v2').get(), undefined);
 });
+
+import { collectPages } from '../../../packages/providers/src/runtime/pages.js';
+import { savePage } from '../src/saved/pages.js';
+import { transaction } from '../src/inventory/database.js';
+
+function record(db: ReturnType<typeof openDatabase>, id = 'run') {
+  db.prepare("INSERT INTO runs VALUES(?,10,20,'completed','part',1)").run(id);
+  db.prepare("INSERT INTO provider_runs VALUES(?,'offline','done',1,10,2,2,0,0)").run(id);
+  db.prepare("INSERT INTO provider_quality VALUES(?,'offline',1,0,2,0,0,0,2,0,0,0,2,0,1,0,'{}')").run(id);
+}
+
+async function read(page: ReturnType<ReturnType<typeof fixture>['resume']>, ids: number[], total = 4) {
+  let partial = false;
+  const context = { now: () => now, budgetMs: 10, limit: 2, signal: new AbortController().signal,
+    progress: ({ phase }: { phase: string }) => { partial ||= phase === 'partial'; } };
+  const rows = await collectPages(context as never, async n => ({
+    confirmedPage: true, totalPages: total, hasMore: n < total,
+    items: ids.map(id => ({ externalId: String(id), title: 'test', url: 'https://example.com' })),
+  }), page);
+  return { partial, count: rows.length };
+}
+
+test('numeric adapter withholds repeat, reordering and moved boundaries without advancing coverage', async t => {
+  const { db, resume, adapter } = fixture(t);
+  const first = resume();
+  assert.deepEqual(await read(first, [1, 2]), { partial: true, count: 2 });
+  assert.deepEqual(first.stable.ids, [2]);
+  const job = { searchId: 'q', provider: 'offline', runId: 'run', page: first };
+  assert.throws(() => transaction(db, () => {
+    record(db);
+    savePage(db, job, now, adapter);
+    assert.equal(resume().first, 2);
+    throw Error('interrupted');
+  }), /interrupted/);
+  assert.equal(resume().first, 1);
+  transaction(db, () => { record(db); savePage(db, job, now, adapter); });
+  for (const [ids, total] of [[[2, 3], 4], [[4, 3], 4], [[3, 4], 5]] as const) {
+    const page = resume();
+    assert.equal(page.first, 2);
+    assert.deepEqual(await read(page, [...ids], total), { partial: true, count: 0 });
+    assert.equal(page.stable.withheld, 1);
+    assert.equal(page.next, 1);
+    if (ids[0] === 2) assert.equal(page.stable.repeated, 1);
+  }
+});
+
+test('cached, rejected, mismatched and credential-switched batches cannot advance an offset', async t => {
+  const { db, resume, adapter, rotate } = fixture(t);
+  const page = resume();
+  await read(page, [10, 20]);
+  const job = { searchId: 'q', provider: 'offline', runId: 'run', page };
+  record(db);
+  for (const sql of ['UPDATE provider_quality SET cache_hits=1', 'UPDATE provider_runs SET rejected=1',
+    'UPDATE provider_runs SET observed=1', 'UPDATE provider_quality SET normalization_rejected=1']) {
+    db.exec('BEGIN');
+    db.exec(sql);
+    savePage(db, job, now, adapter);
+    assert.equal(resume().first, 1);
+    db.exec('ROLLBACK');
+  }
+  rotate();
+  savePage(db, job, now, adapter);
+  assert.equal(db.prepare('SELECT 1 FROM scheduled_pages_v2').get(), undefined);
+});
