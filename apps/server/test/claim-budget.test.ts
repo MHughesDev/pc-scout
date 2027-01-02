@@ -40,3 +40,42 @@ test('legacy split claim reproduces a displaced imminent auction when the first 
   assert.equal(a.queue.reserve(urgent, limits, now), now + 3_600_000);
   assert.equal(spent(), 1);
 });
+
+const award = { limits, eligible: () => true };
+
+test('award and lease are atomic, first ticket is single-use and dispatch anchors the trailing hour', t => {
+  const { a, b, hot, cold, spent } = race(t);
+  const urgent = a.queue.claim(now, award)!;
+  const ordinary = b.queue.claim(now, award)!;
+  assert.equal(urgent.searchId, hot.id);
+  assert.equal(ordinary.searchId, cold.id);
+  assert.ok(a.queue.awarded(urgent));
+  assert.equal(b.queue.awarded(ordinary), false);
+  assert.equal(spent(), 1);
+  assert.equal(b.queue.reserve(ordinary, limits, now), now + 3_600_000);
+  assert.equal(a.queue.reserve(urgent, limits, now + 300), 0);
+  assert.equal(a.queue.reserve(urgent, limits, now + 301), now + 3_600_300);
+  assert.equal(spent(), 1);
+});
+
+test('a later cooldown, revoked eligibility or lost lease cannot spend the first ticket', t => {
+  const { a, b, spent, hot } = race(t);
+  const urgent = a.queue.claim(now, award)!;
+  assert.throws(() => a.queue.reserve(urgent, limits, now, () => false), /permission/);
+  b.queue.cooldown(provider, now, 30_000);
+  assert.equal(a.queue.reserve(urgent, limits, now), now + 30_000);
+  b.saved.pause(hot.id, hot.revision);
+  assert.throws(() => a.queue.reserve(urgent, limits, now + 30_000), /Lease/);
+  assert.equal(spent(), 1);
+});
+
+test('a failed quota charge cannot leave a lease and an ineligible adapter receives no award', t => {
+  const { a, b, db, spent, hot } = race(t);
+  db.exec("CREATE TRIGGER reject BEFORE INSERT ON scheduled_requests BEGIN SELECT RAISE(ABORT,'quota failed'); END");
+  assert.throws(() => a.queue.claim(now, award), /quota failed/);
+  assert.equal(spent(), 0);
+  const job = b.queue.claim(now, { limits, eligible: () => false })!;
+  assert.equal(job.searchId, hot.id);
+  assert.equal(b.queue.awarded(job), false);
+  assert.equal(spent(), 0);
+});
