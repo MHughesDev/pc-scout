@@ -1,6 +1,7 @@
 import { canonicalGtin } from '@pc-scout/core';
 import { tradeCodes } from './makers/identifiers.js';
 export { canonicalGtin };
+import { variantEvidence } from '@pc-scout/core';
 import type { observation } from './observation.js';
 
 import { reviewItem } from '@pc-scout/core';
@@ -57,7 +58,9 @@ export function identityOf(s: IdentityEvidence) {
     ...Array.from(s.title.matchAll(/\bpack\s+of\s+(\d{1,6})\b|\b(\d{1,6})[ -]pack\b/gi), m => Number(m[1] ?? m[2]))]
     .filter(v => v !== undefined);
   const mem = spec.memory;
+  const detail = variantEvidence(s);
   const variant = {
+    detail: detail.signature,
     model, revision, packSize: pack.length ? Number(pack[0]) : undefined,
     type: spec.kind === 'pc' ? spec.systemType : spec.category,
     cpu: spec.cpu?.model, gpu: spec.gpu?.modelId, vram: spec.gpu?.vramGB,
@@ -77,8 +80,7 @@ export function identityOf(s: IdentityEvidence) {
       (mpn && namedParts.some(part => part !== mpn)) || new Set(namedParts).size > 1 ||
       (spec.kind === 'part' && spec.attributeConflicts?.some(key => key === 'product.brand' || key === 'product.mpn'))) {
     problem = 'conflicting_identifiers';
-  } else if (s.isLot || (s.lotSize !== undefined && s.lotSize !== 1) ||
-      s.flags.includes('bundle') || s.flags.includes('lot')) problem = 'mixed_offer';
+  } else if (detail.veto) problem = detail.veto;
   else if (new Set(revisions).size > 1 || revisions.some(r => !r || /\d\.X(?:\b|$)|[/*]/.test(r)) ||
       new Set(pack).size > 1 || pack.some(n => typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1) ||
       (spec.kind === 'part' && spec.attributeConflicts?.length)) problem = 'variant_conflict';

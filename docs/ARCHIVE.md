@@ -35,3 +35,18 @@ Explicit offer or saved-search deletion and history compaction that removes rows
 ## Local evidence
 
 On January 1, 2027, a disposable empty ledger and 79 bundled files on the PC-56 branch produced 14,337,016 source bytes across 80 files. The first object directory used 2,516,639 bytes by file length. Repeat publication added 4,323 bytes. All 80 recovered with zero observations. Tests also exercise multiple chunks, a lost block, a corrupt block, interrupted publication, saved-search and offer erasure, compaction, an older raw copy and interruption between witness and inventory commits. These numbers are for that release mix only. Historical SQLite compression depends on the actual inventory.
+
+## Optional paged manifests
+
+If a large file approaches the original 150,000-block cap, first update **every** potential recovery reader, retain the independent current witness and rehearse on disposable copies. From `apps/server` with publication and inventory writers stopped, the opt-in command uses the same arguments, storage convention and permissions as a normal publication.
+
+```sh
+node --import tsx src/inventory/archive-cli.ts publish-paged /private/scout/inventory.sqlite /private/objects
+node --import tsx src/inventory/archive-cli.ts recover /private/objects /private/new-paged-recovery
+```
+
+The ordinary `publish` command still produces v1. Both writers now read back the complete stored release before approving it. Budget for that additional I/O and lock duration. A failed publication can leave unreferenced blocks or pages while the existing approved digest remains in force unless separately invalidated by deletion. Never edit an authority or select an earlier manifest to reverse an upgrade. If all current inputs still fit the old limits, republishing v1 from the current inventory provides a supported reversal. Keep the newer reader otherwise.
+
+The v2 root retains the 16 MiB cap and stores a list of page references per file. The file list must still fit that cap. Each ordered page addresses at most 8,192 data blocks and decodes to at most 1 MiB. A page binds its zero-based file and page positions. No links between pages are allowed. Page IDs must be unique, while repeated data blocks are permitted. Empty files use zero pages. Readers retain the directory and decode one page at a time. Checks cover paths, lengths, page order, object digests, SQLite counts, lineage and erasure epoch. Unknown formats fail closed. Continue using v1 for tools that have yet to adopt the new format.
+
+Run `node --import tsx --test test/archive-pages.test.ts test/archive.test.ts`. The Node 24.24 Linux synthetic drill reduced the page size to one reference to force four pages, including a three-block file and an empty file. The largest v2 round trip exercised here covered 2,478,151 logical bytes and 21,489 compressed bytes in 173 ms, with process peak RSS 143,560 KiB including the test runner. The input and output file digests and inventory counts matched. Artificially lower budgets exercise both v1 limits and interrupted publication without allocating a production-size file. The physical v1 ceiling and large-host throughput remain unmeasured.

@@ -1,3 +1,4 @@
+import { installed as hasStatements } from './statements.js';
 import { readEvidence, storedLifecycle } from '../inventory/freshness.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { type FreshnessPolicy, type Money } from '@pc-scout/core';
@@ -36,6 +37,7 @@ export interface Point {
   offerId: number;
   observationId: number;
   decisionId: number;
+  possibleMirror: boolean;
   run: string;
   provider: string;
   kind: PriceKind;
@@ -62,6 +64,9 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
       q.from < 0 || q.from > q.through || q.through > 8640000000000000) throw new RangeError('Invalid comparison');
   db.exec('BEGIN');
   try {
+    const statement = hasStatements(db) ? db.prepare(`SELECT 1 FROM observations obs
+      JOIN valuation_order_lines_v1 l ON l.observation_id=obs.id
+      JOIN valuation_orders_v1 j USING(order_key,edition) WHERE obs.offer_id=? AND j.known_ms<=? LIMIT 1`) : null;
     const latest = `(SELECT h.id FROM observations h WHERE h.offer_id=o.id AND h.observed_ms<=?
       ORDER BY h.observed_ms DESC, h.id DESC LIMIT 1)`;
     const anchor = db.prepare(`
@@ -89,7 +94,10 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
     // supporting observation predates it. Limit before parsing any snapshots.
     type Stream = 'observation' | 'sale' | 'reference';
     const read = (stream: Stream) => db.prepare(`
-      SELECT o.id AS offer, o.provider, ${latest} AS latest, s.id, s.observed_ms, s.run_id, s.snapshot,
+      SELECT o.id AS offer, o.provider, ${latest} AS latest,
+        m.marketplace, CASE WHEN m.marketplace=1 AND instr(o.external_id, ':')>1
+          THEN substr(o.external_id,1,instr(o.external_id,':')-1) END AS scoped_seller,
+        ce.saved_ms, d.decided_ms, d.reason AS decision_reason, s.id, s.observed_ms, s.run_id, s.snapshot,
         s.amount, s.currency, d.id AS decision, d.evidence, ${readEvidence},
         v.sold_ms, v.amount AS paid, v.currency AS paid_currency, v.source AS receipt, w.settlement,
         ${stream === 'reference' ? 'u.kind, u.as_of, u.quantity, u.unit_amount, u.currency AS unit_currency, u.source AS line' : 'NULL AS line'}
@@ -99,6 +107,8 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
       LEFT JOIN valuation_settlements_v1 w ON w.observation_id=v.observation_id
       ${stream === 'reference' ? 'JOIN valuation_references_v1 u ON u.observation_id=s.id' : ''}
       JOIN runs r ON r.id=s.run_id
+      LEFT JOIN seller_scopes m ON m.offer_id=o.id
+      LEFT JOIN collection_events ce ON ce.run_id=s.run_id
       LEFT JOIN provider_runs p ON p.run_id=s.run_id AND p.provider=o.provider
       LEFT JOIN provider_quality q ON q.run_id=s.run_id AND q.provider=o.provider
       WHERE d.active=1 AND ${unavailable ? 'd.offer_id' : 'd.product_id'}=?
@@ -111,6 +121,8 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
     const references = read('reference');
     const overflow = observations.length + sales.length + references.length > limit;
     const points: Point[] = [];
+    const metadata = new Map<string, Pick<Sample, 'seller' | 'link' | 'knownAt' | 'eligibleForBacktest'>>();
+    const links = new Map<string, Set<number>>();
     function append(row: (typeof observations)[number], stream: Stream) {
       const sale = stream === 'sale';
       const reference = stream === 'reference';
@@ -149,7 +161,7 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
             !reconciles({ ...original, soldMs: at }, proof!, q.through))) {
           exclude('invalid settlement'); continue;
         }
-        const quote = stream === 'observation' ? inputs.quote(id, kind, q.destination, q.quantity) : null;
+        const quote = stream === 'observation' ? inputs.quote(id, kind, q.destination, q.quantity, q.through) : null;
         const charges = reference ? unknownCosts(q.destination, q.quantity) : quote ?? fallback(s, kind, original, q);
         const settledHere = sale && proof?.destination === q.destination;
         if (settledHere) {
@@ -179,10 +191,27 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
           row.latest !== row.id ? 'superseded' :
           row.sold_ms != null && Number(row.sold_ms) <= q.through
             ? proof && proof.settledMs <= q.through ? 'settled sale recorded' : 'unconfirmed sale recorded' :
+          statement?.get(row.offer!, q.through) ? 'statement history requires stock recheck' :
           lifecycle.state !== 'verified_active' ? lifecycle.state :
           issue ?? (conversion.status !== 'complete' ? conversion.status : null));
+        const pointId = String(id).padStart(16, '0') + '-' + kind + (reference ? '-' + at : '');
+        const seller = row.marketplace === 0 && s.sellerType === 'retailer' ? JSON.stringify([row.provider]) :
+          row.marketplace === 1 && s.sellerType === 'marketplace' && row.scoped_seller
+            ? JSON.stringify([row.provider, row.scoped_seller]) : undefined;
+        const link = typeof s.url === 'string' && s.url.length ? s.url : undefined;
+        if (link) {
+          const seen = links.get(link) ?? new Set<number>();
+          seen.add(Number(row.offer));
+          links.set(link, seen);
+        }
+        // Only timestamped original asks with automatic decisions can stand
+        // in for what the system knew at an earlier forecast cutoff.
+        const knownAt = row.saved_ms == null ? undefined : Math.max(at, Number(row.saved_ms), Number(row.decided_ms));
+        metadata.set(pointId, { seller, link, knownAt, eligibleForBacktest: kind === 'ask' &&
+          (row.decision_reason === 'checked_gtin' || row.decision_reason === 'manufacturer_mpn') &&
+          original.currency === q.currency && knownAt !== undefined });
         points.push({
-          id: String(id).padStart(16, '0') + '-' + kind + (reference ? '-' + at : ''), observationId: id, decisionId: Number(row.decision),
+          id: pointId, observationId: id, decisionId: Number(row.decision), possibleMirror: false,
           offerId: Number(row.offer), provider: String(row.provider), run: String(row.run_id), at, kind,
           original, charges, chargeSource: settledHere ? String(row.receipt) : quote?.source ?? null,
           saleSource: sale ? String(row.receipt) : null, referenceSource: reference ? String(row.line) : null,
@@ -199,6 +228,10 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
       for (const row of sales) append(row, 'sale');
       for (const row of references) append(row, 'reference');
     }
+    for (const p of points) {
+      const link = metadata.get(p.id)?.link;
+      if (link && links.get(link)!.size > 1) p.possibleMirror = true;
+    }
     points.sort((a, b) => b.at - a.at || b.observationId - a.observationId);
     const blocked = overflow ? 'Over 2,000 events. Choose a shorter window.' : unavailable;
     const groups = kinds.map(kind => {
@@ -206,10 +239,11 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
       const item: Sample[] = [], delivered: Sample[] = [];
       const missing: Record<string, number> = {};
       for (const p of rows) {
-        const sample = { id: p.id, offerId: String(p.offerId), observedAt: p.at };
+        const sample = { id: p.id, offerId: String(p.offerId), observedAt: p.at,
+          nativeCurrency: p.original.currency, ...metadata.get(p.id) };
         const cost = p.conversion;
         if (cost.itemMinor !== null) item.push({ ...sample, amountMinor: cost.itemMinor });
-        if (cost.totalMinor !== null) delivered.push({ ...sample, amountMinor: cost.totalMinor });
+        if (cost.totalMinor !== null) delivered.push({ ...sample, eligibleForBacktest: false, amountMinor: cost.totalMinor });
         for (const reason of cost.reasons) missing[reason] = (missing[reason] ?? 0) + 1;
       }
       const summarize = (samples: Sample[]) => {
@@ -221,7 +255,9 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
         }
         return { ...stats, omitted };
       };
-      return { kind, observations: rows.length, missing, item: summarize(item), delivered: summarize(delivered) };
+      const comparison = { productId, variant: identity?.variant, condition, region, kind, quantity: q.quantity,
+        destination: q.destination, currency: q.currency, nativeCurrencies: [...new Set(rows.map(r => r.original.currency))].sort() };
+      return { kind, comparison, observations: rows.length, missing, item: summarize(item), delivered: summarize(delivered) };
     });
     for (const basis of ['item', 'delivered'] as const) {
       const flagged = new Set(groups.flatMap(g => g[basis].outlierIds));

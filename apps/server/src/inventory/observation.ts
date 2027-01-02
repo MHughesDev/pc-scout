@@ -1,4 +1,4 @@
-import { availabilitySignal, publicTerm, hasActivationMaterial } from '@pc-scout/core';
+import { availabilitySignal, publicTerm, structuredSupply, hasActivationMaterial } from '@pc-scout/core';
 import type { Listing, Money } from '@pc-scout/core';
 
 function amount(value?: Money): Money | undefined {
@@ -67,6 +67,7 @@ export function observation(l: Listing) {
       buyItNow: amount(l.auction?.buyItNow), endsAt: l.endsAt ?? l.auction?.endsAt,
       postedAt: l.postedAt, country: l.location?.country, region: l.provider.region,
       sellerType: l.seller.type, sellerRating: l.seller.rating, feedbackCount: l.seller.ratingCount,
+      supply: l.specs.kind === 'part' ? structuredSupply(l.specs) : undefined,
       identifiers: l.identifiers, flags: l.flags, specs: l.specs, provenance: l.provenance,
     },
   };
