@@ -39,3 +39,17 @@ test('PC-120 holds ambiguous variants, shared GTINs and certification families',
   assert.throws(() => evaluate([a],{gtin:'123'}));
   assert.equal(evaluate(entries,{key:'pci:0001:0002:abcd:aaaa'}).total,0);
 });
+
+import { localCandidates } from '../src/components/crosswalk/local.js';
+test('PC-120 deterministic candidate pages never promote a public reference to exact', () => {
+  const search = localCandidates();
+  const first = search({ source:'techfuel' });
+  assert.equal(first.total,126);
+  assert.equal(first.items.length,25);
+  assert.equal(first.releases[0]!.eligible,0);
+  assert.equal(first.unmapped.reduce((n,x) => n+x.fields.length,0),97);
+  const second = search({ source:'techfuel', offset:first.nextOffset! });
+  assert.equal(new Set([...first.items,...second.items].map(x => x.id)).size,50);
+  assert.deepEqual(first,search({ source:'techfuel' }));
+  assert.throws(() => search({ offset:-1 }));
+});
