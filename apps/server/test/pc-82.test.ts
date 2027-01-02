@@ -20,3 +20,21 @@ test('PC-82 preserves literal labels and source-scoped model IDs', () => {
   assert.equal(group.bases, 1);
   assert.equal(group.missingMaker, 1);
 });
+
+import { fieldsByMaker } from '../src/components/audit/fields.js';
+
+test('PC-82 counts each defined field once and retains the empty citation stratum', () => {
+  const sample = [
+    { maker: 'A', fields: { zero: 0, flag: false, list: [1,2], ports: { usb: 2 } }, citations: [] },
+    { maker: 'A', fields: {}, citations: ['https://example.org'] },
+    { maker: 'B', fields: { flag: false }, citations: [] },
+  ].map((r,i) => ({ ...rows[0]!, ...r, id: String(i) }));
+  const group = fieldsByMaker(sample).find(g => g.rows)!;
+  assert.equal(group.cells.present, 5);
+  assert.equal(group.cells.possible, 12);
+  assert.deepEqual(group.unmapped, ['flag','list','ports','zero']);
+  const [a,b] = group.makers;
+  assert.ok(a!.fields.every(f => f.fraction === 0.5 && f.cited.fraction === 0 && f.uncited.fraction === 1));
+  assert.ok(b!.fields.every(f => f.cited.fraction === null));
+  assert.equal(b!.fields.find(f => f.key === 'list')!.missing, 1);
+});
