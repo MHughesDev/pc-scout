@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { linkQuality, observeDecision } from '../src/inventory/link-quality.js';
+import { labeledLinks, linkQuality, observeDecision } from '../src/inventory/link-quality.js';
 import { Ledger } from '../src/inventory/ledger.js';
 import { at, run, sources } from './valuation-fixture.js';
 
@@ -32,4 +32,35 @@ test('conflicting kit revisions stay reviewable and corrections replace only the
   ledger.catalog.correct(pending.offerId, pending.decisionId, null);
   const dismissed = (await ledger.measure(at + 5)).linkQuality.observed;
   assert.deepEqual([dismissed.dismissed, dismissed.unresolved, dismissed.vetoed], [1, 0, 0]);
+});
+
+test('reviewed positives, harmful splits, incompatible joins and absent support have separate denominators', () => {
+  const none = { linked: 0, separate: 0, review: 0 };
+  const matrix = { same: { linked: 2, separate: 1, review: 1 }, incompatible: { linked: 1, separate: 1, review: 0 },
+    insufficient: { linked: 1, separate: 0, review: 1 } };
+  const result = labeledLinks(matrix);
+  assert.deepEqual(result, { support: 8, positives: 4, negatives: 2, withheld: 2, falseJoins: 1, falseSplits: 1,
+    missed: 2, unsupportedJoins: 1, abstentions: 2, precision: 2 / 3, recall: .5 });
+  for (const sparse of [{ ...matrix, same: none }, { ...matrix, incompatible: none }]) {
+    const sample = labeledLinks(sparse);
+    assert.deepEqual([sample.precision, sample.recall], [null, null]);
+  }
+});
+
+test('pinned synthetic evaluation never populates a clean inventory or substitutes for reviewed field labels', async t => {
+  const ledger = new Ledger(':memory:', sources);
+  t.after(() => ledger.close());
+  const report = await ledger.measure(at);
+  assert.equal(report.listings + report.products + report.observations, 0);
+  const { synthetic, field } = report.linkQuality;
+  assert.equal(field, null);
+  assert.equal(synthetic.suite, 'pc85.synthetic.v1');
+  const [overall, ...groups] = synthetic.groups;
+  for (const direction of ['forward', 'reversed'] as const) {
+    const view = overall![direction];
+    assert.equal(groups.reduce((sum, r) => sum + r[direction].support, 0), view.support);
+    assert.deepEqual([view.support, view.positives, view.negatives, view.withheld, view.abstentions], [169, 22, 115, 32, 147]);
+    assert.equal(view.falseJoins + view.falseSplits + view.missed, 0);
+  }
+  assert.equal(overall!.disagreements, 0);
 });
