@@ -1,3 +1,4 @@
+import { admitReader, watchReader } from './wal.js';
 import { timeline } from './timeline.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
 import { Worker } from 'node:worker_threads';
@@ -207,15 +208,20 @@ export class Ledger {
   async measure(now = Date.now()) {
     if (this.file === ':memory:') return dataHealth(this.db, this.freshness, now);
     if (this.measuring) return this.measuring;
+    const policy = admitReader(this.db);
     this.measuring = new Promise<ReturnType<typeof dataHealth>>((resolve, reject) => {
       const worker = new Worker(new URL('./measure.mjs', import.meta.url), {
         workerData: { file: this.file, policy: this.freshness, now }, execArgv: [],
       });
-      const timeout = setTimeout(() => { void worker.terminate(); }, 120_000);
-      worker.once('message', resolve);
+      let canceled = false;
+      const release = watchReader(this.db, policy, () => {
+        canceled = true;
+        void worker.terminate();
+      });
+      worker.once('message', result => { if (!canceled) resolve(result); });
       worker.once('error', reject);
       worker.once('exit', () => {
-        clearTimeout(timeout);
+        release();
         reject(new Error('Measurement worker exited before sending a report'));
       });
     }).finally(() => { this.measuring = undefined; });
