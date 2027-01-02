@@ -128,5 +128,14 @@ export function assessSlots(board: BoardSlots, target: Pick<BoardSlots, 'board' 
   }
   const status: CompatibilityStatus = checks.some(c => c.status === 'incompatible') ? 'incompatible' :
     checks.some(c => c.status === 'unknown') ? 'unknown' : 'compatible';
-  return { status, checks };
+  const resources = [...new Set([...used.keys(), ...disabled.keys()])].sort().map(resource => {
+    const consumers = used.get(resource) ?? [];
+    const blockedBy = disabled.get(resource) ?? [];
+    return { resource, consumers, blockedBy, allocatedTo: !blockedBy.length && consumers.length === 1
+      && status === 'compatible' ? consumers[0] : null };
+  });
+  return { status, checks, resources, proof: board.proof,
+    cards: cards.map(({id, part, category, proof}) => ({ id, part, category, proof })),
+    blocked: resources.filter(item => item.blockedBy.length || item.consumers.length > 1).length,
+    unresolved: checks.filter(c => c.status === 'unknown').map(c => ({ id: c.id, resource: c.resource })) };
 }

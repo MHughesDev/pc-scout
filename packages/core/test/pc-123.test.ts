@@ -52,3 +52,15 @@ test('bifurcation, controller mode and exact NIC media remain coupled', () => {
       transceiver === '10G-SR' ? 'compatible' : 'incompatible');
   }
 });
+
+test('explain disabled unused resources and never commit a partial layout', () => {
+  const slot = { ...board.slots[0]!, disables: ['port:SATA1'] };
+  const plan = { ...board, slots: [slot] };
+  const result = assessSlots(plan, board, [gpu]);
+  assert.equal(result.resources.find(r => r.resource === 'slot:A')?.allocatedTo, gpu.id);
+  assert.equal(result.blocked, 1);
+  assert.deepEqual(result.resources.find(r => r.resource === 'port:SATA1')?.blockedBy, [gpu.id]);
+  const missing = assessSlots(plan, board, [{ ...gpu, generation: undefined }]);
+  assert.deepEqual(missing.unresolved, [{ id: 'one', resource: 'generation' }]);
+  assert.ok(missing.resources.every(r => r.allocatedTo === null));
+});
