@@ -64,7 +64,7 @@ export function syntheticPairs(): Pair[] {
 
   for (const [index, size] of [4, 8, 12, 16, 24, 32, 48, 64].entries()) {
     const title = 'DDR5 2x' + size + 'GB UDIMM';
-    const kit = { title, identifiers: { ...identifiers, mpn: 'KIT-' + (2 * size) + 'A' } };
+    const kit = { title, identifiers: { ...identifiers, mpn: 'MEM-KIT-' + (2 * size) + 'A' } };
     const stick = { ...kit, title: 'DDR5 1x' + (2 * size) + 'GB UDIMM' };
     const shared = { ...kit, seller: { name: 'Same shop' }, url: 'https://shop.merchant.org/offer/' + size };
     const code = (suffix: string) => ({ ...kit, identifiers: { ...kit.identifiers, mpn: kit.identifiers.mpn + suffix } });
