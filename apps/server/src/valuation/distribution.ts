@@ -4,6 +4,12 @@ export interface Sample {
   offerId: string;
   observedAt: number;
   amountMinor: number;
+  // Ephemeral comparison keys. Only counts and changes leave the evaluator.
+  seller?: string;
+  link?: string;
+  nativeCurrency?: string;
+  knownAt?: number;
+  eligibleForBacktest?: boolean;
 }
 
 export interface Distribution {
@@ -20,6 +26,7 @@ export interface Distribution {
   outlierIds: string[];
   confidence: 'none' | 'low' | 'moderate' | 'high';
   factors: string[];
+  composition: ReturnType<typeof composition>;
   depreciation: {
     earlierCount: number;
     laterCount: number;
@@ -94,6 +101,28 @@ function trend(earlier: Sample[], later: Sample[]): Distribution['depreciation']
     changeMinor, changePercent };
 }
 
+function composition(earlier: Sample[], later: Sample[], retained: Sample[]) {
+  const prior = new Map(earlier.map(r => [r.offerId, r]));
+  const paired: Sample[] = [], baseline: Sample[] = [];
+  for (const row of later) {
+    const old = prior.get(row.offerId);
+    if (!old || old.nativeCurrency !== row.nativeCurrency || old.seller !== row.seller ||
+        (row.link && old.link && old.link !== row.link)) continue;
+    paired.push(row);
+    baseline.push(old);
+  }
+  const byAmount = (a: Sample, b: Sample) => a.amountMinor - b.amountMinor;
+  const movement = trend(baseline.sort(byAmount), paired.sort(byAmount));
+  const sellers = (rows: Sample[]) => new Set(rows.flatMap(r => r.seller ? [r.seller] : []));
+  const start = sellers(earlier), end = sellers(later);
+  const links = new Map<string, number>();
+  for (const row of retained) if (row.link) links.set(row.link, (links.get(row.link) ?? 0) + 1);
+  return { paired: paired.length, pairedChangeMinor: movement.changeMinor, pairedChangePercent: movement.changePercent,
+    sellers: sellers(retained).size, unknownSellers: retained.filter(row => !row.seller).length,
+    entered: [...end].filter(id => !start.has(id)).length, exited: [...start].filter(id => !end.has(id)).length,
+    possibleMirrorOffers: retained.filter(row => row.link && links.get(row.link)! > 1).length };
+}
+
 /** Descriptive evidence grades, not probabilities. The caller supplies a bounded cohort. */
 export function distribution(samples: readonly Sample[], from: number, through: number): Distribution {
   if (!timestamp(from) || !timestamp(through) || through < from) throw new RangeError('Invalid valuation window');
@@ -106,7 +135,9 @@ export function distribution(samples: readonly Sample[], from: number, through: 
     if (row.observedAt < from || row.observedAt > through) { outside++; continue; }
     const prev = observations.get(row.id);
     if (prev && (row.amountMinor !== prev.amountMinor || row.offerId !== prev.offerId ||
-        row.observedAt !== prev.observedAt)) conflicts.add(row.id);
+        row.observedAt !== prev.observedAt || row.link !== prev.link || row.seller !== prev.seller ||
+        row.nativeCurrency !== prev.nativeCurrency || row.knownAt !== prev.knownAt ||
+        row.eligibleForBacktest !== prev.eligibleForBacktest)) conflicts.add(row.id);
     observations.set(row.id, row);
   }
   // Reject every copy of a conflicting observation, independent of arrival order.
@@ -122,8 +153,9 @@ export function distribution(samples: readonly Sample[], from: number, through: 
   const outliers = outlierIds.length;
   const duplicates = samples.length - invalid - outside - count - outliers;
   const split = from + Math.floor((through - from + 1) / 2);
-  const depreciation = trend(cohort(rows.filter(row => row.observedAt < split)).kept,
-    cohort(rows.filter(row => row.observedAt >= split)).kept);
+  const earlier = cohort(rows.filter(row => row.observedAt < split)).kept;
+  const later = cohort(rows.filter(row => row.observedAt >= split)).kept;
+  const depreciation = trend(earlier, later);
   const p10 = percentile(kept, 10);
   const p25 = percentile(kept, 25);
   const median = percentile(kept, 50);
@@ -148,6 +180,6 @@ export function distribution(samples: readonly Sample[], from: number, through: 
     max: kept[count - 1]?.amountMinor ?? null, iqr: p75 !== null && p25 !== null ? p75 - p25 : null,
     excluded: { invalid, outside, duplicates, outliers }, outlierIds,
     confidence: !count ? 'none' : grade >= 3 ? 'high' : grade === 2 ? 'moderate' : 'low',
-    factors, depreciation,
+    factors, depreciation, composition: composition(earlier, later, kept),
   };
 }
