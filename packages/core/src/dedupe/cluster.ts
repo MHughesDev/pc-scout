@@ -1,4 +1,5 @@
 import type { Listing, ListingGroup } from '../types/listing.js';
+import { variantEvidence } from './variant.js';
 import { canonicalGtin } from './gtin.js';
 
 // Keep selectors, including fragments, tags, ref codes and repeated keys.
@@ -36,7 +37,7 @@ function key(fields: unknown[]): string {
 function evidence(l: Listing) {
   const url = destination(l.url);
   const title = l.title.trim().replace(/\s+/g, ' ').toLowerCase();
-  if (!title || !url || !specific(url) || l.isLot || l.flags.some(f => f === 'lot' || f === 'bundle')) return;
+  if (!title || !url || !specific(url) || variantEvidence(l).veto) return;
   const ids = l.identifiers;
   const codes = [ids?.gtin, ids?.upc, ids?.ean].filter(v => v !== undefined)
     .map(v => typeof v === 'string' ? canonicalGtin(v) : undefined);
