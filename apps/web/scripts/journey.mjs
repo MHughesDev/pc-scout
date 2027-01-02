@@ -35,7 +35,9 @@ export async function check() {
         item.querySelector('a')?.href === 'https://www.newegg.com/p/N82E16820225430' &&
         item.querySelector('time')?.dateTime === '2027-01-01' && item.querySelector('b')?.textContent === '$459.99';
     });
-    one('.catalog-product summary').click();
+    one('.catalog-product details summary').click();
+    await until('exact catalog revision', () => one('.catalog-product details[open]')?.textContent.includes('fe0e7820d89fee44'));
+    one('.catalog-product .market-low summary').click();
     await until('exact model history', () => one('.catalog-product details[open] li')?.textContent.includes('$459.99'));
     (await find('#regional-toggle')).click();
     setValue(await find('#regional-prices input[type=search]'), 'FF4D532G6000HC30DC01');

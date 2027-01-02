@@ -115,6 +115,11 @@ function kit(t: string) {
 const speed = numeric(/\b(?:LP)?DDR[2345]X?[\s-]+(\d{3,5})\b(?!\s*MHz\b)/i);
 const transfers = numeric(/\b(\d{3,5})\s*MT\/?s\b/i);
 const memory = {
+  // Explicit scoped fields only. Neither stock nor a generic kit title proves these.
+  'memory.moduleMpn': choice('Individual module MPN', () => undefined, undefined, ['module part number']),
+  'memory.densityGbit': numberField('DRAM die density', 'Gbit', () => undefined, ['DRAM density'], 1, 1024),
+  'memory.saleUnit': choice('Advertised sale unit', () => undefined, ['kit','module'], ['memory sale unit']),
+  'memory.saleUnits': count('Sale units included', () => undefined, ['included memory units'], 1, 1024),
   'memory.totalGB': numberField('Kit capacity', 'GB', t => kit(t).totalGB, ['capacity', 'size', 'memory size', 'RAM size', 'total capacity', 'kit', 'kit layout'], 1, 8192),
   'memory.modules': count('Modules', t => kit(t).modules, ['module count', 'number of modules', 'number of sticks', 'kit', 'kit layout'], 1, 32),
   'memory.moduleGB': { ...numberField('Per module', 'GB', t => kit(t).moduleGB, ['capacity per module', 'module size', 'kit', 'kit layout'], 1, 1024),
@@ -260,6 +265,10 @@ const media: Read<string> = t => single([
   /\bOptane\b/i.test(t) ? 'optane' : undefined,
 ]);
 const storage = {
+  'storage.binaryGiB': numberField('Binary capacity', 'GiB', () => undefined, ['binary capacity'], 0.1),
+  'storage.logicalSectorBytes': numberField('Logical sector size', 'B', () => undefined, ['logical sector size'], 1, 65536),
+  'storage.physicalSectorBytes': numberField('Physical sector size', 'B', () => undefined, ['physical sector size'], 1, 65536),
+  'storage.powerW': numberField('Stated drive load', 'W', () => undefined, ['drive power'], 0.01),
   'storage.capacityGB': numberField('Drive capacity', 'GB', driveCapacity, ['capacity', 'storage capacity', 'size', 'hard drive capacity', 'SSD capacity'], 0.1),
   'storage.media': choice('Storage class', media, STORAGE_MEDIA, ['media', 'storage media', 'drive type']),
   'storage.solidState': flag('Solid state', t => single([/\b(?:SSD|solid[ -]state)\b/i.test(t) ? true : undefined, /\bHDD\b/i.test(t) ? false : undefined]), ['solid state']),

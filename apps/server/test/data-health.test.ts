@@ -96,6 +96,11 @@ test('health API reads a reopened WAL database, separates imports and discloses 
   assert.equal(h.providers[0].attempts, 0);
   assert.equal(h.lifecycle.verified_active, 0);
   assert.ok(h.databaseBytes > 0);
+  assert.equal(h.footprint.series.days.length, 365);
+  assert.ok(h.footprint.series.days.at(-1) > 0);
+  assert.equal(h.footprint.classes.database.state, process.platform === 'win32' ? 'unavailable' : 'measured');
+  assert.equal(h.footprint.retention, null);
+  assert.ok(!response.body.includes(dir));
   reopened.record(run('two', now - 40));
   assert.equal((await read()).json().listings, 2);
 });

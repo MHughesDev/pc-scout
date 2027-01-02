@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { selectRevision, validateRevision, type Revision } from '../src/valuation/quote-revisions.js';
-import { at } from './valuation-fixture.js';
+import { at, proof, receipt } from './valuation-fixture.js';
+import { checkedSettlement, reconciles } from '../src/valuation/proof.js';
 
 const first: Revision = {
   observationId: 1, offerId: 1, kind: 'ask', currency: 'USD', quantity: 2, destination: 'US-MO', source: 'q1',
@@ -73,4 +74,29 @@ test('PC-134 reproduces rank changes, excludes expired and estimated evidence an
   assert.equal(read(51).cheapest?.offerId, 2);
   assert.equal(read(61).cheapest, null);
   assert.throws(() => db.valuations.record({ revisions: [{ ...estimate, terms: 'confirmed' }] }, at + 100));
+});
+
+test('PC-134 rejects quote revision fields in payments and legacy quotes before any evidence can be persisted', t => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  db.record(run('first', { price: 50 }));
+  db.record(run('second', { price: 55 }));
+  const sale = { amount: 85, soldMs: at + 1, observationId: 1, currency: 'USD', verified: true as const,
+    source: 'proof.1', proof };
+  const query = { from: at, through: at + 500, currency: 'USD', destination: 'US-MO', quantity: 1 };
+  for (const revision of [null, { terms: 'estimate', taxMax: null }, { terms: 'confirmed', taxMax: 100 }]) {
+    const bad = JSON.parse(JSON.stringify({ ...sale, proof: { ...proof, paidMinor: 99999, revision } }));
+    assert.equal(reconciles(bad, bad.proof, query.through), false);
+    assert.throws(() => checkedSettlement(bad, query.through, receipt), /unreconciled/);
+    assert.throws(() => db.valuations.record({ sales: [bad] }, query.through, receipt), /unreconciled/);
+    const legacy = JSON.parse(JSON.stringify({ ...quote(1), revision }));
+    assert.throws(() => db.valuations.record({ quotes: [quote(2), legacy] }, query.through), /Invalid valuation/);
+    const report = db.compare(1, query)!;
+    assert.equal(report.cheapest, null);
+    assert.equal(report.points.some(p => p.kind === 'sale'), false);
+  }
+  assert.equal(db.valuations.record({ quotes: [quote(1)] }, query.through).quotes, 1);
+  assert.equal(db.compare(1, query)?.cheapest?.conversion.totalMinor, 5700);
+  assert.equal(db.valuations.record({ sales: [sale] }, query.through, receipt).sales, 1);
+  assert.equal(db.compare(1, query)?.points.find(p => p.kind === 'sale')?.settlement?.paidMinor, 9200);
 });

@@ -62,3 +62,21 @@ test('PC-90 freezes the earlier sample before judging unseen sellers, prices and
   assert.equal(tail.excluded.outliers, 1);
   assert.equal(tail.medianIncludingOutliers, 105);
 });
+
+test('PC-90 withholds paired movement when either side lacks seller, item link or native currency', () => {
+  const rows = [1, 2, 3].flatMap(i => [sample(i, 1, 100), sample(i, 7, 50)]);
+  assert.equal(distribution(rows, 0, 9).composition.pairedChangePercent, -50);
+  for (const field of ['seller', 'link', 'nativeCurrency'] as const) {
+    for (const when of [1, 7, 'both']) {
+      for (const missing of [undefined, '', ' ']) {
+        const incomplete = rows.map(r => when === 'both' || r.observedAt === when ? { ...r, [field]: missing } : r);
+        const result = distribution(incomplete, 0, 9);
+        assert.equal(result.composition.paired, 0);
+        assert.equal(result.composition.pairedChangePercent, null);
+        assert.equal(result.depreciation.changePercent, -50);
+      }
+    }
+    const changed = rows.map(r => r.observedAt === 1 ? { ...r, [field]: 'other' } : r);
+    assert.equal(distribution(changed, 0, 9).composition.paired, 0);
+  }
+});

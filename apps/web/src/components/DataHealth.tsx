@@ -1,6 +1,7 @@
 import { CollectionTrends } from './CollectionTrends.js';
 import { MatrixCell } from './MatrixCell.js';
 import { useEffect, useState } from 'react';
+import { CoverageDimensions } from './CoverageDimensions.js';
 import { FieldGaps } from './FieldGaps.js';
 import { PART_CATEGORY_LABELS, type DataHealth, type PartCategory } from '@pc-scout/core';
 import { readInventory } from '../lib/inventory.js';
@@ -9,6 +10,8 @@ import { IdentityQuality } from './IdentityQuality.js';
 import { referenceRows } from '../lib/edition-report.js';
 import { MerchantDepth } from './MerchantDepth.js';
 import type { SourceReport } from '../lib/sources.js';
+import { JobOutcomes } from './JobOutcomes.js';
+import { StorageFootprint } from './StorageFootprint.js';
 import { ProviderFreshness } from './ProviderFreshness.js';
 import './data-health.css';
 
@@ -109,6 +112,9 @@ function Matrix({ data, sources }: { data: DataHealth; sources?: SourceReport })
       </dl><small>Completions can include partial reads. Rates use instrumented input rows. Repeats include cache holds.
         * Seller and link counts cover the entire current inventory.</small></>}
     </section>}
+    {!cell && <CoverageDimensions key={JSON.stringify([selection,category,token])} selected={selection}
+      providers={[...new Set([...rows.keys(),...names.keys()])]} names={names} categories={categories}
+      token={token} category={category} label={label}/>}
   </>;
 }
 
@@ -187,8 +193,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
         <p>{sources ? num(sources.providers) + ' registered · ' + num(sources.configured) + ' configured' : 'Registry counts unavailable'}
           {' · '}{h.providers.filter(p => p.networkMatches > 0).length} providers with complete network matches in seven days.</p>
         <Matrix data={h} sources={sources} />
-        <div className="dh-grid"><Pairs title="Manufacturer labels · top 100" rows={h.brands} />
-          <Pairs title="Provider regions" rows={h.regions} /><Pairs title="Identity evidence" rows={h.decisions} /></div>
+        <Pairs title="Identity evidence" rows={h.decisions} />
         <p>Known sellers by source · {h.uniqueSellers ?? '—'} across {num(h.sellerListings)} listings, including {h.directStores} direct store sources.
           Sellers on multiple sources can count more than once. Other seller identities remain unknown.</p>
         <p>HTTP 2xx in seven days · {h.successfulRequests ?? '—'} of {num(h.measuredRequests)} instrumented attempts
@@ -203,6 +208,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
         <CollectionTrends />
         <Trend data={h} />
         <ProviderFreshness data={h} />
+        <JobOutcomes report={h.jobOutcomes} />
         <div className="dh-grid"><section><h3>Latest observation age</h3><dl>
           <div><dt>Average</dt><dd>{duration(h.ages.meanMs)}</dd></div>
           <div><dt>Median</dt><dd>{duration(h.ages.medianMs)}</dd></div>
@@ -210,8 +216,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
           <div><dt>Within search window</dt><dd>{rate(h.recent, h.listings - h.imported.listings)}</dd></div>
         </dl><small>Age includes imports. Search recency uses search start and excludes imports, regardless of stock.</small></section>
           <Pairs title="Saved searches by latest status" rows={Object.entries(h.jobs)} />
-          <Pairs title="Observation volume" rows={[[ 'Last hour', h.pastHour ], ['Last 24 hours', h.pastDay],
-            ['Database bytes', h.databaseBytes], ['Reusable bytes', h.freeBytes]]} /></div>
+          <Pairs title="Observation volume" rows={[[ 'Last hour', h.pastHour ], ['Last 24 hours', h.pastDay]]} /></div>
         <div className="dh-grid">
           <Pairs title="Scheduled source attempts · 7 days" rows={Object.entries(h.scheduled)} />
           <section><h3>Collection backlog</h3><dl>
@@ -219,13 +224,10 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
             <div><dt>Longest wait</dt><dd>{duration(h.overdueMs)}</dd></div>
             <div><dt>Rows saved · hour / day</dt><dd>{num(h.savedHour)} / {num(h.savedDay)}</dd></div>
           </dl></section>
-          <section><h3>Daily storage · bytes</h3>
-            {h.storage.length > 1 ? <p>Net change · {num(h.storage.at(-1)!.bytes - h.storage[0]!.bytes)} bytes</p>
-              : <p>Two sampled days needed for growth.</p>}
-            <dl>{h.storage.map(r => <div key={r.ms}><dt>{new Date(r.ms).toISOString().slice(0, 10)}</dt><dd>{num(r.bytes)}</dd></div>)}</dl>
-            <small>Last recorded run per UTC day. Unsampled dates omitted.</small>
-          </section>
+          <Pairs title="Database pages · bytes" rows={[[ 'Logical', h.databaseBytes ], [ 'Reusable', h.freeBytes ],
+            [ 'In use', h.databaseBytes - h.freeBytes ]]} />
         </div>
+        <StorageFootprint data={h} />
         <p>Rolling counts exclude file imports. SQLite size includes reusable pages and excludes WAL files and public archives.</p>
       </>}
     </>}

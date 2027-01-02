@@ -1,5 +1,7 @@
-import { availabilitySignal, publicTerm, structuredSupply } from '@pc-scout/core';
+import { labelDeclarations, availabilitySignal, publicTerm, structuredSupply, hasActivationMaterial } from '@pc-scout/core';
 import type { Listing, Money } from '@pc-scout/core';
+
+import { declaredLabel, destinations } from './makers/declarations.js';
 
 function amount(value?: Money): Money | undefined {
   if (!value || !Number.isFinite(value.amount) || value.amount < 0 || !/^[A-Z]{3}$/.test(value.currency)) return;
@@ -33,6 +35,8 @@ function offerUrl(input: string): string | undefined {
 }
 
 export function observation(l: Listing) {
+  // Some file adapters can pass a normalized listing directly to the ledger.
+  if (hasActivationMaterial({ ...l, raw: undefined, images: undefined, description: undefined })) return;
   const url = offerUrl(l.url);
   if (!l.fetchedAt || l.readWarning === 'cached') return;
   const observedMs = Date.parse(l.fetchedAt);
@@ -40,6 +44,7 @@ export function observation(l: Listing) {
   if (!url || !price || !Number.isFinite(observedMs) || !l.title.trim() || !l.externalId.trim() ||
       l.externalId.length > 512 || /^(null|undefined)$/i.test(l.externalId)) return;
 
+  const declarations = labelDeclarations(l.specs);
   const cost = amount(l.shipping.cost);
   const pickup = l.shipping.localPickupOnly === true;
   const shipping = pickup ? 'pickup' : l.shipping.free ? 'free' : cost ? 'known' : 'unknown';
@@ -64,6 +69,8 @@ export function observation(l: Listing) {
       delivered, bids: l.auction?.bids, currentBid: amount(l.auction?.currentBid),
       buyItNow: amount(l.auction?.buyItNow), endsAt: l.endsAt ?? l.auction?.endsAt,
       postedAt: l.postedAt, country: l.location?.country, region: l.provider.region,
+      manufacturer: declaredLabel(declarations?.manufacturer), brand: declaredLabel(declarations?.brand),
+      destinations: pickup ? undefined : destinations(l.shipping.shipsTo),
       sellerType: l.seller.type, sellerRating: l.seller.rating, feedbackCount: l.seller.ratingCount,
       supply: l.specs.kind === 'part' ? structuredSupply(l.specs) : undefined,
       identifiers: l.identifiers, flags: l.flags, specs: l.specs, provenance: l.provenance,

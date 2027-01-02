@@ -70,3 +70,52 @@ test('PC-89 the actual federal archive adds no winners or paid orders', () => {
   assert.equal(report.results.filter(r => r.transitions.bid).length, data.lots.length);
   assert.equal(report.results.filter(r => r.transitions.opening).length, data.openings.length);
 });
+
+const settlement = event(at + 400, 'settlement', { observationId: 1 });
+const payment = { ...lot, read: receipt, observedMs: at - 5, knownMs: at + 500,
+  saleRecord: { ...usd, observationId: 1, soldMs: at, verified: true as const, source: 'synthetic', proof } };
+
+test('PC-89 requires positive attestation and disallows quote metadata on whole-lot payments', () => {
+  for (const patch of [{ verified: 'false' }, { verified: 1 }, { source: '' }, { source: 'invalid reference' },
+    { proof: { ...proof, paidMinor: 99999, revision: { terms: 'estimate' } } }, { proof: null }]) {
+    const record = { ...payment, saleRecord: { ...payment.saleRecord, ...patch } } as typeof payment;
+    assert.equal(auctionLedger([settlement], at + 500, [record]).substantiatedPayments, 0);
+  }
+  assert.equal(auctionLedger([settlement], at + 500, [payment]).substantiatedPayments, 1);
+});
+
+test('PC-89 a generic close cannot erase explicit no-bids evidence or reopen a closed lot', () => {
+  const none = event(at, 'no_bids'), close = event(at + 1, 'closed');
+  const winner = event(at + 2, 'winning_amount', { money: usd });
+  const bid = event(at + 2, 'bid', { money: usd });
+  assert.equal(auctionLedger([none, close], at + 500).results[0]?.status, 'no_bids');
+  for (const events of [[none, close, settlement], [none, close, winner], [close, bid, settlement],
+    [none, event(at + 1, 'extension', { deadline: at + 5 }), settlement],
+    [event(at, 'reserve_unmet'), close, event(at + 2, 'reserve_met'), settlement],
+    [event(at - 1, 'bid', { money: usd }), none], [winner, settlement, event(at + 501, 'reserve_unmet')]]) {
+    const result = auctionLedger(events, at + 501, [payment]);
+    assert.equal(result.results[0]?.status, 'review');
+    assert.deepEqual([result.closingAmounts, result.substantiatedPayments, result.unknownOutcomes], [0, 0, 1]);
+  }
+  const corrected = event(at, 'closed', { known: at + 600, edition: 'two', replaces: { edition: 'one', id: none.id } });
+  const replay = [none, close, winner, settlement, corrected];
+  assert.equal(auctionLedger(replay, at + 599, [payment]).substantiatedPayments, 0);
+  assert.equal(auctionLedger(replay, at + 600, [payment]).substantiatedPayments, 1);
+});
+
+test('PC-89 one observation supports one active settlement across lots and corrected editions', () => {
+  const other = { ...settlement, lot: 'second', known: at + 600 };
+  const retract = event(at + 400, 'withdrawn', { known: at + 700, lot: other.lot, edition: 'two',
+    replaces: { edition: 'one', id: other.id } });
+  const events = [settlement, settlement, other, retract];
+  assert.equal(auctionLedger(events, at + 599, [payment]).substantiatedPayments, 1);
+  const conflict = auctionLedger(events, at + 600, [payment]);
+  assert.equal(conflict.substantiatedPayments, 0);
+  assert.equal(conflict.results.filter(r => r.status === 'review').length, 2);
+  assert.equal(auctionLedger(events, at + 700, [payment]).substantiatedPayments, 1);
+  const ambiguous = event(at + 200, 'settlement', { observationId: 2 });
+  assert.equal(auctionLedger([ambiguous, settlement], at + 500, [payment]).substantiatedPayments, 0);
+  const duplicate = { ...payment, saleRecord: { ...payment.saleRecord, observationId: 2,
+    proof: { ...proof, sha256: 'a'.repeat(64) } } };
+  assert.throws(() => auctionLedger([settlement], at + 500, [payment, duplicate]), /Conflicting payment/);
+});

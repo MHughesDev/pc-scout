@@ -1,5 +1,7 @@
 import { compliance, countVerification, providerAges } from './age-breakdown.js';
+import { jobOutcomes } from './job-outcomes.js';
 import { measureOperations } from './measure-operations.js';
+import { physicalUsage, storageSeries } from './footprint.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
 import { linkQuality, observeDecision } from './link-quality.js';
 import { hardwareFields, PART_CATEGORIES } from '@pc-scout/core';
@@ -29,6 +31,8 @@ function providerRow(provider: string): ProviderHealth {
 
 /** One consistent SQLite snapshot. Scan each current offer once, never its full JSON history. */
 export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: number): DataHealth {
+  // Sample files separately so the optional directory walks cannot pin WAL pages.
+  const disk = physicalUsage(db);
   db.exec('BEGIN');
   try {
     const total = db.prepare(`SELECT (SELECT count(*) FROM products) AS products,
@@ -46,8 +50,10 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
       ages: { measured: Number(total.measured), meanMs: null, medianMs: null, p95Ms: null },
       linkQuality: linkQuality(),
       confidence: { low: 0, medium: 0, high: 0 }, providers: [], fields: [], brands: [], regions: [],
+      jobOutcomes: jobOutcomes(db, now),
       formats: [], decisions: [], jobs: {}, pastHour: 0, pastDay: 0,
       databaseBytes: Number(total.bytes), freeBytes: Number(total.free),
+      footprint: { ...disk, series: storageSeries(db, now) },
       uniqueSellers: null, sellerListings: 0, directStores: 0, successfulRequests: null, measuredRequests: 0,
       savedHour: 0, savedDay: 0, scheduled: {}, due: 0, overdueMs: null, storage: [],
       days: Array.from({ length: 14 }, (_, i) => ({

@@ -3,11 +3,18 @@ import type { Listing } from '../types/listing.js';
 // Only explicit evidence. A missing dimension on one side must not bridge
 // incompatible board layouts, densities or drive configurations.
 const fields = [
+  'memory.moduleMpn', 'memory.saleUnit', 'memory.saleUnits', 'memory.densityGbit',
   'memory.deviceWidth', 'memory.pins', 'memory.heightMm', 'memory.rgb', 'memory.heatSpreader',
   'cpu.socket', 'cpu.cores', 'cpu.igpu', 'motherboard.socket', 'motherboard.chipset', 'motherboard.wifi',
   'gpu.lengthMm', 'gpu.heightMm', 'gpu.thicknessMm', 'gpu.slots', 'gpu.busBits', 'gpu.lowProfile',
   'gpu.connectors6Pin', 'gpu.connectors8Pin', 'gpu.connectors12v2x6', 'gpu.connectors12vhpwr',
+  'storage.binaryGiB', 'storage.logicalSectorBytes', 'storage.physicalSectorBytes', 'storage.powerW',
+  'optical_drive.readMedia', 'optical_drive.writeMedia', 'optical_drive.powerW',
+  'external_storage.bridge', 'external_storage.internalProtocol', 'external_storage.bay',
+  'external_storage.enclosureOnly', 'external_storage.powerW',
   'storage.interface', 'storage.m2Key', 'storage.nand', 'storage.heatsink', 'storage.tbw',
+  ...['display','kvm','docking_station','cables_adapters'].flatMap(group =>
+    ['direction','altMode','videoSupported'].map(field => group+'.'+field)),
   'psu.formFactor', 'psu.atxVersion', 'psu.modularity', 'psu.lengthMm',
 ];
 

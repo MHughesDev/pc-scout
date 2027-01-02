@@ -217,7 +217,7 @@ function Catalog() {
       {data.items.length === 0 ? <div className="market-empty">
         <h2>No items match these filters</h2><button onClick={reset}>Show latest catalog</button>
       </div> : <>
-        {data.items.map(row => <CatalogProduct key={row.item} row={row} date={data.date} />)}
+        {data.items.map(row => <CatalogProduct key={row.item} row={row} date={data.date} revision={data.sha256} />)}
         <div className="market-pager">
           <button disabled={!offset} onClick={() => setOffset(offset - 25)}>Previous</button>
           <span>{offset + 1}–{offset + data.items.length} of {data.total}</span>

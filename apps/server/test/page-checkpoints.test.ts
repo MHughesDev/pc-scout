@@ -116,3 +116,23 @@ test('a mismatched page cannot advance or renew a checkpoint and the five-page c
   assert.deepEqual(f.calls, [1, 2, 2, 3, 4, 5]);
   assert.equal(f.next(), undefined);
 });
+
+test('legacy page and rotated credential revalidate from page one before replacing the compatibility offset', async t => {
+  const f = source(t);
+  f.db.prepare("INSERT INTO scheduled_pages_v1 VALUES('watch',3,?)").run(f.time.value);
+  const first = await f.step();
+  assert.equal(first.observations, 1);
+  assert.equal(f.next(), 2);
+  const read = () => f.db.prepare('SELECT * FROM scheduled_pages_v2').get()!;
+  const before = read();
+  assert.equal(before.after_id, 101);
+  assert.equal(before.revision, 1);
+  process.env.BESTBUY_API_KEY = 'rotated-token';
+  const rotated = await f.step();
+  assert.equal(rotated.offers, 1);
+  assert.equal(rotated.observations, 2);
+  assert.notEqual(read().binding, before.binding);
+  assert.doesNotMatch(JSON.stringify(read()), /rotated-token|mock|https:/);
+  assert.equal((await f.step()).offers, 2);
+  assert.deepEqual(f.calls, [1, 1, 2]);
+});

@@ -93,6 +93,11 @@ export function HardwareEvidence({ listing, installation }: { listing: Listing; 
     </summary>
     {open && <>
       {report && <Report report={report} />}
+      {specs.category === 'memory' && <p>
+        Per unit · {specs.attributes?.['memory.modules'] ?? '?'} × {specs.attributes?.['memory.moduleGB'] ?? '?'} GB.
+        {' '}Advertised sale · {specs.attributes?.['memory.saleUnits'] ?? '?'} × {specs.attributes?.['memory.saleUnit'] ?? 'unknown unit'}.
+        {' '}Stock does not establish the number included.
+      </p>}
       <p>{PART_CATEGORY_LABELS[specs.category]} · {listing.provenance?.category?.source ?? 'Unknown source'} · {specs.attributeVersion ?? 'Unversioned'}</p>
       {known.map(f => {
         const prov = listing.provenance?.[f.key];
