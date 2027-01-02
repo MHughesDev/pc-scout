@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { localServer } from '../src/access.js';
-import { hddIndex, readEdition, registerHddIndex } from '../src/market/hddhunt/routes.js';
+import { hddIndex, readEdition, readSupplement, registerHddIndex } from '../src/market/hddhunt/routes.js';
 import { registerMarket } from '../src/market/index.js';
+import { bundledOverlap } from '../src/market/hddhunt/overlap.js';
 import { loadStorage } from '../src/market/storage/store.js';
 
 const report = hddIndex();
@@ -59,6 +60,17 @@ test('shared daily tiers in the bundled storage data cannot establish offer iden
     }
   }
   assert.deepEqual([overlap.size, amazon.size, sameAsk], [200, 144, 0]);
+  const { meta } = loadStorage(null);
+  assert.deepEqual(coverage.overlap, { storageDigest: meta.digest, storageCutoff: meta.through,
+    shared: overlap.size, amazon: amazon.size, sameAsk });
+  assert.equal(bundledOverlap(all.filter(r => r.date <= '2026-08-20'))?.shared, 0);
+  assert.equal(bundledOverlap(all, () => { throw new Error('offline'); }), null);
+  assert.deepEqual([coverage.cutoff, coverage.withheldLow, coverage.withheldMedian], ['2027-01-01', 244, 110]);
+  assert.deepEqual(coverage.missing, [
+    '2026-08-26', '2026-09-03', '2026-09-12', '2026-09-23',
+    ...Array.from({ length: 7 }, (_, i) => '2026-10-' + (18 + i)),
+    ...Array.from({ length: 7 }, (_, i) => '2026-11-' + (17 + i)),
+  ]);
 });
 
 test('damaged source and malformed date, coverage, price, tier and sample fields fail closed', () => {
@@ -92,5 +104,38 @@ test('the protected API scopes historical tiers without silently replacing a mis
   assert.equal((await get('date=2026-08-26')).statusCode, 404);
   for (const query of ['offset=-1', 'tier=5', 'date=20270101', 'date=2027-01-01&tier=4']) {
     assert.equal((await get(query)).statusCode, 400);
+  }
+});
+
+test('same-day republication preserves 11 previous tiers without changing any selected day', () => {
+  const superseded = all.filter(r => r.superseded);
+  assert.equal(superseded.length, 11);
+  assert.ok(superseded.every(r => r.date === coverage.revision.date && r.tb === r.superseded!.tb));
+  assert.deepEqual(superseded.filter(r => r.low !== r.superseded!.low)
+    .map(r => [r.tb, r.superseded!.low, r.low]), [[18, 2772, 3050], [22, 3177, 3161]]);
+  assert.equal(superseded.filter(r => r.listings !== r.superseded!.listings).length, 4);
+  assert.equal(superseded.filter(r => r.title !== r.superseded!.title).length, 1);
+  assert.equal(superseded.filter(r => r.updated !== r.superseded!.updated).length, 10);
+  const picks = new Set([...all, ...superseded.map(r => r.superseded!)].map(r => [r.title, r.price, r.updated].join('/')));
+  assert.equal(picks.size, 1327);
+  assert.equal(report({ tier: 18 })!.total, 120);
+  assert.equal(report({ tier: 18 })!.curveSummary, undefined);
+});
+
+test('publisher summaries follow the published curve even where the dated low differs', () => {
+  assert.equal(coverage.dates.filter(date => report({ date })!.curveSummary!.median16Plus !== null).length, 117);
+  assert.deepEqual(report({ date: '2026-08-17' })!.curveSummary, {
+    date: '2026-08-17', minTb: 4, min: 2380, maxTb: 16, max: 3611, median16Plus: null,
+  });
+  assert.equal(report({})!.curveSummary!.median16Plus, 5234);
+  assert.throws(() => readSupplement(Buffer.from('bad')), /checksum/);
+  for (const mutate of [
+    s => { s.headlines.pop(); }, s => { s.headlines[0][4] = 3448; },
+    s => { s.revision.previous[0].tb = 8; }, s => { s.revision.replacement.json = '0'.repeat(64); },
+    s => { s.revision.original.committed = s.revision.replacement.committed; },
+  ] as ((s: ReturnType<typeof readSupplement>) => void)[]) {
+    const supplement = readSupplement();
+    mutate(supplement);
+    assert.throws(() => hddIndex(readEdition(), supplement), /Invalid HDDHunt/);
   }
 });

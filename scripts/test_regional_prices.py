@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from regional_prices import parse, verify
+from regional_prices import BASE, baseline, parse, reconcile, verify
 
 
 class ParseTest(unittest.TestCase):
@@ -35,6 +35,49 @@ class ParseTest(unittest.TestCase):
             path.write_bytes(b"def")
             with self.assertRaises(ValueError):
                 verify(path, digest, 3)
+
+
+class PanelTest(unittest.TestCase):
+    def setUp(self):
+        self.base = {name: [] for name in BASE}
+        self.base["markets"] = {"01234": "East", "56789": "West"}
+        self.base["ram"] = [["Kit", [32, "GB"], [[8, 9999, 1, 0]]]]
+        self.same = ("ram", "Kit", [32, "GB"], 8, 9999, "01234", "East")
+        self.new = ("ram", "Kit", [32, "GB"], 29, 12345, "01234", "East")
+
+    def test_existing_archive(self):
+        base, digests = baseline()
+        self.assertEqual(set(digests), set(BASE))
+        points = [point for part in BASE[1:] for _, _, cells in base[part] for point in cells]
+        self.assertEqual(len(points), 24478)
+        self.assertEqual(sum((a | b).bit_count() for _, _, a, b in points), 174874)
+
+    def test_new_zip_and_system_exclusions(self):
+        extra = self.new[:-2] + ("56789", "West")
+        system = ("ram", "Mini PC including 1TB SSD", [32, "GB"]) + self.new[3:]
+        rows = [self.same, self.new, extra, system]
+        delta, counts = reconcile(self.base, rows)
+        self.assertEqual(delta, [["Kit", [32, "GB"], [[29, 12345, 3]]]])
+        self.assertEqual(counts, {"accepted": 3, "excluded": 1, "overlap": 1,
+                                  "addedZips": 2, "addedPrices": 1, "marketDays": 3})
+        self.assertEqual(reconcile(self.base, reversed(rows)), (delta, counts))
+
+    def test_invalid_revisions(self):
+        for batch in ([], [self.same, self.same], [self.same, self.new, self.new],
+                      [self.same, self.new[:2] + ([0.032, "TB"],) + self.new[3:]],
+                      [self.same[:4] + (9998,) + self.same[5:]], [self.same[:-1] + ("Moved",)],
+                      [self.same[:-2] + ("56789", "West")]):
+            with self.subTest(batch=batch), self.assertRaises(ValueError):
+                reconcile(self.base, batch)
+
+    def test_panel_calendar_and_comparison_basis(self):
+        row = ParseTest.sample.copy()
+        row[6] = "2026-08-18"
+        self.assertEqual(parse(row, "panel")[3], 36)
+        for index, value in [(0, "new_hardware"), (6, "2026-08-19"), (6, "2026-07-20"),
+                             (9, "megabytes"), (12, "CAD"), (13, "49.99"), (15, "gigabytes")]:
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                parse(row[:index] + [value] + row[index + 1:], "panel")
 
 
 if __name__ == "__main__":

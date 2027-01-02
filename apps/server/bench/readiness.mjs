@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { registry, diversity } from './retained-growth.mjs';
 import { resolve } from 'node:path';
 
 const version='pc-scout.readiness.v1';
@@ -50,6 +52,7 @@ export function validateReceipt(entry, context, key) {
 export function checkout() {
   const root=fileURLToPath(new URL('../../../',import.meta.url));
   const git=args=>execFileSync('git',args,{cwd:root,encoding:'utf8',timeout:10000,stdio:['ignore','pipe','pipe']}).trim();
+  if (resolve(git(['rev-parse','--show-toplevel']))!==resolve(root)) throw Error();
   const revision=git(['rev-parse','HEAD']);
   return {revision,clean:hex(revision,40)&&!git(['status','--porcelain','--untracked-files=normal'])};
 }
@@ -57,10 +60,54 @@ export function checkout() {
 function evidence(file) {
   if (!file) return {};
   const stat=lstatSync(file);
-  if (!stat.isFile() || stat.size>2_000_000 || (process.platform!=='win32' && (stat.mode&0o077))) throw Error();
+  if (!stat.isFile() || stat.size>16_000_000 || (process.platform!=='win32' && (stat.mode&0o077))) throw Error();
   const parsed=JSON.parse(readFileSync(file,'utf8'));
   if (parsed?.version!==version || !hex(parsed.scope,64) || !object(parsed.receipts)) throw Error();
   return parsed;
+}
+
+function checkSources(report) {
+  const routes=registry(report.sources);
+  const purpose={stock:'verified_active',reference:'published',settlement:'payment_verified'};
+  const unit={stock:'listings',reference:'reference_rows',settlement:'settled_sales'};
+  const units=['products','listings','observations','reference_rows','settled_sales'];
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  const previous=new Map();
+  for (const d of report.days) {
+    if (!Array.isArray(d.flows)||!Array.isArray(d.checks)||d.checks.length!==routes.size) return false;
+    const checks=new Map(d.checks.map(c=>[c.source,c]));
+    if (checks.size!==routes.size||d.checks.reduce((n,c)=>n+c.requests,0)!==d.requests) return false;
+    for(const [id,r] of routes) {
+      const c=checks.get(id);
+      if (!c || !count(c.usable) || !count(c.requests) || c.qualifies!==(c.result===purpose[r.purpose])) return false;
+      const retained=d.flows.filter(f=>f.source===id && f.unit===unit[r.purpose]).reduce((n,f)=>n+f.after,0);
+      if (c.qualifies ? !c.requests || !c.usable || c.usable>retained : c.usable!==0) return false;
+    }
+    const seen=new Set();
+    for (const f of d.flows) {
+      const id=JSON.stringify([f.source,f.unit,f.category]);
+      const r=routes.get(f.source);
+      if (!r || f.region!==r.region || f.purpose!==r.purpose || !units.includes(f.unit) ||
+          seen.has(id) || (previous.has(id)&&previous.get(id)!==f.before) ||
+          ![f.incoming,f.before,f.after,f.organic,f.backfill,f.revisions,f.duplicates,f.erasures].every(count) ||
+          f.losses!==0 || f.net!==f.after-f.before || f.net!==f.organic+f.backfill-f.erasures ||
+          f.incoming!==f.organic+f.backfill+f.revisions+f.duplicates ||
+          (f.organic && !checks.get(f.source).qualifies)) return false;
+      previous.set(id,f.after);
+      seen.add(id);
+    }
+    for(const [id,value] of previous) if(value&&!seen.has(id)) return false;
+    for (const k of units) {
+      const rows=d.flows.filter(f=>f.unit===k);
+      for (const name of ['organic','backfill','revisions','duplicates','erasures','before','after']) {
+        const total=name==='before'||name==='after'?d[name][k]:d.totals[k][name];
+        if (rows.reduce((n,f)=>n+f[name],0)!==total) return false;
+      }
+    }
+  }
+  const computed=diversity(routes,report.days);
+  return isDeepStrictEqual(computed,report.diversity) &&
+    computed.recurringByMarket.some(m=>m.purpose==='stock' && m.region==='US' && positive(m.source));
 }
 
 function checkTrial(report) {
@@ -90,7 +137,7 @@ function checkTrial(report) {
           v.net===d.after[unit]-d.before[unit] && v.net===v.organic+v.backfill-v.erasures-v.losses;
       }) && keys.every(k=>Number.isSafeInteger(r[k]) && r[k]===days.reduce((n,d)=>n+d.totals[unit][k],0))
       && r.net===r.organic+r.backfill-r.erasures;
-  }) && totals.observations.organic>0;
+  }) && totals.observations.organic>0 && checkSources(report);
 }
 
 function checkReport(key,r,context) {
@@ -99,7 +146,7 @@ function checkReport(key,r,context) {
       const expected=new Set([390,1280].flatMap(w=>['ddr5','gaming','auction','closing'].map(s=>s+'-'+w)));
       return r.format===1 && r.revision===context.revision && r.scope==='full' && r.ok===true &&
         r.pinMatched===true && r.mode==='fixtures' && r.deployment==='hold' && r.externalNodeSocketAttempts===0 &&
-        r.recovery?.rollback==='passed' && r.browser==='passed' && r.health?.discrepant===0 &&
+        r.recovery?.rollback==='passed' && r.browser==='passed' && r.health?.discrepant===0 && positive(r.health.matched) && r.health.bundles===true &&
         r.tests?.tests===r.tests?.pass && positive(r.tests?.tests) && r.tests.fail===0 && r.tests.skipped===0 && r.tests.cancelled===0 && r.tests.todo===0 &&
         r.journeys?.synthetic===true && r.journeys.idDifferences===0 &&
         Array.isArray(r.journeys.runs) && r.journeys.runs.every(j=>expected.delete(j.scenario+'-'+j.width) &&
@@ -119,12 +166,15 @@ function checkReport(key,r,context) {
         positive(r.maxRecoveryMs) && measured(r.elapsedMs) && r.elapsedMs>0 && r.elapsedMs<=r.maxRecoveryMs &&
         measured(r.lossMs) && measured(r.maxLossMs) && r.lossMs<=r.maxLossMs;
     case 'incidents':
-      return r.tracking===true && positive(r.expectedProviders) && r.minimumJobs===3 &&
+      return r.tracking===true && positive(r.expectedProviders) && r.minimumJobs===3 && r.sampleLimit===12 &&
         Array.isArray(r.providers) && r.providers.length===r.expectedProviders &&
         new Set(r.providers.map(p=>p.provider)).size===r.expectedProviders &&
         r.providers.every(p=>typeof p.provider==='string' && p.provider.length>0 && p.schedule==='active' &&
-          positive(p.targetMs) && positive(p.expectedMs) && positive(p.measured) && p.measured>=r.minimumJobs &&
-          p.measured<=p.sampled && positive(p.lastComplete) && p.lastComplete<=context.now &&
+          positive(p.targetMs) && p.targetMs%60000===0 && p.targetMs<=3600000 &&
+          positive(p.cadenceMs) && p.cadenceMs%60000===0 && p.cadenceMs>=900000 && p.cadenceMs<=604800000 &&
+          p.expectedMs===Math.max(p.cadenceMs,p.targetMs)+90000 && positive(p.measured) &&
+          positive(p.sampled) && p.sampled<=r.sampleLimit && p.measured>=r.minimumJobs &&
+          p.measured<=p.sampled && positive(p.lastComplete) && p.lastComplete<=context.observedMs &&
           context.now-p.lastComplete<p.expectedMs && ['quiet','resolved'].includes(p.status) &&
           Array.isArray(p.signals) && p.signals.every(s=>s.state==='resolved' && positive(s.resolvedMs) &&
             s.resolvedMs<=context.now));
@@ -136,7 +186,7 @@ function checkReport(key,r,context) {
           s.mismatches===0 && s.incompleteCosts===0 && s.verifiedAfterRestart===s.acceptedIds &&
           s.expiredChecks===s.acceptedIds && Array.isArray(s.gaps) && !s.gaps.length));
     case 'sustainedVolume':
-      return checkTrial(r) && r.endMs<=context.now && context.now-r.endMs<=30*day;
+      return checkTrial(r) && r.endMs<=context.observedMs && context.now-r.endMs<30*day;
     case 'redistribution':
       // A local preview with distribution held must never count as permission.
       return r.revision===context.revision && r.distribution==='approved' && hex(r.artifact,64) &&
@@ -174,12 +224,19 @@ export function decide(input, context, audit) {
     const entry=input.receipts?.[key];
     let reason=input.version===version || !entry ? validateReceipt(entry,scoped,key) : 'version';
     if (!reason) {
-      try { if (!checkReport(key,entry.report,context)) reason='insufficient_or_failed'; }
+      try { if (!checkReport(key,entry.report,{...context,observedMs:entry.observedMs})) reason='insufficient_or_failed'; }
       catch { reason='malformed'; }
     }
+    const cutoff = key==='privateRehearsal' ? entry?.report?.health?.asOfMs :
+      key==='privateRecovery' ? entry?.report?.cutoffMs : key==='sustainedVolume' ? entry?.report?.endMs : entry?.observedMs;
+    if (!reason && (!positive(cutoff) || cutoff>entry.observedMs || context.now-cutoff>=30*day)) reason='measurement_expired';
     if (!auditOK && !reason) reason='reconciliation_failed';
+    let expiry=reason?null:Math.min(entry.expiresMs,cutoff+30*day);
+    if (!reason && key==='incidents') {
+      for(const p of entry.report.providers) expiry=Math.min(expiry,p.lastComplete+p.expectedMs);
+    }
     gates[key]={task,owner,status:reason?'hold':'review_only',reason,
-      expiresMs:reason?null:Math.min(entry.expiresMs,entry.observedMs+30*day),
+      expiresMs:expiry,
       evidence:reason?null:entry.digest,next};
   }
   const pilot=['privateRehearsal','privateRecovery','incidents','liveShopping','host'];

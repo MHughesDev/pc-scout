@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { price, dateLabel } from '../lib/market.js';
 import { useReport } from './useMarketReport.js';
 
-const labels = { ram: 'DDR5 memory', hdd: 'Internal hard drives', ssd: 'NVMe SSDs', storage: 'Combined storage' };
+const labels = { ram: 'DDR5 memory', hdd: 'Internal hard drives', ssd: 'NVMe SSDs', storage: 'Combined storage', panel: '57-category panel' };
 const defaults = { q: '', category: '', date: '', zip: '', order: 'recent' };
 type RecordRow = {
   title: string; category: 'ram' | 'ssd' | 'hdd'; capacity: [number, string] | null; low: number; high: number;
@@ -10,7 +10,7 @@ type RecordRow = {
 };
 type Result = {
   coverage: {
-    observations: number; regionalObservations: number; unknownCapacity: number; dates: string[];
+    observations: number; regionalObservations: number; rejected: number; unknownCapacity: number; dates: string[];
     markets: Record<string, string>; sources: Record<keyof typeof labels, { repo: string; revision: string }>;
   };
   total: number; observations: number; regionalObservations: number; items: RecordRow[];
@@ -52,7 +52,7 @@ export function RegionalPrices() {
     <header className="market-heading">
       <div><small>UNITED STATES · USD · HISTORICAL</small>
         <h1 id="regional-heading">Regional asking prices</h1>
-        <p>CostInflation Team · July 13 – August 18, 2026. DDR5 ends August 10.</p>
+        <p>CostInflation Team · July 13 – August 18, 2026.</p>
       </div>
       {coverage && <div className="market-totals">
         <span><b>{coverage.observations.toLocaleString()}</b>Dated prices</span>
@@ -94,10 +94,11 @@ export function RegionalPrices() {
         <span>{offset + 1}–{offset + data.items.length} of {data.total}</span>
         <button disabled={offset + data.items.length >= data.total} onClick={() => setOffset(offset + 25)}>Next</button>
       </div>}
-      <p className="market-credit">Adapted from four <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> files.
+      <p className="market-credit">Adapted from five <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> files.
         {Object.entries(data.coverage.sources).map(([key, s]) => <span key={key}> · <a
           href={'https://huggingface.co/datasets/' + s.repo + '/tree/' + s.revision}>{labels[key as keyof typeof labels]}</a></span>)}
-        {' '}· {data.coverage.unknownCapacity.toLocaleString()} ZIP observations lack resolved capacity. These 12 markets cannot establish national prices.</p>
+        {' '}· {data.coverage.unknownCapacity.toLocaleString()} ZIP observations lack resolved capacity.
+        {' '}We excluded {data.coverage.rejected.toLocaleString()} system observations labeled as DDR5. These 12 markets cannot establish national prices.</p>
     </>}
   </section>;
 }

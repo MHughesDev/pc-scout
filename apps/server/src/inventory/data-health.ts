@@ -1,4 +1,5 @@
 import { compliance, countVerification, providerAges } from './age-breakdown.js';
+import { jobOutcomes } from './job-outcomes.js';
 import { measureOperations } from './measure-operations.js';
 import { physicalUsage, storageSeries } from './footprint.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
@@ -8,6 +9,7 @@ import type { DataHealth, FreshnessPolicy, ProviderHealth } from '@pc-scout/core
 import type { DatabaseSync } from 'node:sqlite';
 import { qualityReport } from './quality-report.js';
 import type { Snapshot } from './identity.js';
+import { healthIncidents } from './health-rules.js';
 import { merchantDepth } from './merchant-depth.js';
 
 const day = 86_400_000;
@@ -41,6 +43,7 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
       page_count * page_size AS bytes, freelist_count * page_size AS free
       FROM pragma_page_count, pragma_page_size, pragma_freelist_count`).get(now)!;
     const result: DataHealth = {
+      incidents: healthIncidents(db, now, policy),
       merchants: merchantDepth(db, policy, now),
       asOfMs: now, products: Number(total.products), listings: Number(total.listings),
       observations: Number(total.observations), imported: { listings: 0, observations: Number(total.imported) },
@@ -49,6 +52,7 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
       ages: { measured: Number(total.measured), meanMs: null, medianMs: null, p95Ms: null },
       linkQuality: linkQuality(),
       confidence: { low: 0, medium: 0, high: 0 }, providers: [], fields: [], brands: [], regions: [],
+      jobOutcomes: jobOutcomes(db, now),
       formats: [], decisions: [], jobs: {}, pastHour: 0, pastDay: 0,
       databaseBytes: Number(total.bytes), freeBytes: Number(total.free),
       footprint: { ...disk, series: storageSeries(db, now) },

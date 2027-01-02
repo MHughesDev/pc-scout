@@ -1,5 +1,6 @@
 import type { Writable } from 'node:stream';
-import type { SearchEvent } from '@pc-scout/core';
+import { randomUUID } from 'node:crypto';
+import type { ResultRow, SearchEvent } from '@pc-scout/core';
 
 type Frame = { sequence: number; data: Buffer; terminal: boolean };
 const TTL_MS = 10 * 60_000;
@@ -14,6 +15,32 @@ class SearchSession {
   private sequence = 0;
   private limit = 500;
   private closed = false;
+  private ranked?: { token: string; size: number; total: number; blocks: Buffer[] };
+
+  // Freeze compact, ordered JSON before terminal emission. Never retain mutable adapter objects.
+  retain(rows: readonly ResultRow[], size: number): string | undefined {
+    if (this.closed || this.done || this.ranked || !Number.isInteger(size) || size < 1 || size > 50) return;
+    const blocks: Buffer[] = [];
+    let bytes = 0;
+    for (let i = 0; i < rows.length; i += size) {
+      const block = Buffer.from(JSON.stringify(rows.slice(i, i + size)));
+      bytes += block.length;
+      if (block.length > 4 * 1024 * 1024 || bytes > 32 * 1024 * 1024) return;
+      blocks.push(block);
+    }
+    this.bytes += bytes;
+    this.ranked = { token: randomUUID(), size, total: rows.length, blocks };
+    return this.ranked.token;
+  }
+
+  page(token: string, index: number) {
+    const ranked = this.ranked;
+    if (!this.done || this.closed || !this.frames.has('search.completed') || !this.frames.has('results.snapshot') ||
+        !ranked || ranked.token !== token || !Number.isSafeInteger(index) || index < 0) return;
+    const block = ranked.blocks[index];
+    if (!block) return;
+    return { token, index, total: ranked.total, size: ranked.size, rows: JSON.parse(block.toString()) as ResultRow[] };
+  }
   done = false;
   bytes = 0;
 
@@ -110,6 +137,7 @@ class SearchSession {
   close(): void {
     this.closed = true;
     this.frames.clear();
+    delete this.ranked;
     this.previews.clear();
     for (const output of this.clients.keys()) output.destroy();
     this.clients.clear();

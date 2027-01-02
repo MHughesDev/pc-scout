@@ -60,7 +60,7 @@ function evidence(l: Listing) {
   const offer = eligible ? key([product, seller, l.seller.type, profile?.href, l.provider.region, l.location,
     l.condition, l.conditionRaw, l.endsAt, l.endsOn, l.quantity, l.buyerPremium, l.buyerPremiumPercent, l.pickupAvailable,
     l.pickupTerms, l.warrantyTerms, l.damageNotes, l.price.currency,
-    shipping.free ? 'free' : cost ?? 'unknown', shipping.shipsTo, shipping.etaDays]) : undefined;
+    shipping.free ? 'free' : cost ?? 'unknown', shipping.shipsTo, shipping.etaDays, shipping.charges]) : undefined;
   return { url: url.href, gtin, product, offer, profile };
 }
 

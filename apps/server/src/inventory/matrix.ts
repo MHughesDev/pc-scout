@@ -89,6 +89,10 @@ export class Matrix {
     const row = this.revision.get()!;
     return row.local + '/' + row.other;
   }
+  current(token:string) {
+    const sample=this.samples.get(token);
+    return !!sample && sample.expires>this.clock() && this.stamp()===sample.stamp;
+  }
   async pin(read:()=>Promise<DataHealth>) {
     const stamp = this.stamp();
     const h = await read();

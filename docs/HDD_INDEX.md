@@ -48,3 +48,36 @@ python3 -B scripts/hddhunt_index.py /absolute/path/hddhunt-price-index | cmp - a
 ```
 
 The builder reads only pinned Git objects. It checks the publisher license, dates, completeness, tier arithmetic, medians, sample sizes and aliases. Every date carries the SHA-256 of both original files. Each compact tuple holds capacity TB, list cents, low cents/TB, median cents/TB, median sample size, tier depth, label index, exact listing update and optional alternate curve cents/TB. The server pins the entire adapted publication by SHA-256. For a new edition review licenses, methodology, historical revisions, gaps, aliases and overlap before changing the source pin, expected discrepancies, digest and tests. Keep prior editions available in Git. No automatic refresh runs.
+
+## Edition review
+
+On January 1, 2027 the latest public Git edition was still the bundled commit. HDDHunt expressly publishes the machine-readable repository under CC BY 4.0. Review the repository license, citation, methodology and generator before taking another public Git snapshot. The refresh uses an existing local Git object store, with no site crawling, listing API calls or execution of publisher code. The publisher introduced medians in its second August 20 publication, capacity screening August 27 and retry handling November 13. Keep the live card, which can include refurbished drives, outside the series.
+
+Pass `--revision FULL_COMMIT_SHA` to inspect another local edition. Two historical publications have explicit method pins. Other candidates must descend from the January 1 pin and match its license, citation, README and generator hashes. Unexpected changes require review. The builder checks dated CSV and JSON sets against the series, source size bounds, duplicate keys, publication times and tier alignment. Its output does not install a candidate. Run `python3 -B scripts/test_hddhunt_index.py` for offline guard tests.
+
+## Same-day revision and curve summaries
+
+The Git history includes one replacement of a dated snapshot. On August 20, 2026 all 11 tiers gained median reporting at 08:49:09 +01:00. Comparing the first publication at 05:22:39 +01:00 with that replacement found ten changed listing timestamps, four changed depth counts, one changed title and two changed lows.
+
+| Nominal size | First USD/TB | Replacement USD/TB |
+|---|---:|---:|
+| 18 TB | 27.72 | 30.50 |
+| 22 TB | 31.77 | 31.61 |
+
+The first three days (33 tier-days) were unchanged. The replacement matches the January archive, so the 11 earlier versions are retained only as `items[].superseded` on that date. They add ten distinct title, price and listing update tuples (1,317 → 1,327 across versions) and one previously unseen title (88 → 89). The other tuple repeats the replacement exactly. No previous pick enters daily comparisons or inventory. The superseded publication contained no medians. `coverage.revision` identifies each publication, with SHA-256 for its curve, CSV and JSON.
+
+A single-day response includes `curveSummary` from the publisher's JSONL. Its 120 daily rows preserve both extremes (`minTb`, `min`, `maxTb`, `max`) and 117 reported `median16Plus` values. Amounts use cents per nominal TB. The last value is the median of the five 16–24 TB tier medians, with no weighting by listing count. On August 17 the maximum reflects the divergent curve. These statistics add no independent price samples.
+
+Reproduce with the complete local history, including both August publications.
+
+```sh
+python3 -B scripts/hddhunt_index.py /absolute/path/hddhunt-price-index --revisions | cmp - apps/server/src/market/hddhunt/revisions.json
+```
+
+## Compare editions
+
+Use `--compare OLD_SHA NEW_SHA` with full Git identifiers to report retained, unchanged, added, revised and withdrawn tier-days. The comparison resolves edition-local title references first. It distinguishes a recovered gap inside the old edition from an extension of its date range. Conflicts carry the date, capacity, dated low and curve low. No file or database is changed.
+
+Against the prior January 1 pin, all 1,320 cells reproduce byte for byte. There are zero additional tier-days, recovered dates, withdrawals or rejected cells. The latest CSV repeats 11 cells. All three curve conflicts remain visible. The effective cutoff stays January 1, 2027. Missing dates never receive a value. The service reports `coverage.cutoff`, `withheldLow` and `withheldMedian` before slicing a response.
+
+`coverage.overlap` compares only against the bundled US storage release named by its digest and cutoff. It counts distinct shared date and nominal capacity pairs, the subset with an Amazon label and the number of those Amazon rows with equal list prices. A damaged reference returns null instead of a false zero. Neither August edition overlaps the storage publication, which begins in December.

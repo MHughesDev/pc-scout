@@ -35,14 +35,17 @@ export async function check() {
         item.querySelector('a')?.href === 'https://www.newegg.com/p/N82E16820225430' &&
         item.querySelector('time')?.dateTime === '2027-01-01' && item.querySelector('b')?.textContent === '$459.99';
     });
-    one('.catalog-product summary').click();
+    one('.catalog-product details summary').click();
+    await until('exact catalog revision', () => one('.catalog-product details[open]')?.textContent.includes('fe0e7820d89fee44'));
+    one('.catalog-product .market-low summary').click();
     await until('exact model history', () => one('.catalog-product details[open] li')?.textContent.includes('$459.99'));
     (await find('#regional-toggle')).click();
     setValue(await find('#regional-prices input[type=search]'), 'FF4D532G6000HC30DC01');
     await until('regional title and dated kit prices', () => all('#regional-prices .market-product').length === 1 &&
       one('#regional-prices .market-product').textContent.includes('$489.99'));
     one('#regional-prices .market-product').click();
-    await until('regional dates and ZIPs', () => all('#regional-prices .market-detail time').length === 29 &&
+    await until('regional dates and ZIPs', () => all('#regional-prices .market-detail time').length === 32 &&
+      all('#regional-prices .market-detail time').at(-1)?.dateTime === '2026-08-13' &&
       one('#regional-prices .market-detail').textContent.includes('63105'));
     (await find('#storage-toggle')).click();
     setValue(await find('#storage-history input[type=search]'), 'KF548C38BBK2-32');
@@ -126,10 +129,15 @@ export async function check() {
     await until('unmounted rules', () => !saved.querySelector('input[name=enabled]'));
     saved.querySelector('summary').click();
     if (!(await find('.saved-dialog article input[name=enabled]')).checked) throw Error('Rule lost on reload');
+    const inbox = all('.saved-dialog summary').find(node => node.textContent.includes('Local alert inbox'));
+    inbox.click();
+    await until('local replay keeps manual and fixture results out', () =>
+      one('.saved-dialog').textContent.includes('No alerts here yet.'));
+    inbox.click();
     await tab('Data health');
     await until('no fixture pollution', () => all('.dh-metrics strong').length === 4 &&
       all('.dh-metrics strong').every(n => n.textContent === '0'));
-    await until('separate public evidence', () => one('.dh table')?.textContent.includes('24,478') &&
+    await until('separate public evidence', () => one('.dh table')?.textContent.includes('25,180') &&
       one('.dh table').textContent.includes('9,262') &&
       one('.dh table').textContent.includes('43,056') && one('.dh table').textContent.includes('24,017') &&
       one('.dh table').textContent.includes('7,999') && one('.dh table').textContent.includes('29,015'));

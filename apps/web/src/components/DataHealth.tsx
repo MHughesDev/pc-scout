@@ -1,3 +1,4 @@
+import { HealthDownload } from './HealthDownload.js';
 import { CollectionTrends } from './CollectionTrends.js';
 import { MatrixCell } from './MatrixCell.js';
 import { useEffect, useState } from 'react';
@@ -8,8 +9,10 @@ import { readInventory } from '../lib/inventory.js';
 import { duration, num, rate, sourceAdvice } from '../lib/data-health.js';
 import { IdentityQuality } from './IdentityQuality.js';
 import { referenceRows } from '../lib/edition-report.js';
+import { HealthIncidents } from './HealthIncidents.js';
 import { MerchantDepth } from './MerchantDepth.js';
 import type { SourceReport } from '../lib/sources.js';
+import { JobOutcomes } from './JobOutcomes.js';
 import { StorageFootprint } from './StorageFootprint.js';
 import { ProviderFreshness } from './ProviderFreshness.js';
 import './data-health.css';
@@ -72,6 +75,7 @@ function Matrix({ data, sources }: { data: DataHealth; sources?: SourceReport })
         </select>
         <label><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> Include empty rows and columns</label>
       </div>
+      {p && <HealthDownload data={data} provider={p.provider} category={category} />}
       <p>Select a count for listings or a provider for collection details. Counts include authorized imports. Zero says nothing about external inventory.</p>
       {!token && <p role="status">Inventory changed during measurement. Refresh measures to inspect records.</p>}
       {!ids.length ? <p>No matching providers. Include empty rows to see registrations.</p> :
@@ -159,6 +163,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
     {error && <p role="alert">Could not measure local inventory. Check database access and retry.</p>}
     {!error && !h && <p role="status">Reading inventory…</p>}
     {h && <>
+      <HealthDownload data={h} />
       <div className="dh-metrics">{[
         ['Canonical products', h.products], ['Individual listings', h.listings],
         ['Verified active', h.lifecycle.verified_active], ['Retained observations', h.observations],
@@ -204,9 +209,11 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
         <p>These are parser scores on recorded fields. They do not measure independently verified accuracy.</p>
         <IdentityQuality report={h.linkQuality} /></>}
       {page === 'Collection' && <>
+        <HealthIncidents report={h.incidents} />
         <CollectionTrends />
         <Trend data={h} />
         <ProviderFreshness data={h} />
+        <JobOutcomes report={h.jobOutcomes} />
         <div className="dh-grid"><section><h3>Latest observation age</h3><dl>
           <div><dt>Average</dt><dd>{duration(h.ages.meanMs)}</dd></div>
           <div><dt>Median</dt><dd>{duration(h.ages.medianMs)}</dd></div>

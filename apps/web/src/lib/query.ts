@@ -2,7 +2,7 @@ import type { AttributeFilters, ConditionGroup, ListingType, MemoryFormFactor, M
 
 export const SORTS: Array<[SortMode, string]> = [
   ['relevance', 'Relevance'], ['best_value', 'Best value'], ['price_asc', 'Lowest item price'],
-  ['total_price_asc', 'Lowest with shipping'], ['price_desc', 'Highest item price'],
+  ['total_price_asc', 'Lowest item + shipping'], ['delivered_price_asc','Lowest complete delivered quote'], ['price_desc', 'Highest item price'],
   ['distance', 'Nearest pickup'], ['ending_soonest', 'Ending soonest'], ['newest', 'Newest'], ['discount', 'Largest discount'],
   ['seller_rating', 'Seller rating'],
 ];
@@ -17,6 +17,7 @@ export interface DraftQuery {
   endingWithinHours?: number;
   includeShippingInPrice: boolean;
   sort: SortMode;
+  shipsTo?: string;
   memoryTypes: MemoryType[];
   memoryFormFactors: MemoryFormFactor[];
   memoryTotalMinGB?: number;
@@ -54,6 +55,7 @@ export function toSearchQuery(d: DraftQuery): Partial<SearchQuery> {
   const common = {
     q: d.q.trim() || undefined,
     sort: d.sort, includeShippingInPrice: d.includeShippingInPrice,
+    ...(d.sort==='delivered_price_asc' && d.shipsTo ? {shipsTo:d.shipsTo} : {}),
     listingTypes: d.listingTypes.length ? d.listingTypes : undefined,
     endingWithinHours: d.listingTypes.length === 1 && d.listingTypes[0] === 'auction' ? d.endingWithinHours : undefined,
     priceMin: d.priceMin, priceMax: d.priceMax,
