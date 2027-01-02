@@ -133,6 +133,9 @@ const dataRate = (direction: 'read' | 'write') => measure('Advertised ' + direct
 
 export const peripherals = {
   monitor: {
+    'display.direction': field('Documented signal direction', () => undefined),
+    'display.altMode': { kind:'boolean', label:'DisplayPort Alternate Mode', read: () => undefined },
+    'display.videoSupported': { kind:'boolean', label:'Video support', read: () => undefined },
     'display.sizeInches': screenInches,
     'display.width': videoWidth,
     'display.height': videoHeight,
@@ -283,6 +286,9 @@ export const peripherals = {
     'ups.battery': choice('Battery technology', { 'Li-ion': /\b(?:Li|Lithium)[- ]ion\b/i, 'Lead acid': /\b(?:lead[- ]acid|VRLA)\b/i, LiFePO4: /\bLiFePO4\b/i }),
   },
   cables_adapters: {
+    'cables_adapters.direction': field('Documented signal direction', () => undefined),
+    'cables_adapters.altMode': { kind:'boolean', label:'DisplayPort Alternate Mode', read: () => undefined },
+    'cables_adapters.videoSupported': { kind:'boolean', label:'Video support', read: () => undefined },
     'cables_adapters.type': choice('Type', { Cable: /\bcable\b/i, Adapter: /\badapt[oe]r\b/i, Riser: /\briser\b/i, 'Extension': /\bextension\b/i }),
     'cables_adapters.lengthM': measure('Length', 'm', t => single(t, /\b(\d{1,4}(?:[.,]\d+)?)\s*(mm|cm|m|met(?:res?|ers?)|ft|feet)\b/i, m => {
       const scale = ({ mm: 0.001, cm: 0.01, ft: 0.3048, feet: 0.3048 } as Record<string, number>)[m[2]!.toLowerCase()] ?? 1;
@@ -412,6 +418,9 @@ export const peripherals = {
     'external_storage.ruggedRating': field('IP rating', t => t.match(/\bIP[0-6X][0-9X]\b/i)?.[0]?.toUpperCase()),
   },
   docking_station: {
+    'docking_station.direction': field('Documented signal direction', () => undefined),
+    'docking_station.altMode': { kind:'boolean', label:'DisplayPort Alternate Mode', read: () => undefined },
+    'docking_station.videoSupported': { kind:'boolean', label:'Video support', read: () => undefined },
     'docking_station.hdmi': hdmi,
     'docking_station.displayPort': displayPort,
     'docking_station.displays': displays,
@@ -423,6 +432,9 @@ export const peripherals = {
     'docking_station.displayLink': flag('DisplayLink', /\bDisplayLink\b/i),
   },
   kvm: {
+    'kvm.direction': field('Documented signal direction', () => undefined),
+    'kvm.altMode': { kind:'boolean', label:'DisplayPort Alternate Mode', read: () => undefined },
+    'kvm.videoSupported': { kind:'boolean', label:'Video support', read: () => undefined },
     'kvm.hosts': measure('Host computers', '', /\b(\d{1,2})[- ]*(?:PCs?|computers?|hosts?)\b/i, ['Computer connections', 'Number of computers']),
     'kvm.displays': displays,
     'kvm.hdmi': hdmi,

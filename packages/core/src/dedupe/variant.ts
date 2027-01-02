@@ -8,6 +8,8 @@ const fields = [
   'gpu.lengthMm', 'gpu.heightMm', 'gpu.thicknessMm', 'gpu.slots', 'gpu.busBits', 'gpu.lowProfile',
   'gpu.connectors6Pin', 'gpu.connectors8Pin', 'gpu.connectors12v2x6', 'gpu.connectors12vhpwr',
   'storage.interface', 'storage.m2Key', 'storage.nand', 'storage.heatsink', 'storage.tbw',
+  ...['display','kvm','docking_station','cables_adapters'].flatMap(group =>
+    ['direction','altMode','videoSupported'].map(field => group+'.'+field)),
   'psu.formFactor', 'psu.atxVersion', 'psu.modularity', 'psu.lengthMm',
 ];
 

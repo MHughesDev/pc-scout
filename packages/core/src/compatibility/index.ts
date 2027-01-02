@@ -4,6 +4,7 @@ import { productField, rules } from './rules.js';
 import type { CompatibilityTarget, Rule, Value } from './rules.js';
 
 export type { CompatibilityTarget } from './rules.js';
+export { displayPath, type DisplayLayout, type DisplayHop, type SignalMode } from './display-path.js';
 export type CompatibilityStatus = 'compatible' | 'incompatible' | 'unknown';
 
 /** Structurally compatible with an attestation returned by PC-12. */
