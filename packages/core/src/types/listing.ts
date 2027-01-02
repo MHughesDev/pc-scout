@@ -19,7 +19,19 @@ export interface Image {
   height?: number;
 }
 
+/** Additional charges for one sale unit at a stated destination. Explicit
+ * zero means included. A missing field is never an implied zero. */
+export interface DeliveryCharges {
+  destination: string;
+  freight?: Money;
+  tax?: Money;
+  duty?: Money;
+  fees?: Money;
+  returns?: 'accepted' | 'final';
+}
+
 export interface Shipping {
+  charges?: DeliveryCharges;
   free: boolean;
   cost?: Money;
   localPickupOnly?: boolean;
@@ -298,6 +310,7 @@ export interface ProviderRef {
 }
 
 export interface Score {
+  fxAsOf?: number | null;
   relevance: number;
   value: number;
   trust: number;

@@ -290,7 +290,7 @@ async function execute(opts: RunSearchOptions, startedAt: number, fxAsOf?: numbe
   }
   const currency = opts.query.currency ?? 'USD';
   const cohort = buildCohort(filtered, currency);
-  scoreListings(filtered, opts.query, cohort);
+  scoreListings(filtered, opts.query, cohort, fxAsOf);
   const sorted = sortListings(filtered, opts.query.sort, currency);
   const groups = opts.query.groupDuplicates === false ? [] : dedupeListings(sorted).groups;
   const bySource = new Map<string, ListingGroup>();

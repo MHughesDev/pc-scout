@@ -1,3 +1,4 @@
+import { QuoteComparison } from './QuoteComparison.js';
 import { HardwareEvidence, type Installation } from './HardwareEvidence.js';
 import type { Listing, ListingGroup, OfferRelation, ResultRow } from '@pc-scout/core';
 import { groupPrice, relationText } from '../lib/offer-groups.js';
@@ -116,6 +117,7 @@ export function ListingCard({ row, view, live, relation, installation }: {
           {delta !== undefined && delta > 8 && <span className="value-tag">{delta}% below median</span>}
           <span>{shippingText(listing)}</span>
         </div>
+        <QuoteComparison listing={listing} />
         <HardwareEvidence listing={listing} installation={installation} />
         {'primary' in row && <SourceComparison group={row} live={live} />}
         {relation && <RelatedOffer relation={relation} live={live} />}

@@ -131,7 +131,7 @@ const SORT_WEIGHTS: Record<string, [r: number, v: number, t: number]> = {
   seller_rating: [0.35, 0.25, 0.4],
 };
 
-export function scoreListings(listings: Listing[], query: SearchQuery, cohort: Cohort): void {
+export function scoreListings(listings: Listing[], query: SearchQuery, cohort: Cohort, fxAsOf?: number | null): void {
   const queryTokens = matchTokens(query.q ?? '');
   const weights = SORT_WEIGHTS[query.sort ?? 'relevance'] ?? SORT_WEIGHTS.relevance!;
   for (const l of listings) {
@@ -139,7 +139,7 @@ export function scoreListings(listings: Listing[], query: SearchQuery, cohort: C
     const t = trust(l);
     const { score: v, deltaPct } = value(l, cohort);
     const composite = weights[0] * r + weights[1] * v + weights[2] * t;
-    l.score = { relevance: r, value: v, trust: t, composite, valueDeltaPct: deltaPct };
+    l.score = { ...(fxAsOf === undefined ? {} : {fxAsOf}), relevance: r, value: v, trust: t, composite, valueDeltaPct: deltaPct };
   }
 }
 
