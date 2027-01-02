@@ -1,3 +1,4 @@
+import { registerHealthExport } from './health-export.js';
 import { registerMatrix } from './matrix.js';
 import { registerBlender } from '../benchmarks/blender.js';
 import { archiveVersion, loadWeeks } from '../market/refresh.mjs';
@@ -42,6 +43,7 @@ function sendPage(reply: FastifyReply, read: () => ReturnType<Ledger['inventory'
 export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFolder?: string | null) {
   registerBlender(app);
   registerMatrix(app, ledger.matrix);
+  const capture = registerHealthExport(app,ledger.matrix);
   let version: string | undefined;
   let index: ReturnType<typeof referenceIndex> | undefined;
   const references = () => {
@@ -54,7 +56,7 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFo
   };
   app.get('/api/collection/health', async (_, reply) => {
     reply.header('Cache-Control', 'no-store');
-    try { return await ledger.measure(); }
+    try { return capture(await ledger.measure()); }
     catch { return reply.code(503).send({ error: 'Inventory measurement unavailable' }); }
   });
   app.get('/api/collection/reference-coverage', async () => references().coverage);
