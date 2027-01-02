@@ -269,9 +269,7 @@ function publishVersion(path: string, store: string, market: string | undefined,
   }));
 }
 
-function unpack(store: string, staging: string, entry: FileRecord) {
-  if (typeof entry.path !== 'string' || !/^(?:inventory\.sqlite|(?:downloads|published)\/(?:[a-z0-9_-]+\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*)$/.test(entry.path) ||
-      !Number.isSafeInteger(entry.bytes) || entry.bytes < 0 || !Array.isArray(entry.blocks)) throw Error('Invalid archive file');
+function unpack(store: string, staging: string, entry: ArchiveFile) {
   const file = join(staging, entry.path);
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   const fd = openSync(file, 'wx', 0o600);
@@ -296,12 +294,10 @@ export function recover(store: string, target: string) {
   if (!isAbsolute(target) || !basename(target) || existsSync(target)) throw Error('Choose an unused recovery directory');
   return authority((_, state) => {
     if (!state.latest) throw Error('No current release after erasure or enrollment');
-    const m: Manifest = JSON.parse(get(store, state.latest, maxManifest).toString('utf8'));
-    if (m.version !== 1 || m.lineage !== state.lineage || m.epoch !== state.epoch ||
-        m.files[0]?.path !== 'inventory.sqlite') throw Error('Invalid archive manifest');
+    const m = readManifest(store, state.latest, state);
     const staging = mkdtempSync(join(dirname(resolve(target)), '.recover-'));
     try {
-      const inventory = unpack(store, staging, m.files[0]);
+      const inventory = unpack(store, staging, m.files[0]!);
       const check = new DatabaseSync(inventory, { readOnly: true });
       try {
         check.exec('PRAGMA trusted_schema=OFF');
@@ -310,14 +306,14 @@ export function recover(store: string, target: string) {
       } finally { check.close(); }
       for (const file of m.files.slice(1)) unpack(store, staging, file);
       mkdirSync(target, { mode: 0o700 });
-      for (const file of [...m.files.slice(1), m.files[0]]) {
+      for (const file of [...m.files.slice(1), m.files[0]!]) {
         const dest = join(target, file.path);
         mkdirSync(dirname(dest), { recursive: true, mode: 0o700 });
         linkSync(join(staging, file.path), dest);
         sync(dirname(dest));
       }
       sync(dirname(target));
-      return { inventory: m.inventory, files: m.files.length, created: m.created };
+      return { inventory: m.inventory, files: m.files.length, created: m.created, version: m.version, pages: m.pages.length };
     } finally { rmSync(staging, { recursive: true, force: true }); }
   });
 }

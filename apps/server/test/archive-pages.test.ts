@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
@@ -69,4 +69,54 @@ test('a bounded v2 root can reference a multi-page file and refuses incomplete p
   writeFileSync(join(store, pageIds[1] + '.gz'), 'broken');
   assert.throws(() => publishPaged(db, store, undefined, root, { pageBlocks: 1 }));
   assert.equal(latest(), next.id);
+});
+
+test('v2 round-trip validates original bytes and table counts, then can republish v1', t => {
+  const { root, db, store, dest, save, input, file } = sample(t);
+  const start = performance.now();
+  const release = publishPaged(db, store, undefined, root, { pageBlocks: 1 });
+  const recovered = recover(store, dest);
+  assert.equal(recovered.version, 2);
+  assert.equal(recovered.pages, 4);
+  assert.deepEqual(recovered.inventory, release.inventory);
+  assert.equal(hash(readFileSync(join(dest, 'published', file))), hash(input));
+  assert.equal(statSync(join(dest,'published/energy/data/manifest.json')).size, 0);
+  t.diagnostic(JSON.stringify({ bytes: release.bytes, pages: recovered.pages,
+    compressed: readdirSync(store).reduce((n, f) => n + statSync(join(store, f)).size, 0),
+    peakRssKiB: process.resourceUsage().maxRSS, elapsedMs: performance.now() - start }));
+  save();
+  assert.equal(recover(store, join(root, 'v1')).version, 1);
+});
+
+test('malformed directories, page order, duplicate paths, cycles and missing objects block recovery', t => {
+  const { root, db, store, dest, witness } = sample(t);
+  const release = publishPaged(db, store, undefined, root, { pageBlocks: 1 });
+  const put = (bytes: Buffer) => {
+    const key = hash(bytes);
+    writeFileSync(join(store, key + '.gz'), gzipSync(bytes));
+    return key;
+  };
+  const original = object(store, release.id);
+  const page = object(store, original.files[1].pages[0]);
+  const malformed = [
+    (m: any) => m.version = 3,
+    (m: any) => m.files.push(m.files[1]),
+    (m: any) => m.files[1].path = 'published/../private',
+    (m: any) => m.files[1].pages.reverse(),
+    (m: any) => m.files[1].pages[0] = m.files[1].pages[1],
+    (m: any) => m.files[1].pages[0] = 'a'.repeat(64),
+    (m: any) => m.files[1].pages[0] = put(Buffer.alloc(1024 * 1024 + 1)),
+    (m: any) => m.files[1].pages[0] = put(Buffer.from(JSON.stringify({ ...page, next: m.files[1].pages[0] }))),
+    (m: any) => m.files[1].pages[0] = put(Buffer.from(JSON.stringify({ ...page, blocks: ['b'.repeat(64)] }))),
+    (m: any) => m.files[1].pages.pop(),
+  ];
+  for (const edit of malformed) {
+    const m = structuredClone(original);
+    edit(m);
+    const conn = new DatabaseSync(witness);
+    try { conn.prepare('UPDATE authority SET latest=?').run(put(Buffer.from(JSON.stringify(m)))); }
+    finally { conn.close(); }
+    assert.throws(() => recover(store, dest));
+    assert.throws(() => statSync(dest));
+  }
 });
