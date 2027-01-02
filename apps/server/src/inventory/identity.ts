@@ -61,6 +61,8 @@ export function identityOf(s: IdentityEvidence) {
     detail: detail.signature,
     model, revision, packSize: pack.length ? Number(pack[0]) : undefined,
     type: spec.kind === 'pc' ? spec.systemType : spec.category,
+    configured: spec.kind === 'pc' && spec.configuration ? JSON.stringify(Object.entries(spec.configuration)
+      .map(([role, item]) => [role, item.state, item.installed])) : undefined,
     cpu: spec.cpu?.model, gpu: spec.gpu?.modelId, vram: spec.gpu?.vramGB,
     ramType: mem?.type, capacity: mem?.totalGB, modules: mem?.modules, moduleGB: mem?.moduleGB,
     ramSpeed: mem?.speedMTs, ramForm: mem?.formFactor, cas: mem?.cas, ecc: mem?.ecc,
@@ -78,7 +80,9 @@ export function identityOf(s: IdentityEvidence) {
       (mpn && namedParts.some(part => part !== mpn)) || new Set(namedParts).size > 1 ||
       (spec.kind === 'part' && spec.attributeConflicts?.some(key => key === 'product.brand' || key === 'product.mpn'))) {
     problem = 'conflicting_identifiers';
-  } else if (detail.veto) problem = detail.veto;
+  } else if (spec.kind === 'pc' && Object.values(spec.configuration ?? {}).some(c =>
+      c.state === 'disputed' || c.state === 'optional')) problem = 'unresolved_configuration';
+  else if (detail.veto) problem = detail.veto;
   else if (new Set(revisions).size > 1 || revisions.some(r => !r || /\d\.X(?:\b|$)|[/*]/.test(r)) ||
       new Set(pack).size > 1 || pack.some(n => typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1) ||
       (spec.kind === 'part' && spec.attributeConflicts?.length)) problem = 'variant_conflict';

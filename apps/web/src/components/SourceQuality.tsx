@@ -7,6 +7,8 @@ const when = (value: number | null) => value === null ? 'None recorded' : observ
 
 function Breakdown({ row }: { row: SourceReport }) {
   const { current: c, previous: p } = row;
+  const f = c.funnel;
+  const rejected = c.extractionRejected + c.rejected + c.storageRejected;
   const reasons = Object.entries(c.reasons).sort((a, b) => b[1] - a[1]);
   const groups: [string, [string, number][]][] = [
     ['Attempts', [['Failed', c.failures], ['Partial', c.partial], ['Empty', c.empty], ['Layout errors', c.layoutErrors], ['Inconsistent counts', c.unreconciled]]],
@@ -20,6 +22,19 @@ function Breakdown({ row }: { row: SourceReport }) {
   return (
     <div className="quality-breakdown">
       <p>Last completed read {when(row.lastSuccessMs)} · Runs with stored observations in previous period {attemptRate(p.usableRuns, p.attempts)}</p>
+      {f && <>
+        <p>Complete network runs · {attemptRate(f.completeNetwork, c.attempts)}. HTTP 2xx ·{' '}
+          {f.httpOk === null ? 'unmeasured' : attemptRate(f.httpOk, f.httpMeasured)}.
+          {' '}Retry requests · {f.retries ?? '—'} across {f.retrySupport} measured runs.</p>
+        <p>Page duplicates · {c.unreconciled || !c.sourceRows ? '—' : attemptRate(c.duplicates, c.sourceRows)}.
+          {' '}Rejected rows · {c.unreconciled || !c.sourceRows ? '—' : attemptRate(rejected, c.sourceRows)}.
+          {' '}Storage repeats · {f.storageRepeats} duplicate IDs and {f.cacheHolds} cached rows.</p>
+        <p>Final snapshots · {f.displaySupport} of {c.attempts} measured runs.
+          {' '}{f.uniqueIds ?? '—'} unique offers · {f.duplicateIds ?? '—'} repeated IDs · {f.visibleRows ?? '—'} primary rows ·{' '}
+          {f.groupedMembers ?? '—'} grouped alternatives · {f.omittedByLimit ?? '—'} beyond the result limit.</p>
+        <p>Unexplained differences · {f.extractionGap} extraction · {f.normalizationGap} normalization ·{' '}
+          {f.storageGap} storage · {f.displayGap ?? '—'} display. Dashes mean unmeasured.</p>
+      </>}
       <div className="quality-counts">
         {groups.map(([title, entries]) => (
           <div key={title}>
@@ -30,6 +45,8 @@ function Breakdown({ row }: { row: SourceReport }) {
           </div>
         ))}
       </div>
+      <p>Active rejection notices · {row.notices ?? '—'}. This private queue holds reason counts for seven days,
+        up to 512 notices across sources. It stores no original listings.</p>
       {!reasons.length && <p>No reasons recorded for this period.</p>}
     </div>
   );

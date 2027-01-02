@@ -1,3 +1,4 @@
+import { dropTestTrends } from './fixtures/pre-trends.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -177,7 +178,8 @@ test('upgrade from inventory v1 preserves histories and supports small replay-sa
     const fixture = new DatabaseSync(file);
     try {
       fixture.exec(`
-        DROP TABLE seller_scopes;
+        ${dropTestTrends}
+      DROP TABLE seller_scopes;
         DROP TABLE http_outcomes;
         DROP TABLE collection_events;
         DROP TABLE daily_storage;

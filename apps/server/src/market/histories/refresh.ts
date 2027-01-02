@@ -36,5 +36,5 @@ export function refreshHistories(options: DailyOptions = {}) {
     const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
     const series = await downloadHistories(request, now, signal);
     return installHistories(series, options.root, now, db => { signal.throwIfAborted(); guard(db); });
-  }, catalogFolder(options.root));
+  }, catalogFolder(options.root), 'histories');
 }
