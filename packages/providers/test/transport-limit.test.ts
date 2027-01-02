@@ -38,3 +38,38 @@ test('generic reads enforce decoded ceiling, honest completion and no implicit r
   assert.equal((await providerFetch(url('invalid'), opts)).text, 'complete');
   assert.equal(mock.mock.callCount(), 6);
 });
+
+test('exactly 8 MiB survives a split multibyte code point', async t => {
+  const max = 8 * 1024 * 1024;
+  t.mock.method(globalThis, 'fetch', async () => new Response(new ReadableStream({
+    start(c) {
+      c.enqueue(new Uint8Array(max - 3).fill(65));
+      c.enqueue(Uint8Array.of(0xe2)); c.enqueue(Uint8Array.of(0x82, 0xac)); c.close();
+    },
+  }), { headers: { 'Content-Length': String(max) } }));
+  const r = await providerFetch(url('exact'), opts);
+  assert.equal(Buffer.byteLength(r.text), max);
+  assert.equal(r.text.at(-1), '€');
+});
+
+test('stalled body cancels even if underlying cancellation never resolves', async t => {
+  let canceled = 0;
+  const mock = t.mock.method(globalThis, 'fetch', async () => new Response(new ReadableStream({
+    cancel() { canceled++; return new Promise<void>(() => {}); },
+  })));
+  await assert.rejects(providerFetch(url('stall'), { ...opts, retries: 2, timeoutMs: 20 }), { name: 'AbortError' });
+  assert.equal(mock.mock.callCount(), 1);
+  assert.equal(canceled, 1);
+});
+
+test('throttled response retains publisher pause and cancels body before retry', async t => {
+  let delay = 0, canceled = 0;
+  const mock = t.mock.method(globalThis, 'fetch', async () => new Response(new ReadableStream({
+    cancel() { canceled++; },
+  }), { status: 503, headers: { 'retry-after': '3600' } }));
+  await assert.rejects(withRequestGuard(() => {}, () =>
+    providerFetch(url('throttle'), { ...opts, retries: 2, timeoutMs: 100 }), ms => { delay = ms; }));
+  assert.equal(mock.mock.callCount(), 1);
+  assert.equal(canceled, 1);
+  assert.equal(delay, 3600000);
+});
