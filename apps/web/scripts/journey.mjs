@@ -42,7 +42,8 @@ export async function check() {
     await until('regional title and dated kit prices', () => all('#regional-prices .market-product').length === 1 &&
       one('#regional-prices .market-product').textContent.includes('$489.99'));
     one('#regional-prices .market-product').click();
-    await until('regional dates and ZIPs', () => all('#regional-prices .market-detail time').length === 29 &&
+    await until('regional dates and ZIPs', () => all('#regional-prices .market-detail time').length === 32 &&
+      all('#regional-prices .market-detail time').at(-1)?.dateTime === '2026-08-13' &&
       one('#regional-prices .market-detail').textContent.includes('63105'));
     (await find('#storage-toggle')).click();
     setValue(await find('#storage-history input[type=search]'), 'KF548C38BBK2-32');
