@@ -95,3 +95,57 @@ test('Woot Computers follows local pages, resolves variable prices and skips gat
   assert.equal(result.listings[3]?.quantity, 0);
   assert.deepEqual(quality.snapshot(result).reasons, { not_offer: 2 });
 });
+
+const uuid = (i: number) => '00000000-0000-4000-8000-' + String(i).padStart(12, '0');
+const end = '2027-01-02T00:00:00Z';
+const deal = (i: number, mixed = false) => ({
+  OfferId: uuid(i), Title: 'DDR5 RAM 32GB', Url: 'https://computers.woot.com/offers/ram',
+  EndDate: end, IsAvailableOnMobileAppOnly: false, IsSoldOut: false,
+  SalePrice: { Minimum: 100, Maximum: mixed ? 200 : 100 },
+});
+
+function search(t: TestContext, limit: number) {
+  allowance(t, limit);
+  for (const [name, value] of Object.entries({ WOOT_API_KEY: 'mock', PC_SCOUT_MODE: 'live' })) {
+    const before = process.env[name];
+    process.env[name] = value;
+    t.after(() => { if (before === undefined) delete process.env[name]; else process.env[name] = before; });
+  }
+  const provider = retailProvider('woot', JSON.stringify({ woot: {
+    route: 'api', permission: 'collection-comparison-and-history', region: 'US', currency: 'USD',
+    until: new Date(Date.now() + 60_000).toISOString(),
+  } }));
+  return (now = Date.now) => provider.search({
+    query: { mode: 'part', q: 'DDR5' }, signal: new AbortController().signal,
+    budgetMs: 5_000, limit: 100, now, log: () => {},
+  });
+}
+
+test('mixed parents count partial detail reads and reconcile repeated and contradictory child prices', async t => {
+  const run = search(t, 2);
+  t.mock.method(globalThis, 'fetch', async (url: string) => url.endsWith('getoffers')
+    ? Response.json([{ Id: uuid(10), IsSoldOut: false, Items: [
+      { Id: uuid(5), SalePrice: 128 }, { Id: uuid(5), SalePrice: 128 }, { Id: uuid(6), SalePrice: 999 },
+    ] }]) : Response.json([deal(10, true), deal(11, true)]));
+  const q = startProviderQuality();
+  const result = await q.run(() => run());
+  assert.equal(result.truncated, true);
+  assert.deepEqual(result.listings.map(r => r.externalId), [uuid(10) + ':' + uuid(5)]);
+  assert.equal(result.listings[0]?.availability, undefined);
+  assert.equal(result.listings[0]?.totalPrice, undefined);
+  const counts = q.snapshot(result);
+  assert.deepEqual([counts.requests, counts.duplicates, counts.extractionRejected], [2, 1, 2]);
+  assert.deepEqual(counts.reasons, { parse_drift: 1, unsupported_layout: 1 });
+});
+
+test('exhaustion before detail keeps the fixed parent unverified and suppresses subsequent network use', async t => {
+  const run = search(t, 1);
+  const calls = t.mock.method(globalThis, 'fetch', async () => Response.json([deal(1), deal(2, true)]));
+  const q = startProviderQuality();
+  const result = await q.run(() => run());
+  assert.equal(result.truncated, true);
+  assert.equal(q.snapshot(result).capped, 1);
+  assert.equal(result.listings[0]?.availability, undefined);
+  await assert.rejects(run(), /allowance/);
+  assert.equal(calls.mock.callCount(), 1);
+});

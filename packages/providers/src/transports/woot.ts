@@ -2,7 +2,7 @@ import type { RawListing, SearchContext } from '@pc-scout/core';
 import { providerFetchJson } from '../runtime/http.js';
 import { collectPages } from '../runtime/pages.js';
 import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
-import { decimal, stablePageKey } from './offer-fields.js';
+import { decimal, retailInstant, stablePageKey } from './offer-fields.js';
 
 import { closeSync, lstatSync, openSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
@@ -92,7 +92,8 @@ function offerLink(href?: string) {
 }
 
 function windowOpen(row: FeedItem, now: number) {
-  const time = (date: string) => typeof date === 'string' && /(?:Z|[+-]\d\d:\d\d)$/.test(date) ? Date.parse(date) : NaN;
+  const time = (date: string) => typeof date === 'string' && /(?:Z|[+-]\d\d:\d\d)$/.test(date) &&
+    Number.isFinite(retailInstant(date.replace(/\.\d{1,7}(?=Z|[+-])/, ''))) ? Date.parse(date) : NaN;
   return (row.StartDate == null || time(row.StartDate) <= now) && (row.EndDate != null && now < time(row.EndDate));
 }
 
@@ -108,13 +109,25 @@ function common(feed: FeedItem, url: string, soldOut?: boolean) {
 
 // Woot publishes item prices on /getoffers but only offer-level stock and
 // shipping method names. A purchase limit is neither quantity nor postage.
-function variants(feed: FeedItem, offer: Offer, emit: (row: RawListing) => void) {
-  if (!Array.isArray(offer.Items) || !offer.Items.length) return rejectRow('unsupported_layout');
+function variants(feed: FeedItem, offer: Offer, emit: (row: RawListing) => void, partial: () => void) {
+  if (!Array.isArray(offer.Items) || !offer.Items.length) {
+    partial();
+    return rejectRow('unsupported_layout');
+  }
+  const span = range(feed.SalePrice)!;
+  const seen = new Map<string, number>();
   for (const item of offer.Items) {
     const itemId = id(item?.Id);
-    if (!itemId) { rejectRow('missing_id'); continue; }
+    if (!itemId) { partial(); rejectRow('missing_id'); continue; }
     const price = usd(item.SalePrice);
-    if (!price) { rejectRow('missing_price'); continue; }
+    if (!price) { partial(); rejectRow('missing_price'); continue; }
+    if (price < span.Minimum! || price > span.Maximum!) { partial(); rejectRow('parse_drift'); continue; }
+    if (seen.has(itemId)) {
+      if (seen.get(itemId) !== price) partial();
+      countQuality('duplicates');
+      continue;
+    }
+    seen.set(itemId, price);
     const original = usd(item.ListPrice);
     const attrs = Array.isArray(item.Attributes) ? item.Attributes : [];
     const condition = attrs.find(attr => label(attr?.Key)?.toLowerCase() === 'condition');
@@ -153,7 +166,7 @@ export async function collectWoot(ctx: SearchContext): Promise<RawListing[]> {
       'https://developer.woot.com/feed/Computers?page=' + page, options,
     );
     const feed = Array.isArray(reply) ? { Items: reply, TotalPages: undefined } : reply;
-    if (!Array.isArray(feed?.Items) || (feed.TotalPages !== undefined &&
+    if (!Array.isArray(feed?.Items) || feed.Items.length > 100 || (feed.TotalPages !== undefined &&
         (!Number.isSafeInteger(feed.TotalPages) || feed.TotalPages < 0))) {
       invalidLayout('Invalid Woot Computers page');
     }
@@ -189,9 +202,10 @@ export async function collectWoot(ctx: SearchContext): Promise<RawListing[]> {
       emit({
         ...common(entry, url), externalId, title, price: min,
         originalPrice: list && list > min && list === usd(range(entry.ListPrice)?.Maximum) ? list : undefined,
-        availability: entry.IsSoldOut === false ? 'active' : entry.IsSoldOut === true ? 'unavailable' : undefined,
+        // A non-sold-out parent is not evidence of available child stock.
       });
     }
+    const partial = () => ctx.progress?.({ phase: 'partial' });
     if (ranges.size) {
       try {
         ctx.signal.throwIfAborted();
@@ -205,14 +219,17 @@ export async function collectWoot(ctx: SearchContext): Promise<RawListing[]> {
         for (const detail of details) {
           const key = id(detail?.Id);
           const entry = key && ranges.get(key);
-          if (!entry) { rejectRow('missing_id'); continue; }
+          if (!entry) { partial(); rejectRow('missing_id'); continue; }
           ranges.delete(key);
           if (!windowOpen(entry, ctx.now())) { rejectRow('not_offer'); continue; }
-          variants(entry, detail, emit);
+          variants(entry, detail, emit, partial);
         }
-        if (ranges.size) rejectRow('unsupported_layout', ranges.size);
+        if (ranges.size) {
+          partial();
+          rejectRow('unsupported_layout', ranges.size);
+        }
       } catch (error) {
-        rejectRow('unsupported_layout', ranges.size);
+        countQuality('capped', ranges.size);
         if (!items.length) throw error;
         ctx.progress?.({ phase: 'partial' });
         return { items, hasMore: false };
