@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { passesQuery, type SearchContext } from '@pc-scout/core';
+import { assessLifecycle, passesQuery, type SearchContext } from '@pc-scout/core';
 import { gsaAuctions, reconcileGsa } from '../src/catalog/gsa.js';
 import { startProviderQuality } from '../src/runtime/quality.js';
 import { bucketFor } from '../src/runtime/rate-limiter.js';
@@ -113,4 +113,55 @@ test('GSA row accounting survives feed order, conflicts, caps and sale-specific 
   }
   assert.throws(() => reconcileGsa(records, ctx.query, NaN), /clock/);
   assert.throws(() => reconcileGsa(records, ctx.query, 0, AbortSignal.abort()), /abort/i);
+});
+
+test('GSA rechecks distinguish unchanged bids, date extensions, expiry, cache, conflicts and service failure', async t => {
+  const old = { ...process.env };
+  t.after(() => {
+    for (const key of ['PC_SCOUT_GSA_APPROVAL', 'GSA_AUCTIONS_API_KEY', 'PC_SCOUT_MODE']) {
+      if (old[key] === undefined) delete process.env[key];
+      else process.env[key] = old[key];
+    }
+  });
+  process.env.PC_SCOUT_MODE = 'live';
+  process.env.PC_SCOUT_GSA_APPROVAL = 'free-us-comparison-and-history-through:2099-12-31';
+  process.env.GSA_AUCTIONS_API_KEY = 'mock-key';
+  t.mock.method(bucketFor('api.gsa.gov', 1), 'acquire', async () => {});
+  let calls = 0;
+  const extended = { ...row, AucEndDt:'2099-05-04' };
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++;
+    if (calls === 5) return new Response(null, { status:503 });
+    if (calls === 4) return Response.json({ results:[row, extended, {...row, LotNo:5}] });
+    return Response.json({ results:[calls === 1 ? row : extended] }, calls === 3 ? { headers:{Age:'5'} } : undefined);
+  });
+  const first = Date.parse('2099-05-03T23:30:00Z');
+  const attempt = async (at: number) => {
+    const meter = startProviderQuality();
+    const result = await meter.run(() => gsaAuctions.search({ ...ctx, now: () => at }));
+    const evidence = meter.snapshot(result);
+    assert.equal(evidence.requests, 1);
+    const lot = result.listings[0]!;
+    const state = (asOf = at) => assessLifecycle({ ...lot, region:'US' }, {
+      startedMs:at, observedMs:at, finishedMs:at, requests:evidence.requests,
+      cacheHits:evidence.cacheHits, inconsistent:false, completed: !result.truncated,
+    }, asOf).state;
+    return { lot, state, evidence };
+  };
+  const prior = await attempt(first);
+  assert.equal(prior.state(), 'verified_active');
+  assert.equal(prior.state(first + 15 * 60000), 'stale');
+  const next = await attempt(first + 25 * 60000);
+  assert.equal(prior.lot.externalId, next.lot.externalId);
+  assert.deepEqual(prior.lot.auction?.currentBid, next.lot.auction?.currentBid);
+  assert.equal(next.lot.endsOn, extended.AucEndDt);
+  assert.equal(prior.state(Date.parse('2099-05-04')), 'ended');
+  assert.equal(next.state(Date.parse('2099-05-04')), 'verified_active');
+  assert.equal(next.state(Date.parse('2099-05-05')), 'ended');
+  assert.equal((await attempt(first + 26 * 60000)).state(), 'unknown');
+  const partial = await attempt(first + 27 * 60000);
+  assert.equal(partial.evidence.extractionRejected, 2);
+  assert.equal(partial.state(), 'unknown');
+  await assert.rejects(gsaAuctions.search(ctx), { status:503 });
+  assert.equal(calls, 5);
 });
