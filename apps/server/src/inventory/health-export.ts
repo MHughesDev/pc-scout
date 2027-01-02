@@ -1,3 +1,6 @@
+import { Readable } from 'node:stream';
+import type { FastifyInstance } from 'fastify';
+import type { Matrix } from './matrix.js';
 import { createHash } from 'node:crypto';
 import { PART_CATEGORIES, type DataHealth } from '@pc-scout/core';
 
@@ -47,7 +50,7 @@ function* metrics(h:DataHealth, s:Selection):Generator<Metric> {
     yield row('evaluation.'+population+'.available',trial?1:0,'boolean');
     for (const [i,g] of (trial?.groups??[]).entries()) {
       for (const direction of ['forward','reversed'] as const)
-        yield* numbers('evaluation.'+population+'.'+direction,g[direction],String(i),trial!.revision);
+        yield* numbers('evaluation.'+population+'.'+direction,g[direction],label.test(g.label)?g.label:String(i),trial!.revision);
     }
   }
   for (const p of providers) {
@@ -118,4 +121,38 @@ export function* encode(report:ReturnType<typeof prepare>,format:'json'|'csv',si
   }
   if (format==='csv' && !n) yield prefix+'manifest.empty,,,,\r\n';
   if (format==='json') yield ']}\n';
+}
+
+export function registerHealthExport(app:FastifyInstance, matrix:Matrix) {
+  const reports=new Map<string,DataHealth>();
+  app.post<{Body:Selection & {token:string;format:'csv'|'json'}}>('/api/collection/health/export',{
+    bodyLimit:1024,
+    schema:{body:{type:'object',additionalProperties:false,required:['token','format','scope'],properties:{
+      token:{type:'string',pattern:'^[0-9a-f-]{36}$'},format:{enum:['json','csv']},
+      scope:{enum:['summary','matrix']},provider:{type:'string',minLength:1,maxLength:96},
+      category:{type:'string',minLength:1,maxLength:64},
+    }}},
+  },async (req,reply)=>{
+    reply.header('Cache-Control','private, no-store');
+    const {token,format,...selection}=req.body;
+    const report=reports.get(token);
+    if (!report || !matrix.current(token)) return reply.code(409).send({error:'Refresh measures before exporting'});
+    let prepared;
+    try { prepared=prepare(report,selection); }
+    catch { return reply.code(400).send({error:'Choose a smaller supported population'}); }
+    const abort=new AbortController();
+    const stream=Readable.from(encode(prepared,format,abort.signal),{objectMode:false,highWaterMark:16384});
+    reply.raw.once('close',()=>{abort.abort();stream.destroy();});
+    reply.header('Content-Disposition','attachment; filename="health-'+selection.scope+'.'+format+'"');
+    return reply.type(format==='csv'?'text/csv; charset=utf-8':'application/json').send(stream);
+  });
+  app.addHook('onClose',async()=>reports.clear());
+  return <T extends DataHealth>(h:T)=>{
+    const token=(h as DataHealth & {matrixToken?:string|null}).matrixToken;
+    if (token && h.providers.length<=512 && h.fields.length<=64) {
+      if (reports.size>=4) reports.delete(reports.keys().next().value!);
+      reports.set(token,h);
+    }
+    return h;
+  };
 }
