@@ -58,6 +58,7 @@ export interface ProviderReport {
   provider: string;
   current: ReturnType<typeof summarize>;
   previous: ReturnType<typeof summarize>;
+  notices: number | null;
   lastUsableMs: number | null;
   lastSuccessMs: number | null;
 }
@@ -81,11 +82,14 @@ export function qualityReport(db: DatabaseSync, days = 7, asOfMs = Date.now()) {
      ORDER BY p.provider, recent
   `).all(asOfMs - span, asOfMs - 2 * span, asOfMs);
 
+  const notices = db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='source_quarantine_v1'").get()
+    ? new Map(db.prepare(`SELECT provider, count(*) AS n FROM source_quarantine_v1
+        WHERE expires_ms>? GROUP BY provider`).all(asOfMs).map(r => [String(r.provider), Number(r.n)])) : null;
   const providers = new Map<string, ProviderReport>();
   for (const row of rows) {
     const provider = String(row.provider);
     const report: ProviderReport = providers.get(provider) ?? {
-      provider, current: summarize(), previous: summarize(), lastUsableMs: null, lastSuccessMs: null,
+      provider, notices: notices ? notices.get(provider) ?? 0 : null, current: summarize(), previous: summarize(), lastUsableMs: null, lastSuccessMs: null,
     };
     report[row.recent ? 'current' : 'previous'] = summarize(row);
     if (row.lastUsableMs != null) report.lastUsableMs = Number(row.lastUsableMs);

@@ -34,6 +34,7 @@ export interface QualitySummary {
 }
 
 export interface SourceReport {
+  notices?: number | null;
   provider: string;
   lastUsableMs: number | null;
   lastSuccessMs: number | null;

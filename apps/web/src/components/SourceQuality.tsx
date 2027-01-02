@@ -45,6 +45,8 @@ function Breakdown({ row }: { row: SourceReport }) {
           </div>
         ))}
       </div>
+      <p>Active rejection notices · {row.notices ?? '—'}. This private queue holds reason counts for seven days,
+        up to 512 notices across sources. It stores no original listings.</p>
       {!reasons.length && <p>No reasons recorded for this period.</p>}
     </div>
   );

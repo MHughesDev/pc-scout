@@ -1,3 +1,4 @@
+import { quarantineWriter } from './source-quarantine.js';
 import { funnelWriter } from './source-funnel.js';
 import { QUALITY_REASONS, type ProviderRunStatus } from '@pc-scout/core';
 import type { DatabaseSync } from 'node:sqlite';
@@ -7,6 +8,7 @@ import type { DatabaseSync } from 'node:sqlite';
  * Every value is copied explicitly. Never serialize a provider-supplied object. */
 export function qualityWriter(db: DatabaseSync) {
   const funnel = funnelWriter(db);
+  const quarantine = quarantineWriter(db);
   const wire = db.prepare('INSERT INTO http_outcomes(run_id,provider,ok) VALUES(?,?,?)');
   const insert = db.prepare(`
     INSERT INTO provider_quality(
@@ -67,6 +69,7 @@ export function qualityWriter(db: DatabaseSync) {
       input, rejected, unavailable, filtered, kept, layouts, Number(!!status.truncated),
       Number(inconsistent), JSON.stringify(reasons));
     funnel.run(runId, status.providerId, unique, duplicatesAfter, visible, grouped, omitted, retries, residual);
+    quarantine(runId, status.providerId, reasons);
     if (measured && requests) wire.run(runId, status.providerId, q.successfulRequests!);
   };
 }
