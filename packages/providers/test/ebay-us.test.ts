@@ -82,3 +82,25 @@ test('one detail per selected variant, omissions counted and conflicting detail 
   assert.deepEqual(r.listings.map(row => row.availability),['active',undefined,undefined]);
   assert.deepEqual([audit.duplicates,audit.detailsRequested,audit.detailsRead,audit.detailsOmitted],[1,2,1,2]);
 });
+
+test('grant removed during OAuth prevents any search, including reuse of the cached token', async t => {
+  const wire = setup(t, url => {
+    assert.ok(url.pathname.endsWith('/token'));
+    delete process.env.PC_SCOUT_EBAY_BROWSE_APPROVAL;
+    return token();
+  });
+  await assert.rejects(source.search(context()),/Approved eBay Browse/);
+  await assert.rejects(source.search(context()),/needs_credentials/);
+  assert.equal(wire.mock.callCount(),1);
+});
+
+test('a duplicate carrying a different ask cannot overwrite the earlier price or verify availability', async t => {
+  setup(t,url => url.pathname.endsWith('/token') ? token() : Response.json({
+    itemSummaries:[item(1),{...item(1),price:{value:'50.00',currency:'USD'}}],
+  }));
+  const result = await source.search(context());
+  assert.equal(result.truncated,true);
+  assert.equal(result.listings.length,1);
+  assert.equal(result.listings[0].price.amount,110);
+  assert.equal(result.listings[0].availability,undefined);
+});
