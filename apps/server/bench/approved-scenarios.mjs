@@ -6,6 +6,9 @@ import { closeSync, openSync, writeFileSync, lstatSync, readFileSync, realpathSy
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { comparePrice, parseFreshnessMinutes } from '@pc-scout/core';
+import { readEvidence, storedLifecycle } from '../src/inventory/freshness.ts';
 import { runSearch } from '@pc-scout/engine';
 import { collectRun } from '../src/inventory/collect.ts';
 import { Ledger } from '../src/inventory/ledger.ts';
@@ -139,8 +142,11 @@ async function collect(ledger,s,route,policy) {
   if (!s.requests || s.requests>route.maxRequests || result?.quality?.cacheHits || !result?.quality?.successfulRequests)
     s.gaps.push('no_verified_network_response');
   if (!retained || retained.status==='failed' || retained.rejected) s.gaps.push('incomplete_retention');
+  const completeCosts=[];
   const groups=(rows??[]).map(row=>('sources' in row?row.sources:[row]).map(l=>{
     check(l.provider.id===s.source);
+    const total=comparePrice(l,'delivered','USD','US').amount;
+    if (total) completeCosts.push({externalId:l.externalId,minor:Math.round(total.amount*100)});
     return l.externalId;
   }));
   const accepted=groups.flat();
@@ -148,14 +154,16 @@ async function collect(ledger,s,route,policy) {
   if (!s.acceptedIds) s.gaps.push('zero_matches');
   if (s.acceptedIds!==accepted.length) s.gaps.push('duplicate_ids');
   if (Date.now()>=route.expiresMs) s.gaps.push('permission_expired');
-  return {runId,groups};
+  s.incompleteCosts=s.acceptedIds-completeCosts.length;
+  return {runId,groups,completeCosts};
 }
 
 async function capture(folder,report,plan,policy) {
   const file=join(folder,'exercise.sqlite');
   for (const suffix of ['','-wal','-shm','-journal']) check(!lstatSync(file+suffix,{throwIfNoEntry:false}));
   const output=openSync(join(folder,'capture.json'),'wx',0o600);
-  const history={revision:plan.revision,generatedMs:null,runs:{}};
+  const history={revision:plan.revision,generatedMs:null,runs:{},approval:plan,
+    policy:[...parseFreshnessMinutes(process.env.PC_SCOUT_FRESHNESS_MINUTES)]};
   try {
     closeSync(openSync(file,'wx',0o600));
     const ledger=new Ledger(file,new Set(report.scenarios.map(s=>s.source)));
@@ -172,17 +180,139 @@ async function capture(folder,report,plan,policy) {
   } finally { closeSync(output); }
 }
 
+const captureGaps=['incomplete_source','no_verified_network_response','incomplete_retention','zero_matches',
+  'duplicate_ids','permission_expired'];
+
+// A fixed, deliberately small contract for independent review. Only compare
+// the actual source and rendered facts the reviewer is allowed to retain.
+export function facts(data) {
+  const {specs:s}=data;
+  const common={url:data.url,price:data.price,format:data.listingType,condition:data.condition??null,
+    shipping:data.shipping,shippingCost:data.shippingCost??null,country:data.country??null,
+    availability:data.availability??null};
+  if (s.kind==='part') {
+    const m=s.memory;
+    return {...common,memory:[m?.type??null,m?.formFactor??null,m?.modules??null,m?.moduleGB??null,m?.totalGB??null]};
+  }
+  if (data.listingType==='auction') return {...common,deadline:data.endsAt??data.endsOn??null,
+    bid:data.currentBid??null,premium:data.buyerPremium??null,premiumRate:data.buyerPremiumPercent??null,
+    lotSize:data.lotSize??null};
+  return {...common,gpu:s.gpu?.modelId??s.gpu?.model??null,
+    drives:(s.storage??[]).map(d=>[d.media??null,d.capacityGB??null])};
+}
+
+function qualifies(id,data) {
+  const {specs:s}=data;
+  if (!data.url || data.price?.currency!=='USD' || !(data.price.amount>0) ||
+      (data.country??data.region)!=='US' || !data.condition) return false;
+  if (id==='auction') return s.kind==='pc' && data.condition==='for_parts' &&
+    data.listingType==='auction' && !!(data.endsAt||data.endsOn);
+  if (data.listingType!=='fixed' || data.isLot || data.flags?.includes('bundle')) return false;
+  if (id==='memory') return s.kind==='part' && data.category==='memory' && s.memory?.type==='DDR5' &&
+    s.memory.modules===2 && s.memory.moduleGB===16 && s.memory.totalGB===32 &&
+    searches.memory.memoryFormFactors.includes(s.memory.formFactor);
+  return s.kind==='pc' && !!(s.gpu?.modelId||s.gpu?.model) && !s.gpu.integrated &&
+    ['nvme','hdd'].every(media=>s.storage?.some(d=>d.media===media && d.capacityGB>0));
+}
+
+export function reconcile(db,scenario,run,route,reopenedMs,policy,proof,now) {
+  const {id,source}=scenario;
+  check(run.source===source && Array.isArray(run.groups) && run.groups.length<=20 &&
+    run.groups.every(g=>Array.isArray(g) && g.length && g.length<=20 && g.every(v=>typeof v==='string')) &&
+    Array.isArray(run.gaps) && run.gaps.every(v=>captureGaps.includes(v)));
+  const accepted=new Set(run.groups.flat());
+  check(accepted.size<=20 && accepted.size===run.groups.flat().length && Array.isArray(run.completeCosts) &&
+    new Set(run.completeCosts.map(v=>v.externalId)).size===run.completeCosts.length &&
+    run.completeCosts.every(v=>accepted.has(v.externalId) && Number.isSafeInteger(v.minor) && v.minor>0));
+  const result={...scenario,gaps:[...run.gaps],acceptedIds:accepted.size,mismatches:0,
+    incompleteCosts:0,verifiedAfterRestart:0,expiredChecks:0};
+  for (const key of ['pages','requests','latencyMs']) {
+    check(run[key]===null || (Number.isFinite(run[key]) && run[key]>=0));
+    result[key]=run[key];
+  }
+  if (accepted.size && !Number.isSafeInteger(run.latencyMs)) result.gaps.push('missing_latency');
+  if (!accepted.size && !result.gaps.includes('zero_matches')) result.gaps.push('zero_matches');
+  if (proof && (!isDeepStrictEqual(proof.groups,run.groups) || !Array.isArray(proof.rows) ||
+      proof.rows.length!==accepted.size)) result.gaps.push('rendered_membership');
+  const stmt=db.prepare(`SELECT o.provider,s.snapshot,s.observed_ms,p.pages,h.ok,${readEvidence}
+    FROM offers o JOIN observations s ON o.id=s.offer_id JOIN runs r ON r.id=s.run_id
+    JOIN provider_runs p ON p.run_id=r.id AND p.provider=o.provider
+    JOIN provider_quality q ON q.run_id=r.id AND q.provider=o.provider
+    JOIN http_outcomes h ON h.run_id=r.id AND h.provider=o.provider
+    WHERE o.provider=? AND o.external_id=? AND s.run_id=?`);
+  for (const externalId of accepted) {
+    const row=stmt.get(source,externalId,run.runId);
+    if (!row || row.requests!==run.requests || row.pages!==run.pages || !row.pages ||
+        !row.ok || row.requests>route.maxRequests || row.started_ms<route.approvedMs ||
+        row.finished_ms>=route.expiresMs || row.finished_ms>reopenedMs) {
+      result.mismatches++;
+      continue;
+    }
+    const data=JSON.parse(row.snapshot);
+    const stateAt=at=>storedLifecycle(data,row,row.observed_ms,at,policy).state;
+    if (stateAt(reopenedMs)==='verified_active') result.verifiedAfterRestart++;
+    // A retained item-plus-shipping subtotal never confirms taxes, duty or final fees.
+    const total=run.completeCosts.find(v=>v.externalId===externalId)?.minor??null;
+    if (total===null) result.incompleteCosts++;
+    if (!qualifies(id,data)) { result.mismatches++; continue; }
+    if (!proof) continue;
+    const match=proof.rows?.find?.(v=>v.externalId===externalId);
+    if (!match || !isDeepStrictEqual(match.source,facts(data)) || !isDeepStrictEqual(match.rendered,match.source) ||
+        match.claimedSale!==false || match.deliveredMinor!==total) {
+      result.mismatches++;
+      continue;
+    }
+    const expiry=id==='auction'?'ended':'stale';
+    if (Number.isSafeInteger(match.checkedMs) && match.checkedMs>reopenedMs && match.checkedMs<=now &&
+        stateAt(match.checkedMs)===expiry && match.expiredDisplay===expiry) result.expiredChecks++;
+  }
+  if (result.mismatches) result.gaps.push('source_or_ledger_mismatch');
+  if (result.verifiedAfterRestart!==accepted.size) result.gaps.push('unverified_at_restart');
+  if (!proof) result.gaps.push('independent_review_required');
+  else if (result.expiredChecks!==accepted.size) result.gaps.push('missing_expiry_check');
+  return result;
+}
+
+function inspect(folder,report,plan,final) {
+  const capture=read(join(folder,'capture.json'));
+  const now=Date.now();
+  const restartPath=join(folder,'restart.json');
+  const restart=final?read(restartPath):{revision:report.revision,captureMs:capture.generatedMs,reopenedMs:now};
+  const proof=final?read(join(folder,'review.json')):null;
+  check(capture.revision===report.revision && isDeepStrictEqual(capture.approval,plan) &&
+    Number.isSafeInteger(capture.generatedMs) && restart.captureMs===capture.generatedMs &&
+    restart.revision===report.revision && Number.isSafeInteger(restart.reopenedMs) &&
+    restart.reopenedMs>=capture.generatedMs && restart.reopenedMs<=now &&
+    (!final || (proof?.revision===report.revision && proof.captureMs===capture.generatedMs &&
+      proof.independent===true && exact(proof.scenarios,ids))));
+  const policy=parseFreshnessMinutes(process.env.PC_SCOUT_FRESHNESS_MINUTES);
+  check(isDeepStrictEqual(capture.policy,[...policy]));
+  const db=openRead(join(folder,'exercise.sqlite'));
+  try {
+    db.exec('BEGIN');
+    report.scenarios=report.scenarios.map(s=>reconcile(db,s,capture.runs[s.id],plan.routes[s.id],
+      restart.reopenedMs,policy,proof?.scenarios[s.id],now));
+    report.live=report.scenarios.some(s=>s.requests>0);
+    report.accepted=final && report.scenarios.every(s=>!s.gaps.length && s.acceptedIds>0);
+    if (report.accepted) report.status='pass';
+    if (!final) writeFileSync(restartPath,JSON.stringify(restart),{mode:0o600,flag:'wx'});
+  } finally { db.close(); }
+}
+
 async function main(args) {
   const revision=execFileSync('git',['rev-parse','HEAD'],{cwd:dirname(fileURLToPath(import.meta.url)),encoding:'utf8'}).trim();
   const [action,input]=args;
   if (!action) return selection(null,null,revision);
-  check(args.length===2 && ['--preflight','--run-approved'].includes(action));
+  check(args.length===2 && ['--preflight','--run-approved','--restart-check','--review'].includes(action));
   const plan=read(input);
   const now=Date.now();
   const policy=process.env.PC_SCOUT_BUDGET_DB ? policyOf(process.env.PC_SCOUT_BUDGET_DB,now) : null;
   const report=selection(plan,policy,revision,now);
+  if (report.scenarios.some(s=>s.gaps.join()!=='not_exercised')) return report;
+  if (action==='--restart-check'||action==='--review') inspect(dirname(input),report,plan,action==='--review');
   if (action==='--run-approved') {
-    if (report.scenarios.some(s=>s.gaps.join()!=='not_exercised')) return report;
+    const root=execFileSync('git',['rev-parse','--show-toplevel'],{cwd:dirname(fileURLToPath(import.meta.url)),encoding:'utf8'}).trim();
+    check(!input.startsWith(root+'/'));
     check(process.env.PC_SCOUT_MODE==='live' && !process.env.PC_SCOUT_DB && !process.env.PC_SCOUT_ARCHIVE_WITNESS);
     const dirty=execFileSync('git',['status','--porcelain'],{cwd:dirname(fileURLToPath(import.meta.url)),encoding:'utf8'});
     check(!dirty);
