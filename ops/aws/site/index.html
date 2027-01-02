@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>PC Scout — Hardware quotes for PC shops</title>
+  <meta name="description" content="Preview a fictional DDR5 quote for a PC repair shop. See how shipping, tax and auction bids change the comparison.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="frame top">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <rect width="34" height="34" rx="9" fill="#344bde"/>
+        <g stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 13V8h5m8 0h5v5m0 8v5h-5m-8 0H8v-5"/>
+          <path d="m12 17 3 3 7-7"/>
+        </g>
+      </svg>
+      PC Scout
+    </div>
+    <nav aria-label="Page sections">
+      <a href="#example">Example</a>
+      <a href="#workflow">How it works</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="frame hero">
+      <div class="intro">
+        <p class="label"><span class="signal"></span>Product preview</p>
+        <h1>Know the full cost <em>before you quote.</em></h1>
+        <p class="lead">Building PCs or replacing parts for clients? PC Scout is designed to help shops compare matching hardware, flag missing costs and keep auction bids out of fixed-price quotes.</p>
+        <a class="action" href="#workflow">Explore the workflow <span aria-hidden="true">↓</span></a>
+        <p class="note">A paid web subscription is planned. Sign-ups and checkout are closed.</p>
+      </div>
+
+      <section id="example" class="quote" aria-labelledby="part">
+        <div class="plate">
+          <p class="label">Fictional example <span>US · USD</span></p>
+          <svg class="memory" viewBox="0 0 450 130" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="board" x1="0" x2="1" y1="0" y2=".8">
+                <stop stop-color="#7589ff"/><stop offset="1" stop-color="#3c54cd"/>
+              </linearGradient>
+              <pattern id="contacts" width="5" height="8" patternUnits="userSpaceOnUse">
+                <rect width="3.5" height="8" fill="#ffd487"/>
+              </pattern>
+              <pattern id="chips" width="35" height="30" patternUnits="userSpaceOnUse">
+                <rect width="29" height="26" x="1" y="1" rx="2" stroke="#9eacff" fill="#142352"/>
+                <path d="M6 8h15M6 12h9" stroke="#485f98" stroke-width="1.3"/>
+                <circle cx="24" cy="21" r="1.3" fill="#839af1"/>
+              </pattern>
+              <g id="stick">
+                <path d="M0 0H326V14h-5v8h5v26H169v-5h-5v5H0V22h5v-8H0Z" fill="url(#board)" stroke="#a9baff"/>
+                <path d="M3 40h159v8H3Zm168 0h152v8H171Z" fill="url(#contacts)"/>
+                <path d="M12 36h300M12 4h300" stroke="#93a6ff"/>
+                <rect x="0" width="139" height="28" fill="url(#chips)" transform="translate(15 6)"/>
+                <rect width="139" height="28" fill="url(#chips)" transform="translate(177 6)"/>
+                <rect x="156" y="9" width="16" height="21" rx="2" fill="#172960"/>
+                <path d="M161 14h6m-6 4h6m-6 4h6" stroke="#9daded" stroke-width="2"/>
+              </g>
+            </defs>
+            <g transform="rotate(-6 225 65)">
+              <use href="#stick" x="34" y="14" opacity=".72"/>
+              <use href="#stick" x="87" y="67"/>
+            </g>
+          </svg>
+          <h2 id="part">32 GB DDR5 kit</h2>
+          <p>2 × 16 GB · New · One customer build</p>
+        </div>
+        <div class="offers">
+          <div class="row">
+            <div><h3>Current bid</h3><p>Final auction price unknown</p></div>
+            <strong>$55.00</strong>
+          </div>
+          <div class="row">
+            <div><h3>Incomplete quote</h3><p>Shipping and tax unknown</p></div>
+            <strong>$76.00</strong>
+          </div>
+          <div class="row total">
+            <div><h3>Fixed price, delivered</h3><p>All costs included</p></div>
+            <strong>$97.20</strong>
+          </div>
+          <div class="math">$82.00 kit + $8.00 shipping + $7.20 tax = <b>$97.20</b></div>
+          <details>
+            <summary>Why use the $97.20 quote?</summary>
+            <p>Only one offer has a fixed price and every delivery cost. The $76 offer could still cost less once shipping and tax are known. The bid can change before the auction ends.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <section class="workflow" id="workflow" aria-labelledby="steps">
+      <div class="frame">
+        <p class="label">Planned workflow</p>
+        <h2 id="steps">From work order to quote</h2>
+        <ol>
+          <li>
+            <h3>Start in your browser</h3>
+            <p>Once subscriptions open, create an account on the PC Scout website, choose a paid plan and sign in. Use your desktop or phone browser.</p>
+          </li>
+          <li>
+            <h3>Check the exact part</h3>
+            <p>Enter a part number and quantity. Review the kit size, condition, price date and delivery costs. Recheck the quote for your next job.</p>
+          </li>
+          <li>
+            <h3>Connect an assistant</h3>
+            <p>Optional connectors for ChatGPT, Claude Code and Codex are planned. You would authorize your paid account, then ask for a comparison in your assistant.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="frame" id="privacy">
+    <h2>Privacy &amp; preview status</h2>
+    <p>This static preview uses fictional prices. It has no forms, tracking scripts, cookies or live searches. No assistant is connected. A web host may log ordinary page requests.</p>
+  </footer>
+</body>
+</html>
