@@ -1,3 +1,4 @@
+export { assessInstallation, type PowerPlan, type CoolingLayout } from './power.js';
 import type { Listing } from '../types/listing.js';
 import type { PartCategory } from '../taxonomy/categories.js';
 import { productField, rules } from './rules.js';
