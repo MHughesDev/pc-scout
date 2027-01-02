@@ -51,9 +51,20 @@ export interface ShopifySearchOpts {
 export function collectShopifyProducts(ctx: SearchContext, store: {
   domain: string; providerId: string; rateLimit: RateLimitConfig; currency: string;
 }) {
-  return collectPages(ctx, (page, limit) => fetchShopifyProducts({
-    ...store, page, limit, signal: ctx.signal, query: ctx.query.q,
-  }));
+  const prior = new Map<string, RawListing>();
+  return collectPages(ctx, async (page, limit) => {
+    const result = await fetchShopifyProducts({
+      ...store, page, limit, signal: ctx.signal, query: ctx.query.q,
+    });
+    if (result.incomplete) ctx.progress?.({ phase: 'partial' });
+    for (const item of result.items) {
+      const first = prior.get(item.externalId);
+      if (!first) prior.set(item.externalId, item);
+      else if (first.price !== item.price || first.availability !== item.availability || first.quantity !== item.quantity)
+        ctx.progress?.({ phase: 'partial' });
+    }
+    return result;
+  });
 }
 
 function clean(value: unknown): string | undefined {
@@ -61,7 +72,7 @@ function clean(value: unknown): string | undefined {
 }
 
 export async function fetchShopifyProducts(opts: ShopifySearchOpts): Promise<{
-  items: RawListing[]; hasMore: boolean; cursorKey?: string;
+  items: RawListing[]; hasMore: boolean; cursorKey?: string; incomplete?: boolean;
 }> {
   if (!/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(opts.domain)) throw new Error('Invalid catalog host');
   const limit = Math.max(1, Math.min(opts.limit ?? 100, 250));
@@ -73,6 +84,7 @@ export async function fetchShopifyProducts(opts: ShopifySearchOpts): Promise<{
   if (!Array.isArray(data?.products)) invalidLayout('Invalid Shopify catalog response');
   const terms = opts.query?.trim().toLowerCase().split(/\s+/).filter(Boolean) ?? [];
   const items: RawListing[] = [];
+  let incomplete = false;
   for (const p of data.products) {
     const product = offerId(p?.id);
     // One candidate per variant. A missing variant collection counts as one unusable parent.
@@ -80,7 +92,10 @@ export async function fetchShopifyProducts(opts: ShopifySearchOpts): Promise<{
     if (!product || !/^[1-9]\d*$/.test(product)) { rejectRow('missing_id', count); continue; }
     if (typeof p.title !== 'string' || !p.title.trim()) { rejectRow('parse_drift', count); continue; }
     if (typeof p.handle !== 'string' || !/^[\p{L}\p{N}_-]+$/u.test(p.handle)) { rejectRow('invalid_link', count); continue; }
-    if (!Array.isArray(p.variants) || !p.variants.length) { rejectRow('unsupported_layout'); continue; }
+    if (!Array.isArray(p.variants) || !p.variants.length) { incomplete = true; rejectRow('unsupported_layout'); continue; }
+    // A large array can itself be capped. Do not request another protocol or
+    // infer that absent options disappeared from a previous edition.
+    if (p.variants.length >= 250) incomplete = true;
     for (const v of p.variants) {
       const variant = offerId(v?.id);
       if (!variant || !/^[1-9]\d*$/.test(variant)) { rejectRow('missing_id'); continue; }
@@ -122,7 +137,7 @@ export async function fetchShopifyProducts(opts: ShopifySearchOpts): Promise<{
     }
   }
   return {
-    items, hasMore: data.products.length >= limit,
+    items, incomplete, hasMore: data.products.length >= limit,
     cursorKey: stablePageKey(data.products.flatMap((p) =>
       Array.isArray(p?.variants) && p.variants.length
         ? p.variants.map((v) => offerId(p.id) + ':' + offerId(v?.id))
