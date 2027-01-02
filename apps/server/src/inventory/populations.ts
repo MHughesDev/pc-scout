@@ -2,9 +2,10 @@ import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
 import type { FreshnessPolicy } from '@pc-scout/core';
 import { readEvidence, storedLifecycle } from './freshness.js';
 import type { Snapshot } from './identity.js';
-import { normalizeLabel } from './makers/relationships.js';
+import { declaredLabel, destinations } from './makers/declarations.js';
+import { relationships } from './makers/relationships.js';
 
-export const dimensions = ['market'] as const;
+export const dimensions = ['manufacturer','brand','market','origin','destination'] as const;
 export type PopulationRequest = {
   dimension: typeof dimensions[number];
   token: string;
@@ -14,15 +15,35 @@ export type PopulationRequest = {
 };
 export type PopulationScan = PopulationRequest & { asOfMs: number; afterLabel: string };
 const pageSize = 20;
+type Trace = {id:string; version:number; related:string; source:string; listings:number; observations:number};
 function bucket(label: string) {
-  return { label, products: 0, listings: 0, verified: 0, observations: 0, invalidDates: 0, priorProduct: 0 };
+  return { label, products: 0, listings: 0, verified: 0, observations: 0, invalidDates: 0, priorProduct: 0, evidence: [] as Trace[] };
 }
 type Bucket = ReturnType<typeof bucket>;
 function result({ priorProduct: _, ...counts }: Bucket) { return counts; }
 
-function groups(data: Snapshot, _query: PopulationScan, _ms: number) {
-  const region = normalizeLabel(data.region);
-  return region && !['UNKNOWN','N/A','NONE','UNSPECIFIED'].includes(region) ? [region] : [];
+function groups(data: Snapshot, dimension: PopulationRequest['dimension']) {
+  if (dimension === 'destination') return data.shipping === 'pickup' ? [] : destinations(data.destinations) ?? [];
+  if (dimension === 'origin') return destinations([data.country]) ?? [];
+  const label = declaredLabel(dimension === 'market' ? data.region : data[dimension]);
+  return label ? [label] : [];
+}
+
+// Relationships are dated review aids. Count each matching edge separately
+// without assigning the observation or product to its related maker.
+function trace(group: Bucket, data: Snapshot, ms: number, latest: boolean) {
+  if (!data.category || data.kind !== 'part') return;
+  const day = new Date(ms).toISOString().slice(0,10);
+  for (const edge of relationships({label:group.label,day,category:data.category,region:data.region,
+      mpn:data.identifiers?.mpn}).edges) {
+    let entry = group.evidence.find(v=>v.id===edge.id && v.version===edge.version);
+    if (!entry) {
+      entry = {id:edge.id,version:edge.version,source:edge.source,related:edge.related,listings:0,observations:0};
+      group.evidence.push(entry);
+    }
+    entry.observations++;
+    if (latest) entry.listings++;
+  }
 }
 
 // Visit linked offers in active product order. One previous ID per retained
@@ -80,11 +101,14 @@ export function scanPopulations(db: DatabaseSync, policy: FreshnessPolicy, query
       }
     }
     add(totals);
-    const labels = groups(data, query, ms);
+    const labels = groups(data,query.dimension);
     if (!labels.length) add(unknown);
     for (const label of labels) {
       const b = select(label);
-      if (b) add(b);
+      if (b) {
+        add(b);
+        if (valid && query.dimension === 'brand') trace(b,data,ms,latest);
+      }
     }
   }
   const filters = (provider ? ' AND o.provider=?' : '') +
