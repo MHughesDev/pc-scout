@@ -22,11 +22,11 @@ export function readTrends(db: DatabaseSync, range: Range, now = Date.now()) {
         row.axis==='saved'?(row.origin==='file'?'fileSaved':'saved'):(row.origin==='file'?'fileObserved':'observed');
       r[name]+=Number(row.n);
     }
-    for (const row of db.prepare(`SELECT recorded_ms/? bucket, imported, count(*) n FROM trend_products
+    for (const row of db.prepare(`SELECT CAST(recorded_ms/? AS INTEGER) bucket, imported, count(*) n FROM trend_products
       WHERE recorded_ms>=? AND recorded_ms<? GROUP BY 1,2`).iterate(unit,start,end)) {
       rows[Number(row.bucket)-start/unit]![row.imported?'importedProducts':'products']+=Number(row.n);
     }
-    for (const row of db.prepare(`SELECT saved_ms/? bucket,count(*) n FROM collection_events
+    for (const row of db.prepare(`SELECT CAST(saved_ms/? AS INTEGER) bucket,count(*) n FROM collection_events
       WHERE saved_ms>=? AND saved_ms<? GROUP BY 1`).iterate(unit,start,end)) {
       rows[Number(row.bucket)-start/unit]!.writes=Number(row.n);
     }
