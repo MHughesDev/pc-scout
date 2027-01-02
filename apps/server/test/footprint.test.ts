@@ -4,8 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
-import { diskSamples, footprint, storageSeries } from '../src/inventory/footprint.js';
+import { diskSamples, physicalUsage, storageSeries } from '../src/inventory/footprint.js';
 import { openDatabase } from '../src/inventory/database.js';
+import { compareRetention, readRetentionReport } from '../src/inventory/retention-effect.js';
+import { backupInventory } from '../src/inventory/backup.js';
+import { compactHistory, forgetOffer } from '../src/inventory/maintenance.js';
+import { ProductCatalog } from '../src/inventory/catalog.js';
+import { historical } from './fixtures/migration.js';
 
 test('physical lengths count hard links once and leave symlinks, paths and partial samples out',
   { skip: process.platform === 'win32' }, t => {
@@ -45,10 +50,10 @@ test('measure physical WAL separately from SQLite pages and suppress external ro
     const db = openDatabase(join(dir, 'measured.sqlite'));
     const memory = openDatabase(':memory:');
     t.after(() => { db.close(); memory.close(); rmSync(dir, { recursive: true, force: true }); });
-    const result = footprint(db, Date.now(), {});
+    const result = physicalUsage(db, {});
     assert.ok(result.classes.wal.bytes! > 0);
     assert.equal(result.classes.archives.state, 'unconfigured');
-    const isolated = footprint(memory, Date.now(), { PC_SCOUT_ARCHIVE_DIR: dir });
+    const isolated = physicalUsage(memory, { PC_SCOUT_ARCHIVE_DIR: dir });
     assert.equal(isolated.classes.archives.state, 'memory');
     assert.equal(isolated.available, null);
   });
@@ -69,11 +74,6 @@ test('UTC growth retains missing days and excludes future and mismatched samples
   } finally { db.close(); }
 });
 
-import { compareRetention, readRetentionReport } from '../src/inventory/retention-effect.js';
-import { backupInventory } from '../src/inventory/backup.js';
-import { compactHistory, forgetOffer } from '../src/inventory/maintenance.js';
-import { ProductCatalog } from '../src/inventory/catalog.js';
-import { historical } from './fixtures/migration.js';
 
 test('a comparison uses matched private copies and measures actual correction, compaction and removal',
   { skip: process.platform === 'win32' }, t => {

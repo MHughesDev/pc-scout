@@ -94,12 +94,11 @@ export function storageSeries(db: DatabaseSync, now: number) {
   return { firstMs: first * day, days };
 }
 
-export function footprint(db: DatabaseSync, now: number, env = process.env) {
+export function physicalUsage(db: DatabaseSync, env = process.env) {
   const file = db.prepare("SELECT file FROM pragma_database_list WHERE name='main'").get()?.file;
-  const series = storageSeries(db, now);
   const sampledMs = Date.now();
   const disk = diskSamples(typeof file === 'string' ? file : '', {
     archives: env.PC_SCOUT_ARCHIVE_DIR, backups: env.PC_SCOUT_BACKUP_DIR, publications: env.PC_SCOUT_MARKET_DIR,
   });
-  return { ...disk, series, sampledMs, retention: file ? readRetentionReport(env.PC_SCOUT_RETENTION_REPORT) : null };
+  return { ...disk, sampledMs, retention: file ? readRetentionReport(env.PC_SCOUT_RETENTION_REPORT) : null };
 }
