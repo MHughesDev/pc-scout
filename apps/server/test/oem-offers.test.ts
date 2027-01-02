@@ -42,3 +42,25 @@ test('total belongs only to a selected BOM within the half-open quote interval',
   row.type = 'barebones';
   assert.equal(oemEdition(a,now).rows[0].memory,false);
 });
+
+import { compareOem } from '../src/inventory/oem-offers/history.js';
+
+test('regional suffixes, SSD and RAM changes cannot be labeled price drops', () => {
+  const a = example(), b = example();
+  b.observedAt = '2026-12-02T00:00:00.000Z';
+  b.offers[0].total = '799.99';
+  assert.equal(compareOem(a,b,now).changedPrice,1);
+  assert.equal(compareOem(a,b,now).allThree,1);
+  assert.equal(compareOem(a,a,now).addedEvidence,0);
+  assert.throws(() => compareOem(b,a,now));
+  assert.throws(() => compareOem(a,{...b,observedAt:a.observedAt},now));
+  for (const index of [1,2]) {
+    const changed = structuredClone(b);
+    changed.offers[0].selections[index].quantity++;
+    const result = compareOem(a,changed,now);
+    assert.deepEqual([result.changedPrice,result.changedBom],[0,1]);
+  }
+  b.offers[0].order = 'ORDER#ABC';
+  assert.equal(compareOem(a,b,now).reissued,1);
+  assert.equal(compareOem(a,b,now).changedPrice,0);
+});
