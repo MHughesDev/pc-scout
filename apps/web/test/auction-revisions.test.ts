@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
-import { serialize } from '../../../scripts/auction-archive.mjs';
-import { historicalEdition, reviewEditions } from '../../../scripts/auction-revisions.mjs';
-
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { approveEdition, inspectEdition, installEdition, stageEdition } from '../../../scripts/install-auction-archive.mjs';
+import { serialize } from '../../../scripts/auction-archive.mjs';
+import { historicalEdition, reviewEditions } from '../../../scripts/auction-revisions.mjs';
+import { approveEdition, inspectEdition, installEdition, rollbackEdition, stageEdition } from '../../../scripts/install-auction-archive.mjs';
 
 const archive = JSON.parse(readFileSync(new URL('../src/data/gsa-archive.json', import.meta.url), 'utf8'));
 const editions = JSON.parse(readFileSync(new URL('../../../scripts/auction-editions.json', import.meta.url), 'utf8'));
@@ -129,4 +128,47 @@ test('changed candidate, concurrent replacement and invalid ticket fail closed',
   await assert.rejects(approveEdition(file, folder, ticket), /Changed/);
   await assert.rejects(stageEdition(file, folder, after, csvHash), /Changed/);
   assert.equal(await readFile(file, 'utf8'), serialize(before));
+});
+
+test('rollback restores the exact December derivative, retains provenance and cannot skip an edition', async t => {
+  const { file, folder } = await sandbox(t);
+  const december = historicalEdition(archive, editions, editions.at(-2).revision);
+  await writeFile(file, serialize(december));
+  const staged = await stageEdition(file, folder, archive, editions.at(-1).csvSha256);
+  await approveEdition(file, folder, staged.ticket);
+  assert.equal(await readFile(file, 'utf8'), serialize(archive));
+
+  const newer = { ...archive, revision: 'f'.repeat(40), generated: '2027-02-01' };
+  const next = await stageEdition(file, folder, newer, csvHash);
+  await approveEdition(file, folder, next.ticket);
+  await assert.rejects(rollbackEdition(file, folder, staged.ticket), /base changed/);
+  assert.equal(await readFile(file, 'utf8'), serialize(newer));
+  await rollbackEdition(file, folder, next.ticket);
+
+  await rollbackEdition(file, folder, staged.ticket);
+  assert.equal(await readFile(file, 'utf8'), serialize(december));
+  assert.equal((await rollbackEdition(file, folder, staged.ticket)).replay, true);
+  assert.deepEqual(await inspectEdition(folder, staged.ticket), staged);
+  await approveEdition(file, folder, staged.ticket);
+  assert.equal(await readFile(file, 'utf8'), serialize(archive));
+});
+
+test('a modified rollback payload, blocked reversal or active writer cannot overwrite the selected edition', async t => {
+  const { file, folder, before, after } = await sandbox(t);
+  const staged = await stageEdition(file, folder, after, csvHash);
+  await approveEdition(file, folder, staged.ticket);
+  const blocked = await stageEdition(file, folder, before, csvHash);
+  await assert.rejects(rollbackEdition(file, folder, blocked.ticket), /Invalid auction rollback/);
+
+  const lock = new URL('gsa-archive.pending', file);
+  await writeFile(lock, 'other writer');
+  await assert.rejects(rollbackEdition(file, folder, staged.ticket), /EEXIST/);
+  assert.equal(await readFile(lock, 'utf8'), 'other writer');
+  await rm(lock);
+  const record = new URL(staged.ticket + '.json', folder);
+  const changed = JSON.parse(await readFile(record, 'utf8'));
+  changed.previous.lots[0].bids++;
+  await writeFile(record, JSON.stringify(changed) + '\n');
+  await assert.rejects(rollbackEdition(file, folder, staged.ticket), /Changed/);
+  assert.equal(await readFile(file, 'utf8'), serialize(after));
 });

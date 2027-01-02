@@ -98,3 +98,14 @@ export async function approveEdition(destination, folder, ticket) {
     if (!delta.replay && serialize(existing) !== serialize(previous)) throw new Error('Review base changed');
   });
 }
+
+// Rollback has no operator-supplied path or replacement payload. Only this ticket's
+// exact candidate may be exchanged for its verified predecessor. Never skip releases.
+export async function rollbackEdition(destination, folder, ticket) {
+  const { previous, candidate } = await readReview(folder, ticket);
+  const { blockers } = reviewEditions(previous, candidate);
+  if (blockers.length) throw new Error('Invalid auction rollback origin');
+  return replace(destination, previous, (existing, delta) => {
+    if (!delta.replay && serialize(existing) !== serialize(candidate)) throw new Error('Rollback base changed');
+  });
+}

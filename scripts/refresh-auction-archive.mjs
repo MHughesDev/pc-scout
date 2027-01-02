@@ -1,13 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import { digest, historicalEdition } from './auction-revisions.mjs';
-import { approveEdition, inspectEdition, installEdition, stageEdition } from './install-auction-archive.mjs';
+import { approveEdition, inspectEdition, installEdition, rollbackEdition, stageEdition } from './install-auction-archive.mjs';
 import { repository, csvFile, buildArchive } from './auction-archive.mjs';
 
 const destination = new URL('../apps/web/src/data/gsa-archive.json', import.meta.url);
 const folder = new URL('../.pc-scout/gsa-review/', import.meta.url);
 const [mode, revision, ...extra] = process.argv.slice(2);
-const local = new Map([['--inspect', () => inspectEdition(folder, revision)],
-  ['--approve', () => approveEdition(destination, folder, revision)]]);
+const local = new Map([
+  ['--inspect', () => inspectEdition(folder, revision)],
+  ['--approve', () => approveEdition(destination, folder, revision)],
+  ['--rollback', () => rollbackEdition(destination, folder, revision)],
+]);
 if (extra.length || !revision) throw new Error('Expected one action and one revision or review ticket');
 if (local.has(mode)) {
   console.log(JSON.stringify(await local.get(mode)(), null, 2));

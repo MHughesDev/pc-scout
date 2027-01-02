@@ -75,3 +75,19 @@ PC-113 checked the publisher's public Git history through `c8428c5` without mark
 | 2027-01-01 | 22,892 | 1,013 | 169 | 170 |
 
 The four earlier 2026 publications failed the unique-ID check. The June 10 edition had 52 rows beyond distinct IDs, the two June 11 editions each had 46 and July 1 had 41. June 10 remains the oldest unreconciled release. No earlier row was silently linked, dropped from a valid edition or counted as incremental coverage.
+
+### Offline lookup and rollback
+
+For example, reconstruct the December 1 edition with 865 bids and 147 opening prices using the current January baseline.
+
+```sh
+node scripts/refresh-auction-archive.mjs --history afad15c3ca1e25e92264374b787bd11c052c31b3
+```
+
+An unknown revision, altered historical amount or missing page fails the reconstruction. Keep the January baseline in Git if a later release revises earlier lots. Run this command in a checkout containing the matching January dataset for those seven editions. A revised lot in a later export can invalidate reconstruction against that newer file.
+
+Preserve the reviewed ticket independently and back up its matching local record from `.pc-scout/gsa-review/` before publication. That record contains both filtered editions, including superseded prices, and the candidate CSV digest. Keep a copy with the release evidence. This local review directory is ignored by Git. The bundled snapshot alone cannot reproduce a lost approval record.
+
+To undo an approved local promotion, use `node scripts/refresh-auction-archive.mjs --rollback <ticket>`. Roll back one release at a time. The selected data must exactly match the approved candidate or already be the intended predecessor. Changed files, a different current release or an active writer stop the replacement. A repeated rollback is a no-op. The ticket remains inspectable afterward. Reconcile dated counts and retain Git review for any proposed change to Main.
+
+The [offline tests](../apps/web/test/auction-revisions.test.ts) stage the reconstructed December edition and actual January update in a temporary directory, then check promotion, rollback and replay byte for byte. A separate synthetic revision checks out-of-order rejection. Changed prices and bid transitions are tested on synthetic inputs only. No February edition was fetched or counted.
