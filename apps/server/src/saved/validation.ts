@@ -106,6 +106,9 @@ export function validateQuery(input: unknown, context: 'save' | 'restore' = 'sav
     }
   }
   const query = fields as SearchQuery;
+  // Stored alert snapshots do not include all incremental destination charges.
+  // Never downgrade a delivered watch to an item-price or shipping alert.
+  if (query.sort === 'delivered_price_asc') invalid();
   if (query.mode === 'part' && 'attributeFilters' in query && !validAttributeFilters(query.category, query.attributeFilters)) invalid();
   if (!query.includeProviders?.length || Buffer.byteLength(JSON.stringify(query)) > 16_384) invalid();
   for (const id of query.includeProviders) {

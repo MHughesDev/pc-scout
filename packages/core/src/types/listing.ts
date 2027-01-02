@@ -311,6 +311,7 @@ export interface ProviderRef {
 
 export interface Score {
   fxAsOf?: number | null;
+  comparison?: import('../rank/quote.js').PriceComparison;
   relevance: number;
   value: number;
   trust: number;

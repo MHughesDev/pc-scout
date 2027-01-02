@@ -77,10 +77,17 @@ export function SearchPanel({ onSearch, running }: { onSearch: (q: Partial<Searc
           <span>–</span>
           <input type="number" min={d.priceMin ?? 0} step=".01" aria-label="Maximum price" placeholder="Max $" value={d.priceMax ?? ''} onChange={(e) => set('priceMax', e.target.value ? Number(e.target.value) : undefined)} />
         </div>
-        <label className="checkbox-row">
+        {d.sort === 'delivered_price_asc' ? <>
+          <label className="field-row">Destination country
+            <input required pattern="[A-Z]{2}" maxLength={2} placeholder="US" value={d.shipsTo??''}
+              onChange={e=>set('shipsTo',e.target.value.toUpperCase())}/>
+          </label>
+          <small>Two-letter country code. Limits require a complete quote. Unranked results follow priced offers.
+            Complete quotes are unavailable for saved alerts.</small>
+        </> : <label className="checkbox-row">
           <input type="checkbox" checked={d.includeShippingInPrice}
             onChange={(e) => set('includeShippingInPrice', e.target.checked)} /> Apply limits to item + known shipping
-        </label>
+        </label>}
       </Section>
 
       {d.mode === 'part' && d.category && (
