@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const chapters = ['OPERATIONS', 'SOURCES', 'CATALOG', 'MEASUREMENT'];
+const chapters = ['OPERATIONS', 'SOURCES', 'CATALOG', 'MEASUREMENT', 'AGGREGATION'];
 const gates = {
   offline: 'Use offline evidence and disposable local tests.',
   public: 'Review current rights, robots policy, quotas and attribution before a permitted public read.',
@@ -41,7 +41,7 @@ export function parsePlan(documents) {
       byId.set(id, { id, title: match[2], path, depends, gate, owner, tasks, acceptance, evidence });
     }
   }
-  for (let id = 72; id <= 171; id++) if (!byId.has(id)) throw Error('Missing PC-' + id);
+  for (let id = 72; id <= 204; id++) if (!byId.has(id)) throw Error('Missing PC-' + id);
   const done = new Set();
   const stack = new Set();
   function visit(id) {
@@ -57,8 +57,15 @@ export function parsePlan(documents) {
   return [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
+export function stageRows(rows, stage) {
+  const bounds = [171, 175, 186, 196, 204];
+  if (!Number.isInteger(stage) || stage < 1 || stage >= bounds.length) throw Error('Unknown stage');
+  return rows.filter(row => row.id > bounds[stage - 1] && row.id <= bounds[stage]);
+}
+
+// The four original chapters retain their historical opening assignments.
 export function firstWave(rows) {
-  return rows.filter(r => r.gate === 'offline' && r.depends.every(n => n < 72));
+  return rows.filter(r => r.id <= 171 && r.gate === 'offline' && r.depends.every(n => n < 72));
 }
 
 export function brief(r) {
@@ -80,19 +87,20 @@ export function brief(r) {
 
 function main(args) {
   const rows = parsePlan(readChapters());
-  const first = firstWave(rows);
+  const first = stageRows(rows, 1);
   const [arg] = args;
   if (!args.length) {
-    console.log(rows.length + ' milestones, ' + rows.length * 3 + ' tasks, ' + first.length + ' initial offline assignments.');
+    console.log(rows.length + ' milestones, ' + rows.length * 3 + ' tasks, ' + first.length + ' Stage 1 assignments. Counts include previously merged work.');
     for (const gate of Object.keys(gates)) console.log(gate, rows.filter(r => r.gate === gate).length);
-  } else if (args.length === 1 && arg === '--first') {
-    console.log('Opening plan only. Check claims and merges on GitHub.');
-    for (const r of first) console.log('PC-' + r.id, r.title, r.path);
+  } else if (args.length === 1 && (arg === '--first' || /^--stage=[1-4]$/.test(arg))) {
+    const stage = arg === '--first' ? 1 : Number(arg.at(-1));
+    console.log('Stage ' + stage + ' plan only. Check claims and merges on GitHub.');
+    for (const r of stageRows(rows, stage)) console.log('PC-' + r.id, r.title, r.path);
   } else if (args.length === 1 && arg === '--json') {
     console.log(JSON.stringify(rows, null, 2));
   } else {
     const row = rows.find(r => arg === 'PC-' + r.id);
-    if (!row || args.length !== 1) throw Error('Usage: node scripts/plan.mjs [--first | --json | PC-72]');
+    if (!row || args.length !== 1) throw Error('Usage: node scripts/plan.mjs [--first | --stage=1..4 | --json | PC-172]');
     console.log(brief(row));
   }
 }
