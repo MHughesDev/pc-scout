@@ -56,3 +56,14 @@ test('PC-125 an enclosure holds no drive and mixed placements preserve separate 
   const mixed = configuration({ form:'mixed-system',placements:[item,second] });
   assert.deepEqual(mixed.drives.map(d=>d.nominalBytes),['500000000000','1099511627776']);
 });
+
+import { normalizeListing } from '@pc-scout/core';
+import { conflicts,identityOf } from '../src/inventory/identity.js';
+test('PC-125 an enclosure and a populated external drive sharing a seller barcode do not link', () => {
+  const part = (empty:boolean) => identityOf(normalizeListing({externalId:'1',url:'https://example.org/d',
+    title:'External drive',category:'external_storage',price:99,identifiers:{upc:'036000291452'},
+    structured:{'external_storage.enclosureOnly':empty}},
+    {provider:{id:'test',name:'Test',tier:'T1',region:'US'},kind:'part'})!);
+  assert.equal(conflicts(part(false),part(false)),false);
+  assert.equal(conflicts(part(false),part(true)),true);
+});
