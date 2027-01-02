@@ -19,3 +19,28 @@ test('PC-90 separates composition changes, repeated offers, mirrors and unknown 
   assert.equal(JSON.stringify(stats).includes('seller-'), false);
   assert.equal(JSON.stringify(stats).includes('url-'), false);
 });
+
+import { Ledger } from '../src/inventory/ledger.js';
+import { at, quote, run, sources } from './valuation-fixture.js';
+test('PC-90 labels shared links and keeps currencies, basis, condition and price kinds independent', t => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  const url = 'https://shop.merchant.org/part/123';
+  db.record(run('first', { url }));
+  db.record(run('second', { url, price: 99 }));
+  db.record(run('used', { condition: 'used', price: 10 }));
+  db.record(run('foreign', { price: { amount: 10, currency: 'EUR' } }));
+  db.valuations.record({ quotes: [quote(1)], rates: [{ source: 'stale', from: 'EUR', to: 'USD',
+    asOf: at - 4 * 86400000, rate: '2' }] });
+  const result = db.compare(1, { from: at - 1, through: at + 100, currency: 'USD', quantity: 1, destination: 'US-MO' })!;
+  const group = result.groups[0]!;
+  assert.deepEqual(group.comparison.nativeCurrencies, ['EUR', 'USD']);
+  assert.equal(group.item.count, 2);
+  assert.equal(group.delivered.count, 1);
+  assert.equal(group.item.composition.possibleMirrorOffers, 2);
+  assert.equal(result.points.filter(r => r.possibleMirror).length, 2);
+  assert.equal(group.missing['stale-fx'], 1);
+  assert.equal(result.excluded['different condition'], 1);
+  assert.equal(result.groups.find(g => g.kind === 'sale')?.item.count, 0);
+  assert.equal(JSON.stringify(result).includes(url), false);
+});
