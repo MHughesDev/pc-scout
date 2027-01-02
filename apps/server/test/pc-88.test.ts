@@ -24,3 +24,52 @@ test('PC-88 refuses missing databases and never initializes absent extensions or
   });
   assert.deepEqual(readFileSync(file), before);
 });
+
+import { backupInventory, restoreInventory } from '../src/inventory/backup.js';
+import { Ledger } from '../src/inventory/ledger.js';
+import { auditInventory } from '../src/valuation/audit/reconcile.js';
+import { at, proof, receipt, run, sources } from './valuation-fixture.js';
+const sale = { observationId: 1, soldMs: at + 200, verified: true as const, amount: 85, currency: 'USD', source: 'private-ref', proof };
+function seeded(file: string) {
+  const db = new Ledger(file, sources);
+  try {
+    db.record(run('private-offer'));
+    db.valuations.record({ sales: [sale] }, at + 500, receipt);
+  } finally { db.close(); }
+}
+
+test('PC-88 compares quantity and charges in native minor units on a restored backup', t => {
+  const { dir, file } = paths(t);
+  seeded(file);
+  const backup = join(dir, 'backup'), restored = join(dir, 'restored');
+  backupInventory(file, backup);
+  restoreInventory(backup, restored);
+  const before = readFileSync(restored);
+  const summary = auditInventory(restored, at + 500);
+  assert.deepEqual(summary.currencies.USD, { orders: 1, units: 1, paidMinor: '9200', completeDelivered: 1, deliveredMinor: '9200' });
+  assert.deepEqual(summary, auditInventory(file, at + 500));
+  assert.equal(auditInventory(file, at + 300).states.future, 1);
+  assert.deepEqual(readFileSync(restored), before);
+  const db = openDatabase(restored);
+  try {
+    const change = db.prepare('UPDATE valuation_settlements_v1 SET settlement=?');
+    change.run(JSON.stringify({ ...proof, quantity: 2, paidMinor: 17700, tax: null }));
+    assert.deepEqual(auditInventory(restored).currencies.USD, {
+      orders: 1, units: 2, paidMinor: '17700', completeDelivered: 0, deliveredMinor: '0',
+    });
+    change.run(JSON.stringify({ ...proof, quantity: 2 }));
+    assert.equal(auditInventory(restored).states.invalidProof, 1);
+    db.exec("UPDATE observations SET currency='CAD'");
+    assert.equal(auditInventory(restored).states.invalidObservation, 1);
+    db.exec('DROP TABLE valuation_settlements_v1');
+    const legacy = auditInventory(restored);
+    assert.equal(legacy.states.legacy, 1);
+    assert.equal(legacy.states.reconciled, 0);
+  } finally { db.close(); }
+});
+
+test('PC-88 distinguishes empty inventory from installed proof extensions', t => {
+  const { file } = paths(t);
+  openDatabase(file).close();
+  assert.deepEqual(auditInventory(file).tables, { sales: false, proofs: false });
+});
