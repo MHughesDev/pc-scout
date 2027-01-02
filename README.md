@@ -4,6 +4,8 @@ PC Scout aims to compare complete computers and parts across retailers, marketpl
 
 Start with the [master build plan](MASTER_BUILD_PLAN.md) for the implementation sequence and acceptance criteria. The [current API and webhook plan](docs/plan/AGGREGATION.md) tracks supplier deliveries, publication updates, continuous operation and hosted access. See the [release evidence](docs/READINESS.md) before treating a route as live. The [search specification](docs/SPEC.md) and [provider research](docs/PROVIDERS.md) include future work.
 
+The planned commercial product is a paid browser service on AWS. See the [distribution research](research/distribution/README.md), [subscription and channel plan](docs/plan/DISTRIBUTION.md), [AWS preview](ops/aws/README.md) and [AI client setup examples](integrations/README.md). These are offline previews. The local collector must stay private.
+
 Open **Data health** to measure retained inventory, source outcomes, freshness and public editions. See [January 2027 coverage and reproducible checks](docs/RELEASE_MEASUREMENTS.md), [metric definitions](docs/DATA_HEALTH.md) and [source permissions](docs/ACQUISITION.md). A fresh checkout has reference data and starts with no verified live offers.
 
 Run `pnpm --silent acquire` to inspect licensed price coverage offline. To collect the five licensed publication channels continuously on a persistent machine, run `pnpm --silent acquire --watch=catalog,storage,identifiers,histories,weekly`. See [worker settings and timing](docs/PUBLICATION_WORKER.md) and the [seven model price histories](docs/PRICE_HISTORIES.md).

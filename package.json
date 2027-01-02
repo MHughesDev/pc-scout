@@ -11,7 +11,7 @@
     "dev:web": "pnpm --filter @pc-scout/web dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @pc-scout/server exec node ../../scripts/test.mjs",
+    "test": "pnpm --filter @pc-scout/server exec node ../../scripts/test.mjs && pnpm --filter @pc-scout/connector test && node --test scripts/plan.test.mjs scripts/channels.test.mjs scripts/connector-config.test.mjs scripts/registry-preview.test.mjs",
     "bench:events": "pnpm --filter @pc-scout/server exec node --expose-gc --import tsx bench/events.ts",
     "bench:scale": "pnpm --filter @pc-scout/server exec tsx bench/scale.ts",
     "verify": "pnpm typecheck && pnpm test && pnpm build && node apps/web/scripts/browser-smoke.mjs",
