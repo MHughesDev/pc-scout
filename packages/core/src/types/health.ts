@@ -6,6 +6,8 @@ export interface ProviderHealth {
   verified: number;
   linked: number;
   recent: number;
+  verification: VerificationCompliance;
+  ageBreakdown?: ProviderAges;
   categories: Record<string, number>;
   attempts: number;
   complete: number;
@@ -61,4 +63,31 @@ export interface DataHealth {
   due: number;
   overdueMs: number | null;
   storage: { ms: number; bytes: number }[];
+}
+
+/** A configured freshness target is independent of the fallback display window. */
+export interface VerificationCompliance {
+  eligible: number;
+  compliant: number;
+  overdue: number;
+  inconclusive: number;
+  excluded: { file: number; inactive: number; invalidTime: number; noTarget: number };
+  targets: Record<number, number>;
+}
+
+export interface AgeDistribution {
+  measured: number;
+  excluded: number;
+  meanMs: number | null;
+  medianMs: number | null;
+  p95Ms: number | null;
+}
+
+export interface ProviderAges {
+  sampled: number;
+  omitted: number;
+  historyLimit: number;
+  stopped: { time_tie: number; new_series: number; history_limit: number };
+  clocks: Record<'observation' | 'publication' | 'collection' | 'verification' |
+    'stockSignal' | 'priceChange' | 'stockChange', AgeDistribution>;
 }

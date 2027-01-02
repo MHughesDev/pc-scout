@@ -1,3 +1,4 @@
+import { compliance, countVerification, providerAges } from './age-breakdown.js';
 import { measureOperations } from './measure-operations.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
 import { hardwareFields, PART_CATEGORIES } from '@pc-scout/core';
@@ -18,7 +19,7 @@ function histogram() {
 }
 
 function providerRow(provider: string): ProviderHealth {
-  return { provider, listings: 0, verified: 0, linked: 0, recent: 0, categories: Object.create(null),
+  return { provider, verification: compliance(), listings: 0, verified: 0, linked: 0, recent: 0, categories: Object.create(null),
     uniqueSellers: null, sellerListings: 0, measuredRequests: 0, successfulRequests: null,
     attempts: 0, complete: 0, failed: 0, partial: 0, requests: 0, networkMatches: 0,
     rows: 0, rejected: 0, duplicates: 0, capped: 0, repeats: 0, inconsistent: 0 };
@@ -113,7 +114,8 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
     const ages = result.ages;
     let seen = 0, mean = 0, middle = 0;
     // Ordered last-seen index supports nearest-rank P95 and the midpoint median without retaining all ages.
-    const current = db.prepare(`SELECT o.last_ms, o.provider, s.snapshot, d.product_id, d.reason,
+    const clocks = providerAges(db, now, policy);
+    const current = db.prepare(`SELECT o.id, o.last_ms, o.provider, s.snapshot, d.product_id, d.reason,
         ${readEvidence}
       FROM offers o JOIN observations s ON s.id=o.latest JOIN runs r ON s.run_id=r.id
       LEFT JOIN product_decisions d ON d.offer_id=o.id AND d.active=1
@@ -131,6 +133,8 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
       const category = s.kind === 'pc' ? 'pc' : s.category ?? 'unknown';
       source.categories[category] = (source.categories[category] ?? 0) + 1;
       const life = storedLifecycle(s, row, Number(row.last_ms), now, policy);
+      countVerification(source.verification, provider, s.listingType, life, policy);
+      clocks.observe(source, row);
       result.lifecycle[life.state]++;
       if (life.state === 'verified_active') source.verified++;
       if (!imported && life.evidence !== 'invalid_time' && now - Number(row.started_ms) < life.windowMinutes * 60_000) {
@@ -177,6 +181,7 @@ export function dataHealth(db: DatabaseSync, policy: FreshnessPolicy, now: numbe
         }
       }
     }
+    clocks.finish();
     if (seen) ages.meanMs = mean;
     result.priced = priced.size;
     result.providers = [...providers.values()].sort((a, b) => b.listings - a.listings || a.provider.localeCompare(b.provider));
