@@ -36,6 +36,11 @@ export interface SearchStats {
   /** Visible rows after grouping and the global limit. totalKept counts matching offers. */
   resultCount?: number;
   byProvider: ProviderRunStatus[];
+  depth?: {
+    normalized: number; filteredOut: number; groupedRows: number; outsideSnapshot: number;
+    adapterCapped: number; withoutCounters: number; timeouts: number; skippedBeforeStart: number;
+    partialWithoutTimeout: number; pages?: { size: number; total: number; token: string };
+  };
   priceStats?: { min: number; median: number; max: number; currency: string };
 }
 
