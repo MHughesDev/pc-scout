@@ -58,7 +58,7 @@ function access(path, action) {
       (process.getuid && (info.uid !== process.getuid() || info.mode & 0o077))) throw Error('Unsafe budget file');
   const db = new DatabaseSync(path);
   try {
-    db.exec('PRAGMA trusted_schema=OFF; PRAGMA synchronous=FULL; PRAGMA busy_timeout=1000; BEGIN IMMEDIATE');
+    db.exec('PRAGMA busy_timeout=1000; PRAGMA trusted_schema=OFF; PRAGMA synchronous=FULL; BEGIN IMMEDIATE');
     const result = action(db);
     db.exec('COMMIT');
     return result;

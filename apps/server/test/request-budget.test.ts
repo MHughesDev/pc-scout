@@ -35,6 +35,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { DatabaseSync } from 'node:sqlite';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { budgetDispatch, budgetReport, initializeBudget, reserveWire } from '@pc-scout/providers/wire-budget';
 
 function child(path: string, channel: string) {
@@ -69,7 +71,17 @@ test('two processes race one grant slot across scheduled and interactive dispatc
   }));
   assert.deepEqual(await receive(), ['ready', 'ready']);
   const results = receive();
-  workers.forEach(worker => worker.send('start'));
+  // An active commit can hold an exclusive lock as both connections open.
+  // Make the first schema read race deterministic, without delaying a send.
+  const competing = new DatabaseSync(path);
+  const outcome = Promise.allSettled([results]);
+  try {
+    competing.exec('BEGIN EXCLUSIVE');
+    workers.forEach(worker => worker.send('start'));
+    await sleep(100);
+    competing.exec('ROLLBACK');
+  } finally { competing.close(); }
+  await outcome;
   assert.deepEqual((await results).sort(), ['blocked', 'sent']);
   assert.deepEqual((await Promise.all(exited)).map(([code]) => code), [0, 0]);
   const report = budgetReport(path);
