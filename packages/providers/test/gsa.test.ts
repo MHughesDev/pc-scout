@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { passesQuery, type SearchContext } from '@pc-scout/core';
-import { gsaAuctions } from '../src/catalog/gsa.js';
+import { gsaAuctions, reconcileGsa } from '../src/catalog/gsa.js';
 import { startProviderQuality } from '../src/runtime/quality.js';
 import { bucketFor } from '../src/runtime/rate-limiter.js';
 
@@ -92,4 +92,25 @@ test('a key alone, invalid dates, expired grants and lookup-only scope spend no 
     assert.equal((await gsaAuctions.probe!(ctx.signal)).state, 'needs_credentials');
   }
   assert.equal(outbound.mock.callCount(), 0);
+});
+
+test('GSA row accounting survives feed order, conflicts, caps and sale-specific lot numbers', () => {
+  const records = [
+    { ...row, AucEndDt:'2026-12-31', LotNo:1 }, row, { ...row, LotNo:4 },
+    { ...row, SaleNo:'SECOND' }, { ...row, SaleNo:'SECOND', HighBidAmount:130 },
+    { ...row, SaleNo:'THIRD' }, { ...row, SaleNo:'THIRD', AucEndDt:'2099-05-04' },
+    { ...row, SaleNo:'FOURTH' }, { ...row, ItemDescURL: row.ItemDescURL+'?token=private' },
+    { ...row, LotNo:0 }, { ...row, AuctionStatus:'P' }, { ...row, HighBidAmount:0 },
+    { ...row, ItemName:'chairs' }, null, [],
+  ];
+  for (const inputs of [records, [...records].reverse()]) {
+    const { rows, counts } = reconcileGsa(inputs, ctx.query, Date.parse('2027-01-01'));
+    assert.deepEqual(counts, { input:15, excluded:7, conflictingRows:4, duplicates:1,
+      activeBids:2, endedBids:1, unmatched:1, zeroBids:1, previews:1 });
+    assert.deepEqual(rows.slice(0,2).map(lot => lot.externalId).sort(), ['ABC123:4','FOURTH:4']);
+    assert.doesNotMatch(JSON.stringify(rows), /private|SECOND|THIRD/);
+    assert.equal(rows.at(-1)?.externalId, 'ABC123:1');
+  }
+  assert.throws(() => reconcileGsa(records, ctx.query, NaN), /clock/);
+  assert.throws(() => reconcileGsa(records, ctx.query, 0, AbortSignal.abort()), /abort/i);
 });

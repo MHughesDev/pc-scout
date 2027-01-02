@@ -1,7 +1,7 @@
-import { detectPartCategory, publicTerm, validEndDay, type RawListing, type SearchQuery } from '@pc-scout/core';
+import { detectPartCategory, endDayPassed, publicTerm, validEndDay, type RawListing, type SearchQuery } from '@pc-scout/core';
 import { providerFetchJson } from '../runtime/http.js';
 import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
-import { decimal } from '../transports/offer-fields.js';
+import { decimal, publicProductLink } from '../transports/offer-fields.js';
 import { defineProvider } from './define.js';
 
 const id = 'gsa-auctions';
@@ -27,7 +27,7 @@ function detailUrl(input: unknown) {
     const url = new URL(input);
     if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.port ||
         !/^(?:www\.)?gsaauctions\.gov$/.test(url.hostname) || url.pathname === '/') return;
-    return url.href;
+    return publicProductLink(url);
   } catch { return; }
 }
 
@@ -38,7 +38,7 @@ function toLot(r: RecordInput, query: SearchQuery): RawListing | undefined {
   if (!matchesHardware(title, query)) return rejectRow('query_mismatch');
   const sale = r.SaleNo;
   const lot = typeof r.LotNo === 'number' || typeof r.LotNo === 'string' ? String(r.LotNo) : '';
-  if (typeof sale !== 'string' || !/^[a-z0-9-]{1,24}$/i.test(sale) || !/^\d{1,6}$/.test(lot)) return rejectRow('missing_id');
+  if (typeof sale !== 'string' || !/^[a-z0-9-]{1,24}$/i.test(sale) || (!/^\d{1,6}$/.test(lot) || Number(lot) === 0)) return rejectRow('missing_id');
   const url = detailUrl(r.ItemDescURL);
   if (!url) return rejectRow('invalid_link');
   if (!validEndDay(r.AucEndDt)) return rejectRow('parse_drift');
@@ -63,6 +63,57 @@ function toLot(r: RecordInput, query: SearchQuery): RawListing | undefined {
     damageNotes: fault, condition: fault ? 'for parts' : undefined,
     warrantyTerms: /\bno warranty\b/i.test(text) ? 'No warranty' : undefined,
   };
+}
+
+/**
+ * Inspect one complete feed before search limits. Only sanitized positive whole-lot bids
+ * survive. Keep elapsed lots available for history, behind the active lots at the cap.
+ */
+export function reconcileGsa(records: unknown[], query: SearchQuery, asOf: number, signal?: AbortSignal) {
+  if (!Number.isSafeInteger(asOf) || asOf < 0) throw Error('Invalid GSA review clock');
+  const candidates = new Map<string, { row: RawListing; copies: number; conflict: boolean }>();
+  const counts = { input: records.length, excluded: 0, conflictingRows: 0, duplicates: 0,
+    activeBids: 0, endedBids: 0, unmatched: 0, zeroBids: 0, previews: 0 };
+  for (const record of records) {
+    signal?.throwIfAborted();
+    if (!record || typeof record !== 'object' || Array.isArray(record)) {
+      counts.excluded++;
+      rejectRow('unsupported_layout');
+      continue;
+    }
+    const input = record as RecordInput;
+    const row = toLot(input, query);
+    if (!row) {
+      counts.excluded++;
+      const title = publicTerm(input.ItemName);
+      if (input.AuctionStatus === 'P') counts.previews++;
+      else if (input.AuctionStatus === 'A' && title) {
+        if (!matchesHardware(title, query)) counts.unmatched++;
+        else if (decimal(input.HighBidAmount) === 0) counts.zeroBids++;
+      }
+      continue;
+    }
+    const existing = candidates.get(row.externalId);
+    if (!existing) candidates.set(row.externalId, { row, copies: 1, conflict: false });
+    else {
+      existing.copies++;
+      if (JSON.stringify(existing.row) !== JSON.stringify(row)) existing.conflict = true;
+    }
+  }
+  const current: RawListing[] = [], elapsed: RawListing[] = [];
+  for (const { row, copies, conflict } of candidates.values()) {
+    if (conflict) {
+      rejectRow('parse_drift', copies);
+      counts.conflictingRows += copies;
+      continue;
+    }
+    counts.duplicates += copies - 1;
+    (endDayPassed(row.endsOn!, asOf) ? elapsed : current).push(row);
+  }
+  countQuality('duplicates', counts.duplicates);
+  counts.activeBids = current.length;
+  counts.endedBids = elapsed.length;
+  return { rows: current.concat(elapsed), counts };
 }
 
 function approvedAccess() {
@@ -95,15 +146,8 @@ export const gsaAuctions = defineProvider({
     });
     if (approvedAccess()?.key !== approval.key) throw new Error('GSA approval expired or changed');
     if (!Array.isArray(data?.results)) invalidLayout('Invalid GSA Auctions v2 response');
-    const found = new Map<string, RawListing>();
-    for (const record of data.results) {
-      ctx.signal.throwIfAborted();
-      if (!record || typeof record !== 'object') { rejectRow('unsupported_layout'); continue; }
-      const row = toLot(record, ctx.query);
-      if (!row) continue;
-      if (found.has(row.externalId)) countQuality('duplicates');
-      else found.set(row.externalId, row);
-    }
-    return [...found.values()];
+    const { rows, counts } = reconcileGsa(data.results, ctx.query, ctx.now(), signal);
+    if (counts.conflictingRows) ctx.progress?.({ phase: 'partial', pages: 1 });
+    return rows;
   },
 });
