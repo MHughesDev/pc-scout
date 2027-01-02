@@ -51,7 +51,7 @@ export interface Rate {
   provider_count: number; offering_count: number;
 }
 type Meta = { attribution: string; license: string; models: number };
-interface Header { date: string; rows: number; sha256: string }
+export interface Header { date: string; rows: number; sha256: string }
 export interface Edition {
   collectedAt: number;
   models: { header: Header; meta: Meta & { rows: number; updated: string }; data: Variant[] };

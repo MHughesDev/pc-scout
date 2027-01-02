@@ -48,6 +48,7 @@ Open **Data health** for [measured inventory, freshness, provider coverage and g
 - Expand **Source quality** in Inventory to compare attempts that saved observations over time and see where rows dropped out. [Coverage and quality](docs/COVERAGE.md) defines the counters.
 - Use the [catalog guide](docs/CATALOG.md) to backfill older inventory, inspect product matches and reverse a mistaken association.
 - Open **Specifications** for [EPA hardware model references](docs/ENERGY_STAR.md), field coverage and conflicting product codes.
+- Query [GPU specifications and rental rates](docs/GPU_CLOUD.md) in the local API. Hourly rental estimates stay separate from hardware purchase prices.
 - Preview and retain [licensed retailer files](docs/RETAIL_FILES.md) with the dedicated importer. Each dated snapshot remains distinct from live searches.
 - Review the [verification register](docs/SOURCE_VERIFICATION.md) before counting storefronts as operational.
 - Review [listing freshness](docs/LIFECYCLE.md) for what an availability label means. Use [offline maintenance](docs/MAINTENANCE.md) to back up, restore or trim the local history.
