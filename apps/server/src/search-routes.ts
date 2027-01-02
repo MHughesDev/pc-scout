@@ -89,6 +89,7 @@ export function registerSearch(
     };
     const controller = new AbortController();
     const job = run({ searchId, query, budgetMs: query.budgetMs, onEvent: deliver, signal: controller.signal,
+      retainRanked: (rows, size) => session.retain(rows, size),
       readFx: now => ledger.valuations.liveFx(now) })
       .catch(() => deliver({ type: 'search.error', message: 'Search failed', fatal: true }))
       .finally(() => jobs.delete(controller));
@@ -96,10 +97,25 @@ export function registerSearch(
     return reply.code(202).send({ searchId });
   });
 
-  app.get<{ Params: { id: string } }>('/api/search/:id/stream', async (req, reply) => {
+  function owned(req: FastifyRequest, id: string) {
     const cookie = /(?:^|;\s*)pc_scout_stream=([0-9a-f-]{36})(?:;|$)/.exec(req.headers.cookie ?? '');
     const owner = cookie?.[1] ?? (browser(req) ? '' : 'local');
-    const session = sessions.get(req.params.id, owner);
+    return sessions.get(id, owner);
+  }
+
+  // Use a child of /stream to respect the initiating tab's existing path-scoped cookie.
+  app.get<{ Params: { id: string; page: string } }>('/api/search/:id/stream/pages/:page', async (req, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    const token = req.headers['x-scout-snapshot'];
+    if (typeof token !== 'string' || !/^(0|[1-9][0-9]{0,5})$/.test(req.params.page) ||
+        Object.keys(req.query as object).length) return reply.code(400).send({ error: 'Invalid page request' });
+    const page = owned(req,req.params.id)?.page(token, Number(req.params.page));
+    if (!page) return reply.code(404).send({ error: 'Page unavailable or expired' });
+    return { searchId: req.params.id, ...page };
+  });
+
+  app.get<{ Params: { id: string } }>('/api/search/:id/stream', async (req, reply) => {
+    const session = owned(req,req.params.id);
     if (!session) return reply.code(404).send({ error: 'unknown search id' });
     if (session.full) return reply.code(429).header('Retry-After', 1).send({ error: 'Too many subscribers' });
 
