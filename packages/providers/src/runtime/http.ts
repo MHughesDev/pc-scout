@@ -93,7 +93,16 @@ export async function providerFetch(url: string, opts: FetchOptions): Promise<{ 
           signal: controller.signal,
         }, attempt > 0);
         // Keep cancellation and the HTTP timeout active through the body read.
-        if (res.ok) text = opts.strictOrigin || opts.checkRobots ? await boundedText(res, 8 * 1024 * 1024) : await res.text();
+        if (res.ok) {
+          try {
+            text = await boundedText(res, 8 * 1024 * 1024, controller.signal);
+          } catch {
+            controller.signal.throwIfAborted();
+            // A malformed or truncated response cannot turn into another wire
+            // attempt or put a partial credential or listing in the cache.
+            throw new ProviderHttpError('Invalid or oversized provider body', res.status);
+          }
+        }
         else void res.body?.cancel().catch(() => {});
       } finally {
         clearTimeout(timeout);
