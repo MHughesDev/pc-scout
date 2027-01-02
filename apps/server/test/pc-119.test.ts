@@ -40,3 +40,36 @@ test('removed IDs, changed metadata, zero values, arrays and schema changes rema
   assert.deepEqual(diff.groups.at(-1)!.removed, [rows.at(-1)!.id]);
   assert.deepEqual(compareEdition('techfuel', rows, [...rows].reverse()).unchangedGroups, 7);
 });
+
+import { mkdtempSync, existsSync, mkdirSync, rmSync, readFileSync, writeFileSync, cpSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { prepare, stage } from '../src/components/review.js';
+
+test('a partial build leaves no visible or orphaned release and cannot overwrite its predecessor', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'pc-119-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const output = join(dir, 'output');
+  assert.throws(() => stage(output, path => { mkdirSync(join(path, 'techapi')); throw Error('interrupted'); }), /interrupted/);
+  assert.ok(!existsSync(output));
+  assert.deepEqual(readdirSync(dir), []);
+  mkdirSync(output);
+  assert.throws(() => stage(output, () => assert.fail()), /exists/);
+  cpSync(join(bundled,'techfuel'), join(dir,'techfuel'), { recursive: true });
+  const manifest = join(dir,'techfuel','manifest.json');
+  const json = JSON.parse(readFileSync(manifest, 'utf8'));
+  writeFileSync(manifest, JSON.stringify({ ...json, license: 'permission revoked' }));
+  assert.throws(() => readEdition(dir, 'techfuel', false), /license/);
+  writeFileSync(manifest, JSON.stringify({ ...json, schema: 2 }));
+  assert.throws(() => readEdition(dir, 'techfuel', false), /schema/);
+});
+
+test('approval binds the exact comparison and leaves the old pair intact', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'pc-119-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const target = join(dir, 'prepared');
+  assert.throws(() => prepare(bundled, target, 'stale'), /stale review/);
+  prepare(bundled, target, preview(bundled).reviewDigest);
+  assert.deepEqual(readFileSync(join(target,'reviewed.json')), readFileSync(join(bundled,'reviewed.json')));
+  assert.deepEqual(readEdition(target,'techfuel').pin, readEdition(bundled,'techfuel').pin);
+});

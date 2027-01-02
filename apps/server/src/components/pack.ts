@@ -1,3 +1,4 @@
+import { stage } from './review.js';
 // Offline release builder. Read only committed objects at the reviewed pins.
 // Never execute upstream scripts, follow URLs or include worktree changes.
 import { execFileSync } from 'node:child_process';
@@ -98,8 +99,8 @@ for (const group of releases.techfuel.groups) for (const row of dataset[group]) 
     publisherCheckDate: row.last_verified, citations: row.source ? [row.source] : [], fields: fields(row, fuelKeys) });
 }
 
-function publish(source: ReferenceSource, rows: ComponentReference[]) {
-  const root = join(output!, source);
+function publish(dir: string, source: ReferenceSource, rows: ComponentReference[]) {
+  const root = join(dir, source);
   mkdirSync(root);
   const chunks: { sha256: string; records: number }[] = [];
   const lines: string[] = [];
@@ -125,6 +126,7 @@ function publish(source: ReferenceSource, rows: ComponentReference[]) {
 }
 validate('techapi', techapi);
 validate('techfuel', techfuel);
-mkdirSync(output);
-publish('techapi', techapi);
-publish('techfuel', techfuel);
+stage(output, dir => {
+  publish(dir, 'techapi', techapi);
+  publish(dir, 'techfuel', techfuel);
+});
