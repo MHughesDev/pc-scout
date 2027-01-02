@@ -1,7 +1,9 @@
 """Stream a permitted local Blender Open Data ZIP to a resumable SQLite release."""
 import argparse
 from contextlib import closing
+import hashlib
 import json
+from time import perf_counter
 from pathlib import Path
 import sqlite3
 import sys
@@ -43,9 +45,23 @@ def checkpoint(db, before, scanned, eligible, done=False):
     db.commit()
 
 
-def import_zip(path, target):
+def verify_pin(path, expected, published):
+    # Independently reviewed input, never an inferred license from a filename.
+    with checked_stream(path) as (_, digest, _, date):
+        require(digest == expected and date.date().isoformat() == published, "Unapproved ZIP digest or date")
+        return dict(sha256=digest, published=published, license="CC0-1.0", archiveBytes=path.stat().st_size)
+
+
+def check_bytes(path, digest):
+    with path.open("rb") as file:
+        require(hashlib.file_digest(file, "sha256").hexdigest() == digest, "ZIP changed while reading")
+
+
+def import_zip(path, target, *, pin=None, pause=False):
     require(target.suffix == ".sqlite" and not target.is_symlink(), "Use a dedicated .sqlite path")
     with checked_stream(path) as (stream, digest, _, date), closing(sqlite3.connect(target)) as db:
+        if pin:
+            require((digest, date.date().isoformat()) == pin, "Unapproved ZIP digest or date")
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA trusted_schema=OFF")
         db.execute("BEGIN IMMEDIATE")
@@ -74,9 +90,12 @@ def import_zip(path, target):
                 eligible += 1
             if scanned % BATCH == 0:
                 checkpoint(db, before, scanned, eligible)
+                if pause:
+                    return dict(db.execute("SELECT * FROM release WHERE id=1").fetchone())
                 before = scanned
                 db.execute("BEGIN IMMEDIATE")
         require(eligible > 0 and scanned >= before, "No eligible submissions")
+        check_bytes(path, digest)
         # Publish the summaries and the completion marker together.
         db.execute("""CREATE TABLE cohorts AS SELECT device, version, platform, backend, count(*) AS submissions,
             avg(monster) AS monster, avg(junkshop) AS junkshop, avg(classroom) AS classroom,
@@ -87,12 +106,40 @@ def import_zip(path, target):
         return dict(db.execute("SELECT * FROM release WHERE id=1").fetchone())
 
 
+def rehearse(path, target, expected, published):
+    require(not target.exists(), "Rehearsal requires a new database")
+    start = perf_counter()
+    pin = (expected, published)
+    report = verify_pin(path, *pin)
+    first = import_zip(path, target, pin=pin, pause=True)
+    require(not first["complete"], "Not enough rows to rehearse a checkpoint")
+    result = import_zip(path, target, pin=pin)
+    require(result["complete"] and result == import_zip(path, target, pin=pin), "Replay changed release")
+    with closing(sqlite3.connect(target)) as db:
+        totals = db.execute("SELECT count(*),sum(submissions) FROM cohorts").fetchone()
+        require(totals[1] == result["eligible"], "Workload totals disagree")
+    peak = None
+    try:
+        import resource
+        if sys.platform in ("linux", "darwin"):
+            peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1024 if sys.platform == "linux" else 1)
+    except ImportError:
+        pass
+    return dict(report, checkpoint=first["scanned"], scanned=result["scanned"], eligible=totals[1],
+                excluded=result["scanned"] - totals[1], cohorts=totals[0], replayAdded=0,
+                scenes={scene: totals[1] for scene in SCENES}, databaseBytes=target.stat().st_size,
+                elapsedSeconds=round(perf_counter() - start, 3), peakProcessBytes=peak)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("zip", type=Path)
     parser.add_argument("database", type=Path)
+    parser.add_argument("--rehearse", nargs=2, metavar=("SHA256", "YYYY-MM-DD"))
     args = parser.parse_args()
     try:
-        print(json.dumps(import_zip(args.zip, args.database)))
+        result = (rehearse(args.zip, args.database, *args.rehearse) if args.rehearse
+                  else import_zip(args.zip, args.database))
+        print(json.dumps(result))
     except (ValueError, OSError, sqlite3.Error, zipfile.BadZipFile, RecursionError) as error:
         sys.exit(str(error))

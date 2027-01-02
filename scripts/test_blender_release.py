@@ -41,6 +41,31 @@ class OfflineImport(unittest.TestCase):
         self.folder = Path(directory.name)
         self.db = self.folder / "public.sqlite"
 
+    @patch.object(blender_sample, "LICENSE", hashlib.sha256(NOTICE).hexdigest())
+    @patch.object(release, "BATCH", 2)
+    def test_reviewed_restart_and_replay(self):
+        path = archive(self.folder, [1, 2, 0, 3, 4])
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        for pin, date in [("0"*64, "2024-01-01"), (digest, "2024-01-02")]:
+            with self.assertRaisesRegex(ValueError, "Unapproved"):
+                release.rehearse(path, self.db, pin, date)
+            self.assertFalse(self.db.exists())
+        report = release.rehearse(path, self.db, digest, "2024-01-01")
+        self.assertEqual((report["checkpoint"], report["eligible"], report["excluded"], report["replayAdded"]),
+                         (2, 4, 1, 0))
+        self.assertEqual(report["scenes"], dict(monster=4, junkshop=4, classroom=4))
+        with self.assertRaisesRegex(ValueError, "new database"):
+            release.rehearse(path, self.db, digest, "2024-01-01")
+
+    @patch.object(blender_sample, "LICENSE", hashlib.sha256(NOTICE).hexdigest())
+    def test_changed_zip_cannot_finish(self):
+        path = archive(self.folder, [1, 2])
+        def swap(doc, date):
+            path.write_bytes(b"changed")
+            return blender_sample.project(doc, date)
+        with patch.object(release, "project", swap), self.assertRaisesRegex(ValueError, "ZIP changed"):
+            release.import_zip(path, self.db)
+
     def test_unapproved_license_leaves_no_database(self):
         with self.assertRaisesRegex(ValueError, "license"):
             release.import_zip(archive(self.folder, [1]), self.db)
