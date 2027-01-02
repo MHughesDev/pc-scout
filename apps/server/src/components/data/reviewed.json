@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "techapi": {
+    "commit": "f0e2f7b929b072947b2dbc60798a2178ab6bba63",
+    "committed": "2026-12-21T06:56:02+09:00",
+    "manifest": "3cd70740d5e1828de5b8c09e52880ebac31effd6ebdd75c93cc838bf663d6d6a",
+    "records": 18426
+  },
+  "techfuel": {
+    "commit": "bf3a2c62b9fd1354c6e4425d35ad0d327d9f6304",
+    "committed": "2026-09-30T20:19:45-05:00",
+    "manifest": "1988a64383e4859ee1c9d2de293864fbcf3e2f04620f5741ad39fe75f94680af",
+    "records": 126
+  }
+}
