@@ -6,7 +6,8 @@ import { dailyStatus } from './daily-state.js';
 import { refreshHistories } from './histories/refresh.js';
 import { historiesFolder, loadHistories } from './histories/store.js';
 import { identifierStatus, refreshSellerIds } from './storage/identifiers.js';
-import { directory, loadWeeks } from './refresh.mjs';
+import { recoveryInput, recoveryPlan, recoveredDates } from './recovery-plan.js';
+import { directory, loadWeeks, refreshWeek } from './refresh.mjs';
 import { scheduleStore, weeklyStatus } from './schedule.js';
 import { loadStorage } from './storage/store.js';
 
@@ -14,12 +15,12 @@ import { loadStorage } from './storage/store.js';
 // Never infer approval for a new publication from an old scheduled command.
 const channels = ['catalog', 'storage', 'identifiers', 'histories', 'weekly'] as const;
 type Channel = typeof channels[number];
-export interface Plan { action: 'status' | 'run' | 'watch'; sources: Channel[] }
+export interface Plan { action: 'status' | 'run' | 'watch' | 'recovery-plan' | 'recover'; sources: Channel[] }
 export function selection(args: string[]): Plan | undefined {
   if (!args.length || (args.length === 1 && args[0] === '--status')) {
     return { action: 'status', sources: [...channels] };
   }
-  const m = args.length === 1 && /^--(run|watch|status)=([a-z]+(?:,[a-z]+)*)$/.exec(args[0]!);
+  const m = args.length === 1 && /^--(run|watch|status|recovery-plan|recover)=([a-z]+(?:,[a-z]+)*)$/.exec(args[0]!);
   if (!m) return;
   const requested = new Set(m[2]!.split(','));
   const sources = channels.filter(source => requested.has(source));
@@ -101,9 +102,79 @@ async function check(source: Channel, context: Context) {
   return !('added' in result) ? { status: 'deferred' } : { status: result.status, added: result.added };
 }
 
+/** Narrow the normal weekly budget to the calendar's exact confirmed gaps.
+ * Discovery pins one revision, then each installation reuses the normal
+ * weekly policy, file checks, locking and interrupted-rename handling. */
+async function recoverWeeks(plan: ReturnType<typeof recoveryPlan>, { root, now, request, signal }: Context) {
+  const at = now();
+  const store = scheduleStore(root);
+  let claimed = false, installed = 0, processed = 0, wire = 0;
+  let revision: string | undefined;
+  let cached = false;
+  const deadline = AbortSignal.any([signal, AbortSignal.timeout(120_000)]);
+  const guard = () => {
+    deadline.throwIfAborted();
+    const time = now();
+    if (time < at || new Date(time).toISOString().slice(0,10) !== new Date(at).toISOString().slice(0,10)
+      || store.read(time).attempted !== at) throw new Error('Superseded recovery');
+  };
+  const limited: typeof fetch = async (url, init) => {
+    guard();
+    if (++wire > 34) throw new Error('Weekly recovery budget');
+    return request(url, { ...init, signal: init?.signal ? AbortSignal.any([deadline, init.signal]) : deadline });
+  };
+  try {
+    deadline.throwIfAborted();
+    if (at < plan.asOf || !store.claim(at)) return { status: 'deferred' };
+    claimed = true;
+    for (const item of plan.queue) {
+      guard();
+      if (!item.week || processed >= 3) throw new Error('Invalid recovery candidate');
+      const result = await refreshWeek({ folder: root, week: item.week, revision, request: limited, now });
+      guard();
+      if (result.week !== item.week || (revision && result.revision !== revision)) throw new Error('Changed revision');
+      revision = result.revision;
+      cached ||= result.cached;
+      processed++;
+      if (result.changed) installed++;
+      store.progress(at, installed, plan.remaining + plan.queue.length - processed);
+    }
+    // A peer that installed the same edition first provided no new evidence
+    // for this worker. Do not move the successful verification timestamp.
+    store.finish(at, now(), cached ? 'cached' : installed ? 'success' : 'interrupted', plan.remaining);
+    return { status: cached ? 'cached' : installed ? 'checked' : 'deferred', installedWeeks: installed };
+  } catch (error) {
+    if (claimed) store.finish(at, Math.max(at, now()), deadline.aborted ? 'interrupted' : 'failed');
+    throw error;
+  } finally { store.close(); }
+}
+
+async function recover(source: Channel, action: Plan['action'], context: Context) {
+  const { root, now, signal } = context;
+  const at = now();
+  const manifest = recoveryInput(root, source, at);
+  const local = coverage(source, root, at);
+  const recovery = recoveryPlan(manifest, local.schedule, at);
+  const report = { source, ...local, recovery, newlyVisibleDates: [] as string[] };
+  if (action === 'recovery-plan') return { ...report, status: 'local' };
+  if (signal.aborted) return { ...report, status: 'interrupted' };
+  const time = now();
+  if (!recovery.due || time < at || Math.floor(time / 86_400_000) !== Math.floor(at / 86_400_000)) {
+    return { ...report, status: 'deferred' };
+  }
+  const result = source === 'weekly' ? await recoverWeeks(recovery, context) :
+    source === 'identifiers' && 'ready' in local && local.ready ? await check(source, context) :
+    { status: 'deferred' };
+  const end = now();
+  const after = recoveryInput(root, source, end);
+  const newlyVisibleDates = recoveredDates(manifest, after, recovery, end);
+  return { source, ...result, ...coverage(source, root, end), recovery, newlyVisibleDates };
+}
+
 async function visit(source: Channel, action: Plan['action'], context: Context) {
   const { root, now, signal } = context;
   try {
+    if (action === 'recover' || action === 'recovery-plan') return await recover(source, action, context);
     const local = coverage(source, root, now());
     if (action === 'status') return { source, status: 'local', ...local };
     if (signal.aborted) return { source, status: 'interrupted', ...local };

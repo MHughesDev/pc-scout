@@ -1,3 +1,7 @@
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { acquire, selection } from '../src/market/acquire.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { recoveryPlan, recoveredDates } from '../src/market/recovery-plan.js';
@@ -32,4 +36,21 @@ test('durable pauses, invalid or reversed clocks and incomplete calendars suppre
   const ids = { source: 'identifiers' as const, editions: [{ date: '2026-12-30' }], through: '2027-01-01' };
   assert.equal(recoveryPlan(ids, timing, at).due, 1);
   assert.equal(recoveryPlan(ids, timing, at + dayMs).due, 0);
+});
+
+test('recovery cannot widen selection or contact a publisher for a missing price or unconfirmed tail', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'scout-recovery-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const settings = { root, now: () => at + dayMs, request: async () => assert.fail('unexpected traffic') };
+  assert.equal(selection(['--recover=all']), undefined);
+  assert.equal(selection(['--recover=catalog,catalog']), undefined);
+  assert.equal(selection(['--recovery-plan=weekly','--run=catalog']), undefined);
+  const preview = await acquire(selection(['--recovery-plan=weekly'])!, settings);
+  assert.equal(preview.reports[0]?.status, 'local');
+  assert.equal(preview.reports[0]?.recovery.due, 0);
+  const run = await acquire(selection(['--recover=histories'])!, settings);
+  assert.equal(run.reports[0]?.status, 'deferred');
+  assert.equal(run.reports[0]?.requests, 0);
+  assert.deepEqual(run.reports[0]?.newlyVisibleDates, []);
+  assert.deepEqual(readdirSync(root), []);
 });
