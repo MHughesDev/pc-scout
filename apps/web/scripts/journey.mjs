@@ -129,7 +129,7 @@ export async function check() {
     await tab('Data health');
     await until('no fixture pollution', () => all('.dh-metrics strong').length === 4 &&
       all('.dh-metrics strong').every(n => n.textContent === '0'));
-    await until('separate public evidence', () => one('.dh table')?.textContent.includes('24,478') &&
+    await until('separate public evidence', () => one('.dh table')?.textContent.includes('25,180') &&
       one('.dh table').textContent.includes('9,262') &&
       one('.dh table').textContent.includes('43,056') && one('.dh table').textContent.includes('24,017') &&
       one('.dh table').textContent.includes('7,999') && one('.dh table').textContent.includes('29,015'));

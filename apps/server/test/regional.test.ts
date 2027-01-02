@@ -4,20 +4,22 @@ import Fastify from 'fastify';
 import { registerMarket } from '../src/market/index.js';
 import { regionalArchive } from '../src/market/regional/routes.js';
 
-test('four pinned CostInflation files reconcile ZIP overlaps exactly without amplifying price points', () => {
+test('five pinned CostInflation files reconcile ZIP overlaps exactly without amplifying price points', () => {
   const query = regionalArchive();
   const { total, observations, regionalObservations, coverage } = query({});
-  assert.deepEqual([total, observations, regionalObservations], [1450, 24478, 174874]);
-  assert.deepEqual([coverage.sourceRows, coverage.duplicates, coverage.unknownCapacity], [262653, 87779, 5509]);
+  assert.deepEqual([total, observations, regionalObservations], [1480, 25180, 179620]);
+  assert.deepEqual([coverage.sourceRows, coverage.duplicates, coverage.unknownCapacity], [403262, 223642, 5509]);
   assert.equal(coverage.regionalObservations + coverage.duplicates, coverage.sourceRows);
+  assert.deepEqual([coverage.rejected, coverage.outOfScope], [28, 1720414]);
+  assert.equal(coverage.sources.panel.rows + coverage.rejected + coverage.outOfScope, coverage.sources.panel.publicationRows);
   assert.equal(coverage.dates.length, 37);
   assert.equal(Object.keys(coverage.markets).length, 12);
-  const sources = { ram: 0, ssd: 0, hdd: 0, storage: 0 };
+  const sources = { ram: 0, ssd: 0, hdd: 0, storage: 0, panel: 0 };
   const seen = new Set<string>();
   let missing = 0;
   for (let offset = 0; offset < total; offset += 25) {
     const page = query({ offset });
-    assert.equal(page.items.length, 25);
+    assert.equal(page.items.length, Math.min(25, total - offset));
     for (const item of page.items) {
       assert.ok(!seen.has(item.title));
       seen.add(item.title);
@@ -29,11 +31,12 @@ test('four pinned CostInflation files reconcile ZIP overlaps exactly without amp
         assert.deepEqual([...new Set(Object.values(p.provenance).flat())].sort(), p.zips);
         sources[item.category] += p.provenance[item.category]!.length;
         sources.storage += p.provenance.storage.length;
+        sources.panel += p.provenance.panel.length;
         if (!item.capacity) missing += p.zips.length;
       }
     }
   }
-  assert.deepEqual(sources, { ram: 19705, ssd: 108196, hdd: 12765, storage: 121987 });
+  assert.deepEqual(sources, { ram: 19705, ssd: 108196, hdd: 12765, storage: 121987, panel: 140609 });
   assert.equal(missing, coverage.unknownCapacity);
   assert.equal(seen.size, total);
 });
@@ -50,12 +53,18 @@ test('local API searches package prices by date, title and ZIP without inferring
   const item = result.items[0];
   assert.deepEqual(item.capacity, [32, 'GB']);
   assert.equal(item.low, 48999);
-  assert.deepEqual(item.history, [{ date: '2026-07-16', cents: 48999, zips: ['63105'], provenance: { ram: ['63105'], storage: [] } }]);
+  assert.deepEqual(item.history, [{ date: '2026-07-16', cents: 48999, zips: ['63105'], provenance: { ram: ['63105'], storage: [], panel: [] } }]);
   for (const field of ['id', 'seller', 'available', 'verified', 'url']) assert.ok(!(field in item));
   const all = (await app.inject(path + kit)).json();
-  assert.equal(all.observations, 29);
-  assert.equal(all.regionalObservations, 347);
-  assert.equal((await app.inject(path + kit + '&date=2026-08-11')).json().total, 0);
+  assert.equal(all.observations, 32);
+  assert.equal(all.regionalObservations, 383);
+  const overlap = (await app.inject(path + kit + '&date=2026-07-23&zip=63105')).json();
+  assert.equal(overlap.regionalObservations, 1);
+  assert.deepEqual(overlap.items[0].history[0].provenance, { ram: ['63105'], storage: [], panel: ['63105'] });
+  const extension = (await app.inject(path + kit + '&date=2026-08-11&zip=63105')).json();
+  assert.deepEqual(extension.items[0].history, [{ date: '2026-08-11', cents: 48999, zips: ['63105'],
+    provenance: { ram: [], storage: [], panel: ['63105'] } }]);
+  assert.equal((await app.inject(path + kit + '&date=2026-08-14')).json().total, 0);
   const unresolved = (await app.inject(path + 'q=KSM56R46BD4PMI')).json().items;
   assert.equal(unresolved.find((row: { title: string }) => row.title.startsWith('KlNGST0N')).capacity, null);
   assert.equal(network.mock.callCount(), 0);
@@ -73,4 +82,22 @@ test('bad filters are rejected and regional prices stay out of the weekly archiv
   const lows = page.items.map((r: { low: number }) => r.low);
   assert.deepEqual(lows, [...lows].sort((a, b) => a - b));
   assert.equal((await app.inject('/api/market')).json().coverage.observations, 68376);
+});
+
+test('supplement adds eight DDR5 days while withholding systems and leaving storage prices unchanged', () => {
+  const query = regionalArchive();
+  const ram = query({ category: 'ram' });
+  assert.deepEqual([ram.total, ram.observations, ram.regionalObservations], [256, 3474, 24451]);
+  const days = ram.coverage.dates.slice(29).map(date => query({ category: 'ram', date }));
+  assert.ok(days.length === 8 && days.every(d => d.observations > 0));
+  assert.equal(days.reduce((n, d) => n + d.observations, 0), 702);
+  assert.equal(days.reduce((n, d) => n + d.regionalObservations, 0), 4746);
+  for (const q of ['TERRAMASTER F8', 'MINISFORUM DeskMini', 'GEEKOM A8', 'Asustor Lockerstor']) {
+    assert.equal(query({ q, category: 'ram' }).total, 0);
+  }
+  const hdd = query({ category: 'hdd' });
+  assert.deepEqual([hdd.total, hdd.observations, hdd.regionalObservations], [171, 2735, 16367]);
+  const shared = query({ category: 'hdd', date: '2026-07-25' }).items[0]!.history[0]!;
+  assert.equal(shared.zips.length, shared.provenance.panel.length);
+  assert.ok(shared.provenance.storage.some(zip => shared.provenance.hdd!.includes(zip)));
 });
