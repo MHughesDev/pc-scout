@@ -37,3 +37,33 @@ test('PC-133 requires dated, reconciled, redacted evidence tied to each observat
     assert.throws(() => stageStatement(db, { ...first, ...patch } as Statement, at + 4));
   }
 });
+
+import { backupInventory, restoreInventory } from '../src/inventory/backup.js';
+import { forgetOffer } from '../src/inventory/maintenance.js';
+import { installed } from '../src/valuation/statements.js';
+
+const document = (n: string) => Buffer.from('synthetic document ' + n);
+const digest = (n: string) => createHash('sha256').update(document(n)).digest('hex');
+const refund: Statement = { ...first, edition: 'v2', previous: 'v1', action: 'refund', knownMs: at + 8,
+  settledMs: at + 7, sha256: digest('refund'), lines: [{ ...first.lines[0]!, quantity: 1 }, first.lines[1]!], paidMinor: 20500 };
+test('PC-133 one document per immutable revision, atomic conflict, backup and complete order erasure', t => {
+  const { dir, path, book, db } = setup(t);
+  const save = (statements: Statement[], reader = (id: string) => id === first.sha256 ? receipt() : document('refund')) =>
+    book.valuations.record({ statements }, at + 10, reader).statements!;
+  assert.equal(installed(db), false);
+  assert.throws(() => save([first, { ...refund, previous: 'different' }]));
+  assert.equal(installed(db), false);
+  assert.throws(() => save([first], () => document('wrong')));
+  assert.deepEqual(save([first, first, refund]), { added: 2, lines: 4, replayed: 1 });
+  assert.deepEqual(save([refund, first]), { added: 0, lines: 0, replayed: 2 });
+  assert.throws(() => save([{ ...first, order: 'duplicate' }]));
+  assert.throws(() => book.valuations.record({ sales: [{ observationId: 1, amount: 85, currency: 'USD',
+    verified: true, source: 'one', soldMs: at + 1, proof }] }, at + 500, receipt));
+  const copy = join(dir, 'backup'), restored = join(dir, 'restored');
+  const counts = backupInventory(path, copy);
+  assert.equal(counts.counts.valuation_order_lines_v1, 4);
+  assert.deepEqual(restoreInventory(copy, restored), counts);
+  forgetOffer(db, 1, 1, () => {});
+  assert.equal(db.prepare('SELECT count(*) AS n FROM valuation_orders_v1').get()?.n, 0);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM valuation_order_lines_v1').get()?.n, 0);
+});

@@ -1,3 +1,4 @@
+import { appendStatements, prepareStatements, type Statement } from './statements.js';
 import { isDeepStrictEqual } from 'node:util';
 import { revisionCosts, selectRevision, validateRevision, type Revision } from './quote-revisions.js';
 import type { DatabaseSync } from 'node:sqlite';
@@ -25,7 +26,7 @@ export interface Quote extends Costs {
   currency: string;
   source: string;
 }
-export interface Evidence { revisions?: Revision[]; rates?: FxSnapshot[]; sales?: Sale[]; references?: Reference[]; quotes?: Quote[] }
+export interface Evidence { statements?: Statement[]; revisions?: Revision[]; rates?: FxSnapshot[]; sales?: Sale[]; references?: Reference[]; quotes?: Quote[] }
 
 export const maxAgeMs = 72 * 3600_000;
 export function unknownCosts(destination: string, quantity: number): Costs {
@@ -177,9 +178,10 @@ export class ValuationInputs {
   /** Replays are no-ops. Conflicting evidence rolls back the whole import. */
   private persist(input: Evidence, now: number, publication: boolean, read?: ProofReader) {
     requireValid(Number.isSafeInteger(now) && now >= 0 && now <= 8640000000000000);
-    requireValid(input && Object.keys(input).length && Object.keys(input).every(k => ['rates', 'sales', 'quotes', 'references', 'revisions'].includes(k)));
+    requireValid(input && Object.keys(input).length && Object.keys(input).every(k => ['rates', 'sales', 'quotes', 'references', 'revisions', 'statements'].includes(k)));
     for (const list of Object.values(input)) requireValid(Array.isArray(list) && list.length <= 2000);
     // Do not hold the writer lock while reading and hashing private receipts.
+    const statements = prepareStatements(this.db, input.statements ?? [], now, read);
     const settlements = new Map<Sale, string>();
     for (const sale of input.sales ?? []) {
       requireValid(sale && typeof sale === 'object');
@@ -301,7 +303,8 @@ export class ValuationInputs {
           .run(...key, charges, previous?.source ?? r.source, r.currency);
         revisions++;
       }
-      return { ...added, ...(input.references && { references }), ...(input.revisions && { revisions }) };
+      return { ...added, ...(input.statements && { statements: appendStatements(this.db, statements, now) }),
+        ...(input.references && { references }), ...(input.revisions && { revisions }) };
     });
   }
 }
