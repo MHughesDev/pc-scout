@@ -29,3 +29,16 @@ test('synthetic release probes exercise hardware, condition, lot and price const
     }
   }
 });
+
+import { rehearse, checkIds } from '../scripts/release-scenarios/rehearsal.mjs';
+
+test('engine, SSE, reducer, reopened ledger and valuation reconcile without external requests', async () => {
+  const original = { date: Date, fetch, mode: process.env.PC_SCOUT_MODE };
+  for (const scenario of scenarios) {
+    const report = await rehearse(scenario);
+    assert.ok(report.finalMs >= report.firstMs);
+    assert.deepEqual({ date: Date, fetch, mode: process.env.PC_SCOUT_MODE }, original);
+  }
+  assert.throws(() => checkIds('visible', ['before'], ['after']), /visible.*missing.*after.*unexpected.*before/);
+  assert.throws(() => checkIds('visible', ['dup', 'dup'], ['dup']), /visible/);
+});
