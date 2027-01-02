@@ -1,3 +1,4 @@
+import { readEdition } from './edition.js';
 import { registerDisplays } from './display-routes.js';
 import { canonicalGtin, type EnergyPage } from '@pc-scout/core';
 import type { FastifyInstance } from 'fastify';
@@ -66,7 +67,7 @@ export function referenceBook(releases = loadSnapshots()) {
   };
 }
 
-export function registerEnergy(app: FastifyInstance) {
+export function registerEnergy(app: FastifyInstance, edition = process.env.PC_SCOUT_ENERGY_EDITION) {
   registerDisplays(app);
   let book: ReturnType<typeof referenceBook> | undefined;
   app.get<{ Querystring: Query }>('/api/specifications', {
@@ -76,7 +77,7 @@ export function registerEnergy(app: FastifyInstance) {
       offset: { type: 'integer', minimum: 0, maximum: 70_000 },
     } } },
   }, async (request, reply) => {
-    try { book ??= referenceBook(); }
+    try { book ??= referenceBook(edition === undefined ? loadSnapshots() : readEdition(edition)); }
     catch { return reply.code(503).send({ error: 'Specification release unavailable' }); }
     const page = book(request.query);
     return page ?? reply.code(400).send({ error: 'Invalid GTIN' });
