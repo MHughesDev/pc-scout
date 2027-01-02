@@ -1,4 +1,4 @@
-import { labelDeclarations, availabilitySignal, publicTerm } from '@pc-scout/core';
+import { labelDeclarations, availabilitySignal, publicTerm, structuredSupply } from '@pc-scout/core';
 import type { Listing, Money } from '@pc-scout/core';
 
 import { declaredLabel, destinations } from './makers/declarations.js';
@@ -70,6 +70,7 @@ export function observation(l: Listing) {
       manufacturer: declaredLabel(declarations?.manufacturer), brand: declaredLabel(declarations?.brand),
       destinations: pickup ? undefined : destinations(l.shipping.shipsTo),
       sellerType: l.seller.type, sellerRating: l.seller.rating, feedbackCount: l.seller.ratingCount,
+      supply: l.specs.kind === 'part' ? structuredSupply(l.specs) : undefined,
       identifiers: l.identifiers, flags: l.flags, specs: l.specs, provenance: l.provenance,
     },
   };

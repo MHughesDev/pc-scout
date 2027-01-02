@@ -1,6 +1,8 @@
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { openDatabase } from './database.js';
+import { applyCorrection, previewCorrection, type Correction } from './corrections.js';
 import { Ledger } from './ledger.js';
 import type { ProductCatalog } from './catalog.js';
 
@@ -38,9 +40,23 @@ const file = process.env.PC_SCOUT_DB || join(homedir(), '.pc-scout', 'inventory.
 if (!statSync(file, { throwIfNoEntry: false })?.isFile()) {
   throw new Error('No inventory file. Check PC_SCOUT_DB or start the server first.');
 }
-const db = new Ledger(file, new Set());
-try {
-  console.log(JSON.stringify(execute(db.catalog, process.argv.slice(2)), null, 2));
-} finally {
-  db.close();
+const [command, request, pin, ...extra] = process.argv.slice(2);
+if (command === 'preview-batch' || command === 'apply-batch') {
+  if (!request || extra.length || (command === 'preview-batch' ? pin !== undefined : !pin) ||
+      !statSync(request).isFile() || statSync(request).size > 16384) throw new Error('Invalid correction request');
+  let input: Correction;
+  try { input = JSON.parse(readFileSync(request, 'utf8')); }
+  catch { throw new Error('Invalid correction input'); }
+  const db = openDatabase(file);
+  try {
+    console.log(JSON.stringify(command === 'preview-batch' ? previewCorrection(db, input) :
+      applyCorrection(db, input, pin!), null, 2));
+  } finally { db.close(); }
+} else {
+  const db = new Ledger(file, new Set());
+  try {
+    console.log(JSON.stringify(execute(db.catalog, process.argv.slice(2)), null, 2));
+  } finally {
+    db.close();
+  }
 }

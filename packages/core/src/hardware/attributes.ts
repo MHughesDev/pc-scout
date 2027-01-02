@@ -148,6 +148,20 @@ function project(specs: PartSpecs, a: Values, conflicts: Set<string>, provenance
   }
 }
 
+// Keep only recognized field paths, never source names, values or rejected input.
+// This side channel leaves search DTOs and equality/grouping semantics unchanged.
+export interface StructuredSupply {
+  version: 1;
+  supplied: string[];
+  extracted: string[];
+  ambiguous: string[];
+  clipped: boolean;
+}
+const supplyEvidence = new WeakMap<PartSpecs, StructuredSupply>();
+export function structuredSupply(specs: PartSpecs) {
+  return supplyEvidence.get(specs);
+}
+
 export function attachAttributes(input: ExtractInput, specs: PartSpecs, provenance: SpecProvenance) {
   const category = specs.category ?? 'other';
   const fields: Readonly<Record<string, HardwareField>> = specs.category ? hardwareFields(category) : identity;
@@ -155,7 +169,9 @@ export function attachAttributes(input: ExtractInput, specs: PartSpecs, provenan
   const values: Values = {};
   const conflicts = new Set<string>();
   const structured = new Map<string, Set<AttributeValue>>();
-  for (const [name, raw] of Object.entries(input.structured ?? {}).slice(0, 256)) {
+  const inputs = Object.entries(input.structured ?? {});
+  const supplied = new Set<string>(), ambiguous = new Set<string>();
+  for (const [name, raw] of inputs.slice(0, 256)) {
     if (raw == null || name.length > 100) continue;
     const matches = index.get(token(name));
     if (!matches) continue;
@@ -163,6 +179,8 @@ export function attachAttributes(input: ExtractInput, specs: PartSpecs, provenan
       if (!Object.hasOwn(fields, path)) continue;
       const result = structuredValue(fields[path]!, raw,
         matches.size > 1 && token(name) !== token(path) && !['model', 'revision', 'packsize'].includes(token(name)));
+      if (result !== undefined || matches.size === 1 || token(name) === token(path)) supplied.add(path);
+      else ambiguous.add(path);
       if (result === undefined) continue;
       if (!structured.has(path)) structured.set(path, new Set());
       structured.get(path)!.add(result);
@@ -202,5 +220,10 @@ export function attachAttributes(input: ExtractInput, specs: PartSpecs, provenan
   project(specs, values, conflicts, provenance);
   specs.attributes = values;
   specs.attributeVersion = HARDWARE_PARSER_VERSION;
+  if (specs.category) supplyEvidence.set(specs, {
+    version: 1, supplied: [...supplied], ambiguous: [...ambiguous].filter(key => !supplied.has(key)),
+    extracted: [...supplied].filter(key => values[key] !== undefined && provenance[key]?.source === 'structured'),
+    clipped: inputs.length > 256,
+  });
   if (conflicts.size) specs.attributeConflicts = [...conflicts];
 }
