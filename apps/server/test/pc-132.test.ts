@@ -70,3 +70,60 @@ test('interrupted alias transfer rolls back the full batch, then explicit invers
   assert.equal(db.prepare('SELECT product_id FROM product_keys').get()!.product_id, 1);
   assert.deepEqual(ledger.catalog.decisions(1).map(d => d.productId), [1, 2, 1]);
 });
+
+import { decisionAt } from '../src/inventory/corrections.js';
+import { forgetOffer } from '../src/inventory/maintenance.js';
+
+test('a split recomputes market scope, holds references and preserves each offer through restore and erasure', t => {
+  const { db, ledger, dir } = setup(t);
+  const query = { from: at - 1, through: at + 99, destination: 'US', quantity: 1, currency: 'USD' };
+  const counts = () => ledger.compare(1, query)!.points.map(p => p.offerId).sort();
+  assert.deepEqual(counts(), [1, 2]);
+  assert.equal(ledger.catalog.referenceSubject(2)!.automatic, true);
+  const before = previewCorrection(db, split);
+  assert.equal(before.impact.changedComparisons, 1);
+  assert.equal(before.impact.referencesHeld, 1);
+  const result = applyCorrection(db, split, before.pin);
+  const { previous, decision } = result.decisions[0]!;
+  assert.equal(decisionAt(db, 2, previous)?.product_id, 1);
+  assert.equal(decisionAt(db, 2, decision)?.product_id, 2);
+  assert.equal(ledger.catalog.referenceSubject(2)!.automatic, false);
+  assert.deepEqual(counts(), [1]);
+  assert.equal(ledger.history(2).items[0]!.data.price.amount, 105);
+  const file = join(dir, 'restore');
+  db.prepare('VACUUM INTO ?').run(file);
+  const restored = new DatabaseSync(file);
+  try {
+    assert.deepEqual(decisionAt(restored, 2, decision), decisionAt(db, 2, decision));
+    assert.deepEqual(restored.prepare('PRAGMA foreign_key_check').all(), []);
+  } finally { restored.close(); }
+  forgetOffer(db, 2, 2, () => {});
+  assert.equal(decisionAt(db, 2, previous), null);
+  assert.equal(decisionAt(db, 2, decision), null);
+  assert.throws(() => previewCorrection(db, split), /unavailable/);
+  assert.equal(ledger.history(1).items[0]!.data.price.amount, 125);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+});
+
+test('a changed watch invalidates approval and resets only incompatible comparison baselines', t => {
+  const { db, ledger } = setup(t);
+  const stale = previewCorrection(db, split);
+  ledger.record(run('next', { externalId: 'b', title: 'DDR5 2x16GB UDIMM Rev 1.0', price: 95, url: 'https://shop.merchant.org/item/b' }, at + 10));
+  db.exec(`
+    INSERT INTO saved_searches(id,owner,revision,format,name,query,interval_min,enabled,status)
+      VALUES('watch','local',1,1,'test','{}',60,0,'paused');
+    INSERT INTO alert_rules VALUES('watch',1,'{}');
+    INSERT INTO alert_watch VALUES('watch',2,2,100,'verified_active',1);
+  `);
+  assert.throws(() => applyCorrection(db, split, stale.pin), /Stale/);
+  const current = previewCorrection(db, split);
+  assert.equal(current.impact.resetBaselines, 0);
+  db.exec("UPDATE observations SET snapshot=json_set(snapshot,'$.title','Old revision') WHERE id=2");
+  const changed = previewCorrection(db, split);
+  assert.equal(changed.impact.resetBaselines, 1);
+  assert.throws(() => applyCorrection(db, split, current.pin), /Stale/);
+  applyCorrection(db, split, changed.pin);
+  const watch = db.prepare('SELECT sample_id, matched FROM alert_watch').get()!;
+  assert.deepEqual([watch.sample_id, watch.matched], [null, 1]);
+  assert.equal(ledger.alerts.page().items.length, 0);
+});

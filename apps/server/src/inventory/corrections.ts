@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { conflicts, identityOf, type Identity, type Snapshot } from './identity.js';
+import { comparable } from './freshness.js';
 import { transaction } from './database.js';
 
 export interface Correction {
@@ -63,15 +64,34 @@ function inspect(db: DatabaseSync, input: Correction) {
         !moves.every(m => m.identity.keys.includes(alias))) blocked.push('alias_conflict');
     if (source.links.some(l => !ids.includes(Number(l.offer_id)))) blocked.push('unselected_members');
   }
-  const pin = digest([moves, products, target, !!input.includeManual, transfer?.kind, transfer?.from]);
+  const watches = moves.map(move => {
+    const latest = db.prepare('SELECT snapshot FROM observations WHERE id=?').get(move.latest)!;
+    const current = JSON.parse(String(latest.snapshot)) as Snapshot;
+    const slots = db.prepare(`SELECT w.search_id, w.sample_id, prior.snapshot
+      FROM alert_watch w LEFT JOIN observations prior ON prior.id=w.sample_id
+      WHERE w.offer_id=? ORDER BY w.search_id LIMIT 1001`).all(move.offer);
+    if (slots.length > 1000) throw new RangeError('Too many watches');
+    return { offer: move.offer, decisions: slots.map(w => {
+      const prior = w.snapshot ? JSON.parse(String(w.snapshot)) as Snapshot : undefined;
+      const reset = !!prior && (!comparable(current, prior) || conflicts(move.identity, identityOf(prior)));
+      return { search: String(w.search_id), sample: w.sample_id, reset };
+    }) };
+  });
+  const pin = digest([moves, products, watches, target, !!input.includeManual, transfer?.kind, transfer?.from]);
   const preview = {
     pin, target, manual, blocked, affectedOffers: moves.length,
+    impact: {
+      changedComparisons: moves.filter(m => m.product !== target).length,
+      referencesHeld: moves.filter(m => ['checked_gtin', 'manufacturer_mpn'].includes(m.reason)).length,
+      watched: watches.reduce((n, w) => n + w.decisions.length, 0),
+      resetBaselines: watches.reduce((n, w) => n + w.decisions.filter(d => d.reset).length, 0),
+    },
     affected: products.map(p => ({ product: p.product, activeKeys: p.keys.length,
       offers: p.links.length, heldClaims: p.claims.length })),
     offers: moves.map(({ identity, ...row }) => ({ ...row, problem: identity.problem ?? null })),
     alias: transfer ? { kind: transfer.kind, from: transfer.from } : null,
   };
-  return { preview, moves, destination, alias };
+  return { preview, moves, destination, alias, watches };
 }
 
 export function previewCorrection(db: DatabaseSync, input: Correction) {
@@ -84,7 +104,7 @@ import { nextId } from './local-ids.js';
  * A stale or replayed preview is rejected before writing any row. */
 export function applyCorrection(db: DatabaseSync, input: Correction, approved: string) {
   return transaction(db, () => {
-    const { preview, moves, destination, alias } = inspect(db, input);
+    const { preview, moves, destination, alias, watches } = inspect(db, input);
     if (preview.pin !== approved) throw new Error('Stale correction');
     if (preview.blocked.length) throw new Error('Blocked correction');
     const now = Date.now();
@@ -116,6 +136,23 @@ export function applyCorrection(db: DatabaseSync, input: Correction, approved: s
       activeKeys: Number(db.prepare('SELECT count(*) AS n FROM product_keys WHERE product_id=?').get(product)!.n),
       offers: Number(db.prepare('SELECT count(*) AS n FROM product_decisions WHERE product_id=? AND active=1').get(product)!.n),
     }));
-    return { product, decisions, after };
+    // Keep the watch and its seen flag. Only a variant or term disagreement
+    // invalidates a previous price comparison. Never emit an alert on a correction.
+    const clear = db.prepare('UPDATE alert_watch SET sample_id=NULL WHERE offer_id=? AND search_id=? AND sample_id=?');
+    for (const w of watches) for (const d of w.decisions) {
+      if (d.reset) clear.run(w.offer, d.search, d.sample!);
+    }
+    return { product, decisions, after, impact: preview.impact };
   });
+}
+
+/** Decision order, not wall-clock order. Several writes may share a millisecond.
+ * Erasure intentionally removes the ability to reconstruct deleted decisions. */
+export function decisionAt(db: DatabaseSync, offer: number, through: number) {
+  const row = db.prepare(`SELECT id,product_id,observation_id,reason,decided_ms,
+    json_extract(evidence,'$.correction.previous') AS previous,
+    json_extract(evidence,'$.correction.alias.kind') AS keyKind,
+    json_extract(evidence,'$.correction.alias.from') AS keyFrom
+    FROM product_decisions WHERE offer_id=? AND id<=? ORDER BY id DESC LIMIT 1`).get(id(offer), id(through));
+  return row ?? null;
 }
