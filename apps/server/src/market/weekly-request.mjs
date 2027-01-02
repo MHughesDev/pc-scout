@@ -1,3 +1,4 @@
+import { publicationRequest } from '@pc-scout/providers/wire-budget';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -38,7 +39,7 @@ export async function withWeeklyPolicy(folder, request, now, run) {
       const block = held.get(now());
       if (block) throw new Error('Price publication paused until ' + new Date(block.retryAfter).toISOString());
       init.signal.throwIfAborted();
-      const response = await request(url, { ...init, cache: 'no-store' });
+      const response = await publicationRequest('weekly', url, { ...init, cache: 'no-store' }, request, now);
       try {
         const at = now();
         const until = pauseUntil(response, at);
