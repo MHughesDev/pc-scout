@@ -1,3 +1,4 @@
+import { installed as hasStatements } from './statements.js';
 import { readEvidence, storedLifecycle } from '../inventory/freshness.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { type FreshnessPolicy, type Money } from '@pc-scout/core';
@@ -5,6 +6,7 @@ import { conflicts, identityOf, type Identity, type Snapshot } from '../inventor
 import { deliveredCost, precision, type Costs } from './cost.js';
 import { reconciles, type Settlement } from './proof.js';
 import { distribution, type Sample } from './distribution.js';
+import { bundledRate } from './historical-fx/comparison.js';
 import { destinationPattern, maxAgeMs, prices, unknownCosts, type PriceKind, type ValuationInputs } from './inputs.js';
 
 export interface Comparison {
@@ -63,6 +65,9 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
       q.from < 0 || q.from > q.through || q.through > 8640000000000000) throw new RangeError('Invalid comparison');
   db.exec('BEGIN');
   try {
+    const statement = hasStatements(db) ? db.prepare(`SELECT 1 FROM observations obs
+      JOIN valuation_order_lines_v1 l ON l.observation_id=obs.id
+      JOIN valuation_orders_v1 j USING(order_key,edition) WHERE obs.offer_id=? AND j.known_ms<=? LIMIT 1`) : null;
     const latest = `(SELECT h.id FROM observations h WHERE h.offer_id=o.id AND h.observed_ms<=?
       ORDER BY h.observed_ms DESC, h.id DESC LIMIT 1)`;
     const anchor = db.prepare(`
@@ -170,7 +175,8 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
           charges.premium = null;
         }
         if (quote && quote.currency !== original.currency) { exclude('charge currency mismatch'); continue; }
-        const fx = inputs.rate(original.currency, q.currency, at);
+        const fx = inputs.rate(original.currency, q.currency, at) ??
+          bundledRate(original.currency, q.currency, at, maxAgeMs);
         const conversion = deliveredCost(original.amount, original.currency, charges, q.currency, at, fx, maxAgeMs);
         const issue = reference ? 'reference-only' :
           s.shipping === 'pickup' ? 'pickup-only' :
@@ -187,6 +193,7 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
           row.latest !== row.id ? 'superseded' :
           row.sold_ms != null && Number(row.sold_ms) <= q.through
             ? proof && proof.settledMs <= q.through ? 'settled sale recorded' : 'unconfirmed sale recorded' :
+          statement?.get(row.offer!, q.through) ? 'statement history requires stock recheck' :
           lifecycle.state !== 'verified_active' ? lifecycle.state :
           issue ?? (conversion.status !== 'complete' ? conversion.status : null));
         const pointId = String(id).padStart(16, '0') + '-' + kind + (reference ? '-' + at : '');

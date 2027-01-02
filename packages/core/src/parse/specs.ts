@@ -555,6 +555,9 @@ function structuredMemory(specs: PcSpecs | PartSpecs, key: string, value: string
   for (const field of Object.keys(parsed)) prov.set('memory.' + field, 'structured', 0.98);
 }
 
+import { applyConfiguration } from './configuration.js';
+export { configurations, roles as configurationRoles, type Role as ComponentRole, type Configuration } from './configuration.js';
+
 export function extractPcSpecs(input: ExtractInput): ExtractResult<PcSpecs> {
   const text = textOf(input);
   const qs = scanQuantities(text);
@@ -588,6 +591,7 @@ export function extractPcSpecs(input: ExtractInput): ExtractResult<PcSpecs> {
   };
 
   applyStructured(input.structured, prov, (k, v) => {
+    if (/^(?:configured|optional|absent)\./.test(k)) return null;
     if (/processor|cpu/.test(k)) {
       const parsed = extractCpu(v);
       if (!parsed) return null;
@@ -625,6 +629,7 @@ export function extractPcSpecs(input: ExtractInput): ExtractResult<PcSpecs> {
     return null;
   });
 
+  applyConfiguration(specs, input);
   specs.perfIndex = computePerfIndex(specs.cpu, specs.gpu, specs.memory);
   if (specs.systemType) prov.set('systemType', input.systemType ? 'structured' : 'title', input.systemType ? 0.95 : 0.75);
   if (specs.brand) prov.set('brand', 'title', 0.8);

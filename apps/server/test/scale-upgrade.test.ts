@@ -1,3 +1,4 @@
+import { dropTestTrends } from './fixtures/pre-trends.js';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,6 +20,7 @@ test('interrupted title backfill rolls back DDL, version and data, then a restor
   const original = openDatabase(path);
   try {
     original.exec(`
+      ${dropTestTrends}
       DROP TABLE seller_scopes;
       DROP TABLE http_outcomes;
       DROP TABLE collection_events;
@@ -76,7 +78,8 @@ test('v9 title projection upgrades without touching samples or changing cursor, 
   const file = join(root, 'inventory.sqlite');
   const fixture = openDatabase(file);
   try {
-    fixture.exec(`DROP INDEX offers_seen;
+    fixture.exec(`${dropTestTrends}
+      DROP INDEX offers_seen;
       CREATE INDEX offers_seen ON offers(last_ms DESC, id DESC);
       PRAGMA user_version=9;
       INSERT INTO runs VALUES ('r', 10, 10, 'completed', 'part', 4);

@@ -34,7 +34,7 @@ export function startProviderQuality() {
   };
 }
 
-export function countQuality(key: 'requests' | 'successfulRequests' | 'cacheHits' | 'policyCacheHits' | 'duplicates' | 'capped', n = 1) {
+export function countQuality(key: 'requests' | 'retryRequests' | 'successfulRequests' | 'cacheHits' | 'policyCacheHits' | 'duplicates' | 'capped', n = 1) {
   const counts = active.getStore();
   if (counts) counts[key] = (counts[key] ?? 0) + n;
 }

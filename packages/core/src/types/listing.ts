@@ -239,6 +239,7 @@ export interface PeripheralSpec {
 
 /** Specs for a fully-assembled machine. */
 export interface PcSpecs {
+  configuration?: import('../parse/configuration.js').Configuration;
   kind: 'pc';
   systemType?: SystemType;
   brand?: string;

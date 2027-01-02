@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { approvedRelease, auditArchive, inspectBlocks } from '../src/inventory/archive-audit.js';
-import { enrollInventory, publish } from '../src/inventory/archive.js';
+import { approvedRelease, auditArchive, historicalReferences, inspectBlocks } from '../src/inventory/archive-audit.js';
+import { enrollInventory, publish, publishPaged } from '../src/inventory/archive.js';
 import { openDatabase } from '../src/inventory/database.js';
 
 function setup(t: TestContext) {
@@ -137,4 +137,26 @@ test('damaged releases and unknown witness state cannot authorize reclamation or
   assert.equal(auditArchive(store).status, 'unavailable');
   assert.deepEqual(readdirSync(root), files);
   assert.equal(readFileSync(witness + '-wal', 'utf8'), 'held');
+});
+
+test('v2 pages are reachable and held v1 manifests protect their complete object set', t => {
+  const { store, root, save } = setup(t);
+  const prior = save();
+  const protectedFiles = readdirSync(store).sort();
+  const current = publishPaged(join(root, 'test.sqlite'), store, undefined, root, { pageBlocks: 1 });
+  const release = approvedRelease(store);
+  assert.deepEqual([...historicalReferences(store, prior.id, release)].sort(), protectedFiles);
+  const audit = auditArchive(store);
+  assert.equal(audit.status, 'review');
+  assert.equal(audit.report?.unreferenced.files, 1);
+  assert.equal(audit.report?.pages, 3);
+  assert.equal(audit.report?.reachableBlocks, 2);
+  assert.equal(audit.report?.sharedBlocks, 1);
+  assert.ok(audit.report!.pageStoredBytes > 0);
+  const { reached } = inspectBlocks(store, release);
+  assert.equal(reached.size, 6);
+  assert.equal([...release.manifest.files[0]!.blocks].length, 1);
+  assert.equal(current.id, release.state.latest);
+  rmSync(join(store, release.manifest.pages[0] + '.gz'));
+  assert.equal(auditArchive(store).status, 'unavailable');
 });
