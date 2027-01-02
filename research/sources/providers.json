@@ -1,0 +1,174 @@
+{
+  "revision": "741bd3d7770551340834445b5eb31a8da2c836d7",
+  "reviewed": "2027-01-01",
+  "groups": [
+    {
+      "ids": ["ebay-us","ebay-gb","ebay-de","ebay-au","ebay-ca","ebay-at","ebay-be","ebay-ch","ebay-es","ebay-fr","ebay-hk","ebay-ie","ebay-it","ebay-nl","ebay-pl","ebay-sg"],
+      "state": "needs_credentials",
+      "audit": "PROVIDERS",
+      "blocker": "No production Browse client and market-specific history approval.",
+      "next": "Verify free quota, language, retained comparison scope and regional access with EBAY_CLIENT_ID and EBAY_CLIENT_SECRET before a scoped trial."
+    },
+    {
+      "ids": ["mercadolibre-ar"],
+      "state": "needs_credentials",
+      "audit": "ACQUISITION",
+      "blocker": "Seller inventory access does not establish buyer search rights.",
+      "next": "Confirm MLA search and history approval before configuring MELI_ACCESS_TOKEN and PC_SCOUT_MLA_APPROVAL."
+    },
+    {
+      "ids": ["bonanza","allegro-pl","trademe-nz","ebid"],
+      "state": "fixture_only",
+      "audit": "PROVIDERS",
+      "blocker": "No live marketplace adapter, regardless of any setting names.",
+      "next": "Review buyer API scope, locale, quota and retention rights before implementing a regional adapter."
+    },
+    {
+      "ids": ["craigslist-joplin","craigslist-springfield","craigslist-fayar","craigslist-fortsmith","craigslist-tulsa","craigslist-kansascity","craigslist-sfbay","craigslist-losangeles","craigslist-newyork","craigslist-chicago","craigslist-seattle","craigslist-austin","craigslist-boston","craigslist-denver","craigslist-miami","craigslist-atlanta","craigslist-dallas","craigslist-portland","craigslist-phoenix","craigslist-sandiego","craigslist-houston","craigslist-philadelphia","craigslist-minneapolis","craigslist-detroit","craigslist-toronto","craigslist-vancouver"],
+      "state": "disabled",
+      "audit": "CLASSIFIEDS",
+      "blocker": "Craigslist interaction and collection license absent.",
+      "next": "Keep every city disabled until a license covers the specific software, region, retention and intended use."
+    },
+    {
+      "ids": ["leboncoin","kleinanzeigen","marktplaats","wallapop","subito","blocket","tori","dba","finn","olx-pl","olx-br","olx-in","olx-pt","olx-ro","anibis","willhaben","kijiji","gumtree-uk","gumtree-au","jiji-ng"],
+      "state": "fixture_only",
+      "audit": "CLASSIFIEDS",
+      "blocker": "Regional classifieds have no live reader.",
+      "next": "Review individual listing rights, locality, deletion duties and language before implementing an approved feed."
+    },
+    {
+      "ids": ["r-hardwareswap","r-hwswapuk","r-buildapcsales","r-bapcsalescanada","r-hwswapeu","r-homelabsales","r-mousemarket","r-monitorsales","r-avexchange"],
+      "state": "needs_credentials",
+      "audit": "CLASSIFIEDS",
+      "blocker": "No community approval, OAuth configuration or verified deletion process.",
+      "next": "Check each community grant and backup erasure workflow before configuring REDDIT_OAUTH_TOKEN, REDDIT_USER_AGENT and the community approval flag."
+    },
+    {
+      "ids": ["ozbargain"],
+      "state": "unprobed",
+      "audit": "ACQUISITION",
+      "blocker": "The offline diagnostic cannot verify a personal-use feed for commercial comparison.",
+      "next": "Keep commercial collection off pending explicit rights for this use."
+    },
+    {
+      "ids": ["slickdeals-computers"],
+      "state": "disabled",
+      "audit": "ACQUISITION",
+      "blocker": "The reviewed search RSS path is excluded by robots policy.",
+      "next": "Leave this route disabled and assess only a separately authorized distribution."
+    },
+    {
+      "ids": ["hotukdeals"],
+      "state": "disabled",
+      "audit": "ACQUISITION",
+      "blocker": "The former RSS endpoint returned HTML and 404.",
+      "next": "Require a documented, licensed replacement route before testing."
+    },
+    {
+      "ids": ["dealnews"],
+      "state": "disabled",
+      "audit": "ACQUISITION",
+      "blocker": "Shared crawl delay and feed modification conditions are unresolved.",
+      "next": "Confirm retention and transformation scope and test shared pacing offline first."
+    },
+    {
+      "ids": ["gsa-auctions"],
+      "state": "needs_credentials",
+      "audit": "GSA",
+      "blocker": "No approved v2 key or measured current feed.",
+      "next": "Check GSA_AUCTIONS_API_KEY terms and quota before one permitted feed read."
+    },
+    {
+      "ids": ["bidprowl"],
+      "state": "disabled",
+      "audit": "BIDPROWL",
+      "blocker": "The live API path is excluded by robots policy.",
+      "next": "Keep API calls suspended. Review any separate published research files independently."
+    },
+    {
+      "ids": ["shopgoodwill","govdeals","publicsurplus","municibid","allsurplus","hibid","propertyroom","bstock","liquidation-com"],
+      "state": "file_only",
+      "audit": "SECONDARY",
+      "blocker": "Only an auction or liquidation file binding exists.",
+      "next": "Require an authorized supplier file with scoped lot identity and whole-lot price basis."
+    },
+    {
+      "ids": ["backmarket","dell-outlet","hp-renew","lenovo-outlet","apple-refurb","newegg-refurb","pcliquidations","discount-electronics","server-part-deals","systemliquidation","servermonkey","swappa","jawa"],
+      "state": "file_only",
+      "audit": "SECONDARY",
+      "blocker": "Only a licensed resale file binding exists.",
+      "next": "Check supplier authorization, grade, quantity and variant against a dated permitted export."
+    },
+    {
+      "ids": ["facebook-marketplace","offerup","mercari"],
+      "state": "disabled",
+      "audit": "SECONDARY",
+      "blocker": "No approved discovery or durable retention route, including files.",
+      "next": "Keep disabled pending dedicated access and retention review."
+    },
+    {
+      "ids": ["littlebird-au"],
+      "state": "needs_grant",
+      "audit": "ACQUISITION",
+      "blocker": "A temporary Australian lookup did not authorize ongoing comparison or retention.",
+      "next": "Confirm recurring API rights for AU and AUD before configuring an approved retail route."
+    },
+    {
+      "ids": ["bestbuy"],
+      "state": "needs_grant",
+      "audit": "SOURCE_VERIFICATION",
+      "blocker": "No approved historical use beyond temporary caching and no developer key.",
+      "next": "Confirm separate archival rights, configure a scoped retail route and supply BESTBUY_API_KEY privately."
+    },
+    {
+      "ids": ["woot"],
+      "state": "needs_grant",
+      "audit": "SOURCE_VERIFICATION",
+      "blocker": "No scoped API grant, retention approval or key.",
+      "next": "Check the shared daily budget and terms before configuring WOOT_API_KEY and an approved route."
+    },
+    {
+      "ids": ["amazon-us","newegg","walmart","aliexpress-us","alibaba-us","temu-us","newegg-ca"],
+      "state": "needs_grant",
+      "audit": "SOURCE_VERIFICATION",
+      "blocker": "No licensed marketplace merchant feed. Affiliate or seller access alone is insufficient.",
+      "next": "Check seller and item identifiers, comparison rights, region and retention before granting a route."
+    },
+    {
+      "ids": ["microcenter","bhphoto","adorama","antonline","provantage","connection","cdw","insight","dell-us","lenovo-us","hp-us","asus-us","msi-us","samsung-us","framework-us","patriot-us","kingston-us","owc-us","canadacomputers","memoryexpress","scan-uk","overclockers-uk","ebuyer","ccl-online","novatech","mindfactory","alternate","caseking","computeruniverse","umart","pccasegear","scorptec","msy"],
+      "state": "needs_grant",
+      "audit": "SOURCE_VERIFICATION",
+      "blocker": "Regional retail profile has no configured grant.",
+      "next": "Check host, route, expiry, market, currency and rights to compare and retain the exact variant."
+    },
+    {
+      "ids": ["memoryc-us","centralcomputer","titanrig","performance-pcs","modmymods","frozencpu","shop-nzxt-bld","shop-originpc","shop-maingear","shop-ibuypower","shop-cyberpowerpc","shop-starforge","shop-periphio","shop-corsair","shop-thermaltake","shop-fractal","shop-lianli"],
+      "state": "needs_grant",
+      "audit": "SOURCE_VERIFICATION",
+      "blocker": "No permitted variant feed or confirmed store platform route.",
+      "next": "Review each authorized endpoint and scope before configuring any store-specific pagination."
+    },
+    {
+      "ids": ["theserverstore","unixsurplus","geizhals","pricerunner-uk","prisjakt","idealo","pcpartpicker"],
+      "state": "fixture_only",
+      "audit": "PROVIDERS",
+      "blocker": "No live reader or approved syndication route.",
+      "next": "Review supplier or comparison rights and seller overlap before implementing a licensed reader."
+    },
+    {
+      "ids": ["shop-blackview","woo-pc-repair-shop","woo-refurb-shop-uk"],
+      "state": "fixture_only",
+      "audit": "SOURCE_VERIFICATION",
+      "blocker": "Illustrative store registration only.",
+      "next": "Retain as a fixture. Require a separate verified merchant route for actual collection."
+    },
+    {
+      "ids": ["google-shopping-serpapi","amazon-renewed-paapi"],
+      "state": "disabled",
+      "audit": "PROVIDERS",
+      "blocker": "Paid or affiliate-only placeholders lack an approved free collection route.",
+      "next": "Keep disabled. No paid requests or affiliate access."
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { readTrends, type Range } from './trends/read.js';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Matrix } from './matrix.js';
 import { timeline } from './timeline.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
@@ -40,7 +41,12 @@ export function writeProfile() {
   return { projectionMs: 0, catalogMs: 0, waitMs: 0, transactionMs: 0, commitMs: 0 };
 }
 
+export class RestartPage extends Error {
+  constructor() { super('Inventory changed or continuation invalid. Restart pagination.'); }
+}
+
 export interface PageFilters {
+  consistent?: 1;
   q?: string;
   provider?: string;
   kind?: string;
@@ -95,6 +101,7 @@ export class Ledger {
   private readonly db: DatabaseSync;
   private readonly writer;
   private readonly changes;
+  private readonly cursorKey = randomBytes(32);
   private cachedSummary?: { revision: string; counts: Record<string, SQLOutputValue> };
   readonly matrix: Matrix;
   readonly alerts: Alerts;
@@ -308,6 +315,40 @@ export class Ledger {
   }
 
   private page(offerId: number | undefined, filters: PageFilters, asOfMs: number) {
+    const strict = filters.consistent === 1 || filters.before?.startsWith('v1:');
+    if (!strict) return this.readPage(offerId, filters, asOfMs);
+    // Pin one snapshot for the revision check and page query. No transaction
+    // spans an HTTP roundtrip. A changed revision requires the caller to restart.
+    this.db.exec('BEGIN');
+    try {
+      this.db.prepare('SELECT id FROM offers LIMIT 1').get();
+      const revision = this.changes.get()!;
+      const scope = JSON.stringify([revision.local, revision.other, offerId, filters.provider,
+        filters.q, filters.category, filters.condition, filters.kind, filters.format, filters.since, filters.until]);
+      const sign = (position: string) => createHmac('sha256', this.cursorKey).update(scope).update(position).digest();
+      let before: string | undefined;
+      if (filters.before !== undefined) {
+        const parts = /^v1:(\d{1,15}:[1-9]\d{0,15}):(\d{1,16}):([0-9a-f]{64})$/.exec(filters.before);
+        if (!parts || !timingSafeEqual(Buffer.from(parts[3]!, 'hex'), sign(parts[1] + ':' + parts[2]))) {
+          throw new RestartPage();
+        }
+        before = parts[1];
+        // Re-evaluate age at read time even when selection is unchanged.
+      }
+      const page = this.readPage(offerId, { ...filters, before }, asOfMs);
+      if (page.next) {
+        const position = page.next + ':' + asOfMs;
+        page.next = 'v1:' + position + ':' + sign(position).toString('hex');
+      }
+      this.db.exec('COMMIT');
+      return page;
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  private readPage(offerId: number | undefined, filters: PageFilters, asOfMs: number) {
     const limit = filters.limit ?? 30;
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new RangeError('Invalid limit');
     const history = offerId !== undefined;
