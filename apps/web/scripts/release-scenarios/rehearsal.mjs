@@ -64,7 +64,8 @@ function inspect(ledger, test, engine, result, now) {
   evidence.retained = checkIds('reopened', inventory.map(key), [...raw.keys()]);
   assert.equal(ledger.summary().observations, raw.size);
   assert.equal(completion.inventory.observed, raw.size);
-  assert.equal(ledger.alerts.page().items.length, 0, 'manual searches cannot alert');
+  const manualAlerts = ledger.alerts.page().items.length;
+  assert.equal(manualAlerts, 0, 'manual searches cannot alert');
   for (const row of inventory) {
     const input = raw.get(key(row));
     assert.equal(row.data.url, input.url);
@@ -87,7 +88,12 @@ function inspect(ledger, test, engine, result, now) {
   }
   const aged = ledger.inventory({}, instant + 900_000).items;
   for (const row of aged) assert.equal(row.lifecycle.state, raw.get(key(row)).auction ? 'ended' : 'stale');
-  return { evidence, unknownShipping, retained: raw.size, groups: rows.length };
+  return {
+    evidence, unknownShipping, retained: raw.size, groups: rows.length, manualAlerts,
+    incompleteCosts: ids(final), pickupOnly: ids(final.filter(l => l.shipping.localPickupOnly)),
+    staleAfter15m: aged.filter(row => row.lifecycle.state === 'stale').length,
+    endedAfter15m: aged.filter(row => row.lifecycle.state === 'ended').length,
+  };
 }
 
 // Process-local clock and transport. Run serially in a dedicated test or CLI process.
@@ -97,10 +103,10 @@ export async function rehearse(test, exercise = inject) {
   const file = join(dir, 'synthetic.sqlite');
   const { Date: RealDate, fetch } = globalThis;
   const previous = process.env.PC_SCOUT_MODE;
-  const app = fastify();
+  const app = fastify({ forceCloseConnections: true });
   const sources = new Set(Object.keys(test.feeds));
   const open = () => new Ledger(file, sources, new Map());
-  let ledger;
+  let ledger, closed = false;
   let now = instant;
   const engine = [], calls = [];
   const timings = {};
@@ -156,6 +162,7 @@ export async function rehearse(test, exercise = inject) {
     assert.deepEqual(calls, [...sources].map(endpoint));
     if (test.advanceAtPreview) assert.deepEqual(engine.find(e => e.type === 'results.batch').matchedIds, ['lab:closing']);
     await app.close();
+    closed = true;
     ledger.close();
     ledger = undefined;
     ledger = open();
@@ -163,12 +170,15 @@ export async function rehearse(test, exercise = inject) {
       instant + (test.advanceAtPreview ?? 0)) };
   } finally {
     preview.resolve();
-    await app.close();
-    ledger?.close();
-    globalThis.Date = RealDate;
-    globalThis.fetch = fetch;
-    if (previous === undefined) delete process.env.PC_SCOUT_MODE;
-    else process.env.PC_SCOUT_MODE = previous;
-    await rm(dir, { recursive: true, force: true, maxRetries: 4 });
+    try {
+      if (!closed) await app.close();
+      ledger?.close();
+    } finally {
+      globalThis.Date = RealDate;
+      globalThis.fetch = fetch;
+      if (previous === undefined) delete process.env.PC_SCOUT_MODE;
+      else process.env.PC_SCOUT_MODE = previous;
+      await rm(dir, { recursive: true, force: true, maxRetries: 4 });
+    }
   }
 }

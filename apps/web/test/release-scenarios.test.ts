@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeMany, passesQuery, type Listing } from '@pc-scout/core';
+import { rehearse, checkIds } from '../scripts/release-scenarios/rehearsal.mjs';
 import { ids, instant, scenarios } from '../scripts/release-scenarios/cases.mjs';
 
 test('synthetic release probes exercise hardware, condition, lot and price constraints independently', t => {
@@ -30,15 +31,24 @@ test('synthetic release probes exercise hardware, condition, lot and price const
   }
 });
 
-import { rehearse, checkIds } from '../scripts/release-scenarios/rehearsal.mjs';
-
 test('engine, SSE, reducer, reopened ledger and valuation reconcile without external requests', async () => {
   const original = { date: Date, fetch, mode: process.env.PC_SCOUT_MODE };
   for (const scenario of scenarios) {
     const report = await rehearse(scenario);
     assert.ok(report.finalMs >= report.firstMs);
+    assert.equal(report.staleAfter15m + report.endedAfter15m, report.retained);
+    assert.deepEqual(report.incompleteCosts, scenario.expected);
     assert.deepEqual({ date: Date, fetch, mode: process.env.PC_SCOUT_MODE }, original);
   }
   assert.throws(() => checkIds('visible', ['before'], ['after']), /visible.*missing.*after.*unexpected.*before/);
   assert.throws(() => checkIds('visible', ['dup', 'dup'], ['dup']), /visible/);
+});
+
+test('a failed browser step restores the process clock and transport', async () => {
+  const original = { date: Date, fetch, mode: process.env.PC_SCOUT_MODE };
+  await assert.rejects(rehearse(scenarios[0], async () => {
+    await assert.rejects(fetch('https://unrecognized.invalid'), /unexpected transport/);
+    throw new Error('stop check');
+  }), /stop check/);
+  assert.deepEqual({ date: Date, fetch, mode: process.env.PC_SCOUT_MODE }, original);
 });
