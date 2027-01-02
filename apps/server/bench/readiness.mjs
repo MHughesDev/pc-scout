@@ -29,7 +29,7 @@ export const requirements={
 
 function validWindow(entry,now) {
   return positive(entry?.observedMs) && positive(entry?.expiresMs) && entry.observedMs<=now &&
-    now<entry.expiresMs && now-entry.observedMs<=30*day;
+    now<entry.expiresMs && now-entry.observedMs<30*day;
 }
 
 // An external reviewer must verify the truth of each input, issuer, timestamp and grant.
@@ -73,9 +73,22 @@ function checkTrial(report) {
       !positive(d?.recurring?.publisher)||!positive(d?.recurring?.operator)||!positive(d?.recurring?.provider)||
       !Array.isArray(report.days)||report.days.length!==30) return false;
   if (!report.days.every((r,i)=>r.measured===true&&r.date===new Date(report.startMs+i*day).toISOString().slice(0,10))) return false;
+  const days=report.days;
+  if (!days.every(d=>d.met===true && d.totals[report.target.unit].organic>=report.target.organic &&
+      Number.isSafeInteger(d.requests) && d.requests>=0 && positive(d.peakBytes)) ||
+      days.reduce((n,d)=>n+d.requests,0)!==b.knownRequests || Math.max(...days.map(d=>d.peakBytes))!==b.peakBytes) return false;
   return ['products','listings','observations','reference_rows','settled_sales'].every(unit=>{
     const r=totals?.[unit];
-    return r && r.losses===0 && [r.organic,r.backfill,r.revisions,r.duplicates,r.erasures].every(n=>Number.isSafeInteger(n)&&n>=0)
+    const keys=['organic','backfill','revisions','duplicates','erasures','losses'];
+    return r && r.losses===0 &&
+      days.every((d,i)=>{
+        const v=d.totals[unit];
+        return Number.isSafeInteger(d.before[unit]) && d.before[unit]>=0 &&
+          Number.isSafeInteger(d.after[unit]) && d.after[unit]>=0 &&
+          (!i || days[i-1].after[unit]===d.before[unit]) &&
+          keys.every(k=>Number.isSafeInteger(v[k])&&v[k]>=0) &&
+          v.net===d.after[unit]-d.before[unit] && v.net===v.organic+v.backfill-v.erasures-v.losses;
+      }) && keys.every(k=>Number.isSafeInteger(r[k]) && r[k]===days.reduce((n,d)=>n+d.totals[unit][k],0))
       && r.net===r.organic+r.backfill-r.erasures;
   }) && totals.observations.organic>0;
 }
@@ -87,7 +100,7 @@ function checkReport(key,r,context) {
       return r.format===1 && r.revision===context.revision && r.scope==='full' && r.ok===true &&
         r.pinMatched===true && r.mode==='fixtures' && r.deployment==='hold' && r.externalNodeSocketAttempts===0 &&
         r.recovery?.rollback==='passed' && r.browser==='passed' && r.health?.discrepant===0 &&
-        r.tests?.tests===r.tests?.pass && positive(r.tests?.tests) && r.tests.fail===0 &&
+        r.tests?.tests===r.tests?.pass && positive(r.tests?.tests) && r.tests.fail===0 && r.tests.skipped===0 && r.tests.cancelled===0 && r.tests.todo===0 &&
         r.journeys?.synthetic===true && r.journeys.idDifferences===0 &&
         Array.isArray(r.journeys.runs) && r.journeys.runs.every(j=>expected.delete(j.scenario+'-'+j.width) &&
           positive(j.retained) && j.staleAfter15m+j.endedAfter15m===j.retained) && !expected.size;
@@ -102,19 +115,26 @@ function checkReport(key,r,context) {
     }
     case 'privateRecovery':
       return r.kind==='private' && r.decision==='go-for-review' && r.restartAuthorized===false &&
-        r.isolatedWriter===true && r.unresolvedChanges===0 && r.withinTime===true && positive(r.observations) &&
+        r.isolatedWriter===true && r.unresolvedChanges===0 && r.withinTime===true && positive(r.observations) && positive(r.cutoffMs) && r.cutoffMs<=context.now &&
         positive(r.maxRecoveryMs) && measured(r.elapsedMs) && r.elapsedMs>0 && r.elapsedMs<=r.maxRecoveryMs &&
         measured(r.lossMs) && measured(r.maxLossMs) && r.lossMs<=r.maxLossMs;
     case 'incidents':
-      return r.tracking===true && positive(r.expectedProviders) && r.measuredProviders===r.expectedProviders &&
-        r.open===0 && r.inconclusive===0 && r.overdue===0 && r.unscheduled===0;
+      return r.tracking===true && positive(r.expectedProviders) && r.minimumJobs===3 &&
+        Array.isArray(r.providers) && r.providers.length===r.expectedProviders &&
+        new Set(r.providers.map(p=>p.provider)).size===r.expectedProviders &&
+        r.providers.every(p=>typeof p.provider==='string' && p.provider.length>0 && p.schedule==='active' &&
+          positive(p.targetMs) && positive(p.expectedMs) && positive(p.measured) && p.measured>=r.minimumJobs &&
+          p.measured<=p.sampled && positive(p.lastComplete) && p.lastComplete<=context.now &&
+          context.now-p.lastComplete<p.expectedMs && ['quiet','resolved'].includes(p.status) &&
+          Array.isArray(p.signals) && p.signals.every(s=>s.state==='resolved' && positive(s.resolvedMs) &&
+            s.resolvedMs<=context.now));
     case 'liveShopping':
       return r.version===1 && r.revision===context.revision && r.status==='pass' && r.accepted===true && r.live===true &&
         Array.isArray(r.scenarios) && r.scenarios.length===3 &&
         ['memory','pc','auction'].every(id=>r.scenarios.some(s=>s.id===id && typeof s.source==='string' &&
           !!s.source && positive(s.acceptedIds) && positive(s.pages) && positive(s.requests) && measured(s.latencyMs) &&
           s.mismatches===0 && s.incompleteCosts===0 && s.verifiedAfterRestart===s.acceptedIds &&
-          positive(s.expiredChecks) && Array.isArray(s.gaps) && !s.gaps.length));
+          s.expiredChecks===s.acceptedIds && Array.isArray(s.gaps) && !s.gaps.length));
     case 'sustainedVolume':
       return checkTrial(r) && r.endMs<=context.now && context.now-r.endMs<=30*day;
     case 'redistribution':
@@ -135,7 +155,7 @@ function checkReport(key,r,context) {
         r.mismatches===0 && r.unreviewedReversals===0 && r.askOnly===0 && r.bidOnly===0;
     case 'host':
       return r.commissioned===true && r.private===true && r.rollbackOwnerAssigned===true &&
-        measured(r.operatingCostMinor) && measured(r.maxCostMinor) && /^[A-Z]{3}$/.test(r.currency) &&
+        measured(r.operatingCostMinor) && measured(r.maxCostMinor) && typeof r.currency==='string' && /^[A-Z]{3}$/.test(r.currency) &&
         r.operatingCostMinor<=r.maxCostMinor && positive(r.operatingDays) && r.singleWriter===true;
   }
   return false;
@@ -152,7 +172,7 @@ export function decide(input, context, audit) {
     audit.rows.every(r=>r.status==='matched'||(r.status==='unsupported'&&r.expected===null&&r.actual===null));
   for (const [key,[task,owner,,next]] of Object.entries(requirements)) {
     const entry=input.receipts?.[key];
-    let reason=validateReceipt(entry,scoped,key);
+    let reason=input.version===version || !entry ? validateReceipt(entry,scoped,key) : 'version';
     if (!reason) {
       try { if (!checkReport(key,entry.report,context)) reason='insufficient_or_failed'; }
       catch { reason='malformed'; }
@@ -179,6 +199,7 @@ export async function assess(file) {
   const sources=await diagnose(['--json']);
   const after=checkout();
   if (sources.targeted || before.revision!==after.revision || !before.clean) after.clean=false;
+  if (Object.values(sources.totals).reduce((n,x)=>n+x,0)!==sources.rows.length) throw Error();
   return {...decide(input,{...after,now},report),
     reconciliation:{scope:report.scope,matched:report.matched,unsupported:report.unsupported,
       discrepant:report.discrepant,metrics:Object.fromEntries(report.rows.map(r=>[r.metric,r.actual]))},
