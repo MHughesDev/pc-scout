@@ -16,8 +16,14 @@ export const boards: Adapter<Combination> = {
       Object.keys(r).some(k => !keys.includes(k)) || !exact(r.cpuMpn) || !/\d/.test(r.cpuMpn) ||
       !exact(r.stepping) || !literal(r.socket) || !literal(r.chipset) || !exact(r.bios) ||
       !['boxed','tray'].includes(String(r.package)) || typeof r.package !== 'string' || typeof r.supported !== 'boolean') return null;
-    if ('dimmMpn' in r || 'population' in r || 'mode' in r || 'laterBios' in r) return null;
+    if ('dimmMpn' in r || 'population' in r || 'mode' in r) {
+      if (!exact(r.dimmMpn) || !/\d/.test(r.dimmMpn) || typeof r.population !== 'number' ||
+        !Number.isInteger(r.population) || r.population < 1 || r.population > 256 || !literal(r.mode)) return null;
+    }
+    if ('laterBios' in r && (!Array.isArray(r.laterBios) || !r.laterBios.length || r.laterBios.length > 256 ||
+      !r.laterBios.every(exact) || r.laterBios.includes(r.bios) || new Set(r.laterBios).size !== r.laterBios.length)) return null;
     return r as unknown as Combination;
   },
-  key: r => JSON.stringify([partKey(r), r.cpuMpn, r.package, r.stepping, r.socket, r.chipset, r.bios]),
+  key: r => JSON.stringify([partKey(r), r.cpuMpn, r.package, r.stepping, r.socket, r.chipset, r.bios,
+    r.dimmMpn, r.population, r.mode]),
 };

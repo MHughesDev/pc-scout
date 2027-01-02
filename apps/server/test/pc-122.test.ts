@@ -28,3 +28,14 @@ test('stage exact support rows with conflicts held, grants enforced and durable 
   assert.equal(invalid.totals.deferred, 2);
   assert.equal(invalid.totals.rejected, 1);
 });
+
+const dimm = { ...row, dimmMpn: 'D100', population: 2, mode: 'JEDEC-5600', laterBios: ['F8','F10'] };
+const qualified = { ...scope, columns: Object.keys(dimm) };
+test('preserve package, CPU, memory populations and documented BIOS lists as scoped rows', () => {
+  const input = [dimm, { ...dimm, population: 4, supported: false }, { ...dimm, package: 'tray' },
+    { ...dimm, cpuMpn: 'C11' }, { ...dimm, mode: '' }, { ...dimm, laterBios: ['F*'] }, { ...dimm, population: 0 }];
+  const result = stageTable(boards, qualified, JSON.stringify(input), 3);
+  assert.equal(result.totals.accepted, 4);
+  assert.equal(result.totals.rejected, 3);
+  assert.equal(result.table.rows.filter(r => r.supported === false).length, 1);
+});
