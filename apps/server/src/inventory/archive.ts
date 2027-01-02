@@ -14,8 +14,22 @@ import { INVENTORY_SCHEMA_VERSION, transaction } from './database.js';
 
 const blockSize = 1024 * 1024;
 const maxManifest = 16 * blockSize;
+const maxFileBlocks = 150_000;
+const maxPageBlocks = 8192;
+interface Limits { manifestBytes?: number; fileBlocks?: number }
+interface PagedLimits { manifestBytes?: number; pageBytes?: number; pageBlocks?: number }
+
+function lowerLimit(value: number | undefined, max: number) {
+  if (value === undefined) return max;
+  if (!Number.isSafeInteger(value) || value < 1 || value > max) throw Error('Invalid archive limit');
+  return value;
+}
 const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 const bundle = fileURLToPath(new URL('../', import.meta.url));
+type PagedRecord = { path: string; bytes: number; pages: string[] };
+type Page = { version: 2; file: number; part: number; blocks: string[] };
+type PagedManifest = Omit<Manifest, 'version' | 'files'> & { version: 2; files: PagedRecord[] };
+type ArchiveFile = { path: string; bytes: number; blocks: Iterable<string> };
 type FileRecord = { path: string; bytes: number; blocks: string[] };
 type Manifest = { version: 1; lineage: string; epoch: number; created: number;
   inventory: InventorySnapshot; files: FileRecord[] };
@@ -38,7 +52,7 @@ function sync(path: string) {
 // An object key hashes the original bytes. Validate even reused objects so
 // corruption cannot become part of a newly published release.
 function get(store: string, id: string, max: number) {
-  if (!/^[0-9a-f]{64}$/.test(id)) throw Error('Invalid object ID');
+  if (typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id)) throw Error('Invalid object ID');
   const path = join(store, id + '.gz');
   regular(path, max + 65536);
   const bytes = gunzipSync(readFileSync(path), { maxOutputLength: max });
@@ -58,23 +72,35 @@ function put(store: string, bytes: Buffer, max: number) {
   return id;
 }
 
-function pack(store: string, file: string, path: string): FileRecord {
+function pack(store: string, file: string, path: string, limit: number, paging?:
+  { file: number; pageBytes: number; remaining: number }): FileRecord | PagedRecord {
   const before = regular(file);
   const fd = openSync(file, 'r');
-  const blocks: string[] = [];
+  const blocks: string[] = [], pages: string[] = [];
+  function flushPage() {
+    if (!paging || !blocks.length) return;
+    const page: Page = { version: 2, file: paging.file, part: pages.length, blocks };
+    const encoded = Buffer.from(JSON.stringify(page));
+    if (encoded.length > paging.pageBytes || --paging.remaining < 0) throw Error('Archive page exceeds budget');
+    pages.push(put(store, encoded, blockSize));
+    blocks.length = 0;
+  }
   const buffer = Buffer.alloc(blockSize);
   try {
     let size = 0, n = 0;
     while ((n = readSync(fd, buffer, 0, blockSize, null))) {
       size += n;
-      if (size > before.size || blocks.length >= 150000) throw Error('Oversized or growing file');
+      if (size > before.size || blocks.length >= limit) throw Error('Oversized or growing file');
       blocks.push(put(store, buffer.subarray(0, n), blockSize));
+      if (paging && blocks.length === limit) flushPage();
     }
     const after = regular(file);
     if (size !== before.size || after.ino !== before.ino || after.mtimeMs !== before.mtimeMs || size !== after.size) {
       throw Error('Archive input changed');
     }
-    return { path, bytes: size, blocks };
+    if (!paging) return { path, bytes: size, blocks };
+    flushPage();
+    return { path, bytes: size, pages };
   } finally { closeSync(fd); }
 }
 
@@ -133,7 +159,77 @@ export function enrollInventory(path: string) {
   offline(path, db => { inspect(db); enroll(db); });
 }
 
-export function publish(path: string, store: string, market?: string, source = bundle) {
+function* pageKeys(store: string, ids: string[], file: number) {
+  for (const [part, id] of ids.entries()) {
+    const page: Page = JSON.parse(get(store, id, blockSize).toString('utf8'));
+    if (page.version !== 2 || page.file !== file || page.part !== part ||
+        !Array.isArray(page.blocks) || !page.blocks.length || page.blocks.length > maxPageBlocks ||
+        Object.keys(page).some(k => !['version','file','part','blocks'].includes(k))) {
+      throw Error('Invalid archive page');
+    }
+    for (const key of page.blocks) {
+      if (typeof key !== 'string' || !/^[0-9a-f]{64}$/.test(key)) throw Error('Invalid page block ID');
+      yield key;
+    }
+  }
+}
+
+const validPath = /^(?:inventory\.sqlite|(?:downloads|published)\/(?:[a-z0-9_-]+\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*)$/;
+
+/** Internal reader. Never choose a manifest independently of the witness.
+ * Block iterators consume one decoded page at a time. */
+export function readManifest(store: string, id: string, state: { lineage: string; epoch: number }) {
+  const root: Manifest | PagedManifest = JSON.parse(get(store, id, maxManifest).toString('utf8'));
+  if ((root.version !== 1 && root.version !== 2) || root.lineage !== state.lineage || root.epoch !== state.epoch ||
+      !Number.isSafeInteger(root.created) || root.created <= 0 || !Array.isArray(root.files) ||
+      root.files[0]?.path !== 'inventory.sqlite' || !(root.files[0].bytes > 0)) throw Error('Invalid archive manifest');
+  const paths = new Set<string>(), dirs = new Set<string>(), pages = new Set<string>();
+  const files: ArchiveFile[] = [];
+  for (const [index, entry] of root.files.entries()) {
+    const { path, bytes } = entry;
+    if (typeof path !== 'string' || path.length > 4096 || !validPath.test(path) ||
+        !Number.isSafeInteger(bytes) || bytes < 0) throw Error('Invalid archive member');
+    const name = path.toLowerCase();
+    if (paths.has(name) || dirs.has(name)) throw Error('Duplicate archive member');
+    paths.add(name);
+    for (let i = name.indexOf('/'); i >= 0; i = name.indexOf('/', i + 1)) {
+      const dir = name.slice(0, i);
+      if (paths.has(dir)) throw Error('Conflicting archive members');
+      dirs.add(dir);
+    }
+    if (root.version === 1) {
+      if (!('blocks' in entry) || !Array.isArray(entry.blocks) || entry.blocks.length > maxFileBlocks ||
+          (bytes === 0 ? entry.blocks.length : !entry.blocks.length || entry.blocks.length > bytes ||
+          bytes > entry.blocks.length * blockSize)) throw Error('Invalid v1 block list');
+      files.push(entry);
+    } else {
+      if (!('pages' in entry) || 'blocks' in entry || !Array.isArray(entry.pages) ||
+          (bytes === 0 ? entry.pages.length : !entry.pages.length || entry.pages.length > bytes ||
+          bytes > entry.pages.length * maxPageBlocks * blockSize)) throw Error('Invalid page list');
+      for (const page of entry.pages) {
+        if (typeof page !== 'string' || !/^[0-9a-f]{64}$/.test(page) || pages.has(page) || page === id) {
+          throw Error('Duplicate or invalid archive page');
+        }
+        pages.add(page);
+      }
+      files.push({ path, bytes, blocks: pageKeys(store, entry.pages, index) });
+    }
+  }
+  return { ...root, files, pages: [...pages] };
+}
+
+export function publish(path: string, store: string, market?: string, source = bundle, limits: Limits = {}) {
+  return publishVersion(path, store, market, source, 1, lowerLimit(limits.fileBlocks, maxFileBlocks),
+    lowerLimit(limits.manifestBytes, maxManifest), blockSize);
+}
+
+export function publishPaged(path: string, store: string, market?: string, source = bundle, limits: PagedLimits = {}) {
+  return publishVersion(path, store, market, source, 2, lowerLimit(limits.pageBlocks, maxPageBlocks),
+    lowerLimit(limits.manifestBytes, maxManifest), lowerLimit(limits.pageBytes, blockSize));
+}
+
+function publishVersion(path: string, store: string, market: string | undefined, source: string,
+  version: 1 | 2, blocks: number, ceiling: number, pageBytes: number) {
   directory(store);
   directory(source);
   return offline(path, db => authority((witness, state) => {
@@ -142,25 +238,38 @@ export function publish(path: string, store: string, market?: string, source = b
     try {
       const snapshot = join(temp, 'inventory.sqlite');
       const inventory = backupInventory(path, snapshot);
-      const files = [pack(store, snapshot, 'inventory.sqlite')];
       const sources = publications(source, market);
-      for (const [file, name] of sources) files.push(pack(store, file, name));
+      const jobs: [string, string][] = [[snapshot, 'inventory.sqlite'], ...sources];
+      const paging = version === 2 ? { file: 0, pageBytes, remaining: Math.floor(ceiling / 67) } : undefined;
+      const files = jobs.map(([file, name], index) => {
+        if (paging) paging.file = index;
+        return pack(store, file, name, blocks, paging);
+      });
       if (!isDeepStrictEqual(sources, publications(source, market))) throw Error('Publication list changed');
-      const manifest: Manifest = { version: 1, lineage: state.lineage, epoch: state.epoch,
+      const manifest = { version, lineage: state.lineage, epoch: state.epoch,
         created: Date.now(), inventory, files };
       const bytes = Buffer.from(JSON.stringify(manifest));
-      if (bytes.length > maxManifest) throw Error('Manifest exceeds budget');
+      if (bytes.length > ceiling) throw Error('Manifest exceeds budget');
       const id = put(store, bytes, maxManifest);
+      // Read back the on-disk root, every page, and all referenced blocks
+      // before the independent witness can select this generation.
+      const parsed = readManifest(store, id, state);
+      for (const file of parsed.files) {
+        let size = 0;
+        for (const key of file.blocks) {
+          size += get(store, key, blockSize).length;
+          if (size > file.bytes) throw Error('Archive member exceeds length');
+        }
+        if (size !== file.bytes) throw Error('Incomplete archive member');
+      }
       sync(store);
       witness.prepare('UPDATE authority SET latest=?').run(id);
-      return { id, inventory, files: files.length, bytes: files.reduce((n,f) => n + f.bytes, 0) };
+      return { id, inventory, version, pages: parsed.pages.length, files: files.length, bytes: files.reduce((n,f) => n + f.bytes, 0) };
     } finally { rmSync(temp, { recursive: true, force: true }); }
   }));
 }
 
-function unpack(store: string, staging: string, entry: FileRecord) {
-  if (typeof entry.path !== 'string' || !/^(?:inventory\.sqlite|(?:downloads|published)\/(?:[a-z0-9_-]+\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*)$/.test(entry.path) ||
-      !Number.isSafeInteger(entry.bytes) || entry.bytes < 0 || !Array.isArray(entry.blocks)) throw Error('Invalid archive file');
+function unpack(store: string, staging: string, entry: ArchiveFile) {
   const file = join(staging, entry.path);
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   const fd = openSync(file, 'wx', 0o600);
@@ -185,12 +294,10 @@ export function recover(store: string, target: string) {
   if (!isAbsolute(target) || !basename(target) || existsSync(target)) throw Error('Choose an unused recovery directory');
   return authority((_, state) => {
     if (!state.latest) throw Error('No current release after erasure or enrollment');
-    const m: Manifest = JSON.parse(get(store, state.latest, maxManifest).toString('utf8'));
-    if (m.version !== 1 || m.lineage !== state.lineage || m.epoch !== state.epoch ||
-        m.files[0]?.path !== 'inventory.sqlite') throw Error('Invalid archive manifest');
+    const m = readManifest(store, state.latest, state);
     const staging = mkdtempSync(join(dirname(resolve(target)), '.recover-'));
     try {
-      const inventory = unpack(store, staging, m.files[0]);
+      const inventory = unpack(store, staging, m.files[0]!);
       const check = new DatabaseSync(inventory, { readOnly: true });
       try {
         check.exec('PRAGMA trusted_schema=OFF');
@@ -199,14 +306,14 @@ export function recover(store: string, target: string) {
       } finally { check.close(); }
       for (const file of m.files.slice(1)) unpack(store, staging, file);
       mkdirSync(target, { mode: 0o700 });
-      for (const file of [...m.files.slice(1), m.files[0]]) {
+      for (const file of [...m.files.slice(1), m.files[0]!]) {
         const dest = join(target, file.path);
         mkdirSync(dirname(dest), { recursive: true, mode: 0o700 });
         linkSync(join(staging, file.path), dest);
         sync(dirname(dest));
       }
       sync(dirname(target));
-      return { inventory: m.inventory, files: m.files.length, created: m.created };
+      return { inventory: m.inventory, files: m.files.length, created: m.created, version: m.version, pages: m.pages.length };
     } finally { rmSync(staging, { recursive: true, force: true }); }
   });
 }

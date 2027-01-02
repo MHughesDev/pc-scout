@@ -35,6 +35,19 @@ function write(db, job, now) {
   assert.equal(result.observed, 1);
 }
 
+// Instrument BEGIN completion through COMMIT only in this synthetic child.
+function timedClaim(queue, now, award, locks) {
+  const exec = DatabaseSync.prototype.exec;
+  let started;
+  DatabaseSync.prototype.exec = function (sql) {
+    exec.call(this, sql);
+    if (sql === 'BEGIN IMMEDIATE') started = performance.now();
+    if (started !== undefined && sql === 'COMMIT') locks.push(performance.now() - started);
+  };
+  try { return queue.claim(now, award); }
+  finally { DatabaseSync.prototype.exec = exec; }
+}
+
 function child() {
   let db, stale;
   process.on('message', async msg => {
@@ -65,7 +78,7 @@ function child() {
         return process.send({ ok: true });
       }
       if (msg.action === 'drain') {
-        const times = [], committed = [], limits = { global: msg.cap, source: msg.cap };
+        const times = [], committed = [], locks = [], limits = { global: msg.cap, source: msg.cap };
         let deferred = 0, busy = { claim: 0, reserve: 0, defer: 0, finish: 0 };
         const checkpoint = (operation, action, job, start) => retryWriter(() => {
           if (job) assert.ok(db.queue.owns(job, msg.now + Math.ceil(performance.now() - start)));
@@ -73,7 +86,8 @@ function child() {
         }, () => { busy[operation]++; });
         while (true) {
           const start = performance.now();
-          const job = await checkpoint('claim', () => db.queue.claim(msg.now));
+          const award = msg.legacy ? undefined : { limits, eligible: () => true };
+          const job = await checkpoint('claim', () => timedClaim(db.queue, msg.now, award, locks));
           if (!job) break;
           times.push(performance.now() - start);
           const blocked = await checkpoint('reserve', () => db.queue.reserve(job, limits, msg.now), job, start);
@@ -87,7 +101,7 @@ function child() {
           }
           await setImmediate();
         }
-        return process.send({ ok: { times, committed, deferred, busy } });
+        return process.send({ ok: { times, locks, committed, deferred, busy } });
       }
       if (msg.action === 'close') {
         db.close();
@@ -122,7 +136,7 @@ function latency(times) {
   return { count: times.length, p50: at(.5), p95: at(.95), max: at(1) };
 }
 
-async function exercise(jobs) {
+async function exercise(jobs, legacy) {
   assert.ok([32, 128, 512, 1000].includes(jobs), 'Choose 32, 128, 512 or 1000 synthetic schedules');
   const root = mkdtempSync(join(tmpdir(), 'pc-scout-workers-'));
   const nonce = randomUUID();
@@ -156,17 +170,16 @@ async function exercise(jobs) {
     for (let i = 0; i < jobs; i++) save((i < cap ? 'hot ' : 'cold ') + i, seed);
     for (let i = 0; i < jobs; i++) write(writer, writer.queue.claim(seed), seed);
     assert.equal(count.get().n, jobs + 1);
-    // Capture the actual lease commit order across processes. Reservation
-    // happens in a later transaction, so completion order is insufficient.
+    // Compare actual lease order and first reservation order, independent of completion order.
     const trace = new DatabaseSync(path(root));
     try {
       trace.exec(`CREATE TABLE synthetic_claims (seq INTEGER PRIMARY KEY, name TEXT) STRICT;
         CREATE TRIGGER synthetic_order AFTER UPDATE OF token ON saved_searches WHEN NEW.token IS NOT NULL
         BEGIN INSERT INTO synthetic_claims(name) VALUES (NEW.name); END;`);
     } finally { trace.close(); }
-    const results = [0,0], wins = new Set(), claims = [], samples = [], waves = [];
-    let busy = { claim: 0, reserve: 0, defer: 0, finish: 0 }, deferred = 0;
-    for (let i = 1; i <= 9 && wins.size < jobs; i++) {
+    const results = [0,0], wins = new Set(), claims = [], locks = [], samples = [], waves = [], waits = [];
+    let busy = { claim: 0, reserve: 0, defer: 0, finish: 0 }, deferred = 0, abandonedSlots = 0;
+    for (let i = 1; i <= 9; i++) {
       const now = seed + hour * i;
       observer.exec('BEGIN');
       const baseline = count.get().n;
@@ -182,7 +195,7 @@ async function exercise(jobs) {
       const begin = performance.now();
       let wave;
       try {
-        wave = await Promise.all(workers.map(proc => call(proc, { action: 'drain', cap, now })));
+        wave = await Promise.all(workers.map(proc => call(proc, { action: 'drain', cap, now, legacy })));
       } finally {
         reading = false;
         await reader;
@@ -193,11 +206,16 @@ async function exercise(jobs) {
       assert.equal(requests.get().n, cap);
       assert.equal(writer.queue.summary(now).due, 0);
       const replies = wave.flatMap(w => w.committed);
+      abandonedSlots += requests.get().n - replies.length;
       assert.equal(replies.length, cap);
-      for (const key of replies) wins.add(key);
+      for (const key of replies) {
+        if (!wins.has(key)) waits.push(i - 1);
+        wins.add(key);
+      }
       wave.forEach((report, n) => {
         results[n] += report.times.length;
         claims.push(...report.times);
+        locks.push(...report.locks);
         deferred += report.deferred;
         for (const key of Object.keys(busy)) busy[key] += report.busy[key];
       });
@@ -206,11 +224,8 @@ async function exercise(jobs) {
     const firstClaims = observer.prepare('SELECT name FROM synthetic_claims ORDER BY seq LIMIT ?').all(cap);
     const urgentClaims = firstClaims.filter(row => row.name.startsWith('hot ')).length;
     assert.equal(urgentClaims, cap);
-    // At most one of two workers can still hold an earlier unreserved
-    // claim when its peer spends the final slot. Allow the same race in
-    // the eighth wave and require the displaced job to win in the ninth.
-    assert.ok(waves[0].hot >= cap - 1);
-    assert.ok(waves[7].distinct >= jobs - 1);
+    assert.ok(waves[0].hot >= cap - Number(legacy));
+    assert.ok(waves[7].distinct >= jobs - Number(legacy));
     assert.equal(wins.size, jobs);
     assert.equal(claims.length, jobs * waves.length);
     assert.equal(deferred, (jobs - cap) * waves.length);
@@ -225,7 +240,8 @@ async function exercise(jobs) {
     assert.equal(observer.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
     assert.equal(observer.prepare('PRAGMA foreign_key_check').get(), undefined);
     console.log(JSON.stringify({ node: process.version, jobs, cap, urgentClaims, workers: results, waves, busy, deferred,
-      claimMs: latency(claims), readerMs: latency(samples), afterReopen: row }));
+      mode: legacy ? 'split' : 'atomic', urgentDisplaced: cap - waves[0].hot, abandonedSlots,
+      firstWaitWaves: latency(waits), claimLockMs: latency(locks), claimMs: latency(claims), readerMs: latency(samples), afterReopen: row }));
   } finally {
     for (const p of workers) if (p.connected) p.kill();
     observer?.close();
@@ -235,4 +251,4 @@ async function exercise(jobs) {
 }
 
 if (process.send && process.argv[2] === '--worker') child();
-else await exercise(Number(process.argv[2] ?? 32));
+else await exercise(Number(process.argv[2] ?? 32), process.argv[3] === '--legacy');

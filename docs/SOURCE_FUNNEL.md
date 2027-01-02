@@ -1,0 +1,21 @@
+# Reconciling provider losses
+
+Expand a source under **Inventory → Source quality**. The local quality endpoint reports two adjacent 1, 7 or 30-day windows by run finish. Only instrumented provider attempts enter the report. A missing attempt, an empty input, an unmeasured stage and an observed zero are different states. Previously uninstrumented snapshot and retry counters remain null.
+
+## Units
+
+- **HTTP** measures 2xx responses over instrumented wire requests, including policy and credential traffic. Retries count additional dispatches through the shared HTTP retry loop after reservation. A denied reservation contributes zero. A whole scheduled retry is another provider attempt. One complete network run needs a completed search, done provider and positive request count without truncation, cached listings, storage rejects, layout errors or inconsistent accounting. It can still return no matches.
+- **Extraction** partitions source rows into rejections, page duplicates, caps and raw inputs. Normalization divides raw inputs into rejections and normalized listings. Rejection rates include extraction, normalization and storage rejects over source rows. Page duplicate rates use source rows. Inconsistent counters suppress the rates.
+- **Display** partitions normalized rows into repeated IDs and unique IDs. Unique IDs are filtered out or matched. Matches become visible primary rows, hidden members of visible groups or losses to the global limit. A group counts once under its primary provider. These are final engine snapshot counts, independent of rendering or whether a browser remained connected. Scheduled searches also generate final snapshots.
+- **Storage** partitions normalized rows separately into new observations, rejects, cache holds and repeated IDs. A filtered result can be retained. Do not sum display and storage losses. A failed write transaction contributes no committed counters. Process-level write failures remain in the health diagnostics.
+- **Residuals** sum absolute differences within attempts. The display residual checks all three display equations and only includes attempts with the final counters. A single attempt can fail multiple checks. Missing counters never imply successful delivery.
+
+## Private rejection notices
+
+The ledger installs two optional versioned extensions on open. Their row counts are included in backup inspection. No inventory migration number is required. The rejection queue stores one count per allowlisted reason per provider attempt with a local notice ID, parser version and expiry. It does not store request text, URLs, seller IDs, original rows or credentials. The active notice count is independent of the selected quality window. A notice may represent a layout error or many rejected rows. It contributes no additional lost rows.
+
+In private local server code use `quarantine(db)` from `inventory/source-quarantine.ts` to inspect up to 512 active notices across all sources. Each expires after seven days. Expired rows are hidden immediately and physically purged on the next measured write or `eraseQuarantine(db, 'expired')`. To erase one notice use `eraseQuarantine(db, id)`. Historical reason totals remain aggregate measurements. Protect backup copies independently and purge expired notices after restore.
+
+There is no automatic replay. A reviewer can supply a separately authorized corrected local merchant file to `reviewReplacement(database, id, retailArguments, true)`. The arguments use the existing retail file CLI, default to preview, and must match the active notice's provider. Apply only with explicit file rights and the final `--apply` argument. Normal validation, date restrictions and replay identity checks apply. This creates file history only. A notice grants no right to retrieve, reuse or display content. Other provider types require a new authorized observation.
+
+Run the generated coverage checks from `apps/server` with `node --import tsx --test test/source-funnel.test.ts test/quality.test.ts ../../packages/engine/test/display-counts.test.ts ../../packages/engine/test/quality.test.ts`. Reverting the code leaves the optional tables in place. Erase any retained notices before rollback and keep existing backups private.

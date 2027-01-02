@@ -8,7 +8,7 @@ import { prepareRetailImport, retailArguments, RetailImportError } from './retai
 
 const limit = 8 * 1024 * 1024;
 
-function readLocal(path: string) {
+export function readRetailFile(path: string) {
   if (!statSync(path).isFile()) throw new RetailImportError('local_file');
   const fd = openSync(path, 'r');
   try {
@@ -26,9 +26,12 @@ function readLocal(path: string) {
   } finally { closeSync(fd); }
 }
 
+type Prepared = ReturnType<typeof prepareRetailImport>;
+type CheckPrevious = (row: Prepared['rows'][number], previous: NonNullable<ReturnType<typeof observation>>['snapshot']) => void;
+
 // Called under the ledger's writer lock, before any inserts. Use the retained
 // allowlisted snapshots for comparison, never a digest of the original file.
-function verifyIdentity(file: string, prepared: ReturnType<typeof prepareRetailImport>) {
+function verifyIdentity(file: string, prepared: Prepared, checkPrevious?: CheckPrevious) {
   const { run, id, rows } = prepared;
   const reader = new DatabaseSync(file, { readOnly: true });
   try {
@@ -44,25 +47,32 @@ function verifyIdentity(file: string, prepared: ReturnType<typeof prepareRetailI
       return;
     }
     const existing = reader.prepare(
-      'SELECT s.kind FROM offers o JOIN observations s ON s.id = o.latest WHERE o.provider = ? AND o.external_id = ?'
+      'SELECT s.kind, s.snapshot FROM offers o JOIN observations s ON s.id = o.latest WHERE o.provider = ? AND o.external_id = ?'
     );
     for (const row of rows) {
       const prior = existing.get(id, row.externalId);
       if (prior && prior.kind !== run.kind) throw new RetailImportError('changed_kind');
+      if (prior && checkPrevious) checkPrevious(row, JSON.parse(String(prior.snapshot)));
     }
   } finally { reader.close(); }
 }
 
-export function importRetailFile(args: string[], database = process.env.PC_SCOUT_DB || join(homedir(), '.pc-scout', 'inventory.sqlite')) {
+export function importRetailFile(args: string[], database?: string) {
   const { file, scope, apply } = retailArguments(args);
-  const prepared = prepareRetailImport(scope, readLocal(file));
+  return saveRetailImport(prepareRetailImport(scope, readRetailFile(file)), apply, database);
+}
+
+// Source-specific file readers can reuse the same immutable batch and optional
+// identity checks inside the writer lock. Preview never opens a database.
+export function saveRetailImport(prepared: Prepared, apply: boolean,
+  database = process.env.PC_SCOUT_DB || join(homedir(), '.pc-scout', 'inventory.sqlite'), checkPrevious?: CheckPrevious) {
   const { id, run, rows } = prepared;
   const report = { id, kind: run.kind, observedAt: new Date(run.startedMs).toISOString(), accepted: rows.length };
   if (!apply) return { ...report, status: 'no writes', observed: 0 };
   if (database === ':memory:' || !database) throw new RetailImportError('persistent_database');
   const ledger = new Ledger(database, new Set([id]));
   try {
-    const result = ledger.record(run, () => verifyIdentity(database, prepared));
+    const result = ledger.record(run, () => verifyIdentity(database, prepared, checkPrevious));
     return { ...report, ...result };
   } finally { ledger.close(); }
 }

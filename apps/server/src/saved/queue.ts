@@ -25,6 +25,11 @@ export interface Job {
   clock?: () => number;
 }
 export interface Limits { global: number; source: number }
+interface Award {
+  limits: Limits;
+  eligible(job: Job): boolean;
+  clock?: () => number;
+}
 
 export function requestLimits(env = process.env): Limits {
   function limit(value: string | undefined, fallback: number) {
@@ -36,6 +41,9 @@ export function requestLimits(env = process.env): Limits {
 }
 
 export class CollectionQueue {
+  // Unforgeable in-process right to use one already charged slot. Losing
+  // the job or process loses this right. The charge survives on disk.
+  private readonly awards = new WeakMap<Job, { row: number | bigint; at: number }>();
   constructor(private readonly db: DatabaseSync, private readonly ledger: Pick<Ledger, 'record'>,
     private readonly policy: FreshnessPolicy = new Map()) {
     transaction(db, () => db.exec(prioritySchema + pageSchema));
@@ -45,7 +53,11 @@ export class CollectionQueue {
     return scheduleSummary(this.db, now);
   }
 
-  claim(now: number): Job | undefined {
+  awarded(job: Job) {
+    return this.awards.has(job);
+  }
+
+  claim(now: number, award?: Award): Job | undefined {
     const db = this.db;
     if (!db.prepare(`SELECT 1 FROM saved_searches WHERE enabled = 1 AND owner = 'local' AND next_ms <= ?
       AND (lease_ms IS NULL OR lease_ms <= ?) LIMIT 1`).get(now, now)) return;
@@ -93,7 +105,15 @@ export class CollectionQueue {
       const due = db.prepare(dueSearches).all({ ...times, cap: MAX_SAVED_SEARCHES });
       for (const candidate of due) {
         const job = claimNext(String(candidate.id));
-        if (job !== null) return job;
+        if (!job) continue;
+        if (award && award.eligible(job)) {
+          const at = Math.max(now, award.clock?.() ?? now);
+          if (!this.owns(job, at)) throw Error('Lease lost');
+          if (this.blockedUntil(job.provider, award.limits, at) <= at) {
+            this.awards.set(job, { row: this.charge(job.provider, at), at });
+          }
+        }
+        return job;
       }
     });
   }
@@ -127,16 +147,35 @@ export class CollectionQueue {
       source ? Number(source.sent_ms) + HOUR : 0);
   }
 
-  reserve(job: Job, limits: Limits, requested: number) {
-    return transaction(this.db, () => {
+  private charge(provider: string, now: number) {
+    this.db.prepare('DELETE FROM scheduled_requests WHERE sent_ms <= ?').run(now - HOUR);
+    return this.db.prepare('INSERT INTO scheduled_requests(provider, sent_ms) VALUES(?, ?)').run(provider, now)
+      .lastInsertRowid;
+  }
+
+  reserve(job: Job, limits: Limits, requested: number, eligible?: (job: Job) => boolean) {
+    const awarded = this.awards.get(job);
+    const result = transaction(this.db, () => {
       const now = Math.max(requested, job.clock?.() ?? requested);
       if (!this.owns(job, now)) throw new Error('Lease lost');
+      if (eligible && !eligible(job)) throw new Error('Collection permission lost');
+      if (awarded) {
+        const pause = this.db.prepare('SELECT until_ms FROM scheduled_cooldowns WHERE provider=?').get(job.provider);
+        if (pause && Number(pause.until_ms) > now) return Number(pause.until_ms);
+        // Anchor expiry at dispatch even when the claimant was delayed by
+        // pacing. No stale owner or second request can reuse the ticket.
+        if (now < awarded.at || !this.db.prepare(`UPDATE scheduled_requests SET sent_ms=?
+            WHERE rowid=? AND provider=? AND sent_ms=?`).run(now, awarded.row, job.provider, awarded.at).changes)
+          throw Error('First reservation lost');
+        return 0;
+      }
       const until = this.blockedUntil(job.provider, limits, now);
       if (until > now) return until;
-      this.db.prepare('DELETE FROM scheduled_requests WHERE sent_ms <= ?').run(now - HOUR);
-      this.db.prepare('INSERT INTO scheduled_requests(provider, sent_ms) VALUES(?, ?)').run(job.provider, now);
+      this.charge(job.provider, now);
       return 0;
     });
+    this.awards.delete(job);
+    return result;
   }
 
   defer(job: Job, now: number, until: number) {

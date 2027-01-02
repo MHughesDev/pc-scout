@@ -1,3 +1,4 @@
+import { trendSchema } from './trends/schema.js';
 import { checkOpen } from './archive-guard.js';
 import { alertsSchema } from '../alerts/schema.js';
 import { DatabaseSync } from 'node:sqlite';
@@ -169,6 +170,7 @@ export const inventoryMigrations = Object.freeze([
   DROP INDEX offers_seen;
   CREATE INDEX offers_seen ON offers(last_ms DESC, id DESC, title_lower);
   `,
+  trendSchema,
 ]);
 
 export const INVENTORY_SCHEMA_VERSION = inventoryMigrations.length;
