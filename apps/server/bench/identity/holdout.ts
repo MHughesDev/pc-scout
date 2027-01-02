@@ -89,7 +89,52 @@ export function freeze(input: Manifest, perCell = 10, now = Date.now()) {
   requireValid(sample.length <= 1000);
   const pin = hash([input, perCell, sample.map(p => p.id)]);
   return { pin, source: input.source, edition: input.edition, expires: input.expires, frame: input.rows.length,
-    eligible: eligible.length, sample, counts: Object.fromEntries(counts) };
+    eligible: eligible.length, sample: structuredClone(sample), counts: Object.fromEntries(counts) };
 }
 
 export type Frozen = ReturnType<typeof freeze>;
+
+type Label = 'same' | 'different' | 'insufficient';
+export interface Judgment {
+  pair: string;
+  reviewer: string;
+  outcome: Label;
+  support: EvidenceKey[];
+}
+export interface Panel { pin: string; judgments: Judgment[] }
+
+/** Only for local reviewers. Hide retrieval, membership, seller, provider,
+ * predictions, cohort and prior judgments. */
+export function packets(set: Frozen, now = Date.now()) {
+  requireValid(set.expires > now);
+  const view = ({ title, category, condition, evidence }: Item) => ({ title, category, condition, evidence });
+  return { pin: set.pin, pairs: set.sample.map(({id,row}) => {
+    const first = view(row.left), second = view(row.right);
+    return { pair: id, items: parseInt(id.slice(0,2),16) % 2 ? [first,second] : [second,first] };
+  }) };
+}
+
+export function adjudicate(set: Frozen, panel: Panel, now = Date.now()) {
+  requireValid(set.expires > now && set.pin === panel.pin && Array.isArray(panel.judgments) &&
+    panel.judgments.length <= 5000);
+  const byId = new Map(set.sample.map(p => [p.id, p]));
+  const votes = new Map<string, Map<string, Label>>();
+  for (const j of panel.judgments) {
+    const pair = byId.get(j.pair);
+    requireValid(pair && opaque(j.reviewer) && ['same','different','insufficient'].includes(j.outcome));
+    const reviewers = votes.get(j.pair) ?? new Map<string, Label>();
+    requireValid(!reviewers.has(j.reviewer) && Array.isArray(j.support) &&
+      new Set(j.support).size === j.support.length && j.support.every(k => keys.includes(k) &&
+        Object.hasOwn(pair.row.left.evidence,k) && Object.hasOwn(pair.row.right.evidence,k)));
+    if (j.outcome !== 'insufficient') requireValid(j.support.some(k => k !== 'brand'));
+    reviewers.set(j.reviewer, j.outcome);
+    votes.set(j.pair, reviewers);
+  }
+  return set.sample.map(pair => {
+    const reviewers = votes.get(pair.id) ?? new Map();
+    const labels = new Set<Label>(reviewers.values());
+    const unresolved = reviewers.size < 2 ? 'pending' : labels.size > 1 ? 'disagreed' :
+      labels.has('insufficient') ? 'insufficient' : null;
+    return { ...pair, reviews: reviewers.size, unresolved, label: unresolved ? null : [...labels][0]! };
+  });
+}
