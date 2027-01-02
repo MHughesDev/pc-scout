@@ -34,7 +34,22 @@ Saved intervals remain the earliest permitted start times. Priorities reorder el
 3. A newly observed comparable change in asking price, current bid, buy-now price or explicit stock state earns priority for up to a day. A subsequent complete unchanged read clears that boost. The first observation cannot establish a change.
 4. Expired provider freshness targets come next, ordered by overdue time up to an hour. Configure `PC_SCOUT_FRESHNESS_MINUTES` as described in [lifecycle settings](LIFECYCLE.md). Each target comes from the policy active when the provider was measured. Other work proceeds by due time, then local identifier.
 
-Priority sets lease order. A peer can reserve a request before an earlier claimant and take the last quota slot. A deadline is never a guarantee of collection. See [measured contention](WORKER_CAPACITY.md) for the two-process rehearsal.
+For eligible jobs the worker now charges the first scheduled request in the lease transaction. A stalled winner keeps that slot. The ticket is single-use, bound to the local job and rechecked against current permission, cooldown and lease before dispatch. Its trailing hour extends from actual dispatch. A crash, revocation, cancellation, locally refused policy or stricter upstream budget can strand a charged slot. This conservatively reduces throughput. Each additional attempt needs another reservation. Independent host and grant limits at the wire boundary still apply. The award does not guarantee network access or completion by an auction deadline.
+
+### Two-process rehearsal
+
+From `apps/server`, run `node --import tsx bench/workers.mjs 128 --legacy` and repeat without `--legacy`. This compares the split and atomic paths using nine hourly waves with a snapshot reader. The test runs in a private disposable ledger, makes no network requests and uses generated auction evidence. On January 1, 2027, Node 24.24.0 and a shared Linux tmpfs, both runs granted all 16 urgent jobs in wave one. Contention alone does not reliably provoke the race. In `test/claim-budget.test.ts` a deliberately stalled winner lost the only slot in the split path and kept it in the atomic path. A separate cooldown and revocation case left one charged reservation unused.
+
+| 128 schedules | Split | Atomic |
+| --- | ---: | ---: |
+| Claim latency p95, ms | 21.231 | 11.986 |
+| Claim lock p95 / max, ms | 14.042 / 189.699 | 9.429 / 103.391 |
+| First wait p50 / p95 / maximum, waves | 3 / 7 / 7 | 3 / 7 / 7 |
+| Ordinary jobs served by wave eight | 112 | 112 |
+| Deferrals / abandoned wave slots | 1,008 / 0 | 1,008 / 0 |
+| Unique observations reopened | 273 | 273 |
+
+Lock timings bracket successful BEGIN IMMEDIATE through COMMIT for claims, including contested polls that find no work. Claim latency also includes contention and retries. The 32-schedule run showed higher p95 lock time for atomic claims (33.610 ms versus 13.343 ms). These noisy single-run timings support no throughput guarantee. Both sizes passed integrity, foreign-key and distinct run checks. Do not resume an older worker concurrently with this version. Drain workers and preserve the current reservations before a rollback.
 
 Priority hints belong to this schedule and provider. They contain timestamps only. A paused or replaced schedule loses the hints. Network failure, a cache hit and a partial response cannot establish new evidence. A missed window cannot reconstruct prices that the application never observed.
 
