@@ -1,5 +1,5 @@
+import { offerTerms, publicTerm } from './offer-terms.js';
 import { hasActivationMaterial } from './entitlement.js';
-import { offerTerms } from './offer-terms.js';
 import { detectFaults } from '../parse/specs.js';
 import { availabilitySignal } from '../lifecycle.js';
 import { parseCondition } from '../taxonomy/condition.js';
@@ -63,6 +63,24 @@ export interface NormalizeOptions {
   /** Condition used when nothing at all can be determined. */
   fallbackCondition?: Condition;
   keepRaw?: boolean;
+}
+
+// The parser accepts manufacturer and brand as synonyms. Preserve their
+// separate declarations for the local ledger without changing search DTOs.
+type Declarations = { manufacturer?: string; brand?: string };
+const declarations = new WeakMap<Specs, Declarations>();
+export function labelDeclarations(specs: Specs) { return declarations.get(specs); }
+
+function rememberLabels(specs: Specs, structured: RawListing['structured']) {
+  if (!structured) return;
+  const pairs = Object.entries(structured);
+  if (pairs.length > 256) return;
+  function unique(key: string) {
+    const matches = pairs.filter(([k])=>k.trim().toLowerCase() === key);
+    return matches.length === 1 ? publicTerm(matches[0]![1]) : undefined;
+  }
+  const brand = unique('brand'), manufacturer = unique('manufacturer');
+  if (brand || manufacturer) declarations.set(specs,{brand,manufacturer});
 }
 
 function toMoney(
@@ -202,6 +220,7 @@ export function normalizeListing(raw: RawListing, opts: NormalizeOptions): Listi
     raw: opts.keepRaw ? raw.raw : undefined,
   };
 
+  rememberLabels(specs, raw.structured);
   return listing;
 }
 
