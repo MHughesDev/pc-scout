@@ -41,3 +41,18 @@ test('PC-125 bridge cannot supply inner protocol and disc readers need separate 
   assert.ok(validAttributeFilters('external_storage',{'external_storage.enclosureOnly':false}));
   assert.ok(validAttributeFilters('optical_drive',{'optical_drive.readMedia':'DVD'}));
 });
+
+import { configuration } from '../src/storage-models/configurations.js';
+test('PC-125 an enclosure holds no drive and mixed placements preserve separate capacities', () => {
+  const item = { drive:disk, mount };
+  const empty = configuration({ form:'empty-enclosure',enclosure:{bays:2},placements:[] });
+  assert.ok(empty.enclosureOnly);
+  assert.deepEqual(empty.drives,[]);
+  assert.throws(()=>configuration({form:'empty-enclosure',placements:[item]}));
+  assert.throws(()=>configuration({form:'mixed-system',placements:[item,item]}));
+  assert.equal(configuration({form:'bundle',placements:[item]}).status,'unknown');
+  assert.equal(configuration({form:'bare-drive',placements:[item]}).status,'compatible');
+  const second = { drive:{...disk,id:'b',size:'1 TiB',protocol:'NVMe'},mount:{...mount,id:'slot2',protocols:['NVMe']} };
+  const mixed = configuration({ form:'mixed-system',placements:[item,second] });
+  assert.deepEqual(mixed.drives.map(d=>d.nominalBytes),['500000000000','1099511627776']);
+});

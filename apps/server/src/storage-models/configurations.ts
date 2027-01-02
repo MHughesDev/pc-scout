@@ -65,7 +65,11 @@ export interface Mount {
 export function driveFit(d: Drive,m: Mount) {
   const missing:string[] = [], failed:string[] = [];
   const requireMatch = (field:string, actual:unknown, options?:unknown[]) => {
-    if (d.disputed?.includes(field) || actual === undefined || actual === '' || !Array.isArray(options)) missing.push(field);
+    if (d.disputed?.includes(field) || !Array.isArray(options) ||
+        (typeof actual !== 'string' && typeof actual !== 'number') ||
+        (typeof actual === 'string' && (!actual.trim() || /^(?:unknown|n\/?a|unspecified|none|[-?]+)$/i.test(actual.trim())))) {
+      missing.push(field);
+    }
     else if (!options.includes(actual)) failed.push(field);
   };
   requireMatch('bay',d.bay,m.bay ? [m.bay] : undefined);
@@ -88,4 +92,38 @@ export function driveFit(d: Drive,m: Mount) {
   else if (d.watts > m.watts) failed.push('power');
   return { drive:d.id, mount:m.id, failed, missing,
     status:failed.length ? 'incompatible' : missing.length ? 'unknown' : 'compatible' };
+}
+
+type Assembly = {
+  form:'empty-enclosure'|'bare-drive'|'external-drive'|'bundle'|'mixed-system';
+  placements:{ drive:Drive; mount:Mount }[];
+  enclosure?:{ bridge?:string; bays?:number; watts?:number };
+};
+
+export function configuration(input:Assembly) {
+  const {form,placements,enclosure} = input;
+  if (!['empty-enclosure','bare-drive','external-drive','bundle','mixed-system'].includes(form) ||
+    !Array.isArray(placements) || placements.length>256) throw Error('invalid-configuration');
+  if (form === 'empty-enclosure') {
+    if (placements.length || !enclosure) throw Error('enclosure-contradiction');
+    return { form, enclosure, enclosureOnly:true, drives:[], status:'unknown', reason:'no-included-drive' };
+  }
+  if (!placements.length || (form === 'mixed-system' && placements.length<2) ||
+      (form === 'bare-drive' && (enclosure || placements.length !== 1 || placements[0]!.drive.kind==='external_storage')) ||
+      (form === 'external-drive' && placements.some(p=>p.drive.kind!=='external_storage'))) throw Error('invalid-layout');
+  const used = new Set<string>(), ids = new Set<string>();
+  const drives = placements.map(({drive,mount})=>{
+    if (!drive.id || !mount.id || ids.has(drive.id) || used.has(mount.id) ||
+      !['storage','external_storage','optical_drive'].includes(drive.kind)) throw Error('invalid-placement');
+    ids.add(drive.id);
+    used.add(mount.id);
+    return { ...driveFit(drive,mount), evidence:drive, target:mount, nominalBytes:drive.size ? capacityBytes(drive.size) : null };
+  });
+  const enclosureMismatch = enclosure && ((Number.isSafeInteger(enclosure.bays) && enclosure.bays! < drives.length) ||
+    (enclosure.bridge && drives.some(d => d.evidence.bridge && !d.evidence.disputed?.includes('bridge') &&
+      d.evidence.bridge !== enclosure.bridge)));
+  const status = enclosureMismatch || drives.some(d=>d.status==='incompatible') ? 'incompatible' :
+    enclosure || form==='bundle' || drives.some(d=>d.status==='unknown') ? 'unknown' : 'compatible';
+  return { form, enclosure, enclosureOnly:false, drives, status,
+    reason:enclosureMismatch ? 'enclosure-mismatch' : enclosure ? 'verify-shared-power' : form==='bundle' ? 'review-bundle' : undefined };
 }
