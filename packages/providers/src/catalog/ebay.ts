@@ -2,7 +2,7 @@ import { CONDITIONS, expandConditionGroups, knownCurrency } from '@pc-scout/core
 import type { Condition, Money, RawListing, SearchContext, SearchQuery } from '@pc-scout/core';
 import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
 import { defineProvider } from './define.js';
-import { ebayToken, invalidateEbayGrant } from './ebay-auth.js';
+import { browseExpiry, requireBrowse, ebayToken, invalidateEbayGrant } from './ebay-auth.js';
 import { getJson } from '../transports/rest-json.js';
 import { ProviderHttpError } from '../runtime/http.js';
 
@@ -266,23 +266,27 @@ function paramsFor(query: SearchQuery, limit: number, region: string, now: numbe
 }
 
 async function browse<T>(providerId: string, region: string, locale: string, path: string, signal: AbortSignal) {
-  const read = (token: string) => {
+  const read = async (token: string) => {
     signal.throwIfAborted();
-    return getJson<T>('https://api.ebay.com/buy/browse/v1/' + path, {
-      providerId, rateLimit, signal,
+    const remaining = requireBrowse(region) - Date.now();
+    if (remaining <= 0) throw new Error('Expired Browse approval');
+    const result = await getJson<T>('https://api.ebay.com/buy/browse/v1/' + path, {
+      providerId, rateLimit, signal: AbortSignal.any([signal, AbortSignal.timeout(Math.min(remaining, 2_147_483_647))]),
       headers: {
         Authorization: 'Bearer ' + token, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_' + region,
         'Accept-Language': locale,
       },
     });
+    requireBrowse(region);
+    return result;
   };
-  const token = await ebayToken(signal);
+  const token = await ebayToken(signal, region);
   try {
     return await read(token);
   } catch (error) {
     if (!(error instanceof ProviderHttpError) || error.status !== 401) throw error;
     invalidateEbayGrant(token);
-    return read(await ebayToken(signal));
+    return read(await ebayToken(signal, region));
   }
 }
 
@@ -351,6 +355,7 @@ async function fetchEbay(id: string, region: string, locale: string, ctx: Search
       }
     }
   }
+  requireBrowse(region);
   return [...rows.values()];
 }
 
@@ -360,7 +365,9 @@ export function ebayMarket(id: string, name: string, region: string, locale = 'e
       id, name, tier: 'T1', cost: 'free_key', category: 'marketplace', regions: [region],
       kinds: ['pc', 'part'], nativeFacets: ['q', 'listingTypes', 'conditions', 'conditionGroups', 'endingWithinHours'], rateLimit,
       credentials: {
-        env: ['EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET'], howTo: 'Configure an eBay production keyset with Browse access', free: true,
+        env: ['EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET', 'PC_SCOUT_EBAY_BROWSE_APPROVAL'],
+        configured: () => !!browseExpiry(region),
+        howTo: 'Confirm free production Browse access, specific marketplaces, history rights and expiry. See docs/EBAY_BROWSE.md.', free: true,
       },
       notes: 'Regional Browse search requires approval. Detail requests are off by default.',
     },

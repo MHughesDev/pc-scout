@@ -20,6 +20,7 @@ async function offline(mock: (url: URL, headers: Headers) => Response, scenario:
   const previous = { ...process.env };
   try {
     process.env.PC_SCOUT_MODE = 'live';
+    process.env.PC_SCOUT_EBAY_BROWSE_APPROVAL = 'free-production-comparison-and-history:US,GB,CA:2099-01-01T00:00:00Z';
     process.env.EBAY_CLIENT_ID = 'demo-id';
     process.env.EBAY_CLIENT_SECRET = 'demo-secret';
     process.env.REDDIT_OAUTH_TOKEN = 'mock-token';
@@ -29,7 +30,7 @@ async function offline(mock: (url: URL, headers: Headers) => Response, scenario:
     await scenario();
   } finally {
     globalThis.fetch = original;
-    for (const key of ['PC_SCOUT_MODE', 'EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET',
+    for (const key of ['PC_SCOUT_MODE', 'EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET', 'PC_SCOUT_EBAY_BROWSE_APPROVAL',
       'REDDIT_OAUTH_TOKEN', 'REDDIT_USER_AGENT', 'REDDIT_APPROVED_HARDWARESWAP']) {
       if (previous[key] === undefined) delete process.env[key];
       else process.env[key] = previous[key];
