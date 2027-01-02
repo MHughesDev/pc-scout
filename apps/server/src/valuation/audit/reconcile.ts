@@ -1,3 +1,4 @@
+import { documentCounts, type AuditDocuments } from './documents.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { identityOf, type Snapshot } from '../../inventory/identity.js';
 import { deliveredCost } from '../cost.js';
@@ -38,7 +39,7 @@ interface Totals {
   completeDelivered: number;
   deliveredMinor: string;
 }
-export function auditInventory(path: string, now = Date.now()) {
+export function auditInventory(path: string, now = Date.now(), options?: AuditDocuments) {
   if (!Number.isSafeInteger(now) || now < 0 || now > 8640000000000000) throw RangeError('Invalid audit time');
   return withInventory(path, (db, extensions) => {
     const sales = extensions.includes('valuation_sales_v1');
@@ -76,6 +77,6 @@ export function auditInventory(path: string, now = Date.now()) {
       }
     }
     return { asOf: now, tables: { sales, proofs }, observations, claims, settlements,
-      orphanProofs: settlements - linked, states, currencies };
+      orphanProofs: settlements - linked, states, currencies, documents: documentCounts(db, settlements, options) };
   });
 }

@@ -73,3 +73,29 @@ test('PC-88 distinguishes empty inventory from installed proof extensions', t =>
   openDatabase(file).close();
   assert.deepEqual(auditInventory(file).tables, { sales: false, proofs: false });
 });
+
+import { writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+
+test('PC-88 document linkage stays private and independent of reconciliation', t => {
+  const { dir, file } = paths(t);
+  seeded(file);
+  const path = join(dir, proof.sha256 + '.proof');
+  const audit = (budget?: number) => auditInventory(file, at + 500, { directory: dir, budget });
+  assert.equal(auditInventory(file).documents.unchecked, 1);
+  assert.equal(audit().documents.missing, 1);
+  writeFileSync(path, 'different');
+  assert.equal(audit().documents.mismatch, 1);
+  writeFileSync(path, receipt());
+  assert.equal(audit(receipt().length - 1).documents.deferred, 1);
+  const result = audit(receipt().length);
+  assert.equal(result.documents.linked, 1);
+  assert.equal(auditInventory(file, at, { directory: dir }).states.reconciled, 0);
+  assert.throws(() => audit(50000001));
+  const command = spawnSync(process.execPath, ['--import', 'tsx', 'src/valuation/audit/cli.ts', file, dir], { encoding: 'utf8' });
+  assert.equal(command.status, 0);
+  assert.deepEqual(JSON.parse(command.stdout).documents, result.documents);
+  for (const privateText of [dir, file, 'private-ref', 'private-offer', 'US-MO', proof.sha256, receipt().toString()]) {
+    assert.equal(command.stdout.includes(privateText), false);
+  }
+});
