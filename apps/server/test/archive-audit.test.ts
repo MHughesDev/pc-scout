@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { approvedRelease } from '../src/inventory/archive-audit.js';
+import { approvedRelease, inspectBlocks } from '../src/inventory/archive-audit.js';
 import { enrollInventory, publish } from '../src/inventory/archive.js';
 import { openDatabase } from '../src/inventory/database.js';
 
@@ -65,4 +65,44 @@ test('even a matching digest cannot authorize duplicate paths, invalid totals or
     change('UPDATE authority SET latest=?', id);
     assert.throws(() => approvedRelease(store));
   }
+});
+
+test('shared blocks count once, interrupted and unrelated objects remain untouched', t => {
+  const { store, save } = setup(t);
+  const release = save();
+  writeFileSync(join(store, '.incomplete-temp'), '12345');
+  mkdirSync(join(store, '.snapshot-temp'));
+  writeFileSync(join(store, 'a'.repeat(64) + '.gz'), '123');
+  writeFileSync(join(store, 'unrelated'), '12');
+  const before = readdirSync(store).map(n => n.startsWith('.snapshot') ? null : readFileSync(join(store,n)));
+  const { report } = inspectBlocks(store, approvedRelease(store));
+  assert.equal(report.logicalBytes, release.bytes);
+  assert.equal(report.references, 3);
+  assert.equal(report.reachableBlocks, 2);
+  assert.equal(report.sharedBlocks, 1);
+  assert.equal(report.verifiedBlocks, 2);
+  assert.deepEqual(report.unknown, { files: 1, bytes: 2 });
+  assert.deepEqual(report.incomplete, { files: 2, bytes: 5 });
+  assert.deepEqual(report.unreferenced, { files: 1, bytes: 3 });
+  assert.equal(report.uncertainBytes, 10);
+  assert.equal(report.unmeasuredEntries, 1);
+  assert.deepEqual(readdirSync(store).map(n => n.startsWith('.snapshot') ? null : readFileSync(join(store,n))), before);
+});
+
+test('missing, corrupted, over-inflated and mismatched objects fail once per distinct digest', t => {
+  const { store, save } = setup(t);
+  save();
+  const release = approvedRelease(store);
+  const path = join(store, release.manifest.files[1]!.blocks[0] + '.gz');
+  rmSync(path);
+  assert.equal(inspectBlocks(store, release).report.missingBlocks, 1);
+  for (const data of [Buffer.from('garbage'), gzipSync('wrong'), gzipSync(Buffer.alloc(1024 * 1024 + 1))]) {
+    writeFileSync(path, data);
+    const { report } = inspectBlocks(store, release);
+    assert.equal(report.invalidBlocks, 1);
+    assert.equal(report.uncertainBytes, data.length);
+  }
+  writeFileSync(path, gzipSync('same'));
+  release.manifest.files[1]!.bytes++;
+  assert.equal(inspectBlocks(store, release).report.lengthFailures, 1);
 });

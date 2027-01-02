@@ -1,7 +1,7 @@
 // Private, offline inspection only. Do not call authority(): it opens a
 // writable connection and takes an IMMEDIATE transaction for publication.
 import { createHash } from 'node:crypto';
-import { closeSync, constants, fstatSync, lstatSync, openSync, readSync, realpathSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, openSync, opendirSync, readSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { gunzipSync } from 'node:zlib';
@@ -103,4 +103,74 @@ export function approvedRelease(store: string) {
     requireAudit(Number.isSafeInteger(logicalBytes));
   }
   return { state, manifest, logicalBytes, manifestStoredBytes: stored };
+}
+
+const totals = () => ({ files: 0, bytes: 0 });
+const empty = () => ({
+  files: 0, logicalBytes: 0, manifestStoredBytes: 0, distinctBlockBytes: 0, references: 0,
+  reachableBlocks: 0, sharedBlocks: 0, verifiedBlocks: 0, missingBlocks: 0, invalidBlocks: 0,
+  lengthFailures: 0, unknown: totals(), incomplete: totals(), unreferenced: totals(),
+  uncertainBytes: 0, unmeasuredEntries: 0,
+});
+
+function classify(store: string, reached: Set<string>, report: ReturnType<typeof empty>, trusted: boolean) {
+  const dir = opendirSync(store);
+  try {
+    for (let item; (item = dir.readSync());) {
+      const name = item.name;
+      if (reached.has(name)) continue;
+      const file = lstatSync(join(store, name));
+      const regular = file.isFile() && file.nlink === 1;
+      const group = /^(?:\.incomplete-|\.snapshot-)/.test(name) ? report.incomplete :
+        trusted && regular && /^[0-9a-f]{64}\.gz$/.test(name) ? report.unreferenced : report.unknown;
+      group.files++;
+      if (!file.isFile()) { report.unmeasuredEntries++; continue; }
+      group.bytes += file.size;
+      report.uncertainBytes += file.size;
+      requireAudit(Number.isSafeInteger(report.uncertainBytes));
+    }
+  } finally { dir.closeSync(); }
+}
+
+/** Internal details for retention review. Hold input paths private. */
+export function inspectBlocks(store: string, release: ReturnType<typeof approvedRelease>) {
+  const { state, manifest, logicalBytes, manifestStoredBytes } = release;
+  const reached = new Set([state.latest + '.gz']);
+  const lengths = new Map<string, number>();
+  const shared = new Set<string>();
+  const report = { ...empty(), logicalBytes, manifestStoredBytes, files: manifest.files.length };
+  for (const file of manifest.files) {
+    let size = 0, complete = true;
+    for (const id of file.blocks) {
+      report.references++;
+      if (lengths.has(id)) shared.add(id);
+      else {
+        reached.add(id + '.gz');
+        try {
+          const { plain, stored } = unpackObject(store, id, blockSize);
+          requireAudit(plain.length > 0);
+          lengths.set(id, plain.length);
+          report.distinctBlockBytes += stored;
+          report.verifiedBlocks++;
+        } catch {
+          lengths.set(id, -1);
+          const failed = lstatSync(join(store, id + '.gz'), { throwIfNoEntry: false });
+          if (!failed) report.missingBlocks++;
+          else {
+            report.invalidBlocks++;
+            if (failed.isFile()) report.uncertainBytes += failed.size;
+            else report.unmeasuredEntries++;
+          }
+        }
+      }
+      const bytes = lengths.get(id)!;
+      if (bytes < 0) complete = false;
+      else size += bytes;
+    }
+    if (complete && size !== file.bytes) report.lengthFailures++;
+  }
+  report.reachableBlocks = lengths.size;
+  report.sharedBlocks = shared.size;
+  classify(store, reached, report, true);
+  return { report, reached };
 }
