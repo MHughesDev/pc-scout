@@ -4,7 +4,30 @@ PC Scout should be able to explain every price it shows. A shopper should be abl
 
 This is the execution plan. [Search design](docs/SPEC.md) and [source research](docs/PROVIDERS.md) describe intent and candidates. Use runtime evidence and merged milestone PRs to judge delivery. The README status at the original baseline overstated live readiness.
 
-## Start here for PC-72 through PC-171
+## Current work · PC-172 through PC-204
+
+Prioritize real data entering PC Scout through publisher APIs, approved supplier webhooks and permitted bulk feeds. [API and webhook delivery](docs/plan/AGGREGATION.md) is the current backlog. Each of its **33 milestones and 99 tasks** includes ownership, prerequisites, tests and evidence. The previous 100 milestones have merged implementations or decisions at `b62451a`. Their open acceptance requirements carry forward. The older planning snapshots below explain prior scope.
+
+| Stage | IDs | Outcome |
+| --- | --- | --- |
+| 1 | 172–175 | Accept signed supplier snapshots, automate seven EPA reads, ingest Linux and BSD summaries and keep GPU specs separate from rental rates. |
+| 2 | 176–186 | Reconcile push and pull, verify US retail and auction sources, expand international coverage, prioritize real inventory and restore missing price history. |
+| 3 | 187–196 | Operate the private writer, preserve long history, validate manufacturer data, real matching, payments and benchmarks, then measure recovery and growth. |
+| 4 | 197–204 | Show the new evidence, isolate hosted users, test full scale, review redistribution and rehearse deployment and reversal. |
+
+Use `node scripts/plan.mjs --stage=1` to list the four independent starting assignments. Use `node scripts/plan.mjs PC-172` for a complete brief. All stages allow parallel work once their specific dependencies are available. Start private host preparation alongside source onboarding. The seven-day private trial and separate 30-day growth window measure different things. Keep the pilot review independent of commercial scale and the offline PC-171 report independent of deployment authority.
+
+| Access to finish | New milestones | Meaning |
+| --- | ---: | --- |
+| `offline` | 11 | Code and isolated proofs, including the custom receiver. Real supplier activation remains separate. |
+| `public` | 4 | Reviewed, permitted publisher editions. |
+| `grant` | 7 | Explicit scoped source access. |
+| `file` | 6 | Eligible exports, labels or artifact evidence. |
+| `host` | 5 | Persistent operation, recovery, scale or release decisions. |
+
+The historical chapters cover 100 milestones and 300 tasks. The combined assignment tool covers 133 milestones and 399 tasks, including work already merged. Check the actual PR and evidence before starting.
+
+## Historical plan for PC-72 through PC-171
 
 **Planning baseline** · [Main at 504fa0b](https://github.com/MHughesDev/pc-scout/commit/504fa0b7903c1131bf132fd612920483ad2305be), after [PR #81](https://github.com/MHughesDev/pc-scout/pull/81). PC-00 through PC-71 have merged code or plans. Three earlier acceptance gaps stay open below. The next 100 milestones specify 300 task commits. Every new milestone starts **planned**. Check the [live PR list](https://github.com/MHughesDev/pc-scout/pulls), [branches](https://github.com/MHughesDev/pc-scout/branches) and merge evidence before claiming anything. Earlier waves and their original baselines remain below for context.
 

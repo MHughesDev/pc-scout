@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { brief, firstWave, parsePlan, readChapters } from './plan.mjs';
+import { brief, firstWave, stageRows, parsePlan, readChapters } from './plan.mjs';
 
 const root = new URL('../', import.meta.url);
 const chapters = readChapters();
@@ -9,7 +9,7 @@ const plan = parsePlan(chapters);
 const master = readFileSync(new URL('MASTER_BUILD_PLAN.md', root), 'utf8');
 
 test('each planned PR has an assignment with its own branch, requirements and three commits', () => {
-  assert.deepEqual(plan.map(r => r.id), Array.from({ length: 100 }, (_, i) => 72 + i));
+  assert.deepEqual(plan.map(r => r.id), Array.from({ length: 133 }, (_, i) => 72 + i));
   for (const r of plan) {
     const message = brief(r);
     for (const value of [r.path, r.owner, r.acceptance, r.evidence, 'codex/pc-' + r.id + '-claim'])
@@ -23,9 +23,28 @@ test('initial assignments and access counts agree with the master tables', () =>
   const listed = [...opening.matchAll(/^\| PC-(\d+) \|/gm)].map(m => Number(m[1]));
   assert.deepEqual(listed.sort((a, b) => a - b), firstWave(plan).map(r => r.id));
   for (const gate of new Set(plan.map(r => r.gate))) {
-    const count = plan.filter(r => r.gate === gate).length;
+    const count = plan.filter(r => r.id <= 171 && r.gate === gate).length;
     assert.ok(master.includes('| `' + gate + '` | ' + count + ' |'), gate);
   }
+});
+
+test('new stages cover exactly the follow-up backlog, in dependency order, with accurate access counts', () => {
+  const rows = plan.filter(r => r.id >= 172);
+  const stages = [1, 2, 3, 4].map(n => stageRows(plan, n));
+  assert.deepEqual(stages.flat(), rows);
+  const [prior] = master.split('## Historical plan');
+  const doc = chapters['docs/plan/AGGREGATION.md'];
+  for (const [i, stage] of stages.entries()) {
+    const lines = doc.split('## Stage ' + (i + 1) + ' ·')[1].split('## Stage')[0];
+    assert.deepEqual([...lines.matchAll(/^\| PC-(\d+) /gm)].map(m => Number(m[1])), stage.map(r => r.id));
+    assert.ok(stage.every(row => row.depends.every(n => n < row.id)));
+    assert.ok(prior.includes(stage[0].id + '–' + stage.at(-1).id));
+  }
+  assert.ok(stages[0].every(r => r.depends.every(n => n <= 171)));
+  for (const gate of new Set(rows.map(r => r.gate))) {
+    assert.ok(prior.includes('| `' + gate + '` | ' + rows.filter(r => r.gate === gate).length + ' |'), gate);
+  }
+  assert.throws(() => stageRows(plan, 5), /Unknown stage/);
 });
 
 test('the catalog assigns every part category to a single primary work item', () => {

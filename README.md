@@ -2,7 +2,7 @@
 
 PC Scout aims to compare complete computers and parts across retailers, marketplaces, classifieds and auction sites, including used and broken hardware. It includes local price history, source diagnostics and a partially connected provider catalog. The opening Market tab uses real dated prices. Search defaults to generated examples.
 
-Start with the [master build plan](MASTER_BUILD_PLAN.md) for the implementation sequence and acceptance criteria. The [search specification](docs/SPEC.md) and [provider research](docs/PROVIDERS.md) include future work.
+Start with the [master build plan](MASTER_BUILD_PLAN.md) for the implementation sequence and acceptance criteria. The [current API and webhook plan](docs/plan/AGGREGATION.md) tracks supplier deliveries, publication updates, continuous operation and hosted access. See the [release evidence](docs/READINESS.md) before treating a route as live. The [search specification](docs/SPEC.md) and [provider research](docs/PROVIDERS.md) include future work.
 
 Open **Data health** to measure retained inventory, source outcomes, freshness and public editions. See [January 2027 coverage and reproducible checks](docs/RELEASE_MEASUREMENTS.md), [metric definitions](docs/DATA_HEALTH.md) and [source permissions](docs/ACQUISITION.md). A fresh checkout has reference data and starts with no verified live offers.
 
