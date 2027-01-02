@@ -54,3 +54,19 @@ test('PC-89 records a price independently of late operator-substantiated payment
   assert.equal(auctionLedger(events, at + 500, [row]).substantiatedPayments, 1);
   assert.throws(() => auctionLedger(events, at + 500, [row, row]));
 });
+
+import { readFileSync } from 'node:fs';
+import { archiveEvents } from '../src/valuation/auction-outcomes/archive.js';
+
+test('PC-89 the actual federal archive adds no winners or paid orders', () => {
+  const data = JSON.parse(readFileSync(new URL('../../web/src/data/gsa-archive.json', import.meta.url), 'utf8'));
+  const events = [...data.lots, ...data.openings].flatMap(row => archiveEvents(row, data.revision, data.generated));
+  const through = Date.parse(data.generated + 'T23:59:59.999Z');
+  assert.equal(auctionLedger(events, through - 1).deferred, events.length);
+  const report = auctionLedger(events, through);
+  assert.equal(report.unknownOutcomes, data.lots.length + data.openings.length);
+  assert.equal(report.substantiatedPayments, 0);
+  assert.equal(report.closingAmounts, 0);
+  assert.equal(report.results.filter(r => r.transitions.bid).length, data.lots.length);
+  assert.equal(report.results.filter(r => r.transitions.opening).length, data.openings.length);
+});
