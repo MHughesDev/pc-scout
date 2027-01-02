@@ -1,6 +1,6 @@
 # Private US exercise evidence
 
-Run from apps/server with the installed Node toolchain. The default check reads the checkout revision and emits a hold for all three master-plan scenarios. It selects no sources, sends no requests and opens no inventory.
+Run from apps/server with the installed Node toolchain. The default check reads the checkout revision and emits a hold for all three master-plan scenarios. It selects no sources, sends no requests and opens no inventory. A release archive without Git metadata reports a null revision and cannot run the exercise.
 
 ```sh
 node --import tsx bench/approved-scenarios.mjs

@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { normalizeListing } from '@pc-scout/core';
 import { Ledger } from '../src/inventory/ledger.js';
 import { run,sources } from './valuation-fixture.js';
-import { attemptGuard, selection, facts, reconcile } from '../bench/approved-scenarios.mjs';
+import { attemptGuard, selection, facts, reconcile, checkoutRevision } from '../bench/approved-scenarios.mjs';
 
 const revision='a'.repeat(40), now=Date.UTC(2026,1,20);
 const policy=checkedPolicy({limits:{global:10,provider:8,host:7,grant:6},
@@ -61,6 +61,15 @@ test('attempt ceiling and permission are checked before each dispatch, failures 
   clock=now;
   reserve();
   assert.throws(reserve);
+});
+
+test('archived sources do not borrow a parent repository revision or grant',()=>{
+  const archived=checkoutRevision(process.cwd()+'/bench');
+  assert.equal(archived,null);
+  const check=selection(null,null,archived);
+  assert.equal(check.revision,null);
+  assert.equal(check.accepted,false);
+  assert.throws(()=>selection(plan(),policy,archived,now,registry));
 });
 
 test('the default CLI holds all claims and refuses a live invocation with no private approval',()=>{

@@ -299,11 +299,18 @@ function inspect(folder,report,plan,final) {
   } finally { db.close(); }
 }
 
+// The release rehearsal verifies a git archive without repository metadata.
+// Never borrow the identity of a parent checkout or authorize an archive.
+export function checkoutRevision(root) {
+  if (!lstatSync(join(root,'.git'),{throwIfNoEntry:false})) return null;
+  return execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
+}
+
 async function main(args) {
-  const revision=execFileSync('git',['rev-parse','HEAD'],{cwd:dirname(fileURLToPath(import.meta.url)),encoding:'utf8'}).trim();
+  const revision=checkoutRevision(fileURLToPath(new URL('../../../',import.meta.url)));
   const [action,input]=args;
   if (!action) return selection(null,null,revision);
-  check(args.length===2 && ['--preflight','--run-approved','--restart-check','--review'].includes(action));
+  check(revision && args.length===2 && ['--preflight','--run-approved','--restart-check','--review'].includes(action));
   const plan=read(input);
   const now=Date.now();
   const policy=process.env.PC_SCOUT_BUDGET_DB ? policyOf(process.env.PC_SCOUT_BUDGET_DB,now) : null;
