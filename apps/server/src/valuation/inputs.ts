@@ -20,7 +20,8 @@ export interface Reference {
   source: string;
   basis: 'awarded_unit' | 'estimated_unit';
 }
-export interface Quote extends Costs {
+export interface Quote extends Omit<Costs, 'revision'> {
+  revision?: never;
   observationId: number;
   kind: PriceKind;
   currency: string;
@@ -116,7 +117,7 @@ export class ValuationInputs {
     return row ? { from, to, asOf: Number(row.asOf), source: String(row.source), rate: String(row.rate) } : null;
   }
 
-  quote(id: number, kind: PriceKind, destination: string, quantity: number, through = Date.now()): Quote | null {
+  quote(id: number, kind: PriceKind, destination: string, quantity: number, through = Date.now()): (Omit<Quote, 'revision'> & Costs) | null {
     const row = this.selectQuote.get(id, kind, destination, quantity);
     if (!row) return null;
     const { history, legacy, ...charges } = JSON.parse(String(row.charges));
@@ -254,7 +255,7 @@ export class ValuationInputs {
         }
       }
       for (const q of input.quotes ?? []) {
-        requireValid(q && ['ask', 'bid', 'buy_now'].includes(q.kind));
+        requireValid(q && typeof q === 'object' && !('revision' in q) && ['ask', 'bid', 'buy_now'].includes(q.kind));
         const { at, data } = observation(this.db, q.observationId);
         const money = prices(data)[q.kind];
         requireValid(money && typeof money.amount === 'number' && money.currency === q.currency && reference(q.source) && typeof q.destination === 'string'
