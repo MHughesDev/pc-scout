@@ -31,3 +31,17 @@ test('missing, empty and non-file artifacts stop before starting an upgrade', t 
   writeFileSync(path, 'present');
   artifacts(dir, ['lock']);
 });
+
+test('synthetic private release upgrades a copy and rolls back without changing the original',
+  { skip: process.platform === 'win32' }, async () => {
+    const { recoveryTrial } = await import('../../../scripts/rehearse-release.mjs');
+    const result = await recoveryTrial();
+    assert.equal(result.rollback, 'passed');
+    assert.ok(result.to > result.from && result.from === 9);
+    assert.ok(result.restoredTables > 20);
+    assert.equal(result.restoredOffers, 1);
+    assert.equal(result.restoredObservations, 1);
+    assert.equal(result.fileMode, '0600');
+    assert.equal(result.sourceAndBackupUnchanged, true);
+    assert.equal(result.missingGrantRejected, true);
+  });

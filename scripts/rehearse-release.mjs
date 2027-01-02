@@ -71,6 +71,73 @@ function checkout(home, root, env) {
   return revision;
 }
 
+// Executed by the staged server's tsx loader. Never accept an operator-supplied
+// path, start workers or reuse an archive witness in this rollback exercise.
+export async function recoveryTrial() {
+  assert.ok(!process.env.PC_SCOUT_ARCHIVE_WITNESS);
+  const { historical } = await import('../apps/server/test/fixtures/migration.ts');
+  const { planMigration } = await import('../apps/server/src/inventory/migration-plan.ts');
+  const { backupInventory, restoreInventory } = await import('../apps/server/src/inventory/backup.ts');
+  const { profile } = await import('../apps/server/src/host/preflight.ts');
+  const { Ledger } = await import('../apps/server/src/inventory/ledger.ts');
+  const { registerInventory } = await import('../apps/server/src/inventory/routes.ts');
+  const { localServer } = await import('../apps/server/src/access.ts');
+  const { DatabaseSync } = await import('node:sqlite');
+  const dir = mkdtempSync(join(tmpdir(), 'release-rollback-'));
+  const [original, backup, working, restored] = ['previous', 'backup', 'upgrade', 'rollback'].map(f => join(dir, f));
+  try {
+    assert.throws(() => profile({ family: 'publication', root: dir, reserveBytes: 1,
+      channels: ['catalog'], grants: [] }, {}), /missing_grant/);
+    writeFileSync(original, '', { flag: 'wx', mode: 0o600 });
+    const db = new DatabaseSync(original);
+    try { historical(db, { version: 9, alerts: true, valuation: true, benchmarks: true }); }
+    finally { db.close(); }
+    const digest = hash(original);
+    const baseline = backupInventory(original, backup);
+    const backupHash = hash(backup);
+    assert.deepEqual(restoreInventory(backup, working), baseline);
+    const plan = planMigration(working, 1024 * 1024);
+    assert.equal(plan.from, 9);
+    assert.ok(plan.to > plan.from && !plan.enrolled);
+    const started = performance.now();
+    const app = localServer();
+    const ledger = new Ledger(working, new Set());
+    try {
+      registerInventory(app, ledger, null);
+      const response = await app.inject('/api/collection/summary');
+      assert.equal(response.statusCode, 200);
+      const counts = response.json();
+      for (const field of ['runs', 'offers', 'observations']) assert.equal(counts[field], baseline.counts[field]);
+    } finally {
+      await app.close();
+      ledger.close();
+    }
+    const startupMs = Math.round(performance.now() - started);
+    const current = planMigration(working, 1024 * 1024);
+    assert.equal(current.from, plan.to);
+    assert.equal(current.pending.length, 0);
+    for (const [name, count] of Object.entries(baseline.counts)) {
+      // Opening an old database also seeds newer reference publications.
+      if (name.startsWith('hardware_')) assert.ok(current.counts[name] >= count);
+      else assert.equal(current.counts[name], count);
+    }
+    const rollbackStart = performance.now();
+    assert.deepEqual(restoreInventory(backup, restored), baseline);
+    const check = planMigration(restored, 1024 * 1024);
+    assert.equal(check.from, plan.from);
+    assert.deepEqual(check.counts, baseline.counts);
+    assert.equal(hash(original), digest);
+    assert.equal(hash(backup), backupHash);
+    for (const file of [original, backup, working, restored]) {
+      assert.equal(lstatSync(file).mode & 0o777, 0o600);
+    }
+    return { synthetic: true, from: plan.from, to: plan.to, startupMs, rollback: 'passed',
+      rollbackMs: Math.round(performance.now() - rollbackStart), restoredTables: Object.keys(check.counts).length,
+      restoredOffers: check.counts.offers, restoredObservations: check.counts.observations, fileMode: '0600',
+      sourceAndBackupUnchanged: true, missingGrantRejected: true };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
 export function rehearse(args) {
   const report = {
     format: 1, ok: false, mode: 'fixtures', upgradeStarted: false, steps: [],
@@ -91,18 +158,21 @@ export function rehearse(args) {
   try {
     step('arguments', () => {
       if (process.platform === 'win32' || args.length > 1 ||
-          args.length && !['--simulate-missing', '--check-install'].includes(args[0])) throw Error('unsupported');
+          args.length && !['--simulate-missing', '--check-install', '--check-recovery'].includes(args[0])) throw Error('unsupported');
     });
     home = mkdtempSync(join(tmpdir(), 'pc-release-'));
     const root = join(home, 'checkout');
     const env = privateEnvironment(home);
+    const cache = process.env.XDG_CACHE_HOME || join(process.env.HOME, '.cache');
+    env.COREPACK_HOME = process.env.COREPACK_HOME || join(cache, 'node/corepack');
     monitor = guard(home);
     env.NODE_OPTIONS = monitor.options;
     report.revision = step('checkout', () => checkout(home, root, env));
     step('artifacts', () => {
       if (args.includes('--simulate-missing')) rmSync(join(root, 'pnpm-lock.yaml'));
       artifacts(root, ['pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json',
-        'apps/server/src/main.ts', 'apps/web/scripts/browser-smoke.mjs', 'apps/server/bench/reconcile-health.mjs']);
+        'apps/server/src/main.ts', 'apps/web/scripts/browser-smoke.mjs', 'apps/server/bench/reconcile-health.mjs',
+        'apps/server/src/host/preflight.ts', 'apps/server/test/fixtures/migration.ts']);
       report.lockSha256 = hash(join(root, 'pnpm-lock.yaml'));
     });
     step('install', () => {
@@ -112,11 +182,22 @@ export function rehearse(args) {
       report.pnpm = command('pnpm', ['--version'], root, env);
       report.pinned = JSON.parse(readFileSync(join(root, 'package.json'))).packageManager;
       report.node = process.version;
-      command('pnpm', ['install', '--offline', '--frozen-lockfile', '--store-dir', dirname(store)], root, env);
+      command('pnpm', ['install', '--offline', '--frozen-lockfile', '--ignore-scripts', '--store-dir', dirname(store),
+        '--cache-dir', join(cache, 'pnpm')], root, env);
       assert.equal(hash(join(root, 'pnpm-lock.yaml')), report.lockSha256);
       artifacts(root, ['apps/server/node_modules/tsx/package.json', 'apps/web/node_modules/vite/package.json']);
     });
     report.scope = 'install';
+    if (!args.includes('--check-install')) {
+      const server = join(root, 'apps/server');
+      report.recovery = step('recovery', () => {
+        report.upgradeStarted = true;
+        return JSON.parse(command(process.execPath, ['--import', 'tsx', '--input-type=module', '--eval',
+          "import { recoveryTrial } from '../../scripts/rehearse-release.mjs'; console.log(JSON.stringify(await recoveryTrial()))"],
+        server, env));
+      });
+      report.scope = 'recovery';
+    }
     report.ok = true;
   } catch {
     report.failed = report.steps.at(-1)?.name ?? 'setup';
