@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync, statfsSync, statSync } from 'node:fs';
-import { freemem, tmpdir } from 'node:os';
+import { availableParallelism, freemem, tmpdir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Worker, workerData, parentPort, isMainThread } from 'node:worker_threads';
+import { backupInventory, restoreInventory } from '../src/inventory/backup.ts';
 import { Ledger } from '../src/inventory/ledger.ts';
 import { normalizeListing } from '@pc-scout/core';
 
@@ -49,7 +50,27 @@ export function mixedRun(index) {
 const MiB = 1024 * 1024;
 const defaults = { fileBytes: 2560 * MiB, reserveBytes: 1536 * MiB, rssBytes: 768 * MiB, stageMs: 300_000 };
 const targets = [10_000, 100_000, 1_000_000];
+const hostTargets = [...targets, 10_000_000, 100_000_000];
 class BudgetStop extends Error {}
+
+// Capacity forecasts are admission checks only. Start with PC-94's 100k
+// width and time, then scale from the immediately preceding verified stage.
+export function forecast(target, previous) {
+  assert.ok(hostTargets.includes(target), 'Unsupported population');
+  const baseline = previous ?? { target: 100_000, closedBytes: 153_800_704,
+    totalMs: 53_600, peakWalBytes: 5_883_392, status: 'verified' };
+  assert.ok(baseline.status === 'verified' && (!previous || previous.target === target / 10));
+  for (const field of ['target', 'closedBytes', 'totalMs', 'peakWalBytes']) {
+    assert.ok(Number.isFinite(baseline[field]) && baseline[field] > 0);
+  }
+  const ratio = target / baseline.target;
+  const copyBytes = Math.ceil(baseline.closedBytes * ratio * 1.2);
+  const walBytes = Math.max(64 * MiB, Math.ceil(2 * baseline.peakWalBytes));
+  // Original + standalone backup + restored copy + rollback/work area.
+  const scratchBytes = copyBytes * 4 + walBytes + 64 * MiB;
+  const projectedMs = Math.ceil(baseline.totalMs * ratio * 1.25);
+  return { target, copyBytes, walBytes, scratchBytes, projectedMs };
+}
 
 function stats(values) {
   const sorted = values.slice().sort((a, b) => a - b);
@@ -127,19 +148,21 @@ function replay(file, target, inspect) {
   } finally { ledger.close(); }
 }
 
-async function stage(root, target, limits) {
+async function stage(root, target, limits, plan) {
   const file = join(root, 'mixed.sqlite');
   const started = performance.now();
-  const metrics = { target, accepted: 0, peakBytes: 0, peakWalBytes: 0, peakRssBytes: 0 };
-  function inspect() {
-    const wal = size(file + '-wal');
-    const usage = size(file) + wal + size(file + '-shm');
+  const metrics = { target, plan, accepted: 0, peakBytes: 0, peakWalBytes: 0, peakRssBytes: 0 };
+  const backup = join(root, 'standalone.sqlite'), restored = join(root, 'restored.sqlite');
+  function inspect(extra = 0) {
+    const files = plan ? [file, backup, restored] : [file];
+    const wal = files.reduce((total, path) => total + size(path + '-wal'), 0);
+    const usage = files.reduce((total, path) => total + size(path) + size(path + '-shm') + size(path + '-journal'), wal);
     const fs = statfsSync(root);
     metrics.peakBytes = Math.max(metrics.peakBytes, usage);
     metrics.peakWalBytes = Math.max(metrics.peakWalBytes, wal);
     metrics.peakRssBytes = Math.max(metrics.peakRssBytes, process.memoryUsage.rss());
-    if (usage + 64 * MiB > limits.fileBytes) throw new BudgetStop('file');
-    if (fs.bavail * fs.bsize < limits.reserveBytes + 64 * MiB) throw new BudgetStop('reserve');
+    if (usage + extra + 64 * MiB > limits.fileBytes) throw new BudgetStop('file');
+    if (fs.bavail * fs.bsize < limits.reserveBytes + extra + 64 * MiB) throw new BudgetStop('reserve');
     if (metrics.peakRssBytes > limits.rssBytes) throw new BudgetStop('rss');
     if (target >= 1_000_000 && freemem() < 2 * 1024 * MiB) throw new BudgetStop('host-memory');
     if (performance.now() - started >= limits.stageMs) throw new BudgetStop('time');
@@ -148,6 +171,12 @@ async function stage(root, target, limits) {
   let reads;
   const state = new Int32Array(new SharedArrayBuffer(4));
   try {
+    if (plan) {
+      const fs = statfsSync(root);
+      if (plan.scratchBytes > limits.fileBytes) throw new BudgetStop('projected-file');
+      if (plan.scratchBytes + limits.reserveBytes > fs.bavail * fs.bsize) throw new BudgetStop('projected-reserve');
+      if (plan.projectedMs > limits.stageMs) throw new BudgetStop('projected-time');
+    }
     inspect();
     const ledger = new Ledger(file, sources);
     let reader, failure, exited;
@@ -181,7 +210,34 @@ async function stage(root, target, limits) {
     inspect();
     const counts = check(file, target);
     inspect();
-    return { ...metrics, ...reads, ...replays, ...counts, status: 'verified', batchMs: stats(writes),
+    let recovery;
+    if (plan) {
+      // Writers have drained. Reserve the measured space for both copies
+      // plus a rollback workspace before either synchronous VACUUM INTO.
+      const copy = Math.max(plan.copyBytes, Math.ceil(size(file) * 1.2));
+      inspect(3 * copy);
+      const startedBackup = performance.now();
+      const snapshot = backupInventory(file, backup);
+      const backupMs = performance.now() - startedBackup;
+      assert.equal(snapshot.counts.observations, target);
+      assert.equal(snapshot.counts.offers, counts.listings);
+      assert.equal(snapshot.counts.products, counts.products);
+      inspect(2 * Math.max(copy, size(backup)));
+      const startedRestore = performance.now();
+      const restoredSnapshot = restoreInventory(backup, restored);
+      const restoreMs = performance.now() - startedRestore;
+      assert.deepEqual(restoredSnapshot, snapshot);
+      inspect(copy);
+      const restoredCounts = check(restored, target);
+      assert.deepEqual(restoredCounts, counts);
+      const retry = replay(restored, target, () => inspect(copy));
+      assert.deepEqual(check(restored, target), counts);
+      inspect(copy);
+      recovery = { backupMs, restoreMs, backupBytes: size(backup), restoredBytes: size(restored),
+        restoredCounts, restoredReopenMs: retry.reopenMs, restoredReplayMs: retry.replayMs,
+        restoredReplayAdditions: retry.addedByReplay, integrity: 'ok' };
+    }
+    return { ...metrics, ...reads, ...replays, ...counts, recovery, status: 'verified', batchMs: stats(writes),
       writerRowsPerSecond: Math.round(target * 1000 / writerMs),
       closedBytes: size(file), totalMs: performance.now() - started };
   } catch (error) {
@@ -192,30 +248,60 @@ async function stage(root, target, limits) {
 }
 
 export async function rehearse(maximum = 10_000, limits = {}, completed = () => {}) {
+  assert.ok(!process.env.PC_SCOUT_ARCHIVE_WITNESS, 'Use a clean environment without a witness');
   assert.ok(targets.includes(maximum), 'Expected 10000, 100000 or 1000000 observations');
   const budget = { ...defaults, ...limits };
   for (const [key, value] of Object.entries(budget)) {
     assert.ok(Object.hasOwn(defaults, key) && Number.isSafeInteger(value) && value > 0);
     assert.ok(key === 'reserveBytes' ? value >= defaults[key] : value <= defaults[key]);
   }
+  return execute(maximum, budget, completed, false);
+}
+
+// Larger populations need a separate authorization and an explicit budget.
+// Hosts and their filesystem are selected by the operator outside this script.
+export async function recoveryTrial(maximum, options, completed = () => {}) {
+  assert.ok(!process.env.PC_SCOUT_ARCHIVE_WITNESS, 'Use a clean environment without a witness');
+  assert.ok(hostTargets.includes(maximum), 'Unsupported population');
+  assert.ok(maximum <= 100_000 || options?.privateHost === true, 'Approved private host required');
+  const { scratchMiB, stageSeconds } = options ?? {};
+  assert.ok(Number.isSafeInteger(scratchMiB) && scratchMiB > 0 && scratchMiB <= 2_097_152,
+    'Explicit scratch ceiling in MiB required');
+  assert.ok(Number.isSafeInteger(stageSeconds) && stageSeconds > 0 && stageSeconds <= 604_800,
+    'Explicit stage deadline in seconds required');
+  return execute(maximum, { ...defaults, fileBytes: scratchMiB * MiB, stageMs: stageSeconds * 1000 }, completed, true);
+}
+
+async function execute(maximum, budget, completed, recovery) {
   const stages = [];
-  for (const target of targets.filter(t => t <= maximum)) {
+  for (const target of hostTargets.filter(t => t <= maximum)) {
     const root = mkdtempSync(join(tmpdir(), 'pc-scout-mixed-'));
     try {
-      const result = await stage(root, target, budget);
+      const plan = recovery ? forecast(target, stages.at(-1)) : undefined;
+      const result = await stage(root, target, budget, plan);
       stages.push(result);
       completed(result);
       if (result.status === 'stopped') break;
     } finally { rmSync(root, { recursive: true, force: true }); }
   }
   const lastVerified = stages.filter(s => s.status === 'verified').at(-1)?.target ?? 0;
-  return { lastVerified, seed, batch, node: process.version, platform: process.platform, arch: process.arch, budget, stages };
+  const lastRecovered = stages.filter(s => s.recovery?.integrity === 'ok').at(-1)?.target ?? 0;
+  return { lastVerified, lastRecovered, seed, batch, node: process.version, platform: process.platform, arch: process.arch,
+    availableCpus: availableParallelism(), hostMemory: totalmem(), filesystemType: statfsSync(tmpdir()).type,
+    budget, stages };
 }
 
 if (!isMainThread && workerData?.state && workerData?.file) readLoop(workerData);
 else if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   // Flush each result to stderr even if a later stage is externally interrupted.
-  const report = await rehearse(Number(process.argv[2] ?? 10_000), {}, stage => console.error(JSON.stringify(stage)));
+  const flush = stage => console.error(JSON.stringify(stage));
+  const args = process.argv.slice(2);
+  const recovery = args[0] === '--recovery' || args[0] === '--private-host';
+  assert.ok(recovery ? args.length === 4 : args.length <= 1, 'Invalid mixed workload arguments');
+  const report = recovery
+    ? await recoveryTrial(Number(args[1]), { scratchMiB: Number(args[2]), stageSeconds: Number(args[3]),
+      privateHost: args[0] === '--private-host' }, flush)
+    : await rehearse(Number(args[0] ?? 10_000), {}, flush);
   console.log(JSON.stringify(report));
   if (report.stages.at(-1).status === 'stopped') process.exitCode = 2;
 }
