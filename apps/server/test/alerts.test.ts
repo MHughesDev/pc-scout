@@ -170,3 +170,25 @@ test('partial stock cannot create a new alert or change the reference for a late
   assert.deepEqual(events.map(item => item.change.kind), ['drop', 'new']);
   assert.equal(events[0]?.change.prior, 175);
 });
+
+test('queued reminders retract after deadline, catalog and withdrawal changes before replay', t => {
+  const path = fixture(t);
+  const db = new Ledger(path, sources);
+  const sql = new DatabaseSync(path);
+  t.after(() => { sql.close(); db.close(); });
+  setup(db, { newOffers: false, deadlineMinutes: 10, cooldownMinutes: 60 });
+  const row = (externalId: string, minutes: number): Partial<RawListing> => ({
+    externalId, auction: { currentBid: 50, endsAt: new Date(at + minutes * minute).toISOString() },
+  });
+  const rows = [row('extension', 45), row('correction', 45), row('withdrawn', 45)];
+  collect(db, 0, rows);
+  const correction = sql.prepare(`SELECT d.offer_id AS id,d.id AS decision FROM product_decisions d
+    JOIN offers o ON o.id=d.offer_id WHERE o.external_id='correction' AND d.active=1`).get()!;
+  db.catalog.correct(Number(correction.id), Number(correction.decision), null);
+  collect(db, 1, [row('extension', 90), rows[1]!, { ...rows[2], availability: 'discontinued' }]);
+  const events = sql.prepare('SELECT facts FROM alert_events ORDER BY id').all().map(r => JSON.parse(String(r.facts)));
+  assert.deepEqual(events.filter(e => e.status === 'retracted').map(e => e.reason).sort(),
+    ['deadline_changed', 'explicit_discontinuation', 'identity_corrected']);
+  assert.deepEqual(events.filter(e => e.status === 'queued').map(e => e.deadline), [at + 90 * minute]);
+  assert.equal(db.alerts.page(undefined, at + 40 * minute).items.length, 0);
+});
