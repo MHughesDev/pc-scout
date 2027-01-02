@@ -24,7 +24,8 @@ interface Conversion {
   totalMinor: number | null;
   minMinor: number | null;
   maxMinor: number | null;
-  fx: { rate: string; asOf: number; source: string } | null;
+  fx: { rate: string; asOf: number; source: string;
+    reference?: { day: string; availableMs: number; edition: string; original: string; quote: string; inverse: boolean } } | null;
 }
 export interface PricePoint {
   possibleMirror?: boolean;

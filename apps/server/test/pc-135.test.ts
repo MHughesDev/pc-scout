@@ -34,3 +34,30 @@ test('PC-135 preserves publication precision and requires unambiguous revision c
   assert.throws(() => stage([row, { ...revision, availableMs }]));
   assert.throws(() => stage([row, { ...revision, edition: row.edition }]));
 });
+
+import { historicalRate, matchedMovement, bundledRate } from '../src/valuation/historical-fx/comparison.js';
+const age = 72 * 3600000;
+test('PC-135 enforces publication lag, revision windows, weekend age and explicit inverse pairs', () => {
+  const rows = stage([row, revision]).rows;
+  const lookup = (at: number) => historicalRate(rows, 'EUR', 'USD', at, age);
+  assert.equal(lookup(availableMs - 1), null);
+  assert.equal(lookup(availableMs)?.rate, row.rate);
+  assert.equal(lookup(availableMs + 1000)?.rate, revision.rate);
+  assert.equal(lookup(Date.parse('2026-02-08T12:00Z'))?.reference.day, row.day);
+  assert.equal(lookup(Date.parse('2026-02-09T00:01Z')), null);
+  assert.equal(historicalRate(rows, 'USD', 'EUR', availableMs, age)?.rate, '0.800000000000');
+  assert.equal(historicalRate(rows, 'USD', 'GBP', availableMs, age), null);
+  const capture = Date.parse(ecb.captured);
+  assert.equal(bundledRate('EUR', 'USD', capture - 1, age), null);
+  assert.equal(bundledRate('EUR', 'USD', capture, age)?.rate, '1.0585');
+  assert.equal(bundledRate('EUR', 'USD', capture + age, age), null);
+});
+test('PC-135 matched movement separates FX in yen without assigning fractional yen', () => {
+  const rows = stage([{ ...row, to: 'JPY', rate: '150.00' }, { ...revision, to: 'JPY', rate: '151.00' }]).rows;
+  const a = { offer: 'A', currency: 'EUR', basis: 'ask', at: availableMs, amount: 10 };
+  const b = { ...a, at: availableMs + 1000, amount: 12 };
+  const change = matchedMovement(rows, a, b, 'JPY', age)!;
+  assert.deepEqual([change.nativeChangeMinor, change.convertedChangeMinor, change.atConstantRateMinor,
+    change.currencyEffectMinor], [200, 312, 300, 12]);
+  assert.equal(matchedMovement(rows, a, { ...b, offer: 'B' }, 'JPY', age), null);
+});

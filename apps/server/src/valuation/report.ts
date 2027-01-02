@@ -5,6 +5,7 @@ import { conflicts, identityOf, type Identity, type Snapshot } from '../inventor
 import { deliveredCost, precision, type Costs } from './cost.js';
 import { reconciles, type Settlement } from './proof.js';
 import { distribution, type Sample } from './distribution.js';
+import { bundledRate } from './historical-fx/comparison.js';
 import { destinationPattern, maxAgeMs, prices, unknownCosts, type PriceKind, type ValuationInputs } from './inputs.js';
 
 export interface Comparison {
@@ -170,7 +171,8 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
           charges.premium = null;
         }
         if (quote && quote.currency !== original.currency) { exclude('charge currency mismatch'); continue; }
-        const fx = inputs.rate(original.currency, q.currency, at);
+        const fx = inputs.rate(original.currency, q.currency, at) ??
+          bundledRate(original.currency, q.currency, at, maxAgeMs);
         const conversion = deliveredCost(original.amount, original.currency, charges, q.currency, at, fx, maxAgeMs);
         const issue = reference ? 'reference-only' :
           s.shipping === 'pickup' ? 'pickup-only' :
