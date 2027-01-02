@@ -18,8 +18,10 @@ function Evidence({ point, places }: { point: PricePoint; places: number }) {
       <td>{totalLabel(point.conversion, places)}
         <small>{point.conversion.reasons.join(', ').replaceAll('-', ' ') || point.ineligible || 'Eligible'}</small>
       </td>
-      <td>Shipping {shipping} · Tax {c.tax ?? '?'} · Duty {c.duty ?? '?'} · Fees {c.fees ?? '?'}
+      <td>Shipping {shipping} · Tax {c.tax ?? '?'}{c.revision?.taxMax != null && c.revision.taxMax !== c.tax && <>–{c.revision.taxMax}</>} · Duty {c.duty ?? '?'} · Fees {c.fees ?? '?'}
         {c.premium !== undefined && <> · Buyer premium {c.premium ?? '?'}</>}
+        {c.revision && <small>Quote {c.revision.terms} · {observedAt(c.revision.effectiveMs)} to {observedAt(c.revision.expiresMs)}
+          {' · '}Tax base {c.revision.taxBase.join(' + ') || 'unknown'}</small>}
         {point.advertisedPremium && <small>Advertised premium {point.advertisedPremium.amount} {point.advertisedPremium.currency}</small>}
         {point.advertisedPremiumPercent !== null && <small>Advertised premium {point.advertisedPremiumPercent}%</small>}
         <small>{point.original.currency} · {point.chargeSource ?? (point.referenceSource ? 'Reference only' : proof ? 'Other destination' : 'Listing only')}</small>

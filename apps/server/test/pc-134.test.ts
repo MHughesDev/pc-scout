@@ -45,3 +45,32 @@ test('PC-134 disjoint combined freight, tiered premium, cap, minimum and taxable
   for (const terms of ['estimate', 'pickup', 'excluded'] as const) assert.equal(calc({ terms }).totalMinor, null);
   assert.throws(() => calc({ feesMinor: Number.MAX_SAFE_INTEGER }));
 });
+
+import { Ledger } from '../src/inventory/ledger.js';
+import { quote, run, sources } from './valuation-fixture.js';
+
+test('PC-134 reproduces rank changes, excludes expired and estimated evidence and rolls back conflicts', t => {
+  const db = new Ledger(':memory:', sources);
+  t.after(() => db.close());
+  db.record(run('one', { price: 50, quantity: 4 }));
+  db.record(run('two', { price: 56, quantity: 4 }));
+  const legacy = quote(2, { quantity: 2 });
+  const read = (delta: number) => db.compare(1, { from: at - 1, through: at + delta,
+    currency: 'USD', destination: 'US-MO', quantity: 2 })!;
+  db.valuations.record({ quotes: [legacy] }, at + 100);
+  const update = { ...second, feesMinor: 1500 };
+  assert.throws(() => db.valuations.record({ revisions: [first, { ...second, offerId: 2 }] }, at + 100));
+  assert.equal(read(10).cheapest?.offerId, 2);
+  assert.equal(db.valuations.record({ revisions: [first, update] }, at + 100).revisions, 2);
+  assert.equal(db.valuations.record({ revisions: [first, update] }, at + 100).revisions, 0);
+  assert.equal(read(10).cheapest?.offerId, 1);
+  assert.equal(read(31).cheapest?.offerId, 2);
+  assert.equal(read(51).points.find(p => p.offerId === 1)?.conversion.reasons[0], 'quote-expired');
+  const estimate = { ...first, offerId: 2, observationId: 2, replaces: legacy.source, source: 'q3',
+    terms: 'estimate' as const, recordedMs: at + 60 };
+  db.valuations.record({ revisions: [estimate] }, at + 100);
+  assert.equal(db.valuations.record({ quotes: [legacy] }, at + 100).quotes, 0);
+  assert.equal(read(51).cheapest?.offerId, 2);
+  assert.equal(read(61).cheapest, null);
+  assert.throws(() => db.valuations.record({ revisions: [{ ...estimate, terms: 'confirmed' }] }, at + 100));
+});
