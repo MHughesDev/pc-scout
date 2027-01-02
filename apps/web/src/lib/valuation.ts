@@ -49,6 +49,11 @@ export interface PricePoint {
   outliers: string[];
 }
 export interface ValuationReport {
+  offset?: number;
+  nextCursor?: string | null;
+  previousCursor?: string | null;
+  evidenceCount?: number;
+  events?: number;
   audit: {
     from: number; through: number; currency: string; places: number; destination: string; quantity: number;
     scope: { productId: number | null; region?: string; condition?: string };

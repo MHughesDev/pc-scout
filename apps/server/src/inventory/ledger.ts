@@ -18,7 +18,7 @@ import type { FreshnessPolicy, Listing, ProviderRunStatus } from '@pc-scout/core
 import { openDatabase, transaction } from './database.js';
 import { directRows, RunStage } from './staging.js';
 import type { observation } from './observation.js';
-import { report, type Comparison } from '../valuation/report.js';
+import { report, closeValuations, type Comparison } from '../valuation/report.js';
 import { ValuationInputs } from '../valuation/inputs.js';
 import { BenchmarkLibrary } from '../benchmarks/library.js';
 import { compareBenchmarks, type Request as BenchmarkRequest } from '../benchmarks/report.js';
@@ -128,7 +128,7 @@ export class Ledger {
     this.benchmarks = new BenchmarkLibrary(this.db);
   }
 
-  close(): void { this.db.close(); }
+  close(): void { closeValuations(this.db); this.db.close(); }
 
   record(run: CollectionRun, checkpoint?: () => void, alerts?: AlertContext, afterWrite?: () => void,
     profile?: ReturnType<typeof writeProfile>) {

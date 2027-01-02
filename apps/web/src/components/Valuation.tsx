@@ -32,10 +32,12 @@ function Evidence({ point, places }: { point: PricePoint; places: number }) {
   );
 }
 
-function Summary({ data }: { data: ValuationReport }) {
+function Summary({ data, onPage, pending }: {
+  data: ValuationReport; onPage: (cursor: string) => void; pending: boolean;
+}) {
   const { audit, cheapest, points } = data;
   const [basis, setBasis] = useState<'item' | 'delivered'>('item');
-  const [limit, setLimit] = useState(20);
+  const offset = data.offset ?? 0;
   const fmt = (v: number | null) => formattedMinor(v, audit.places);
   const exclusions = Object.entries(data.excluded).map(([reason, n]) => n + ' ' + reason).join(' · ');
   return <>
@@ -83,15 +85,21 @@ function Summary({ data }: { data: ValuationReport }) {
       {exclusions && <p>Other exclusions · {exclusions}</p>}
     </>}
     {points.length > 0 && <details>
-      <summary>Price evidence and delivery breakdown ({points.length})</summary>
+      <summary>Price evidence and delivery breakdown ({data.evidenceCount ?? points.length})</summary>
       <p>Native charges apply once per order. A question mark means unknown. Only complete totals on verified active offers qualify. Prices reflect saved observations and may have changed.</p>
       <div className="inv-scroll" tabIndex={0}>
         <table>
           <thead><tr><th>Evidence date</th><th>Original price</th><th>Delivered · {audit.currency}</th><th>Order costs and exchange rate</th></tr></thead>
-          <tbody>{points.slice(0, limit).map(point => <Evidence key={point.id} point={point} places={audit.places} />)}</tbody>
+          <tbody>{points.map(point => <Evidence key={point.id} point={point} places={audit.places} />)}</tbody>
         </table>
       </div>
-      {points.length > limit && <button type="button" onClick={() => setLimit(limit + 50)}>Show more evidence</button>}
+      {(data.previousCursor || data.nextCursor) && <div>
+        <p role="status">{pending ? 'Loading evidence…' : `Evidence ${offset + 1}–${offset + points.length} of ${data.evidenceCount}`}</p>
+        <button type="button" disabled={pending || !data.previousCursor}
+          onClick={() => data.previousCursor && onPage(data.previousCursor)}>Previous evidence</button>
+        <button type="button" disabled={pending || !data.nextCursor}
+          onClick={() => data.nextCursor && onPage(data.nextCursor)}>Next evidence</button>
+      </div>}
     </details>}
   </>;
 }
@@ -99,15 +107,19 @@ function Summary({ data }: { data: ValuationReport }) {
 function Report({ url }: { url: string }) {
   const [data, setData] = useState<ValuationReport>();
   const [error, setError] = useState(false);
+  const [cursor, setCursor] = useState('');
+  const [pending, setPending] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    void readInventory<ValuationReport>(url, controller.signal)
-      .then(result => { if (!controller.signal.aborted) setData(result); })
+    void readInventory<ValuationReport>(cursor ? url + '&cursor=' + encodeURIComponent(cursor) : url, controller.signal)
+      .then(result => { if (!controller.signal.aborted) { setData(result); setPending(false); } })
       .catch(() => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
-  }, [url]);
-  if (error) return <p role="alert">Comparison failed. Check the currency and destination or retry.</p>;
-  return data ? <Summary data={data} /> : <p role="status">Comparing saved prices…</p>;
+  }, [url, cursor]);
+  if (error) return <p role="alert">{cursor
+    ? 'Comparison changed or expired. Choose Compare prices again.'
+    : 'Comparison failed. Check the currency and destination or retry with a shorter window.'}</p>;
+  return data ? <Summary data={data} pending={pending} onPage={value => { setPending(true); setCursor(value); }} /> : <p role="status">Comparing saved prices…</p>;
 }
 
 export function Valuation({ offer }: { offer: ObservedOffer }) {

@@ -1,3 +1,10 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { StaleValuation } from '../src/valuation/report.js';
+import Fastify from 'fastify';
+import { registerInventory } from '../src/inventory/routes.js';
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Ledger } from '../src/inventory/ledger.js';
@@ -24,4 +31,39 @@ test('PC-136 exact totals and winner use complete cohorts before the first page'
       assert.equal(result.cheapest?.offerId, 1);
     }
   }
+});
+
+test('PC-136 replays evidence in order, expires interrupted cursors and rejects concurrent corrections', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'pc136-'));
+  const file = join(folder, 'check.sqlite');
+  const db = new Ledger(file, sources);
+  const live = new Ledger(file, sources);
+  const http = Fastify();
+  registerInventory(http, db);
+  t.after(async () => { await http.close(); live.close(); db.close(); rmSync(folder, { recursive: true, force: true }); });
+  for (let i = 0; i < 201; i++) db.record(run('v' + i, { price: i + 1 }, at + i));
+  const first = db.compare(1, q)!;
+  const second = db.compare(1, { ...q, cursor: first.nextCursor! })!;
+  const third = db.compare(1, { ...q, cursor: second.nextCursor! })!;
+  assert.equal(third.nextCursor, null);
+  assert.equal(new Set([...first.points, ...second.points, ...third.points].map(p => p.id)).size, 201);
+  assert.deepEqual(second.groups, first.groups);
+  assert.deepEqual(db.compare(1, { ...q, cursor: second.previousCursor! }), first);
+  assert.deepEqual(second, db.compare(1, { ...q, cursor: first.nextCursor! }));
+  assert.throws(() => db.compare(1, { ...q, quantity: 2, cursor: second.nextCursor! }), StaleValuation);
+  const current = db.compare(1, q)!;
+  const now = Date.now();
+  const clock = t.mock.method(Date, 'now', () => now + 120001);
+  assert.throws(() => db.compare(1, { ...q, cursor: current.nextCursor! }), StaleValuation);
+  clock.mock.restore();
+  const url = '/api/inventory/1/valuation?' + new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)]));
+  const response = await http.inject(url);
+  assert.equal(response.statusCode, 200);
+  const continuation = url + '&cursor=' + response.json().nextCursor;
+  assert.equal((await http.inject(continuation)).json().offset, 100);
+  live.catalog.correct(2, live.catalog.decisions(2)[0]!.decisionId, null);
+  const stale = await http.inject(continuation);
+  assert.equal(stale.statusCode, 409);
+  assert.equal(stale.json().cheapest, undefined);
+  assert.equal(db.compare(1, q)?.evidenceCount, 200);
 });

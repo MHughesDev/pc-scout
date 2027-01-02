@@ -1,12 +1,13 @@
 import { installed as hasStatements } from './statements.js';
 import { readEvidence, storedLifecycle } from '../inventory/freshness.js';
 import type { DatabaseSync } from 'node:sqlite';
+import { randomUUID } from 'node:crypto';
+import { EvidenceStore, pageSize } from './evidence-store.js';
 import { type FreshnessPolicy, type Money } from '@pc-scout/core';
 import { conflicts, identityOf, type Identity, type Snapshot } from '../inventory/identity.js';
 import { deliveredCost, precision, type Costs } from './cost.js';
 import { reconciles, type Settlement } from './proof.js';
 import { distribution, type Sample } from './distribution.js';
-import { EvidenceStore } from './evidence-store.js';
 import { destinationPattern, maxAgeMs, prices, unknownCosts, type PriceKind, type ValuationInputs } from './inputs.js';
 
 export interface Comparison {
@@ -15,6 +16,7 @@ export interface Comparison {
   quantity: number;
   from: number;
   through: number;
+  cursor?: string;
 }
 
 const kinds: PriceKind[] = ['ask', 'buy_now', 'bid', 'sale', 'procurement', 'estimate'];
@@ -58,14 +60,11 @@ export interface Point {
 
 /** Reads a single SQLite snapshot. A newer, incomplete observation cannot
  * restore a previous quote's eligibility for cheapest delivered offer. */
-export function report(db: DatabaseSync, inputs: ValuationInputs, policy: FreshnessPolicy, offerId: number, q: Comparison) {
-  const places = precision(q.currency);
-  if (!validId(offerId) || places === null || !destinationPattern.test(q.destination) || !validId(q.quantity) ||
+function evaluate(db: DatabaseSync, inputs: ValuationInputs, policy: FreshnessPolicy, offerId: number, q: Comparison, spool: EvidenceStore) {
+    const places = precision(q.currency);
+    if (!validId(offerId) || places === null || !destinationPattern.test(q.destination) || !validId(q.quantity) ||
       q.quantity > 1000 || !Number.isSafeInteger(q.from) || !Number.isSafeInteger(q.through) ||
       q.from < 0 || q.from > q.through || q.through > 8640000000000000) throw new RangeError('Invalid comparison');
-  const spool = new EvidenceStore();
-  db.exec('BEGIN');
-  try {
     const statement = hasStatements(db) ? db.prepare(`SELECT 1 FROM observations obs
       JOIN valuation_order_lines_v1 l ON l.observation_id=obs.id
       JOIN valuation_orders_v1 j USING(order_key,edition) WHERE obs.offer_id=? AND j.known_ms<=? LIMIT 1`) : null;
@@ -232,7 +231,8 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
           stats.factors.push(omitted + ' price observations lack comparable amounts');
           if (omitted > samples.length) stats.confidence = 'low';
         }
-        return { ...stats, omitted };
+        return { ...stats, omitted, outlierIds: stats.outlierIds.slice(0, pageSize),
+          additionalOutlierIds: Math.max(0, stats.outlierIds.length - pageSize) };
       };
       const comparison = { productId, variant: identity?.variant, condition, region, kind, quantity: q.quantity,
         destination: q.destination, currency: q.currency, nativeCurrencies: [...currencies].sort() };
@@ -241,8 +241,72 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
     spool.finish();
     return { audit, blocked, excluded, groups, cheapest: spool.winner(), points: spool.page(0),
       events, evidenceCount: spool.count };
-  } finally {
-    spool.close();
-    db.exec('ROLLBACK');
-  }
+}
+
+export class StaleValuation extends Error {}
+type Complete = NonNullable<ReturnType<typeof evaluate>>;
+interface SnapshotPage {
+  result: Complete;
+  store: EvidenceStore;
+  scope: string;
+  expires: number;
+  timer: NodeJS.Timeout;
+}
+const snapshots = new WeakMap<DatabaseSync, Map<string, SnapshotPage>>();
+
+function discard(pages: Map<string, SnapshotPage>, id: string) {
+  const page = pages.get(id);
+  if (!page) return;
+  pages.delete(id);
+  clearTimeout(page.timer);
+  page.store.close();
+}
+
+export function closeValuations(db: DatabaseSync) {
+  const pages = snapshots.get(db);
+  if (pages) for (const id of pages.keys()) discard(pages, id);
+}
+
+export function report(db: DatabaseSync, inputs: ValuationInputs, policy: FreshnessPolicy, offerId: number, q: Comparison) {
+  const pages = snapshots.get(db) ?? new Map<string, SnapshotPage>();
+  snapshots.set(db, pages);
+  const next = (id: string, at: number, total: number) => at + pageSize < total ? id + ':' + (at + pageSize) : null;
+  db.exec('BEGIN');
+  try {
+    // Pin the inventory before comparing both same-connection and external
+    // writer epochs. Page reads do not hold an open inventory transaction.
+    db.prepare('SELECT 1 FROM sqlite_schema LIMIT 1').get();
+    const stamp = db.prepare('SELECT total_changes() AS local,data_version AS other FROM pragma_data_version').get();
+    const scope = JSON.stringify([offerId, q.from, q.through, q.destination, q.quantity, q.currency, [...policy], stamp]);
+    if (q.cursor !== undefined) {
+      const [id, start] = q.cursor.split(':');
+      const offset = Number(start);
+      const page = id ? pages.get(id) : undefined;
+      if (!id || !page || q.cursor !== id + ':' + offset || !Number.isSafeInteger(offset) || offset < 0 ||
+          offset % pageSize !== 0 || offset >= page.result.evidenceCount || page.scope !== scope || page.expires <= Date.now()) {
+        if (id) discard(pages, id);
+        throw new StaleValuation();
+      }
+      return { ...structuredClone(page.result), points: page.store.page(offset), offset,
+        previousCursor: offset > 0 ? id + ':' + (offset - pageSize) : null,
+        nextCursor: next(id, offset, page.result.evidenceCount) };
+    }
+    const spool = new EvidenceStore();
+    let retained = false;
+    try {
+      const result = evaluate(db, inputs, policy, offerId, q, spool);
+      if (!result) return null;
+      const id = randomUUID();
+      const nextCursor = next(id, 0, result.evidenceCount);
+      if (nextCursor) {
+        while (pages.size >= 2) discard(pages, pages.keys().next().value!);
+        const expires = Date.now() + 120000;
+        const timer = setTimeout(() => discard(pages, id), 120000);
+        timer.unref();
+        pages.set(id, { result: structuredClone({ ...result, points: [] }), store: spool, scope, expires, timer });
+        retained = true;
+      }
+      return { ...result, nextCursor, previousCursor: null as string | null, offset: 0 };
+    } finally { if (!retained) spool.close(); }
+  } finally { db.exec('ROLLBACK'); }
 }

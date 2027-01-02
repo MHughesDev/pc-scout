@@ -6,7 +6,8 @@ import { validRequest, type Request as BenchmarkRequest } from '../benchmarks/re
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { precision } from '../valuation/cost.js';
 import { destinationPattern } from '../valuation/inputs.js';
-import type { Comparison } from '../valuation/report.js';
+import { ValuationBudget } from '../valuation/evidence-store.js';
+import { StaleValuation, type Comparison } from '../valuation/report.js';
 import { RestartPage, type Ledger, type PageFilters } from './ledger.js';
 
 const filters = {
@@ -119,6 +120,7 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFo
           quantity: { type: 'integer', minimum: 1, maximum: 1000 },
           from: { type: 'integer', minimum: 0, maximum: 8640000000000000 },
           through: { type: 'integer', minimum: 0, maximum: 8640000000000000 },
+          cursor: { type: 'string', maxLength: 60, pattern: '^[a-f0-9-]{36}:[0-9]{1,10}$' },
         },
       },
     },
@@ -127,8 +129,14 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFo
     if (req.query.from > req.query.through || precision(req.query.currency) === null) {
       return reply.code(400).send({ error: 'Invalid currency or time window' });
     }
-    const result = ledger.compare(req.params.id, req.query);
-    return result ?? reply.code(404).send({ error: 'Unknown offer' });
+    try {
+      const result = ledger.compare(req.params.id, req.query);
+      return result ?? reply.code(404).send({ error: 'Unknown offer' });
+    } catch (error) {
+      if (error instanceof StaleValuation) return reply.code(409).send({ error: 'Restart valuation.', restart: true });
+      if (error instanceof ValuationBudget) return reply.code(422).send({ error: 'Choose a narrower valuation window.' });
+      throw error;
+    }
   });
 
   app.get<{ Querystring: { days?: number } }>('/api/collection/quality', {
