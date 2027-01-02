@@ -67,3 +67,33 @@ test('PC-133 one document per immutable revision, atomic conflict, backup and co
   assert.equal(db.prepare('SELECT count(*) AS n FROM valuation_orders_v1').get()?.n, 0);
   assert.equal(db.prepare('SELECT count(*) AS n FROM valuation_order_lines_v1').get()?.n, 0);
 });
+
+import { statementSummary } from '../src/valuation/statements.js';
+test('PC-133 latest known state withholds unassigned orders, refunds and cancellations', t => {
+  const { book, path } = setup(t);
+  const correction: Statement = { ...refund, previous: 'v2', edition: 'v3', knownMs: at + 11, action: 'correction',
+    sha256: digest('correct'), unallocatedMinor: 50, paidMinor: 20550 };
+  const cancel: Statement = { ...refund, previous: 'v3', edition: 'v4', knownMs: at + 14, action: 'cancel',
+    sha256: digest('cancel'), paidMinor: 0, lines: refund.lines.map(line => ({ ...line, quantity: 0, chargesMinor: 0 })) };
+  const docs = new Map([receipt(), document('refund'), document('correct'), document('cancel')]
+    .map(bytes => [createHash('sha256').update(bytes).digest('hex'), bytes]));
+  book.valuations.record({ statements: [first, refund, correction, cancel] }, at + 15, id => docs.get(id)!);
+  const read = (delta: number) => statementSummary(path, at + delta);
+  assert.equal(read(2).orders, 0);
+  assert.equal(read(4).currencies.USD?.paidMinor, '30500');
+  assert.equal(read(8).currencies.USD?.units, 2);
+  assert.equal(read(8).currencies.USD?.paidMinor, '20500');
+  assert.equal(read(12).held, 2);
+  assert.equal(read(12).currencies.USD?.unassignedMinor, '50');
+  assert.equal(read(15).currencies.USD?.units, 0);
+  assert.equal(read(15).currencies.USD?.paidMinor, '0');
+  assert.equal(read(15).reversals, 2);
+});
+test('PC-133 original one-line proof reads as one legacy order without reimport', t => {
+  const { db, book, path } = setup(t);
+  book.valuations.record({ sales: [{ observationId: 1, amount: 85, currency: 'USD',
+    verified: true, source: 'one', soldMs: at + 1, proof }] }, at + 500, receipt);
+  assert.equal(statementSummary(path, at + 500).legacyOrders, 1);
+  assert.equal(installed(db), false);
+  assert.throws(() => book.valuations.record({ statements: [first] }, at + 500, receipt));
+});

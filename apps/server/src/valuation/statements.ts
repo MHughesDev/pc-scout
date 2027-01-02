@@ -1,3 +1,8 @@
+import { isDeepStrictEqual } from 'node:util';
+import { createHash } from 'node:crypto';
+import type { ProofReader } from './proof.js';
+import { withInventory } from './audit/database.js';
+import { auditWithin } from './audit/reconcile.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { identityOf, type Snapshot } from '../inventory/identity.js';
 import { precision } from './cost.js';
@@ -83,6 +88,10 @@ const schema = `
     DELETE FROM valuation_orders_v1 WHERE order_key IN
       (SELECT order_key FROM valuation_order_lines_v1 WHERE observation_id=old.id);
   END;
+  CREATE TRIGGER IF NOT EXISTS valuation_guard_sale BEFORE INSERT ON valuation_sales_v1
+    WHEN EXISTS(SELECT 1 FROM valuation_order_lines_v1 l JOIN observations o ON o.id=l.observation_id
+                WHERE o.offer_id=new.offer_id)
+    BEGIN SELECT RAISE(ABORT,'Offer already has statement evidence'); END;
   CREATE TRIGGER IF NOT EXISTS valuation_guard_proof BEFORE INSERT ON valuation_settlements_v1
     WHEN EXISTS(SELECT 1 FROM valuation_orders_v1 WHERE digest=new.digest)
     BEGIN SELECT RAISE(ABORT,'Document already assigned'); END;
@@ -101,9 +110,6 @@ function read(db: DatabaseSync, order: string, edition: string) {
   return { ...JSON.parse(String(row.header)), sha256: row.digest, lines } as Statement;
 }
 
-import { isDeepStrictEqual } from 'node:util';
-import { createHash } from 'node:crypto';
-import type { ProofReader } from './proof.js';
 
 export function prepareStatements(db: DatabaseSync, statements: Statement[], now: number, reader?: ProofReader) {
   let budget = 50_000_000, count = 0;
@@ -157,4 +163,42 @@ export function appendStatements(db: DatabaseSync, statements: Statement[], now:
     lines += entries.length;
   }
   return { added, lines, replayed: statements.length - added };
+}
+
+/** Read-through migration. A v1 receipt is a one-line order and never
+ * copied to a second proof table. The entire comparison sees one snapshot. */
+export function statementSummary(file: string, through: number) {
+  valid(amount(through) && through <= 8640000000000000);
+  return withInventory(file, (db, extensions) => {
+    const legacy = auditWithin(db, extensions, through);
+    const currencies: Record<string, { paidMinor: string; units: number; unassignedMinor: string }> = {};
+    for (const [code, totals] of Object.entries(legacy.currencies)) {
+      currencies[code] = { paidMinor: totals.paidMinor, units: totals.units, unassignedMinor: '0' };
+    }
+    let orders = legacy.states.reconciled, lines = orders, held = 0, reversals = 0;
+    if (installed(db)) {
+      const heads = db.prepare(`SELECT order_key,edition FROM valuation_orders_v1 a
+        WHERE known_ms<=? AND NOT EXISTS(SELECT 1 FROM valuation_orders_v1 b
+          WHERE b.order_key=a.order_key AND b.known_ms>a.known_ms AND b.known_ms<=?)`).iterate(through, through);
+      for (const row of heads) {
+        const s = read(db, String(row.order_key), String(row.edition))!;
+        stageStatement(db, s, through);
+        orders++;
+        const totals = currencies[s.currency] ??= { paidMinor: '0', units: 0, unassignedMinor: '0' };
+        if (s.unallocatedMinor) {
+          totals.unassignedMinor = String(BigInt(totals.unassignedMinor) + BigInt(s.unallocatedMinor));
+          held += s.lines.length;
+          continue;
+        }
+        totals.paidMinor = String(BigInt(totals.paidMinor) + BigInt(s.paidMinor));
+        for (const line of s.lines) if (line.quantity) {
+          lines++;
+          totals.units += line.quantity;
+        }
+      }
+      reversals = Number(db.prepare(`SELECT count(*) AS n FROM valuation_orders_v1
+        WHERE known_ms<=? AND json_extract(header,'$.action') IN ('refund','cancel')`).get(through)!.n);
+    }
+    return { through, orders, lines, held, reversals, currencies, legacyOrders: legacy.states.reconciled };
+  });
 }

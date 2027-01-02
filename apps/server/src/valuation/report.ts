@@ -1,3 +1,4 @@
+import { installed as hasStatements } from './statements.js';
 import { readEvidence, storedLifecycle } from '../inventory/freshness.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { type FreshnessPolicy, type Money } from '@pc-scout/core';
@@ -62,6 +63,9 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
       q.from < 0 || q.from > q.through || q.through > 8640000000000000) throw new RangeError('Invalid comparison');
   db.exec('BEGIN');
   try {
+    const statement = hasStatements(db) ? db.prepare(`SELECT 1 FROM observations obs
+      JOIN valuation_order_lines_v1 l ON l.observation_id=obs.id
+      JOIN valuation_orders_v1 j USING(order_key,edition) WHERE obs.offer_id=? AND j.known_ms<=? LIMIT 1`) : null;
     const latest = `(SELECT h.id FROM observations h WHERE h.offer_id=o.id AND h.observed_ms<=?
       ORDER BY h.observed_ms DESC, h.id DESC LIMIT 1)`;
     const anchor = db.prepare(`
@@ -179,6 +183,7 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
           row.latest !== row.id ? 'superseded' :
           row.sold_ms != null && Number(row.sold_ms) <= q.through
             ? proof && proof.settledMs <= q.through ? 'settled sale recorded' : 'unconfirmed sale recorded' :
+          statement?.get(row.offer!, q.through) ? 'statement history requires stock recheck' :
           lifecycle.state !== 'verified_active' ? lifecycle.state :
           issue ?? (conversion.status !== 'complete' ? conversion.status : null));
         points.push({
