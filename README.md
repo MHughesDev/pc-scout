@@ -49,6 +49,7 @@ Open **Data health** for [measured inventory, freshness, provider coverage and g
 - Use the [catalog guide](docs/CATALOG.md) to backfill older inventory, inspect product matches and reverse a mistaken association.
 - Open **Specifications** for [EPA hardware model references](docs/ENERGY_STAR.md), field coverage and conflicting product codes.
 - Preview and retain [licensed retailer files](docs/RETAIL_FILES.md) with the dedicated importer. Each dated snapshot remains distinct from live searches.
+- Receive [signed supplier webhooks](docs/MERCHANT_WEBHOOKS.md) on a dedicated local listener. Only explicitly configured supplier snapshots enter private inventory.
 - Review the [verification register](docs/SOURCE_VERIFICATION.md) before counting storefronts as operational.
 - Review [listing freshness](docs/LIFECYCLE.md) for what an availability label means. Use [offline maintenance](docs/MAINTENANCE.md) to back up, restore or trim the local history.
 
