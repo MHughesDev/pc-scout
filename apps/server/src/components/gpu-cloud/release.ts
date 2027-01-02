@@ -165,7 +165,7 @@ export function metadata(html: string, source: typeof sources.models) {
 }
 
 export async function download(request: typeof fetch, signal: AbortSignal, now: () => number,
-  wait = () => pause(1500, undefined, { signal })) {
+  wait: () => Promise<void> = () => pause(1500, undefined, { signal })) {
   const policy = decode(await read(request, signal, publisher + '/robots.txt', 'Policy', 'text/plain', 512_000));
   for (const s of Object.values(sources)) {
     check([s.page, s.url].every(url => retailAllowed(policy, new URL(url))), 'robots');
