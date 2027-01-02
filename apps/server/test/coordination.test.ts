@@ -50,3 +50,16 @@ test('synthetic local outage and acknowledgment loss preserve exact ledger parit
   assert.equal(rows.delivered, 48);
   assert.ok(rows.maxRecoveryLagMs > 0);
 });
+
+test('local threaded clients deliver exactly the same accepted population as the logical trial', async () => {
+  const { rehearse } = await import('../bench/coordination/trial.mjs');
+  const result = await rehearse(true);
+  assert.equal(result.topology, 'two-local-threads');
+  assert.equal(result.accepted, 48);
+  assert.equal(result.delivered, result.appended);
+  assert.equal(result.spent, result.capacity);
+  assert.equal(result.duplicateResults, 8);
+  assert.equal(result.replayed, 8);
+  assert.equal(result.staleRejected, 16);
+  assert.equal(result.maxRecoveryLagMs, 729_640);
+});
