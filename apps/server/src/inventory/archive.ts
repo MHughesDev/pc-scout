@@ -14,6 +14,14 @@ import { INVENTORY_SCHEMA_VERSION, transaction } from './database.js';
 
 const blockSize = 1024 * 1024;
 const maxManifest = 16 * blockSize;
+const maxFileBlocks = 150_000;
+interface Limits { manifestBytes?: number; fileBlocks?: number }
+
+function lowerLimit(value: number | undefined, max: number) {
+  if (value === undefined) return max;
+  if (!Number.isSafeInteger(value) || value < 1 || value > max) throw Error('Invalid archive limit');
+  return value;
+}
 const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 const bundle = fileURLToPath(new URL('../', import.meta.url));
 type FileRecord = { path: string; bytes: number; blocks: string[] };
@@ -58,7 +66,7 @@ function put(store: string, bytes: Buffer, max: number) {
   return id;
 }
 
-function pack(store: string, file: string, path: string): FileRecord {
+function pack(store: string, file: string, path: string, limit: number): FileRecord {
   const before = regular(file);
   const fd = openSync(file, 'r');
   const blocks: string[] = [];
@@ -67,7 +75,7 @@ function pack(store: string, file: string, path: string): FileRecord {
     let size = 0, n = 0;
     while ((n = readSync(fd, buffer, 0, blockSize, null))) {
       size += n;
-      if (size > before.size || blocks.length >= 150000) throw Error('Oversized or growing file');
+      if (size > before.size || blocks.length >= limit) throw Error('Oversized or growing file');
       blocks.push(put(store, buffer.subarray(0, n), blockSize));
     }
     const after = regular(file);
@@ -133,7 +141,9 @@ export function enrollInventory(path: string) {
   offline(path, db => { inspect(db); enroll(db); });
 }
 
-export function publish(path: string, store: string, market?: string, source = bundle) {
+export function publish(path: string, store: string, market?: string, source = bundle, limits: Limits = {}) {
+  const blocks = lowerLimit(limits.fileBlocks, maxFileBlocks);
+  const ceiling = lowerLimit(limits.manifestBytes, maxManifest);
   directory(store);
   directory(source);
   return offline(path, db => authority((witness, state) => {
@@ -142,14 +152,14 @@ export function publish(path: string, store: string, market?: string, source = b
     try {
       const snapshot = join(temp, 'inventory.sqlite');
       const inventory = backupInventory(path, snapshot);
-      const files = [pack(store, snapshot, 'inventory.sqlite')];
+      const files = [pack(store, snapshot, 'inventory.sqlite', blocks)];
       const sources = publications(source, market);
-      for (const [file, name] of sources) files.push(pack(store, file, name));
+      for (const [file, name] of sources) files.push(pack(store, file, name, blocks));
       if (!isDeepStrictEqual(sources, publications(source, market))) throw Error('Publication list changed');
       const manifest: Manifest = { version: 1, lineage: state.lineage, epoch: state.epoch,
         created: Date.now(), inventory, files };
       const bytes = Buffer.from(JSON.stringify(manifest));
-      if (bytes.length > maxManifest) throw Error('Manifest exceeds budget');
+      if (bytes.length > ceiling) throw Error('Manifest exceeds budget');
       const id = put(store, bytes, maxManifest);
       sync(store);
       witness.prepare('UPDATE authority SET latest=?').run(id);
