@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { approvedRelease, inspectBlocks } from '../src/inventory/archive-audit.js';
+import { approvedRelease, auditArchive, inspectBlocks } from '../src/inventory/archive-audit.js';
 import { enrollInventory, publish } from '../src/inventory/archive.js';
 import { openDatabase } from '../src/inventory/database.js';
 
@@ -105,4 +105,36 @@ test('missing, corrupted, over-inflated and mismatched objects fail once per dis
   writeFileSync(path, gzipSync('same'));
   release.manifest.files[1]!.bytes++;
   assert.equal(inspectBlocks(store, release).report.lengthFailures, 1);
+});
+
+test('redacted results fail closed when the deletion epoch or current manifest changes during inspection', t => {
+  const { store, witness, save, change } = setup(t);
+  assert.equal(auditArchive(store).status, 'unavailable');
+  const { id } = save();
+  const clean = auditArchive(store);
+  assert.equal(clean.status, 'verified');
+  assert.equal(clean.reclamationAllowed, false);
+  const changed = auditArchive(store, () => writeFileSync(join(store, 'private-name'), 'secret'));
+  assert.equal(changed.status, 'store-changed');
+  const review = auditArchive(store);
+  assert.equal(review.status, 'review');
+  assert.equal(review.reclamationAllowed, false);
+  const revoked = auditArchive(store, () => change('UPDATE authority SET epoch=epoch+1,latest=NULL'));
+  assert.deepEqual(revoked, { status: 'authority-changed', reclamationAllowed: false, report: null });
+  for (const secret of [store, witness, id, 'private-name', 'secret']) {
+    assert.equal(JSON.stringify([clean, changed, review, revoked]).includes(secret), false);
+  }
+});
+
+test('damaged releases and unknown witness state cannot authorize reclamation or create sidecars', t => {
+  const { store, witness, save, root } = setup(t);
+  save();
+  const block = approvedRelease(store).manifest.files[1]!.blocks[0]!;
+  rmSync(join(store, block + '.gz'));
+  assert.equal(auditArchive(store).status, 'damaged');
+  writeFileSync(witness + '-wal', 'held');
+  const files = readdirSync(root);
+  assert.equal(auditArchive(store).status, 'unavailable');
+  assert.deepEqual(readdirSync(root), files);
+  assert.equal(readFileSync(witness + '-wal', 'utf8'), 'held');
 });

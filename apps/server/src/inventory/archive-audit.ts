@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { closeSync, constants, fstatSync, lstatSync, openSync, opendirSync, readSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import type { InventorySnapshot } from './backup.js';
 
@@ -173,4 +175,34 @@ export function inspectBlocks(store: string, release: ReturnType<typeof approved
   report.sharedBlocks = shared.size;
   classify(store, reached, report, true);
   return { report, reached };
+}
+
+type Status = 'unavailable' | 'authority-changed' | 'store-changed' | 'damaged' | 'review' | 'verified';
+function result(status: Status, report: ReturnType<typeof empty> | null = null) {
+  return { status, reclamationAllowed: false, report };
+}
+
+export function auditArchive(store: string, beforeRecheck?: () => void) {
+  try {
+    const start = lstatSync(store, { bigint: true });
+    const release = approvedRelease(store);
+    const { report } = inspectBlocks(store, release);
+    beforeRecheck?.();
+    const end = lstatSync(store, { bigint: true });
+    if (start.dev !== end.dev || start.ino !== end.ino || start.ctimeNs !== end.ctimeNs) {
+      return result('store-changed');
+    }
+    try {
+      if (!isDeepStrictEqual(release.state, witnessState(store))) return result('authority-changed');
+    } catch { return result('authority-changed'); }
+    if (report.invalidBlocks || report.missingBlocks || report.lengthFailures) return result('damaged', report);
+    if (report.unknown.files || report.incomplete.files || report.unreferenced.files) return result('review', report);
+    return result('verified', report);
+  } catch { return result('unavailable'); }
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const outcome = process.argv.length === 3 ? auditArchive(process.argv[2]!) : result('unavailable');
+  console.log(JSON.stringify(outcome));
+  process.exitCode = outcome.status === 'verified' ? 0 : outcome.status === 'review' ? 1 : 2;
 }
