@@ -1,5 +1,5 @@
 import { weekOf } from '../release.mjs';
-import { cadence, calendarInputs, type Manifest, type Source } from './manifest.js';
+import { cadence, calendarInputs, type Manifest } from './manifest.js';
 export { calendarInputs, cadence };
 export type { Manifest, Source };
 
@@ -63,10 +63,11 @@ export function classify(manifest:Manifest, asOfMs:number) {
       }
     }
     const next=end+step;
-    if (next<today) add(next,today-day,'unknown','no_newer_manifest');
+    const pending=weekly ? today-((new Date(today).getUTCDay()+6)%7)*day : today;
+    if (next<pending) add(next,pending-day,'unknown','no_newer_manifest');
     if (source==='identifiers' && manifest.through===utc(today) && end<today) {
       add(today,today,'missing_edition','same_day_storage_available_check_identifier_feed',{candidate:true});
-    } else if (next<=today) add(today,today,'unpublished','current_interval_not_confirmed');
+    } else if (next<=today) add(pending,today,'unpublished','current_interval_not_confirmed');
   }
   return {source,cadence:cadence[source],incomplete,first:first?.date??null,last:last?.date??null,
     editions:ordered.length,cells:incomplete?null:ordered.reduce((n,e)=>n+(e.cells??0),0),
