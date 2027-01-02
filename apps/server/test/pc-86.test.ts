@@ -53,3 +53,39 @@ test('seller scopes are opaque and distinct from exact manufacturer keys', () =>
   assert.notEqual(manufacturerKey('杉木', 'KIT-01'), manufacturerKey('杉木', 'KIT01'));
   assert.equal(manufacturerKey('café', 'KIT-01'), manufacturerKey('cafe\u0301', 'kit-01'));
 });
+
+import { DatabaseSync } from 'node:sqlite';
+import { join } from 'node:path';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { preview } from '../src/inventory/makers/preview.js';
+import { Ledger } from '../src/inventory/ledger.js';
+import { run, sources } from './valuation-fixture.js';
+
+test('review shows changed keys, alias collisions, invalid codes and protected manual links without writing', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'maker-'));
+  const file = join(dir, 'test.db'), ledger = new Ledger(file, sources), db = new DatabaseSync(file);
+  t.after(() => { db.close(); ledger.close(); rmSync(dir, { recursive: true }); });
+  const first = { structured: { brand: 'Kingston' }, identifiers: { mpn: 'K-100', upc: '036000291452' } };
+  const second = { structured: { brand: 'Kingston FURY' }, identifiers: { mpn: 'K-100', ean: '4006381333931' } };
+  ledger.record(run('a', first));
+  ledger.record(run('b', second));
+  ledger.record(run('c', { ...second, identifiers: first.identifiers }));
+  ledger.record(run('d', { ...first, identifiers: { upc: '036000291453' } }));
+  assert.equal(ledger.catalog.review().find(r => r.offerId === 3)?.reason, 'conflicting_aliases');
+  ledger.catalog.correct(3, ledger.catalog.decisions(3)[0]!.decisionId, 2);
+  db.exec("UPDATE product_decisions SET evidence=json_set(evidence,'$.identity.keys',json('[]')) WHERE offer_id=1");
+  const before = db.prepare('SELECT total_changes() AS count').get();
+  const result = preview(db, 0, 3);
+  assert.equal(result.changed, 1);
+  assert.equal(result.nextAfter, 3);
+  assert.equal(result.rows[1]!.collision, true);
+  assert.deepEqual(result.rows[1]!.alternate, [1]);
+  assert.equal(result.rows[1]!.disposition, 'review');
+  assert.equal(result.rows[2]!.disposition, 'manual_preserved');
+  assert.equal(preview(db, 3).invalidCodes, 1);
+  assert.throws(() => preview(db, 0, 101));
+  assert.doesNotMatch(JSON.stringify(result), /036000291452|K-100|merchant.org/);
+  assert.deepEqual(db.prepare('SELECT total_changes() AS count').get(), before);
+  assert.equal(ledger.catalog.decisions(3).at(-1)!.reason, 'operator_linked');
+});
