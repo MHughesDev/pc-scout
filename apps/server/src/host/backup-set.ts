@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { chmodSync, closeSync, constants, copyFileSync, fsyncSync, lstatSync, mkdirSync,
-  openSync, readFileSync, readdirSync, readSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+  linkSync, mkdtempSync, openSync, readFileSync, readdirSync, readSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { selection, type Plan } from '../market/acquire.js';
@@ -10,6 +10,7 @@ import { loadCatalog } from '../market/catalog/store.js';
 import { loadStorage } from '../market/storage/store.js';
 import { identifiers } from '../market/storage/identifiers.js';
 import { loadHistories } from '../market/histories/store.js';
+import { recover } from '../inventory/archive.js';
 import { approvedRelease, inspectBlocks } from '../inventory/archive-audit.js';
 import { backupInventory, inspect } from '../inventory/backup.js';
 import { seal } from '../inventory/archive-guard.js';
@@ -101,6 +102,8 @@ export function withDrainedStores<T>(input: BackupInput, work: (inventory: Datab
     roots.push(process.env.PC_SCOUT_ARCHIVE_WITNESS);
   }
   separate(roots);
+  const budget = process.env.PC_SCOUT_BUDGET_DB;
+  if (budget) separate([realpathSync(budget), input.database, input.market, ...(input.archive ? [input.archive] : [])]);
   const held: DatabaseSync[] = [];
   try {
     const inventory = lockFile(input.database, held);
@@ -231,7 +234,7 @@ function reserveTarget(target: string, roots: string[]) {
   privateDir(dirname(target));
   ensure(resolve(target) === target, 'canonical target required');
   for (const key of ['PC_SCOUT_ARCHIVE_WITNESS', 'PC_SCOUT_BUDGET_DB']) {
-    if (process.env[key]) roots.push(realpathSync(process.env[key]!));
+    if (process.env[key]) separate([target, realpathSync(process.env[key]!)]);
   }
   separate([target, ...roots]);
   mkdirSync(target, { mode: 0o700 });
@@ -239,7 +242,7 @@ function reserveTarget(target: string, roots: string[]) {
 
 // A set is incomplete until the final receipt and detached digest exist.
 // Unfinished directories are left isolated for explicit operator review.
-export function snapshotSet(input: BackupInput, target: string, inventory: DatabaseSync,
+function snapshotSet(input: BackupInput, target: string, inventory: DatabaseSync,
   stores: Map<Channel, DatabaseSync>, beforeSeal?: () => void) {
   reserveTarget(target, [dirname(input.database), input.market, ...(input.archive ? [input.archive] : [])]);
   const channels = [...stores.keys()];
@@ -307,4 +310,95 @@ export function snapshotSet(input: BackupInput, target: string, inventory: Datab
   sync(dirname(target));
   return { digest: createHash('sha256').update(raw).digest('hex'), captured: receipt.captured,
     bytes: files.reduce((sum, file) => sum + file.bytes, 0), files: files.length, channels, exclusions };
+}
+
+export async function backupSet(input: BackupInput, target: string, beforeSeal?: () => void) {
+  const { withSupervisorsStopped } = await import('./supervisor.js');
+  const roots = [dirname(input.database), input.market];
+  for (const root of roots) privateDir(root);
+  ensure(input.writersStopped === true && input.privateBackupApproved === true, 'drain and approval required');
+  return withSupervisorsStopped(roots, async () =>
+    withDrainedStores(input, (db, stores) => snapshotSet(input, target, db, stores, beforeSeal)));
+}
+
+type Receipt = { version: 1; captured: number; approved: string | null; channels: Channel[];
+  records: ReturnType<typeof evidence>; files: FileEntry[] };
+
+function checkSet(source: string, digest: string) {
+  privateDir(source);
+  const receipt = join(source, 'set.json');
+  ensure(regular(receipt).size <= 32 * 1024 * 1024, 'oversize receipt');
+  const bytes = readFileSync(receipt);
+  ensure(createHash('sha256').update(bytes).digest('hex') === digest, 'untrusted set receipt');
+  const info: Receipt = JSON.parse(bytes.toString('utf8'));
+  ensure(info.version === 1 && Number.isSafeInteger(info.captured) && info.captured <= Date.now() &&
+    selection(['--status=' + info.channels.join(',')]), 'unsupported receipt');
+  const names = new Set<string>();
+  for (const file of info.files) {
+    ensure(!names.has(file.name) && typeof file.name === 'string' &&
+      /^[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)*$/.test(file.name) &&
+      file.name.split('/').every(part => part !== '.' && part !== '..'), 'invalid file path');
+    names.add(file.name);
+    ensure(isDeepStrictEqual(file, fingerprint(join(source, file.name), file.name)), 'set file mismatch');
+  }
+  for (const channel of info.channels) ensure(names.has('market/' + reservations[channel]), 'missing reservation');
+  if (info.approved) {
+    const store = join(source, 'objects');
+    const release = approvedRelease(store);
+    ensure(release.state.latest === info.approved, 'stale witnessed set');
+    const { reached, report } = inspectBlocks(store, release);
+    ensure(!report.invalidBlocks && !report.missingBlocks && !report.lengthFailures &&
+      [...reached].every(name => names.has('objects/' + name)), 'invalid witnessed set');
+  } else ensure(!process.env.PC_SCOUT_ARCHIVE_WITNESS && names.has('inventory.sqlite'), 'wrong enrollment');
+  return info;
+}
+
+/** Recovery is always isolated and paused. No credential, permission or
+ * remaining quota can be inferred from an old backup. */
+export function restoreSet(source: string, target: string, digest: string) {
+  const start = performance.now();
+  ensure(process.env.PC_SCOUT_MODE !== 'live' && process.env.PC_SCOUT_SCHEDULED !== '1' &&
+    !Object.entries(process.env).some(([k, v]) => /^PC_SCOUT_.*_AUTO$/.test(k) && v === '1'),
+  'disable collection first');
+  const info = checkSet(source, digest);
+  reserveTarget(target, [source]);
+  const market = join(target, 'market');
+  for (const { name, sha256 } of info.files) if (name.startsWith('market/')) {
+    ensure(copy(join(source, name), target, name).sha256 === sha256, 'market changed');
+  }
+  validateMarket(market, info.channels);
+  for (const channel of info.channels) sqlRead(join(market, reservations[channel]), db => reservationState(db, channel));
+  const staging = mkdtempSync(join(target, '.held-'));
+  try {
+    const work = join(staging, 'release');
+    const path = join(work, 'inventory.sqlite');
+    if (info.approved) recover(join(source, 'objects'), work);
+    else {
+      ensure(copy(join(source, 'inventory.sqlite'), work, 'inventory.sqlite').sha256 ===
+        info.files.find(f => f.name === 'inventory.sqlite')?.sha256, 'inventory changed');
+    }
+    const db = new DatabaseSync(path);
+    try {
+      db.exec('PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON; BEGIN IMMEDIATE');
+      ensure(!!seal(db) === !!info.approved && isDeepStrictEqual(evidence(db), info.records),
+        'inventory evidence mismatch');
+      db.exec(`UPDATE saved_searches SET enabled=0, next_ms=NULL, token=NULL, lease_ms=NULL,
+        status='paused', window_ms=NULL, revision=revision+1 WHERE enabled=1; COMMIT`);
+      const after = evidence(db);
+      ensure(!db.prepare('SELECT 1 FROM saved_searches WHERE enabled=1').get() &&
+        after.runs === info.records.runs && after.requests === info.records.requests &&
+        after.cooldowns === info.records.cooldowns, 'pause did not preserve accounting');
+    } finally { db.close(); }
+    if (info.approved) ensure(approvedRelease(join(source, 'objects')).state.latest === info.approved,
+      'changed authority');
+    sync(path);
+    const saved = join(target, 'saved');
+    mkdirSync(saved, { mode: 0o700 });
+    linkSync(path, join(saved, 'inventory.sqlite'));
+    sync(saved);
+    sync(target);
+    return { decision: 'hold' as const, collectionEnabled: false, channels: info.channels,
+      latestRun: info.records.lastRun, captured: info.captured, elapsedMs: performance.now() - start,
+      bytes: info.files.reduce((n, file) => n + file.bytes, 0), matchedBeforePause: true };
+  } finally { rmSync(staging, { force: true, recursive: true }); }
 }
