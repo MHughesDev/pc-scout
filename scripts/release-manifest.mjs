@@ -1,8 +1,8 @@
 // Local review of this checkout only. No grant, token or inventory path is read.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { lstatSync, opendirSync, readFileSync, realpathSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { lstatSync, mkdirSync, opendirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -138,10 +138,88 @@ export function inventory(directory = root, env = process.env) {
       totals, reasons }, source, files };
 }
 
+function protect(dir, file = false) {
+  const stat = lstatSync(dir);
+  requireValid(process.getuid && realpathSync.native(dir) === dir && stat.uid === process.getuid() &&
+    (stat.mode & 0o077) === 0 && (file ? stat.isFile() && stat.nlink === 1 : stat.isDirectory()));
+  return stat;
+}
+
+function destination(path, directory) {
+  const dir = realpathSync.native(directory);
+  requireValid(isAbsolute(path) && resolve(path) === path && dirname(path) !== path &&
+    path !== dir && !path.startsWith(dir + '/'));
+  protect(dirname(path));
+}
+
+// Only reviewed public filenames and descriptive source metadata enter the
+// receipt. The operator's inventory and environment stay outside the preview.
+function receipt(report) {
+  const { inventory, ...metadata } = report;
+  return Buffer.from(JSON.stringify(metadata, null, 2) + '\n');
+}
+
+function inspect(path, report) {
+  protect(path);
+  protect(join(path, 'context'));
+  const expected = new Map(report.files.map(row => [row.name, row]));
+  const stamp = receipt(report);
+  expected.set('release.json', { bytes: stamp.length, sha256: digest(stamp) });
+  for (const prefix of ['', 'context/']) {
+    const handle = opendirSync(join(path, prefix));
+    try {
+      for (let item; (item = handle.readSync());) {
+        if (!prefix && item.name === 'context' && item.isDirectory()) continue;
+        const name = prefix + item.name;
+        const check = expected.get(name);
+        requireValid(check && item.isFile());
+        const file = join(path, name);
+        requireValid(protect(file, true).size === check.bytes && digest(readFileSync(file)) === check.sha256);
+        expected.delete(name);
+      }
+    } finally { handle.closeSync(); }
+  }
+  requireValid(expected.size === 0);
+  return { revision: report.revision, payloadFiles: report.files.length,
+    payloadBytes: report.files.reduce((n, row) => n + row.bytes, 0), verified: true, distribution: 'hold' };
+}
+
+export function checkPreview(path, directory = root) {
+  destination(path, directory);
+  return inspect(path, inventory(directory));
+}
+
+export function preview(path, directory = root) {
+  destination(path, directory);
+  const report = inventory(directory);
+  // Exclusive creation precedes cleanup ownership. Never replace, clean out
+  // or adopt a pre-existing directory, even following an interrupted attempt.
+  mkdirSync(path, { mode: 0o700 });
+  try {
+    mkdirSync(join(path, 'context'), { mode: 0o700 });
+    const options = { mode: 0o600, flag: 'wx' };
+    for (const entry of report.files) {
+      const file = join(directory, base, entry.name);
+      requireValid(realpathSync.native(file) === file && lstatSync(file).size === entry.bytes);
+      const data = readFileSync(file);
+      requireValid(digest(data) === entry.sha256);
+      writeFileSync(join(path, entry.name), data, options);
+    }
+    writeFileSync(join(path, 'release.json'), receipt(report), options);
+    return inspect(path, report);
+  } catch (error) {
+    rmSync(path, { recursive: true, force: true });
+    throw error;
+  }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    requireValid(process.argv.length === 2);
-    console.log(JSON.stringify(inventory(), null, 2));
+    const [mode, path] = process.argv.slice(2);
+    requireValid(process.argv.length === 2 || (process.argv.length === 4 &&
+      (mode === '--preview' || mode === '--check')));
+    const output = mode === '--preview' ? preview(path) : mode === '--check' ? checkPreview(path) : inventory();
+    console.log(JSON.stringify(output, null, 2));
   } catch {
     console.error('Private review failed. Check the checkout, pinned files and required attribution.');
     process.exitCode = 2;

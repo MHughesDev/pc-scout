@@ -21,3 +21,44 @@ test('distribution classification denies unknown editions, expired rights and un
     assert.ok(['private', 'excluded'].includes(classify(name, reviewed, 500)[0]));
   }
 });
+
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { TestContext } from 'node:test';
+import { checkPreview, inventory, preview } from '../../../scripts/release-manifest.mjs';
+
+const posix = { skip: process.platform === 'win32' };
+function fixture(t: TestContext) {
+  const dir = mkdtempSync(join(tmpdir(), 'release-private-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const repo = join(dir, 'repo'), output = join(dir, 'review');
+  const source = join(repo, 'apps/server/src/market/data');
+  mkdirSync(source, { recursive: true });
+  cpSync(new URL('../src/market/data', import.meta.url), source, { recursive: true });
+  const git = (...args: string[]) => execFileSync('git', args, {
+    cwd: repo, env: { PATH: process.env.PATH, HOME: dir, GIT_ALLOW_PROTOCOL: '', GIT_CONFIG_NOSYSTEM: '1' },
+  });
+  git('init', '--quiet');
+  git('add', '.');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@localhost', 'commit', '--quiet', '-m', 'Synthetic release');
+  return { dir, repo, source, output };
+}
+
+test('preview verifies attributed data and refuses replacement or a changed payload', posix, t => {
+  const { repo, output } = fixture(t);
+  const report = inventory(repo, { PC_SCOUT_DB: '/private/marker' });
+  assert.equal(report.inventory.configuredPrivatePaths, 1);
+  assert.equal(report.inventory.totals.permitted, 25);
+  assert.doesNotMatch(JSON.stringify(report), /marker/);
+  const summary = preview(output, repo);
+  assert.equal(summary.payloadFiles, 25);
+  assert.equal(summary.distribution, 'hold');
+  assert.deepEqual(summary, checkPreview(output, repo));
+  assert.throws(() => preview(output, repo));
+  assert.match(readFileSync(join(output, 'README.md'), 'utf8'), /CC BY 4.0/);
+  assert.doesNotMatch(readFileSync(join(output, 'release.json'), 'utf8'), /configuredPrivatePaths|marker/);
+  writeFileSync(join(output, '2026-W41.json'), 'damaged');
+  assert.throws(() => checkPreview(output, repo));
+});
