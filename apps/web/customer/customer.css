@@ -154,3 +154,6 @@ dialog p { margin-top: .25rem; font-size: .93rem; }
   summary { gap: .25rem; }
   .hardware { width: 65%; }
 }
+
+.brief-button { color: var(--blue); background: #eef1ff; padding: .5rem .8rem; margin-top: .8rem; }
+.brief .brief-text { white-space: pre-line; user-select: text; background: #f6f8fd; padding: .8rem; border-radius: .6rem; }

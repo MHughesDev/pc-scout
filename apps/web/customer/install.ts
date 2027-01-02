@@ -51,7 +51,8 @@ export function useInstall() {
     const request = pending;
     pending = undefined;
     setReady(false);
-    try { await request?.prompt(); } catch { /* Allow manual installation after a dismissed prompt. */ }
+    if (!request) return false;
+    try { await request.prompt(); return true; } catch { return false; }
   }
   return { native, installed: isInstalled, canPrompt, promptInstall };
 }

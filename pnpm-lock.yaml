@@ -73,6 +73,9 @@ importers:
       '@capacitor/core':
         specifier: 9.2.1
         version: 9.2.1
+      '@capacitor/share':
+        specifier: 9.0.3
+        version: 9.0.3(@capacitor/core@9.2.1)
       '@pc-scout/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -327,6 +330,11 @@ packages:
     resolution: {integrity: sha512-+BuxY5Q/N85J4MRp94SoUx8F9hjwgWWMLatb+x4Bk9ElEAOGTqsYrWTj8NI8nX5MzAYAbBK66+c4Hhce7p7pGg==}
     peerDependencies:
       '@capacitor/core': ^9.2.0
+
+  '@capacitor/share@9.0.3':
+    resolution: {integrity: sha512-0vpyFfZob0f0dLu2ZnDkVwBb926eqMPg6hrHM2/fJ32XpVMO90PXJZt6QHOjtmU1c8RjM2hSjzLIMlHBi1n0EA==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
 
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==}
@@ -2176,6 +2184,10 @@ snapshots:
       tslib: 2.9.1
 
   '@capacitor/ios@9.2.1(@capacitor/core@9.2.1)':
+    dependencies:
+      '@capacitor/core': 9.2.1
+
+  '@capacitor/share@9.0.3(@capacitor/core@9.2.1)':
     dependencies:
       '@capacitor/core': 9.2.1
 

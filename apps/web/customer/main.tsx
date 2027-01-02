@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Hardware, Icon, Logo } from './illustrations';
 import { useInstall } from './install';
 import { compare, money, samples, type Quote, type Scenario } from './samples';
+import { ShareBrief } from './ShareBrief';
 import './customer.css';
 
 function Install() {
@@ -10,14 +11,7 @@ function Install() {
   const dialog = useRef<HTMLDialogElement>(null);
   if (installed || native) return null;
   async function install() {
-    if (canPrompt) {
-      try {
-        await promptInstall();
-        return;
-      } catch {
-        // A browser may withdraw a previously available install prompt.
-      }
-    }
+    if (canPrompt && await promptInstall()) return;
     dialog.current?.showModal();
   }
   return <>
@@ -148,6 +142,7 @@ function App() {
               <p>{quantity} × {money(first.unit)} + {money(first.shipping!)} shipping + {money(first.tax!)} tax</p>
               {difference !== null && second && <p className="difference">{money(difference)} less than {second.seller} for this order.</p>}
             </> : <p>No complete quotes for this part.</p>}
+            <ShareBrief scenario={scenario} quantity={quantity} />
           </div>
         </section>}
         <section className="panel listing" aria-label={savedView ? 'Shortlist' : 'Sample offers'}>

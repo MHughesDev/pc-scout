@@ -17,7 +17,8 @@
     "@pc-scout/core": "workspace:*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "@capacitor/core": "9.2.1"
+    "@capacitor/core": "9.2.1",
+    "@capacitor/share": "9.0.3"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
