@@ -1,7 +1,7 @@
 import { installed as hasStatements } from './statements.js';
 import { readEvidence, storedLifecycle } from '../inventory/freshness.js';
 import type { DatabaseSync } from 'node:sqlite';
-import { type FreshnessPolicy, type Money } from '@pc-scout/core';
+import { unavailableOffer, type FreshnessPolicy, type Money } from '@pc-scout/core';
 import { conflicts, identityOf, type Identity, type Snapshot } from '../inventory/identity.js';
 import { deliveredCost, precision, type Costs } from './cost.js';
 import { reconciles, type Settlement } from './proof.js';
@@ -182,7 +182,7 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
           s.shipping === 'pickup' ? 'pickup-only' :
           sale ? (settledHere ? null : 'different-settlement-destination') :
           (s.quantity ?? 1) < q.quantity ? 'insufficient-stock' :
-          s.availability === 'unavailable' || s.availability === 'removed' ? 'unavailable' :
+          unavailableOffer(s) ? 'unavailable' :
           kind === 'buy_now' && (!s.endsAt || !(Date.parse(s.endsAt) > at)) ? 'unverified-auction-deadline' : null;
         if (issue) {
           conversion.reasons.push(issue);

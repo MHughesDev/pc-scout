@@ -56,6 +56,7 @@ export function utcMinutes(time: string) {
 }
 
 export function evidenceLabel(notice: Pick<Notice, 'evidence' | 'superseded'>) {
+  if (notice.evidence === 'explicit_discontinuation') return 'Discontinued by source';
   if (notice.evidence === 'explicit_removal') return 'Removed by source';
   if (notice.evidence === 'zero_quantity' || notice.evidence === 'explicit_unavailability') return 'Unavailable at last check';
   if (notice.evidence === 'elapsed_deadline') return 'End time passed';

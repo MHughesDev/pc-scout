@@ -1,11 +1,12 @@
 import type { Listing } from './types/listing.js';
 
 export function availabilitySignal(input: unknown): Listing['availability'] {
-  if (input === 'active' || input === 'removed' || input === 'unavailable') return input;
+  if (input === 'active' || input === 'removed' || input === 'unavailable' || input === 'discontinued') return input;
 }
 
 export function unavailableOffer(offer: Pick<Listing, 'availability' | 'quantity'>) {
-  return offer.quantity === 0 || offer.availability === 'unavailable' || offer.availability === 'removed';
+  return offer.quantity === 0 || offer.availability === 'unavailable' || offer.availability === 'removed' ||
+    offer.availability === 'discontinued';
 }
 
 /** A candidate can still lack a positive stock signal. This never verifies availability. */
@@ -36,6 +37,7 @@ export function parseFreshnessMinutes(input = ''): FreshnessPolicy {
 const states = {
   explicit_active: 'verified_active',
   explicit_removal: 'removed',
+  explicit_discontinuation: 'removed',
   explicit_unavailability: 'unavailable',
   zero_quantity: 'unavailable',
   elapsed_deadline: 'ended',
@@ -115,6 +117,7 @@ export function assessLifecycle(
   if (offer.quantity !== undefined && (!Number.isSafeInteger(offer.quantity) || offer.quantity < 0)) {
     return result('conflicting_signals');
   }
+  if (offer.availability === 'discontinued') return result(offer.quantity ? 'conflicting_signals' : 'explicit_discontinuation');
   if (offer.availability === 'removed') return result(offer.quantity ? 'conflicting_signals' : 'explicit_removal');
   if (offer.availability === 'unavailable') return result('explicit_unavailability');
   if (offer.quantity === 0) return result(offer.availability === 'active' ? 'conflicting_signals' : 'zero_quantity');

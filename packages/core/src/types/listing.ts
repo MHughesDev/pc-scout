@@ -347,7 +347,7 @@ export interface Listing extends OfferTerms {
   conditionRaw?: string;
   quantity?: number;
   /** Explicit supplier signal only. A search hit alone cannot verify availability. */
-  availability?: 'active' | 'unavailable' | 'removed';
+  availability?: 'active' | 'unavailable' | 'removed' | 'discontinued';
   listingType: ListingType;
   auction?: AuctionInfo;
   seller: Seller;
