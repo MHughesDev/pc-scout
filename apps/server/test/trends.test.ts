@@ -86,3 +86,27 @@ test('pre-instrumentation snapshots get no invented receipt or first-product dat
   assert.equal(report.rows[0]!.saved,0);
   assert.equal(report.rows[0]!.products,0);
 });
+
+test('HTTP trend reads explicitly separate gaps from empty instrumented attempts', async t=>{
+  const {default:Fastify}=await import('fastify');
+  const {registerInventory}=await import('../src/inventory/routes.js');
+  const ledger=new Ledger(':memory:',new Set(['shop']));
+  const app=Fastify();
+  t.after(async()=>{await app.close();ledger.close();});
+  registerInventory(app,ledger,null);
+  const get=(range:string)=>app.inject('/api/collection/trends?range='+range);
+  assert.equal((await get('2h')).statusCode,400);
+  const empty=(await get('24h')).json();
+  const receipt=empty.untilMs-hour;
+  assert.ok(empty.rows.every(r=>!r.writes));
+  const clock=t.mock.method(Date,'now',()=>receipt);
+  const failed=run('empty',{},receipt-1);
+  failed.batches.clear();
+  ledger.record(failed);
+  clock.mock.restore();
+  const result=await get('24h');
+  assert.equal(result.headers['cache-control'],'no-store');
+  assert.equal(result.json().rows.at(-1).writes,1);
+  assert.equal(result.json().rows.at(-1).saved,0);
+  assert.equal((await get('365d')).json().rows.length,365);
+});

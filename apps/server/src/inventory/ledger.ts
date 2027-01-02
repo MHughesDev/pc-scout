@@ -1,3 +1,4 @@
+import { readTrends, type Range } from './trends/read.js';
 import { timeline } from './timeline.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
 import { Worker } from 'node:worker_threads';
@@ -220,6 +221,10 @@ export class Ledger {
       });
     }).finally(() => { this.measuring = undefined; });
     return this.measuring;
+  }
+
+  trends(range: Range, now = Date.now()) {
+    return readTrends(this.db, range, now);
   }
 
   quality(days = 7, asOfMs = Date.now()) {

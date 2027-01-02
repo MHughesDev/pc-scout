@@ -1,3 +1,4 @@
+import { CollectionTrends } from './CollectionTrends.js';
 import { useEffect, useState } from 'react';
 import { hardwareFields, PART_CATEGORY_LABELS, type DataHealth, type PartCategory } from '@pc-scout/core';
 import { readInventory } from '../lib/inventory.js';
@@ -180,6 +181,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
         rows={[['Below 0.50', h.confidence.low], ['0.50 to below 0.90', h.confidence.medium], ['0.90 and above', h.confidence.high]]} />
         <p>These are parser scores on recorded fields. They do not measure independently verified accuracy.</p></>}
       {page === 'Collection' && <>
+        <CollectionTrends />
         <Trend data={h} />
         <ProviderFreshness data={h} />
         <div className="dh-grid"><section><h3>Latest observation age</h3><dl>
