@@ -16,6 +16,7 @@ function fixture(t: TestContext) {
   const env: Record<string, string | undefined> = {
     PC_SCOUT_MODE: 'live', PC_SCOUT_DB: operator, TMPDIR: dir, TMP: dir, TEMP: dir,
     PC_SCOUT_ARCHIVE_WITNESS: undefined, PC_SCOUT_RETAIL_ROUTES: undefined,
+    PC_SCOUT_GSA_APPROVAL: 'free-us-comparison-and-history-through:2099-12-31',
     GSA_AUCTIONS_API_KEY: 'private-key', EBAY_CLIENT_ID: undefined, EBAY_CLIENT_SECRET: undefined,
   };
   const old = new Map(Object.keys(env).map(k => [k, process.env[k]]));
