@@ -1,4 +1,8 @@
 // Offline review only. No worker, database writer or network entry point.
+import { closeSync, constants, fstatSync, lstatSync, openSync, readSync, realpathSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PART_CATEGORIES } from '@pc-scout/core';
 import { createHash } from 'node:crypto';
 const day = 86_400_000;
 const periods = 30;
@@ -23,7 +27,7 @@ export function registry(sources) {
     for (const key of dimensions) {
       need(typeof row[key] === 'string' && new RegExp('^' + key + '-[1-9][0-9]{0,4}$').test(row[key]));
     }
-    need(row.approved === true && Object.hasOwn(purposes, row.purpose) &&
+    need(row.approved === true && typeof row.purpose === 'string' && Object.hasOwn(purposes, row.purpose) &&
       typeof row.region === 'string' && /^[A-Z]{2}$/.test(row.region));
     const route = [row.publisher, row.operator, row.endpoint, row.provider, row.purpose, row.region].join('/');
     need(!rows.has(row.source) && !routes.has(route));
@@ -139,4 +143,130 @@ export function period(plan, load, now = Date.now()) {
   });
   return { sources, snapshots, days, budget: { maxRequests, maxBytes, knownRequests,
     peakBytes: peakBytes || null, completeBudget } };
+}
+
+const version = 'pc-scout.growth.v1';
+const categories = new Set([...PART_CATEGORIES, 'pc', 'unknown']);
+const usableUnits = { stock: 'listings', reference: 'reference_rows', settlement: 'settled_sales' };
+const changes = ['organic', 'backfill', 'revisions', 'duplicates', 'erasures', 'losses'];
+const fields = ['before', 'after', 'incoming', ...changes];
+const empty = keys => Object.fromEntries(keys.map(key => [key, 0]));
+const counters = () => Object.fromEntries(units.map(key => [key, empty(fields)]));
+const ratio = (requests, denominator) => denominator ? requests / denominator : null;
+function unitReport(values, requests) {
+  return Object.fromEntries(units.map(unit => {
+    const { before, after, incoming, ...flow } = values[unit];
+    return [unit, { ...flow, net: after - before, requestsPerOrganic: ratio(requests, flow.organic),
+      requestsPerAddition: ratio(requests, flow.organic + flow.backfill) }];
+  }));
+}
+
+function outcomes(entry, routes, start) {
+  need(entry.checks.length === routes.size);
+  const checks = new Map();
+  let requests = 0;
+  for (const row of entry.checks) {
+    shape(row, ['source', 'result', 'finishedMs', 'requests', 'usable']);
+    const route = routes.get(row.source);
+    need(route && !checks.has(row.source) && count(row.requests) && count(row.usable));
+    const qualifies = row.result === purposes[route.purpose];
+    need(qualifies || ['empty', 'failed', 'not_due', 'cached', 'interrupted'].includes(row.result));
+    if (row.result === 'not_due') need(row.finishedMs === null && !row.requests);
+    else need(count(row.finishedMs) && row.finishedMs >= start && row.finishedMs < start + day);
+    need(qualifies ? row.requests > 0 && row.usable > 0 : row.usable === 0);
+    requests = total(requests, row.requests);
+    checks.set(row.source, { source: row.source, result: row.result, requests: row.requests, usable: row.usable, qualifies });
+  }
+  need(requests === entry.requests);
+  return checks;
+}
+
+/** Use stable first attribution for the full period. Corrections to a known
+ * key are revisions. A duplicate never increases the retained population. */
+export function retainedGrowth(plan, load, now = Date.now()) {
+  const { sources, days, budget } = period(plan, load, now);
+  let previous = new Map(), daysMeetingTarget = 0, measuredRequests = 0;
+  const summary = counters();
+  const reports = days.map((window, index) => {
+    const entry = plan.days[index];
+    if (!window.measured) {
+      previous = null;
+      return { ...window, requests: entry.requests, peakBytes: entry.peakBytes };
+    }
+    const checks = outcomes(entry, sources, plan.startMs + index * day);
+    const daily = counters(), keys = new Map(), usable = new Map();
+    need(entry.flows.length <= 512);
+    const flows = entry.flows.map(row => {
+      shape(row, ['source', 'category', 'unit', ...fields]);
+      const { source, category, unit, before, after, incoming, organic, backfill, revisions, duplicates, erasures, losses } = row;
+      const route = sources.get(source);
+      need(route && categories.has(category) && units.includes(unit) && fields.every(key => count(row[key])));
+      need(inventory.includes(unit) || usableUnits[route.purpose] === unit);
+      const key = [source, category, unit].join('/');
+      need(!keys.has(key));
+      if (index && previous !== null) need((previous.get(key) ?? 0) === before);
+      keys.set(key, after);
+      need(incoming === total(total(organic, backfill), total(revisions, duplicates)));
+      need(total(total(erasures, losses), revisions) <= before &&
+        total(before - erasures - losses, total(organic, backfill)) === after);
+      need(!organic || checks.get(source).qualifies);
+      if (usableUnits[route.purpose] === unit) usable.set(source, total(usable.get(source) ?? 0, after));
+      for (const name of fields) {
+        daily[unit][name] = total(daily[unit][name], row[name]);
+        summary[unit][name] = total(summary[unit][name], row[name]);
+      }
+      return { ...row, region: route.region, purpose: route.purpose, net: after - before };
+    });
+    if (previous) for (const [key, before] of previous) need(!before || keys.has(key));
+    previous = keys;
+    for (const check of checks.values()) need(check.usable <= (usable.get(check.source) ?? 0));
+    for (const unit of units) {
+      need(window.before[unit] === daily[unit].before && window.after[unit] === daily[unit].after);
+    }
+    const met = daily[plan.target.unit].organic >= plan.target.organic;
+    if (met) daysMeetingTarget++;
+    measuredRequests = total(measuredRequests, entry.requests);
+    return { ...window, requests: entry.requests, peakBytes: entry.peakBytes, met,
+      totals: unitReport(daily, entry.requests), checks: [...checks.values()], flows };
+  });
+  const measuredDays = reports.filter(report => report.measured).length;
+  const status = measuredDays === periods && budget.completeBudget &&
+    units.every(unit => summary[unit].losses === 0) ? 'review' : 'hold';
+  return { version, status, startMs: plan.startMs, endMs: plan.startMs + periods * day, collectionEnabled: false,
+    measuredDays, gapDays: periods - measuredDays, target: plan.target, daysMeetingTarget, budget,
+    diversity: diversity(sources, reports), totals: unitReport(summary, measuredRequests), days: reports };
+}
+
+export function readPrivate(root) {
+  need(typeof root === 'string' && root === resolve(root) && realpathSync(root) === root);
+  const owner = stat => stat.uid === process.getuid?.() && !(stat.mode & 0o077);
+  const dir = lstatSync(root);
+  need(dir.isDirectory() && owner(dir));
+  let remaining = 256 * 1024 * 1024;
+  const read = name => {
+    const fd = openSync(join(root, name + '.json'), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+      const stat = fstatSync(fd);
+      need(stat.isFile() && owner(stat) && stat.nlink === 1 && stat.size > 0 &&
+        stat.size <= Math.min(remaining, 16 * 1024 * 1024));
+      remaining -= stat.size;
+      const bytes = Buffer.alloc(stat.size + 1);
+      const n = readSync(fd, bytes);
+      need(n === stat.size);
+      return JSON.parse(bytes.toString('utf8', 0, n));
+    } finally { closeSync(fd); }
+  };
+  return retainedGrowth(read('growth'), read);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    need(process.argv.length === 3);
+    const report = readPrivate(process.argv[2]);
+    console.log(JSON.stringify(report));
+    if (report.status === 'hold') process.exitCode = 1;
+  } catch {
+    console.log(JSON.stringify({ version, status: 'hold', collectionEnabled: false }));
+    process.exitCode = 2;
+  }
 }

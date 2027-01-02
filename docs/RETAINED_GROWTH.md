@@ -15,3 +15,31 @@ Use a separate, approved operating host, start midnight, reviewed ceilings for t
 Collect 31 unmodified PC-163 JSON summary exports named by the midnight date, such as `2026-01-01.json`. Freeze writes across midnight and sampling for at most five minutes. Record integer UTC freeze boundaries, independent reopened reference row counts and proven settled sale counts. Retain every original digest privately. The reader recomputes each ordered summary digest and requires all three retained census fields. Mixed-time filesystem samples never establish census totals.
 
 A missing boundary is null and requires an explicit gap on both affected dates. Use a gap reason of snapshot, interrupted, permission or incomplete with empty checks and flows. Unknown requests or peak bytes on gap days must be null. Preserve the corresponding operational logs for review. A gap can show a measured net change between available boundaries, but contributes no attributed additions or eligible checks. Budget uncertainty blocks complete accounting.
+
+## Private input contract
+
+Use an owner-only local directory with an absolute, canonical path. Store regular, single-link files owned by the operator at mode 0600. Individual files are limited to 16 MiB and total input to 256 MiB. Never commit reports, keys, credentials or the private alias crosswalk. From `apps/server` run `node --import tsx bench/retained-growth.mjs /private/directory`. The command reads `growth.json` and dated summary files and writes JSON to standard output.
+
+| Object | Required data |
+| --- | --- |
+| Root | `kind` equal to `private-operations-v1`, `hostAlias` such as `host-1`, `approved` true, `startMs`, `maxRequests`, `maxBytes`, `target`, `sources`, `boundaries`, `days` |
+| Target | `unit` and positive integer `organic` for each UTC day |
+| Source | `source`, `publisher`, `operator`, `endpoint`, `provider`, `purpose`, `region`, `approved` true. At most 128 sources |
+| Boundary | `frozenFromMs`, `frozenUntilMs`, `reference_rows`, `settled_sales`. Use null for an unavailable boundary |
+| Day | `date` as YYYY-MM-DD, `gap` null or reason, `requests`, `peakBytes`, `checks`, `flows` |
+| Check | `source`, `result`, `finishedMs`, `requests`, `usable`. One consolidated outcome per source per measured day |
+| Flow | `source`, `category`, `unit`, `before`, `after`, `incoming`, `organic`, `backfill`, `revisions`, `duplicates`, `erasures`, `losses`. At most 512 cells per measured day |
+
+Times are UTC milliseconds. All counts are nonnegative safe integers. Use one of reference, stock or settlement for purpose. Qualifying results are published, verified_active and payment_verified respectively. They require a real eligible request that day and a positive independently verified count of retained usable rows in reference_rows, listings or settled_sales respectively. Record the time of that check and all wire attempts for that route. Other results are empty, failed, cached, interrupted or not_due with zero usable. Only not_due has null finishedMs and it has zero requests. Independent logs must demonstrate access, actual receipt, verification and retention. A source declaration alone cannot prove ownership or verification.
+
+## Attribution and reconciliation
+
+Assign each key to one route and one category for the entire period using first attribution. Keep the original attribution through corrections. For a shared product use a stable first contributor and resolve ties before counting. Use a PC Scout part category, pc or unknown. Count products, listings and observations separately against their PC-163 summary fields. Count reference_rows and settled_sales against separate reopened manifests. A listing from a dated reference does not prove live availability.
+
+For each source, category and unit, compare the private opening and closing key sets. Classify new retained keys by current activity or earlier work recovered. Match revisions only to surviving opening keys. Keep repeat keys out of additions. Explain removals by approved erasure or retention operations and record unexpected loss separately. Preprocess the day's private change log into one disposition per key plus duplicates. Reconcile incoming to organic plus backfill plus revisions plus duplicates. Reconcile closing to opening plus organic plus backfill less erasures and losses. A missing previously populated cell, substitution of source or a changed frozen count fails review.
+
+Daily rows carry source, region, purpose, category and unit. Period totals sum only measured days. Each unit's request ratios divide the same whole measured request budget by either organic or all additions. A zero denominator yields null. Never combine these ratios across units. The target counts measured dates meeting the specified organic minimum. No target is inferred for another unit.
+
+The report version is `pc-scout.growth.v1`. Exit 0 means arithmetic is ready for independent review. Exit 1 indicates valid but incomplete or loss-bearing evidence. Exit 2 indicates missing, inconsistent or over-budget evidence. A review result conveys no authorization, deployment state or commercial readiness. Remove private inputs according to the agreed retention policy. There are no writes to undo.
+
+Run `node --import tsx --test test/retained-growth.test.ts` in `apps/server` to exercise synthetic branch and arithmetic controls. Keep these controls out of the private measurement period.
