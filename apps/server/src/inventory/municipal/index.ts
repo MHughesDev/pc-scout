@@ -20,7 +20,7 @@ export function readMunicipal(path: string, now = Date.now()) {
     const bytes = Buffer.alloc(start.size);
     let pos = 0;
     while (pos < bytes.length) {
-      const count = readSync(fd, bytes, pos, bytes.length - pos);
+      const count = readSync(fd, bytes, pos, bytes.length - pos, null);
       check(count, 'incomplete');
       pos += count;
     }
