@@ -54,3 +54,22 @@ The builder reads only pinned Git objects. It checks the publisher license, date
 On January 1, 2027 the latest public Git edition was still the bundled commit. HDDHunt expressly publishes the machine-readable repository under CC BY 4.0. Review the repository license, citation, methodology and generator before taking another public Git snapshot. The refresh uses an existing local Git object store, with no site crawling, listing API calls or execution of publisher code. The publisher introduced medians in its second August 20 publication, capacity screening August 27 and retry handling November 13. Keep the live card, which can include refurbished drives, outside the series.
 
 Pass `--revision FULL_COMMIT_SHA` to inspect another local edition. Two historical publications have explicit method pins. Other candidates must descend from the January 1 pin and match its license, citation, README and generator hashes. Unexpected changes require review. The builder checks dated CSV and JSON sets against the series, source size bounds, duplicate keys, publication times and tier alignment. Its output does not install a candidate. Run `python3 -B scripts/test_hddhunt_index.py` for offline guard tests.
+
+## Same-day revision and curve summaries
+
+The Git history includes one replacement of a dated snapshot. On August 20, 2026 all 11 tiers gained median reporting at 08:49:09 +01:00. Comparing the first publication at 05:22:39 +01:00 with that replacement found ten changed listing timestamps, four changed depth counts, one changed title and two changed lows.
+
+| Nominal size | First USD/TB | Replacement USD/TB |
+|---|---:|---:|
+| 18 TB | 27.72 | 30.50 |
+| 22 TB | 31.77 | 31.61 |
+
+The first three days (33 tier-days) were unchanged. The replacement matches the January archive, so the 11 earlier versions are retained only as `items[].superseded` on that date. They add ten distinct title, price and listing update tuples (1,317 → 1,327 across versions) and one previously unseen title (88 → 89). The other tuple repeats the replacement exactly. No previous pick enters daily comparisons or inventory. The superseded publication contained no medians. `coverage.revision` identifies each publication, with SHA-256 for its curve, CSV and JSON.
+
+A single-day response includes `curveSummary` from the publisher's JSONL. Its 120 daily rows preserve both extremes (`minTb`, `min`, `maxTb`, `max`) and 117 reported `median16Plus` values. Amounts use cents per nominal TB. The last value is the median of the five 16–24 TB tier medians, with no weighting by listing count. On August 17 the maximum reflects the divergent curve. These statistics add no independent price samples.
+
+Reproduce with the complete local history, including both August publications.
+
+```sh
+python3 -B scripts/hddhunt_index.py /absolute/path/hddhunt-price-index --revisions | cmp - apps/server/src/market/hddhunt/revisions.json
+```

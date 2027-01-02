@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import statistics
 import subprocess
 
 PIN = "f89e6084509c331649d60b3e8b39931e934fcda6"
@@ -94,7 +95,51 @@ def source_files(clone, revision):
     return files, publication
 
 
-def build(clone, revision=PIN):
+def headline(curve):
+    """Check publisher extrema against its own curve, including its three divergent lows."""
+    rates = {tb: cents(curve["per_tier"][str(tb)]) for tb in TIERS}
+    values = []
+    for field, extreme in [("cheapest", min), ("dearest", max)]:
+        tb = curve[field + "_tier_tb"]
+        rate = cents(curve[field + "_usd_per_tb"])
+        check(tb in rates and rates[tb] == rate == extreme(rates.values()), field + " curve headline")
+        values.extend([tb, rate])
+    medians = curve.get("median_per_tier", {})
+    counts = curve.get("median_sample_n_per_tier", {})
+    keys = {str(t) for t in TIERS} if "median_per_tier" in curve else set()
+    check(set(medians) == set(counts) == keys, "median series coverage")
+    large = [v for key, v in medians.items() if int(key) >= 16 and v is not None]
+    floor = curve.get("median_floor_16tb_plus_usd_per_tb")
+    check(floor == (round(statistics.median(large), 2) if large else None), "16 TB+ median")
+    return [curve["date"], *values, cents(floor) if floor is not None else None]
+
+
+def revisions(clone):
+    summaries = []
+    current = build(clone, PIN, summaries)
+    first = build(clone, FIRST)
+    revised = build(clone, REVISED)
+    check(len(first["days"]) == len(revised["days"]) == 4 and
+          first["days"][:3] == revised["days"][:3] and revised["days"] == current["days"][:4] and
+          revised["labels"] == current["labels"][:len(revised["labels"])], "unexpected historical revision")
+    check(first["days"][-1]["date"] == revised["days"][-1]["date"] == "2026-08-20" and
+          datetime.fromisoformat(first["committed"]) < datetime.fromisoformat(revised["committed"]), "revision order")
+
+    def publication(edition):
+        return {k: edition[k] for k in ("commit", "committed", "series")} | {
+            k: edition["days"][-1][k] for k in ("csv", "json")}
+
+    prior = []
+    for tb, price, low, median, n, listings, label, updated, curve in first["days"][-1]["tiers"]:
+        check(median is None and n is None and curve is None, "original publication")
+        brand, title = first["labels"][label]
+        prior.append(dict(tb=tb, price=price, low=low, listings=listings, brand=brand, title=title, updated=updated))
+    return {k: current[k] for k in ("credit", "url", "license", "terms", "source", "commit", "series")} | {
+        "revision": {"date": "2026-08-20", "original": publication(first),
+                     "replacement": publication(revised), "previous": prior}, "headlines": summaries}
+
+
+def build(clone, revision=PIN, summaries=None):
     files, publication = source_files(clone, revision)
     series = files["price-index-timeseries.jsonl"]
     history = [json.loads(line, object_pairs_hook=unique_fields) for line in series.splitlines()]
@@ -121,6 +166,9 @@ def build(clone, revision=PIN):
         keys = [str(t) for t in TIERS]
         check(curve["metric"] == METRIC and sorted(curve["per_tier"], key=int) == keys and
               [c["capacity_tb"] for c in rows] == keys and [j["tier"] for j in picks] == TIERS, "tier set")
+        summary = headline(curve)
+        if summaries is not None:
+            summaries.append(summary)
         tiers = []
         for row, pick in zip(rows, picks, strict=True):
             t = pick["tier"]
@@ -164,9 +212,12 @@ def build(clone, revision=PIN):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("clone", type=Path)
-    cli.add_argument("--revision", default=PIN, help="full reviewed Git commit, local objects only")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--revisions", action="store_true", help="rebuild the reviewed revision and headline supplement")
+    mode.add_argument("--revision", default=PIN, help="full reviewed Git commit, local objects only")
     args = cli.parse_args()
-    data = build(args.clone, args.revision)
-    daily = data.pop("days")
-    print(json.dumps(data, ensure_ascii=False, separators=(",", ":"))[:-1] + ',"days":[')
+    key = "headlines" if args.revisions else "days"
+    data = revisions(args.clone) if args.revisions else build(args.clone, args.revision)
+    daily = data.pop(key)
+    print(json.dumps(data, ensure_ascii=False, separators=(",", ":"))[:-1] + f',"{key}":[')
     print(",\n".join(json.dumps(day, separators=(",", ":")) for day in daily) + "]}")
