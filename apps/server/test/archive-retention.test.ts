@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node
 import { test, type TestContext } from 'node:test';
 import { openDatabase } from '../src/inventory/database.js';
 import { enrollInventory, publish, publishPaged } from '../src/inventory/archive.js';
-import { retentionPreview, type RetentionReview } from '../src/inventory/archive-retention.js';
+import { rehearseQuarantine, retentionPreview, type RetentionReview } from '../src/inventory/archive-retention.js';
 
 function scenario(t: TestContext) {
   const root = mkdtempSync(join(tmpdir(), 'pc-holds-'));
@@ -68,4 +68,19 @@ test('refuse shared or active stores, missing holds, uncertain files, stale and 
   rmSync(extra);
   save();
   assert.throws(() => retentionPreview(store, review, now));
+});
+
+test('synthetic-only application checks freshness, preserves current recovery and reverses all moves', t => {
+  assert.throws(() => rehearseQuarantine({ authorizeSyntheticApply: false as true }));
+  for (const fault of ['stale', 'changed'] as const) {
+    assert.throws(() => rehearseQuarantine({ authorizeSyntheticApply: true, fault }));
+  }
+  for (const fault of [undefined, 'interrupt'] as const) {
+    const report = rehearseQuarantine({ authorizeSyntheticApply: true, fault });
+    t.diagnostic(JSON.stringify(report));
+    assert.ok(report.quarantinedBytes > 0 && report.heldBytes > 0);
+    assert.equal(report.quarantinedBytes, report.reversedBytes);
+    assert.equal(report.recovered, true);
+    assert.equal(report.candidateBytes > report.quarantinedBytes, fault === 'interrupt');
+  }
 });
