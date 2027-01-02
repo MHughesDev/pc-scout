@@ -145,3 +145,30 @@ test('permission expiration during the write rolls back and a busy writer return
     assert.equal(reader.prepare('SELECT count(*) AS n FROM observations').get()?.n, 1);
   } finally { reader.close(); }
 });
+
+test('real loopback POST of a multi-item TSV is atomic across variants and signing key rotation', async t => {
+  const { app, database, config } = setup(t);
+  const header = 'id\ttitle\tlink\tprice\tmpn\n';
+  const item = (id: number) => id + '\t32GB DDR5 memory\thttps://www.memoryc.com/products/kit-' + id +
+    '\t110 USD\tKIT-' + id + '\n';
+  const table = Buffer.from(header + item(1) + item(2));
+  const address = await app.listen({ host: '127.0.0.1', port: 0 });
+  const response = await fetch(address + path, { method: 'POST', headers: signed(table), body: table });
+  assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { status: 'stored', accepted: 2, observed: 2 });
+  await app.close();
+
+  const nextKey = 'bc'.repeat(32);
+  const next = merchantReceiver({ ...config, PC_SCOUT_HOOK_KEY_A: nextKey }, () => now);
+  t.after(() => next.close());
+  assert.equal((await next.inject({ method: 'POST', url: path, headers: signed(table), payload: table })).statusCode, 401);
+  const changed = Buffer.from(header + item(3) + item(2).replace('KIT-2', 'KIT-4'));
+  const result = await next.inject({ method: 'POST', url: path,
+    headers: signed(changed, iso(), iso(), path, nextKey), payload: changed });
+  assert.equal(result.statusCode, 409);
+  const ledger = new Ledger(database, new Set());
+  try {
+    assert.equal(ledger.summary().offers, 2);
+    assert.equal(ledger.summary().observations, 2);
+  } finally { ledger.close(); }
+});
