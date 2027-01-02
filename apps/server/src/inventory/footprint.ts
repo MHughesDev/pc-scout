@@ -1,3 +1,4 @@
+import { readRetentionReport } from './retention-effect.js';
 import { lstatSync, opendirSync, realpathSync, statfsSync, type BigIntStats } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
@@ -100,5 +101,5 @@ export function footprint(db: DatabaseSync, now: number, env = process.env) {
   const disk = diskSamples(typeof file === 'string' ? file : '', {
     archives: env.PC_SCOUT_ARCHIVE_DIR, backups: env.PC_SCOUT_BACKUP_DIR, publications: env.PC_SCOUT_MARKET_DIR,
   });
-  return { ...disk, series, sampledMs };
+  return { ...disk, series, sampledMs, retention: file ? readRetentionReport(env.PC_SCOUT_RETENTION_REPORT) : null };
 }

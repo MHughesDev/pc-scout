@@ -68,3 +68,53 @@ test('UTC growth retains missing days and excludes future and mismatched samples
     assert.deepEqual(report.days.slice(-4), [39700, null, 39900, null]);
   } finally { db.close(); }
 });
+
+import { compareRetention, readRetentionReport } from '../src/inventory/retention-effect.js';
+import { backupInventory } from '../src/inventory/backup.js';
+import { compactHistory, forgetOffer } from '../src/inventory/maintenance.js';
+import { ProductCatalog } from '../src/inventory/catalog.js';
+import { historical } from './fixtures/migration.js';
+
+test('a comparison uses matched private copies and measures actual correction, compaction and removal',
+  { skip: process.platform === 'win32' }, t => {
+    const dir = mkdtempSync(join(tmpdir(), 'retention-secret-'));
+    const path = join(dir, 'inventory.sqlite');
+    const db = new DatabaseSync(path);
+    t.after(() => { db.close(); rmSync(dir, { recursive: true, force: true }); });
+    historical(db, { version: 9, alerts: false, valuation: false, benchmarks: false });
+    db.exec(`PRAGMA foreign_keys=ON;
+      INSERT INTO runs VALUES ('extra',2,3,'completed','part',1);
+      INSERT INTO observations VALUES(72,43,'extra',2,'kit','part','memory','new','fixed',95,'USD','{}');`);
+    const copy = (label: string) => {
+      const file = join(dir, label);
+      backupInventory(path, file);
+      return file;
+    };
+    const initial = copy('a');
+    new ProductCatalog(db).correct(43, 55, null);
+    const corrected = copy('b');
+    const effect = compareRetention('correction', initial, corrected);
+    assert.equal(effect.after.corrections, 1);
+    assert.throws(() => compareRetention('removal', initial, corrected));
+    assert.equal(compactHistory(db, 1, 10, () => {}).removed, 1);
+    const compacted = copy('c');
+    const compact = compareRetention('compaction', corrected, compacted);
+    assert.equal(compact.after.observations, compact.before.observations - 1);
+    assert.equal(forgetOffer(db, 43, 71, () => {}).samples, 1);
+    const removed = copy('d');
+    const removal = compareRetention('removal', compacted, removed);
+    assert.equal(removal.after.offers, 0);
+    assert.ok(!JSON.stringify(removal).includes(dir));
+    db.exec("INSERT INTO runs VALUES ('intervening',11,12,'completed','part',1)");
+    assert.throws(() => compareRetention('removal', compacted, copy('e')));
+    writeFileSync(initial + '-wal', 'unsettled');
+    assert.throws(() => compareRetention('correction', initial, corrected));
+    const report = join(dir, 'effect.json');
+    writeFileSync(report, JSON.stringify({ ...effect, private: dir }), { mode: 0o600 });
+    assert.deepEqual(readRetentionReport(report), effect);
+    chmodSync(report, 0o644);
+    assert.equal(readRetentionReport(report), null);
+    chmodSync(report, 0o600);
+    writeFileSync(report, JSON.stringify({ ...effect, operation: dir }));
+    assert.equal(readRetentionReport(report), null);
+  });
