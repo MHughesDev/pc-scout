@@ -1,0 +1,110 @@
+import { randomUUID } from 'node:crypto';
+import { Worker } from 'node:worker_threads';
+import type { DatabaseSync } from 'node:sqlite';
+import type { FastifyInstance } from 'fastify';
+import { PART_CATEGORIES, type DataHealth, type FreshnessPolicy, type OfferLifecycle } from '@pc-scout/core';
+import { defaultRegistry } from '@pc-scout/providers';
+import { readEvidence, storedLifecycle } from './freshness.js';
+import type { Snapshot } from './identity.js';
+
+export type State = OfferLifecycle['state'];
+type Cell = { provider: string; category: string; state?: State };
+type Page = Cell & { token: string; cursor?: string };
+type Cutoff = { stamp: string; asOfMs: number; expires: number };
+type Scan = Cell & { asOfMs: number; after: number };
+const categories = [...PART_CATEGORIES, 'pc', 'unknown'];
+const states: State[] = ['verified_active','stale','ended','removed','unavailable','unknown'];
+const registered = new Set(defaultRegistry.all().map(p => p.definition.id));
+const pageSize = 25;
+const ttl = 300_000;
+
+// No history join fan-out. The provider prefix of offers_source_seen bounds the
+// scan. Count the entire cell but retain at most one page and a lookahead row.
+export const cellSql = `SELECT o.id, o.provider, o.last_ms, s.id sample, s.snapshot, ${readEvidence}
+  FROM offers o INDEXED BY offers_source_seen JOIN observations s ON s.id=o.latest
+  JOIN runs r ON r.id=s.run_id
+  LEFT JOIN provider_runs p ON p.run_id=r.id AND p.provider=o.provider
+  LEFT JOIN provider_quality q ON q.run_id=r.id AND q.provider=o.provider
+  WHERE o.provider=? AND (CASE WHEN s.kind='pc' THEN 'pc' ELSE coalesce(s.category,'unknown') END)=?
+  ORDER BY o.last_ms DESC,o.id DESC`;
+
+export function scanCell(db: DatabaseSync, policy: FreshnessPolicy, query: Scan) {
+  const {provider,category,asOfMs,state,after} = query;
+  const counts = Object.fromEntries(states.map(k=>[k,0])) as Record<State,number>;
+  const items = [];
+  let total = 0, selected = 0;
+  db.exec('BEGIN');
+  try {
+    for (const row of db.prepare(cellSql).iterate(provider,category)) {
+      const data = JSON.parse(String(row.snapshot)) as Snapshot;
+      const observedMs = Number(row.last_ms);
+      const life = storedLifecycle(data,row,observedMs,asOfMs,policy);
+      counts[life.state]++;
+      total++;
+      if (state && life.state !== state) continue;
+      if (++selected <= after || items.length === pageSize) continue;
+      items.push({offerId:Number(row.id),observationId:Number(row.sample),observedMs,
+        title:data.title,url:data.url,state:life.state,evidence:life.evidence});
+    }
+    return {provider,category,asOfMs,counts,items,total,selected,offset:after};
+  } finally { db.exec('ROLLBACK'); }
+}
+
+type Result = ReturnType<typeof scanCell>;
+function offThread(file: string, policy: FreshnessPolicy, query: Scan): Promise<Result> {
+  return new Promise((resolve,reject) => {
+    const worker = new Worker(new URL('./matrix-worker.mjs',import.meta.url),{
+      workerData:{file,policy,query},execArgv:[],
+    });
+    const timeout = setTimeout(()=>void worker.terminate(),60_000);
+    worker.once('message',resolve);
+    worker.once('error',reject);
+    worker.once('exit',()=>{clearTimeout(timeout);reject(Error('Matrix reader stopped'));});
+  });
+}
+
+function remember<T>(cache: Map<string,T>, value:T) {
+  if (cache.size >= 128) cache.delete(cache.keys().next().value!);
+  const key = randomUUID();
+  cache.set(key,value);
+  return key;
+}
+
+export class Matrix {
+  private samples = new Map<string,Cutoff>();
+  private cursors = new Map<string,{key:string; after:number}>();
+  private reading = false;
+  private readonly revision;
+  constructor(private readonly db: DatabaseSync, private readonly file:string, private readonly policy: FreshnessPolicy,
+    private readonly clock = Date.now) {
+    this.revision = db.prepare('SELECT total_changes() local, data_version other FROM pragma_data_version');
+  }
+  private stamp() {
+    const row = this.revision.get()!;
+    return row.local + '/' + row.other;
+  }
+  async pin(read:()=>Promise<DataHealth>) {
+    const stamp = this.stamp();
+    const h = await read();
+    // Do not attach an older in-flight measurement to a newer revision.
+    const token = stamp === this.stamp() ? remember(this.samples,{stamp,asOfMs:h.asOfMs,expires:this.clock()+ttl}) : null;
+    return {...h,matrixToken:token};
+  }
+  async page(q: Page) {
+    const sample = this.samples.get(q.token);
+    const key = JSON.stringify([q.token,q.provider,q.category,q.state]);
+    const cursor = q.cursor && this.cursors.get(q.cursor);
+    if (!sample || sample.expires<=this.clock() || sample.stamp!==this.stamp() ||
+        (q.cursor && (!cursor || cursor.key!==key))) return;
+    if (this.reading) throw Error('Reader busy');
+    this.reading = true;
+    try {
+      const query = {...q,asOfMs:sample.asOfMs,after:cursor ? cursor.after : 0};
+      const result = this.file === ':memory:' ? scanCell(this.db,this.policy,query)
+        : await offThread(this.file,this.policy,query);
+      if (sample.stamp!==this.stamp() || sample.expires<=this.clock()) return;
+      const after = result.offset+result.items.length;
+      return {...result,next:after < result.selected ? remember(this.cursors,{key,after}) : null};
+    } finally { this.reading = false; }
+  }
+}

@@ -1,3 +1,4 @@
+import { Matrix } from './matrix.js';
 import { timeline } from './timeline.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
 import { Worker } from 'node:worker_threads';
@@ -88,6 +89,7 @@ export class Ledger {
   private readonly writer;
   private readonly changes;
   private cachedSummary?: { revision: string; counts: Record<string, SQLOutputValue> };
+  readonly matrix: Matrix;
   readonly alerts: Alerts;
   readonly queue: CollectionQueue;
   readonly saved: SavedSearches;
@@ -102,6 +104,7 @@ export class Ledger {
   ) {
     this.db = openDatabase(file);
     this.writer = prepareWriter(this.db);
+    this.matrix = new Matrix(this.db, file, this.freshness);
     this.changes = this.db.prepare('SELECT total_changes() AS local, data_version AS other FROM pragma_data_version');
     this.alerts = new Alerts(this.db, this.freshness);
     this.queue = new CollectionQueue(this.db, this, this.freshness);
@@ -201,13 +204,13 @@ export class Ledger {
     return { ...counts };
   }
 
-  private measuring?: Promise<ReturnType<typeof dataHealth>>;
+  private measuring?: ReturnType<Matrix['pin']>;
 
   /** Coalesce concurrent reads, but never carry a report across refreshes. */
   async measure(now = Date.now()) {
-    if (this.file === ':memory:') return dataHealth(this.db, this.freshness, now);
+    if (this.file === ':memory:') return this.matrix.pin(async () => dataHealth(this.db, this.freshness, now));
     if (this.measuring) return this.measuring;
-    this.measuring = new Promise<ReturnType<typeof dataHealth>>((resolve, reject) => {
+    this.measuring = this.matrix.pin(() => new Promise<ReturnType<typeof dataHealth>>((resolve, reject) => {
       const worker = new Worker(new URL('./measure.mjs', import.meta.url), {
         workerData: { file: this.file, policy: this.freshness, now }, execArgv: [],
       });
@@ -218,7 +221,7 @@ export class Ledger {
         clearTimeout(timeout);
         reject(new Error('Measurement worker exited before sending a report'));
       });
-    }).finally(() => { this.measuring = undefined; });
+    })).finally(() => { this.measuring = undefined; });
     return this.measuring;
   }
 
