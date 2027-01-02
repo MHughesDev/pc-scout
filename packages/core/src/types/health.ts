@@ -62,3 +62,13 @@ export interface DataHealth {
   overdueMs: number | null;
   storage: { ms: number; bytes: number }[];
 }
+
+/** A configured freshness target is independent of the fallback display window. */
+export interface VerificationCompliance {
+  eligible: number;
+  compliant: number;
+  overdue: number;
+  inconclusive: number;
+  excluded: { file: number; inactive: number; invalidTime: number; noTarget: number };
+  targets: Record<number, number>;
+}
