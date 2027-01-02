@@ -46,3 +46,7 @@ test('PC-126 cannot combine charging and USB maxima across modes or omit a monit
   assert.equal(displayPath({modes:[a,b],hops:[host,dock,kvm,mb]}).status,'unknown');
   assert.throws(()=>displayPath({modes:[a,a],hops:[host]}));
 });
+test('PC-126 rejects malformed capabilities and charging routed through a disconnected branch',()=>{
+  assert.throws(()=>check({...cable,source:{} as string}));
+  assert.throws(()=>displayPath({modes:[a,b],hops:[host,dock,kvm,cable,ma,mb],power:{through:'right',watts:5}}));
+});

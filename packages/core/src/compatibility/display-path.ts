@@ -36,11 +36,23 @@ export function displayPath({modes,hops,usb,power}:DisplayLayout) {
   const end = (id:string) => hops.findIndex(h=>h.id===id);
   if ((usb && (!positive(usb.gbps) || end(usb.through)<0)) ||
       (power && (!positive(power.watts) || end(power.through)<0))) throw Error('invalid-requirement');
+  for (const requirement of [usb,power]) {
+    if (!requirement) continue;
+    const target = hops[end(requirement.through)]!;
+    // A charging or data requirement must follow one contiguous branch.
+    if (!Array.isArray(target.screens) || !target.screens.length || !target.screens.some(screen =>
+      hops.slice(0,end(requirement.through)+1).every(h => Array.isArray(h.screens) && h.screens.includes(screen)))) {
+      throw Error('disconnected-requirement');
+    }
+  }
   const last = new Map<string,DisplayHop>();
   const checks = hops.map((hop,i) => {
     if (!name(hop.id) || !['monitor','docking_station','kvm','cables_adapters','host'].includes(hop.kind) ||
       !Array.isArray(hop.screens) || !hop.screens.length || new Set(hop.screens).size!==hop.screens.length ||
       hop.screens.some(s=>!modes.some(m=>m.screen===s))) throw Error('invalid-hop');
+    if ((hop.source !== undefined && typeof hop.source !== 'string') ||
+      [hop.video,hop.altMode,hop.requiresAltMode,hop.contested,hop.exhaustive].some(v=>v!==undefined && typeof v!=='boolean') ||
+      (hop.kind==='monitor' && hop.screens.length!==1)) throw Error('invalid-capability');
     const requested = modes.filter(m=>hop.screens.includes(m.screen));
     const missing = new Set<string>(), blocked = new Set<string>();
     const attributed = name(hop.source) && !hop.contested;
@@ -82,7 +94,7 @@ export function displayPath({modes,hops,usb,power}:DisplayLayout) {
       if (attributed && hop.exhaustive===true && hop.options && !unknown) blocked.add(reason);
       else missing.add(reason);
     }
-    return { id:hop.id,kind:hop.kind,source:hop.source,matching:qualified.length,
+    return { id:hop.id,kind:hop.kind,source:hop.source,matching:attributed && !blocked.size && !missing.size ? qualified.length : 0,
       missing:[...missing],blocked:[...blocked] };
   });
   const incomplete = modes.filter(m=>last.get(m.screen)?.kind!=='monitor').map(m=>m.screen);
