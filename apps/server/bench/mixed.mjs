@@ -49,7 +49,27 @@ export function mixedRun(index) {
 const MiB = 1024 * 1024;
 const defaults = { fileBytes: 2560 * MiB, reserveBytes: 1536 * MiB, rssBytes: 768 * MiB, stageMs: 300_000 };
 const targets = [10_000, 100_000, 1_000_000];
+const hostTargets = [...targets, 10_000_000, 100_000_000];
 class BudgetStop extends Error {}
+
+// Capacity forecasts are admission checks only. Start with PC-94's 100k
+// width and time, then scale from the immediately preceding verified stage.
+export function forecast(target, previous) {
+  assert.ok(hostTargets.includes(target), 'Unsupported population');
+  const baseline = previous ?? { target: 100_000, closedBytes: 153_800_704,
+    totalMs: 53_600, peakWalBytes: 5_883_392, status: 'verified' };
+  assert.ok(baseline.status === 'verified' && (!previous || previous.target === target / 10));
+  for (const field of ['target', 'closedBytes', 'totalMs', 'peakWalBytes']) {
+    assert.ok(Number.isFinite(baseline[field]) && baseline[field] > 0);
+  }
+  const ratio = target / baseline.target;
+  const copyBytes = Math.ceil(baseline.closedBytes * ratio * 1.2);
+  const walBytes = Math.max(64 * MiB, Math.ceil(2 * baseline.peakWalBytes));
+  // Original + standalone backup + restored copy + rollback/work area.
+  const scratchBytes = copyBytes * 4 + walBytes + 64 * MiB;
+  const projectedMs = Math.ceil(baseline.totalMs * ratio * 1.25);
+  return { target, copyBytes, walBytes, scratchBytes, projectedMs };
+}
 
 function stats(values) {
   const sorted = values.slice().sort((a, b) => a - b);
@@ -192,6 +212,7 @@ async function stage(root, target, limits) {
 }
 
 export async function rehearse(maximum = 10_000, limits = {}, completed = () => {}) {
+  assert.ok(!process.env.PC_SCOUT_ARCHIVE_WITNESS, 'Use a clean environment without a witness');
   assert.ok(targets.includes(maximum), 'Expected 10000, 100000 or 1000000 observations');
   const budget = { ...defaults, ...limits };
   for (const [key, value] of Object.entries(budget)) {

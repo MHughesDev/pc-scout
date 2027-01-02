@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mixedRun, rehearse } from '../bench/mixed.mjs';
+import { mixedRun, rehearse, forecast } from '../bench/mixed.mjs';
 import { Ledger } from '../src/inventory/ledger.js';
 
 test('mixed corpus preserves ten distinct listings per keyed product on every visit', () => {
@@ -43,4 +43,28 @@ test('a partial second stage cannot displace the reopened, replayed first stage'
   assert.equal(stages[1].reason, 'file');
   assert.ok(stages[1].accepted < 100_000);
   assert.equal(stages[1].observations, undefined);
+});
+
+test('scale plans reserve four copies and WAL and refuse incomplete measurements', () => {
+  const prior = { status: 'verified', target: 100_000, closedBytes: 155_000_000,
+    totalMs: 50_000, peakWalBytes: 60_000_000 };
+  const plan = forecast(1_000_000, prior);
+  assert.equal(plan.copyBytes, 1_860_000_000);
+  assert.equal(plan.walBytes, 120_000_000);
+  assert.ok(plan.scratchBytes > 4 * plan.copyBytes + plan.walBytes);
+  assert.equal(plan.projectedMs, 625_000);
+  assert.throws(() => forecast(1_000_000, { ...prior, status: 'stopped' }));
+  assert.throws(() => forecast(100_000_000, prior));
+  assert.throws(() => forecast(10_000_000, { ...prior, target: 1_000_000, totalMs: NaN }));
+});
+
+test('an ambient witness prevents synthetic runs before opening any ledger', async () => {
+  const key = 'PC_SCOUT_ARCHIVE_WITNESS';
+  const previous = process.env[key];
+  process.env[key] = 'never-open-this-witness';
+  try { await assert.rejects(rehearse(), /without a witness/); }
+  finally {
+    if (previous === undefined) delete process.env[key];
+    else process.env[key] = previous;
+  }
 });
