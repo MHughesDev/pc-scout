@@ -64,3 +64,69 @@ export function inspectSlot(board: BoardSlots, target: Pick<BoardSlots, 'board' 
   if (slot.electrical! > slot.connector! || card.lanes! > card.connector!) check('width', 'Contradictory PCIe widths.');
   return { checks, slot };
 }
+
+export function assessSlots(board: BoardSlots, target: Pick<BoardSlots, 'board' | 'revision' | 'cpu'>,
+  cards: CardPlacement[]) {
+  const checks: SlotCheck[] = [];
+  const used = new Map<string, string[]>(), disabled = new Map<string, string[]>();
+  const claim = (map: Map<string,string[]>, resource: string, id: string) => {
+    if (!map.has(resource)) map.set(resource, []);
+    map.get(resource)!.push(id);
+  };
+  if (!cards.length || cards.length > 64 || board.occupied.length > 256 || board.slots.length > 128) {
+    throw Error('Expected one bounded expansion layout');
+  }
+  const ids = [...cards, ...board.occupied].map(item => item.id);
+  if (!ids.every(known) || new Set(ids).size !== ids.length) throw Error('Ambiguous installation IDs');
+  for (const item of board.occupied) {
+    if (!item.resources.length || !item.resources.every(known) || !item.disables.every(known)) {
+      throw Error('Ambiguous occupied resources');
+    }
+    for (const resource of item.resources) claim(used, resource, item.id);
+    for (const resource of item.disables) claim(disabled, resource, item.id);
+  }
+  for (const card of cards) {
+    const result = inspectSlot(board, target, card);
+    checks.push(...result.checks);
+    const slot = result.slot;
+    if (!slot) continue;
+    const check = (resource: string, reason: string, ok?: boolean) => checks.push({
+      id: card.id, resource, reason, status: ok == null ? 'unknown' : ok ? 'compatible' : 'incompatible',
+    });
+    claim(used, 'slot:' + slot.id, card.id);
+    if (card.positions && Number.isSafeInteger(card.positions) && card.positions >= 1 && card.positions <= 16) {
+      for (let i = 0; i < card.positions; i++) claim(used, 'position:' + (slot.position + i), card.id);
+    } else check('positions', 'Missing occupied slot width.');
+    if (!slot.laneGroups?.every(known) || !slot.disables?.every(known)) check('sharing', 'Missing sharing map.');
+    else {
+      for (const group of slot.laneGroups) claim(used, 'lane:' + group, card.id);
+      for (const resource of slot.disables) claim(disabled, resource, card.id);
+    }
+    if (card.split || slot.split) {
+      const validSplit = (v?: Width[], total?: Width) => v && v.length > 0 && v.every(width) &&
+        v.reduce<number>((sum,n) => sum + n, 0) === total;
+      check('split', 'Required ' + (card.split?.join('+') ?? '?') + ', selected ' + (slot.split?.join('+') ?? '?'),
+        validSplit(card.split, card.lanes) && validSplit(slot.split, slot.electrical)
+          ? card.split!.join() === slot.split!.join() : undefined);
+    }
+    const pair = (label: string, a?: string, b?: string) =>
+      check(label, 'Required ' + (a ?? '?') + ', selected ' + (b ?? '?'), known(a) && known(b) ? a === b : undefined);
+    if (card.category === 'controller_card') pair('controller', card.controller?.required, card.controller?.selected);
+    if (card.category === 'networking') {
+      const n = card.network;
+      pair('media', n?.required, n?.available);
+      if (n?.requiresTransceiver !== false) pair('transceiver', n?.required, n?.transceiver);
+    }
+  }
+  for (const [resource, owners] of used) {
+    const blocked = disabled.get(resource) ?? [];
+    for (const id of owners) {
+      const conflict = owners.length > 1 || blocked.length > 0;
+      checks.push({ id, resource, status: conflict ? 'incompatible' : 'compatible',
+        reason: 'Requested by ' + owners.join(', ') + (blocked.length ? '. Disabled by ' + blocked.join(', ') : '') });
+    }
+  }
+  const status: CompatibilityStatus = checks.some(c => c.status === 'incompatible') ? 'incompatible' :
+    checks.some(c => c.status === 'unknown') ? 'unknown' : 'compatible';
+  return { status, checks };
+}

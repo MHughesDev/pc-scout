@@ -20,3 +20,35 @@ test('CPU-specific full-link checks separate physical width from wiring and card
   assert.equal(inspectSlot(board, board, { ...gpu, scope: 'chip' }).slot, undefined);
   assert.equal(inspectSlot(board, board, { ...gpu, proof: { ...proof, conflict: true } }).slot, undefined);
 });
+
+import { assessSlots } from '../src/compatibility/slots.js';
+const second: CardPlacement = { ...gpu, id: 'two', slot: 'B', lanes: 4 };
+test('multi-card layouts reject overlapped positions, occupied lanes and M.2 disabling SATA', () => {
+  const cards = [gpu, second];
+  assert.equal(assessSlots(board, board, cards).status, 'compatible');
+  assert.equal(assessSlots(board, board, [{ ...gpu, positions: 3 }, second]).status, 'incompatible');
+  const occupied = { id: 'drive', resources: ['lane:CPU-0'], disables: ['port:SATA1'] };
+  const existing = { id: 'ssd', resources: ['port:SATA1'], disables: [] };
+  const blocked = assessSlots({ ...board, occupied: [occupied, existing] }, board, cards);
+  assert.equal(blocked.status, 'incompatible');
+  assert.deepEqual(new Set(blocked.checks.filter(c => c.status === 'incompatible').map(c => c.resource)),
+    new Set(['port:SATA1','lane:CPU-0']));
+  assert.throws(() => assessSlots(board, board, [gpu, gpu]), /IDs/);
+});
+
+test('bifurcation, controller mode and exact NIC media remain coupled', () => {
+  const split = { ...board, slots: [{ ...board.slots[0]!, split: [8,8] }] } as BoardSlots;
+  const controller: CardPlacement = { ...gpu, split: [8,8], category: 'controller_card',
+    controller: { required: 'IT', selected: 'IT' } };
+  assert.equal(assessSlots(split, split, [controller]).status, 'compatible');
+  assert.equal(assessSlots(split, split, [{ ...controller, split: [4,4,4,4] }]).status, 'incompatible');
+  assert.equal(assessSlots(split, split, [{ ...controller, controller: undefined }]).status, 'unknown');
+  assert.equal(assessSlots(split, split, [{ ...controller, controller: { required: 'IT', selected: 'IR' } }]).status, 'incompatible');
+  const network = { required: '10G-SR', available: '10G-SR', requiresTransceiver: true };
+  const nic: CardPlacement = { ...second, category: 'networking', network };
+  assert.equal(assessSlots(board, board, [nic]).status, 'unknown');
+  for (const transceiver of ['10G-SR','10G-LR']) {
+    assert.equal(assessSlots(board, board, [{ ...nic, network: { ...network, transceiver } }]).status,
+      transceiver === '10G-SR' ? 'compatible' : 'incompatible');
+  }
+});
