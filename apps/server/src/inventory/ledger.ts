@@ -32,6 +32,11 @@ export interface CollectionRun {
   batches: Map<string, Listing[]>;
 }
 
+/** Opt-in measurements for a single successful write. No IDs or payloads. */
+export function writeProfile() {
+  return { projectionMs: 0, catalogMs: 0, waitMs: 0, transactionMs: 0, commitMs: 0 };
+}
+
 export interface PageFilters {
   q?: string;
   provider?: string;
@@ -114,12 +119,16 @@ export class Ledger {
 
   close(): void { this.db.close(); }
 
-  record(run: CollectionRun, checkpoint?: () => void, alerts?: AlertContext, afterWrite?: () => void) {
+  record(run: CollectionRun, checkpoint?: () => void, alerts?: AlertContext, afterWrite?: () => void,
+    profile?: ReturnType<typeof writeProfile>) {
     const imported = run.mode === 'import' && run.id.startsWith('import:') &&
       run.providers.every(s => s.providerId.startsWith('import-') && !s.quality);
     if (run.mode !== 'live' && !imported) return { status: 'skipped' as const, observed: 0, rejected: 0 };
     const db = this.db;
-    return transaction(db, () => {
+    const before = profile ? performance.now() : 0;
+    let entered = 0, committing = 0;
+    const result = transaction(db, () => {
+      if (profile) entered = performance.now();
       // Fencing and the next checkpoint roll back if any inventory write fails.
       checkpoint?.();
       const { insertRun, floors, lookup, insertOffer, append, initialize, advance, extend, outcome, writeQuality } = this.writer;
@@ -143,7 +152,9 @@ export class Ledger {
             continue;
           }
           if (replay) { repeated++; continue; }
+          const projecting = profile ? performance.now() : 0;
           const normalized = observation(listing);
+          if (profile) profile.projectionMs += performance.now() - projecting;
           if (!normalized) { bad++; continue; }
           if (seen.has(listing.externalId)) { repeated++; continue; }
           const { observedMs, snapshot: s } = normalized;
@@ -161,7 +172,9 @@ export class Ledger {
             if (current) advance.run(sample, observedMs, s.title, id);
             else initialize.run(sample, s.title, id);
             this.writer.sellers(id, source, listing.externalId, s.sellerType, !!current);
+            const deciding = profile ? performance.now() : 0;
             this.catalog.observe(id, sample, s);
+            if (profile) profile.catalogMs += performance.now() - deciding;
           }
           seen.add(listing.externalId);
         }
@@ -175,8 +188,16 @@ export class Ledger {
         this.alerts.observe(alerts, run.id, run.finishedMs);
       }
       afterWrite?.();
+      if (profile) committing = performance.now();
       return { status: 'stored' as const, observed, rejected };
     });
+    if (profile && result.status === 'stored') {
+      const completed = performance.now();
+      profile.waitMs = entered - before;
+      profile.transactionMs = completed - entered;
+      profile.commitMs = completed - committing;
+    }
+    return result;
   }
 
   benchmarkReport(q: BenchmarkRequest, now = Date.now()) {
