@@ -45,3 +45,35 @@ test('synthetic private release upgrades a copy and rolls back without changing 
     assert.equal(result.sourceAndBackupUnchanged, true);
     assert.equal(result.missingGrantRejected, true);
   });
+
+test('a partial, failed or unrecognized verification report cannot pass', async () => {
+  const { testSummary } = await import('../../../scripts/rehearse-release.mjs');
+  for (const prefix of ['#', 'ℹ']) {
+    const good = ['tests 5', 'pass 5', 'fail 0', 'cancelled 0', 'skipped 0', 'todo 0']
+      .map(line => prefix + ' ' + line).join('\n');
+    assert.equal(testSummary(good).pass, 5);
+    for (const bad of ['', good + '\n' + good, good.replace('fail 0', 'fail 1'), good.replace('pass 5', 'pass 4')]) {
+      assert.throws(() => testSummary(bad));
+    }
+  }
+});
+
+test('each synthetic journey requires two widths, exact IDs at four stages and a complete age transition', async () => {
+  const { journeySummary } = await import('../../../scripts/rehearse-release.mjs');
+  const good = { synthetic: true, runs: [390, 1280].flatMap(width =>
+    ['ddr5', 'gaming', 'auction', 'closing'].map(scenario => ({
+      width, scenario, synthetic: true, firstMs: 2, finalMs: 3, renderedMs: 4, groups: 1, retained: 2,
+      staleAfter15m: 2, endedAfter15m: 0, manualAlerts: 0, unknownShipping: ['private'], incompleteCosts: ['private'],
+      evidence: Object.fromEntries(['engine', 'stream', 'visible', 'retained']
+        .map(stage => [stage, { missing: [], unexpected: [] }])),
+    }))) };
+  const summary = journeySummary(good);
+  assert.equal(summary.runs.length, 8);
+  assert.doesNotMatch(JSON.stringify(summary), /private/);
+  assert.throws(() => journeySummary({ ...good, synthetic: false }));
+  assert.throws(() => journeySummary({ ...good, runs: good.runs.slice(1) }));
+  assert.throws(() => journeySummary({ ...good, runs: [...good.runs, good.runs[0]] }));
+  assert.throws(() => journeySummary({ ...good, runs: good.runs.map(r => ({ ...r, endedAfter15m: 1 })) }));
+  good.runs[0]!.evidence.visible!.missing = ['unexpected'];
+  assert.throws(() => journeySummary(good));
+});

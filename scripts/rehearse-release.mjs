@@ -6,6 +6,7 @@ import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 
 const source = fileURLToPath(new URL('../', import.meta.url));
 const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -138,10 +139,66 @@ export async function recoveryTrial() {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
+export function testSummary(output) {
+  const lines = stripVTControlCharacters(output).split(/\r?\n/);
+  const summary = {};
+  for (const field of ['tests', 'pass', 'fail', 'cancelled', 'skipped', 'todo']) {
+    const match = lines.filter(line => new RegExp('^(?:#|ℹ) ' + field + ' [0-9]+$').test(line));
+    assert.equal(match.length, 1);
+    summary[field] = Number(match[0].split(' ').at(-1));
+  }
+  assert.ok(summary.tests > 0 && summary.tests === summary.pass &&
+    !summary.fail && !summary.cancelled && !summary.skipped && !summary.todo);
+  return summary;
+}
+
+export function journeySummary(data) {
+  assert.equal(data.synthetic, true);
+  const expected = new Set([390, 1280].flatMap(width =>
+    ['ddr5', 'gaming', 'auction', 'closing'].map(name => name + '-' + width)));
+  const runs = data.runs.map(run => {
+    assert.ok(run.synthetic && expected.delete(run.scenario + '-' + run.width));
+    for (const stage of ['engine', 'stream', 'visible', 'retained']) {
+      assert.deepEqual(run.evidence[stage], { missing: [], unexpected: [] });
+    }
+    const { scenario, width, firstMs, finalMs, renderedMs, retained, groups, staleAfter15m, endedAfter15m } = run;
+    assert.ok([firstMs, finalMs, renderedMs, retained, groups, staleAfter15m, endedAfter15m]
+      .every(n => Number.isFinite(n) && n >= 0));
+    assert.equal(staleAfter15m + endedAfter15m, retained);
+    assert.equal(run.manualAlerts, 0);
+    return { scenario, width, firstMs, finalMs, renderedMs, retained, groups, staleAfter15m, endedAfter15m,
+      unknownShipping: run.unknownShipping.length, incompleteCosts: run.incompleteCosts.length };
+  });
+  assert.equal(expected.size, 0);
+  return { synthetic: true, idDifferences: 0, runs };
+}
+
+function fullChecks(root, env, step, report) {
+  const server = join(root, 'apps/server');
+  report.tests = step('verify', () => testSummary(command('pnpm', ['verify'], root, env)));
+  report.browser = step('smoke', () => {
+    const status = command(process.execPath, ['apps/web/scripts/browser-smoke.mjs', '--run'], root, env);
+    assert.ok(status.includes('PC Scout browser passed'));
+    return 'passed';
+  });
+  report.journeys = step('journeys', () => journeySummary(JSON.parse(command(process.execPath,
+    ['--import', 'tsx', '../web/scripts/release-scenarios/run.mjs'], server, env))));
+  report.health = step('reconcile', () => {
+    const { asOfMs, scope, matched, discrepant, unsupported, bundles, rows } = JSON.parse(command(
+      process.execPath, ['--import', 'tsx', 'bench/reconcile-health.mjs'], server, env));
+    assert.equal(scope, 'empty installation');
+    assert.ok(bundles && matched > 0 && discrepant === 0 && rows.length === matched + unsupported);
+    return { asOfMs, scope, matched, discrepant, unsupported, bundles };
+  });
+  report.scope = 'full';
+}
+
 export function rehearse(args) {
   const report = {
     format: 1, ok: false, mode: 'fixtures', upgradeStarted: false, steps: [],
     deployment: 'hold', externalNodeSocketAttempts: null,
+    unverified: ['authorized recurring US inventory', 'live US auctions', 'independent identity labels',
+      'settlements', 'sustained collection and recovery', 'full capacity', 'redistribution', 'host commissioning'],
   };
   let home, monitor;
   function step(name, run) {
@@ -171,6 +228,7 @@ export function rehearse(args) {
     step('artifacts', () => {
       if (args.includes('--simulate-missing')) rmSync(join(root, 'pnpm-lock.yaml'));
       artifacts(root, ['pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json',
+        'apps/web/scripts/release-scenarios/run.mjs', 'apps/server/test/private-boundary.test.ts',
         'apps/server/src/main.ts', 'apps/web/scripts/browser-smoke.mjs', 'apps/server/bench/reconcile-health.mjs',
         'apps/server/src/host/preflight.ts', 'apps/server/test/fixtures/migration.ts']);
       report.lockSha256 = hash(join(root, 'pnpm-lock.yaml'));
@@ -181,6 +239,8 @@ export function rehearse(args) {
       assert.ok(isAbsolute(store) && lstatSync(store).isDirectory());
       report.pnpm = command('pnpm', ['--version'], root, env);
       report.pinned = JSON.parse(readFileSync(join(root, 'package.json'))).packageManager;
+      report.pinMatched = report.pinned === 'pnpm@' + report.pnpm;
+      if (!report.pinMatched) report.unverified.push('pinned package manager');
       report.node = process.version;
       command('pnpm', ['install', '--offline', '--frozen-lockfile', '--ignore-scripts', '--store-dir', dirname(store),
         '--cache-dir', join(cache, 'pnpm')], root, env);
@@ -198,6 +258,7 @@ export function rehearse(args) {
       });
       report.scope = 'recovery';
     }
+    if (!args.length) fullChecks(root, env, step, report);
     report.ok = true;
   } catch {
     report.failed = report.steps.at(-1)?.name ?? 'setup';
