@@ -41,6 +41,8 @@ test('selected matrix and health reconcile to SQL and API, stale revisions fail 
     assert.equal(count('retained.'+name),sql);
     assert.equal(h[name],sql);
   }
+  assert.equal(count("outcomes.available"),h.jobOutcomes?1:0);
+  if(h.jobOutcomes) assert.equal(count("outcomes.jobs"),h.jobOutcomes.jobs);
   const matrix=await get('json',{scope:'matrix',provider:'shop',category:'memory'});
   assert.deepEqual(matrix.json().metrics,[{metric:'matrix.listings',dimension:'shop',key:'memory',unit:'listings',value:41}]);
   assert.equal((await get('json',{scope:'matrix',provider:'absent'})).statusCode,400);

@@ -70,7 +70,8 @@ function* metrics(h:DataHealth, s:Selection):Generator<Metric> {
   for (const [region,n] of h.regions) yield row('region.listings',n,'listings',region);
   for (const d of h.days) yield* numbers('day',d,d.date);
   for (const b of h.storage) yield row('database.sample',b.bytes,'bytes',String(b.ms));
-  const jobs=(h as DataHealth & {jobOutcomes?:object|null}).jobOutcomes;
+  const jobs=h.jobOutcomes;
+  yield row("outcomes.available",jobs?1:0,"boolean");
   if (jobs) yield* numbers('outcomes',jobs);
   if (h.footprint) {
     yield row('storage.available',h.footprint.available,'bytes');
