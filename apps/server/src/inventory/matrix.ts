@@ -14,12 +14,12 @@ type Cutoff = { stamp: string; asOfMs: number; expires: number };
 type Scan = Cell & { asOfMs: number; after: number };
 const categories = [...PART_CATEGORIES, 'pc', 'unknown'];
 const states: State[] = ['verified_active','stale','ended','removed','unavailable','unknown'];
-const registered = new Set(defaultRegistry.all().map(p => p.definition.id));
+const registered = new Map(defaultRegistry.all().map(p => [p.definition.id,p.definition]));
 const pageSize = 25;
 const ttl = 300_000;
 
 // No history join fan-out. The provider prefix of offers_source_seen bounds the
-// scan. Count the entire cell but retain at most one page and a lookahead row.
+// scan. Count the entire cell but retain at most one page.
 export const cellSql = `SELECT o.id, o.provider, o.last_ms, s.id sample, s.snapshot, ${readEvidence}
   FROM offers o INDEXED BY offers_source_seen JOIN observations s ON s.id=o.latest
   JOIN runs r ON r.id=s.run_id
@@ -107,4 +107,26 @@ export class Matrix {
       return {...result,next:after < result.selected ? remember(this.cursors,{key,after}) : null};
     } finally { this.reading = false; }
   }
+}
+
+export function registerMatrix(app: FastifyInstance, matrix: Matrix) {
+  const token = {type:'string',pattern:'^[0-9a-f-]{36}$'};
+  app.get<{Querystring: Page}>('/api/collection/matrix',{schema:{querystring:{
+    type:'object',required:['provider','category','token'],additionalProperties:false,
+    properties:{provider:{type:'string',minLength:1,maxLength:160}, category:{type:'string',enum:categories},
+      state:{type:'string',enum:states}, token, cursor:token},
+  }}}, async (req,reply) => {
+    reply.header('Cache-Control','no-store');
+    const q = req.query;
+    try {
+      const page = await matrix.page(q);
+      if (!page) return reply.code(409).send({error:'Measurement expired or changed. Refresh measures.'});
+      const source = registered.get(q.provider);
+      const kind = q.category === 'pc' ? 'pc' : 'part';
+      const supported = source?.kinds.includes(kind) && (kind === 'pc' || q.category === 'unknown' ||
+        !source.categories || source.categories.some(c=>c===q.category));
+      const scope = page.total ? 'retained' : !source ? 'unknown' : supported ? 'empty' : 'unsupported';
+      return {...page,scope};
+    } catch { return reply.code(503).send({error:'Matrix reader unavailable. Retry shortly.'}); }
+  });
 }
