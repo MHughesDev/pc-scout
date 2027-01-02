@@ -84,3 +84,16 @@ test('larger recovery trials require explicit host eligibility, ceilings and a c
   const report = await recoveryTrial(10_000, { stageSeconds: 1, scratchMiB: 512 });
   assert.equal(report.stages[0].reason, 'projected-time');
 });
+
+test('a small synthetic recovery verifies both copies, replay and the independent recount', async () => {
+  const report = await recoveryTrial(10_000, { stageSeconds: 300, scratchMiB: 512 });
+  assert.equal(report.lastRecovered, 10_000);
+  assert.equal(report.lastVerified, 10_000);
+  const { recovery, peakBytes } = report.stages[0];
+  assert.equal(recovery.restoredReplayAdditions, 0);
+  assert.deepEqual(recovery.restoredCounts, {
+    runs: 40, observations: 10_000, products: 100, listings: 1_000, linked: 1_000,
+  });
+  assert.ok(recovery.backupBytes > 0 && recovery.restoredBytes > 0);
+  assert.ok(peakBytes > recovery.backupBytes + recovery.restoredBytes);
+});

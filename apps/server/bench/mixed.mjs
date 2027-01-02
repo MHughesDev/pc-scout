@@ -6,6 +6,7 @@ import { availableParallelism, freemem, tmpdir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Worker, workerData, parentPort, isMainThread } from 'node:worker_threads';
+import { backupInventory, restoreInventory } from '../src/inventory/backup.ts';
 import { Ledger } from '../src/inventory/ledger.ts';
 import { normalizeListing } from '@pc-scout/core';
 
@@ -151,15 +152,17 @@ async function stage(root, target, limits, plan) {
   const file = join(root, 'mixed.sqlite');
   const started = performance.now();
   const metrics = { target, plan, accepted: 0, peakBytes: 0, peakWalBytes: 0, peakRssBytes: 0 };
-  function inspect() {
-    const wal = size(file + '-wal');
-    const usage = size(file) + wal + size(file + '-shm');
+  const backup = join(root, 'standalone.sqlite'), restored = join(root, 'restored.sqlite');
+  function inspect(extra = 0) {
+    const files = plan ? [file, backup, restored] : [file];
+    const wal = files.reduce((total, path) => total + size(path + '-wal'), 0);
+    const usage = files.reduce((total, path) => total + size(path) + size(path + '-shm') + size(path + '-journal'), wal);
     const fs = statfsSync(root);
     metrics.peakBytes = Math.max(metrics.peakBytes, usage);
     metrics.peakWalBytes = Math.max(metrics.peakWalBytes, wal);
     metrics.peakRssBytes = Math.max(metrics.peakRssBytes, process.memoryUsage.rss());
-    if (usage + 64 * MiB > limits.fileBytes) throw new BudgetStop('file');
-    if (fs.bavail * fs.bsize < limits.reserveBytes + 64 * MiB) throw new BudgetStop('reserve');
+    if (usage + extra + 64 * MiB > limits.fileBytes) throw new BudgetStop('file');
+    if (fs.bavail * fs.bsize < limits.reserveBytes + extra + 64 * MiB) throw new BudgetStop('reserve');
     if (metrics.peakRssBytes > limits.rssBytes) throw new BudgetStop('rss');
     if (target >= 1_000_000 && freemem() < 2 * 1024 * MiB) throw new BudgetStop('host-memory');
     if (performance.now() - started >= limits.stageMs) throw new BudgetStop('time');
@@ -207,7 +210,34 @@ async function stage(root, target, limits, plan) {
     inspect();
     const counts = check(file, target);
     inspect();
-    return { ...metrics, ...reads, ...replays, ...counts, status: 'verified', batchMs: stats(writes),
+    let recovery;
+    if (plan) {
+      // Writers have drained. Reserve the measured space for both copies
+      // plus a rollback workspace before either synchronous VACUUM INTO.
+      const copy = Math.max(plan.copyBytes, Math.ceil(size(file) * 1.2));
+      inspect(3 * copy);
+      const startedBackup = performance.now();
+      const snapshot = backupInventory(file, backup);
+      const backupMs = performance.now() - startedBackup;
+      assert.equal(snapshot.counts.observations, target);
+      assert.equal(snapshot.counts.offers, counts.listings);
+      assert.equal(snapshot.counts.products, counts.products);
+      inspect(2 * Math.max(copy, size(backup)));
+      const startedRestore = performance.now();
+      const restoredSnapshot = restoreInventory(backup, restored);
+      const restoreMs = performance.now() - startedRestore;
+      assert.deepEqual(restoredSnapshot, snapshot);
+      inspect(copy);
+      const restoredCounts = check(restored, target);
+      assert.deepEqual(restoredCounts, counts);
+      const retry = replay(restored, target, () => inspect(copy));
+      assert.deepEqual(check(restored, target), counts);
+      inspect(copy);
+      recovery = { backupMs, restoreMs, backupBytes: size(backup), restoredBytes: size(restored),
+        restoredCounts, restoredReopenMs: retry.reopenMs, restoredReplayMs: retry.replayMs,
+        restoredReplayAdditions: retry.addedByReplay, integrity: 'ok' };
+    }
+    return { ...metrics, ...reads, ...replays, ...counts, recovery, status: 'verified', batchMs: stats(writes),
       writerRowsPerSecond: Math.round(target * 1000 / writerMs),
       closedBytes: size(file), totalMs: performance.now() - started };
   } catch (error) {
@@ -255,7 +285,8 @@ async function execute(maximum, budget, completed, recovery) {
     } finally { rmSync(root, { recursive: true, force: true }); }
   }
   const lastVerified = stages.filter(s => s.status === 'verified').at(-1)?.target ?? 0;
-  return { lastVerified, seed, batch, node: process.version, platform: process.platform, arch: process.arch,
+  const lastRecovered = stages.filter(s => s.recovery?.integrity === 'ok').at(-1)?.target ?? 0;
+  return { lastVerified, lastRecovered, seed, batch, node: process.version, platform: process.platform, arch: process.arch,
     availableCpus: availableParallelism(), hostMemory: totalmem(), filesystemType: statfsSync(tmpdir()).type,
     budget, stages };
 }
