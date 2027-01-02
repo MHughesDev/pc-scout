@@ -2,6 +2,7 @@ import { HealthDownload } from './HealthDownload.js';
 import { CollectionTrends } from './CollectionTrends.js';
 import { MatrixCell } from './MatrixCell.js';
 import { useEffect, useState } from 'react';
+import { CoverageDimensions } from './CoverageDimensions.js';
 import { FieldGaps } from './FieldGaps.js';
 import { PART_CATEGORY_LABELS, type DataHealth, type PartCategory } from '@pc-scout/core';
 import { readInventory } from '../lib/inventory.js';
@@ -112,6 +113,9 @@ function Matrix({ data, sources }: { data: DataHealth; sources?: SourceReport })
       </dl><small>Completions can include partial reads. Rates use instrumented input rows. Repeats include cache holds.
         * Seller and link counts cover the entire current inventory.</small></>}
     </section>}
+    {!cell && <CoverageDimensions key={JSON.stringify([selection,category,token])} selected={selection}
+      providers={[...new Set([...rows.keys(),...names.keys()])]} names={names} categories={categories}
+      token={token} category={category} label={label}/>}
   </>;
 }
 
@@ -191,8 +195,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
         <p>{sources ? num(sources.providers) + ' registered · ' + num(sources.configured) + ' configured' : 'Registry counts unavailable'}
           {' · '}{h.providers.filter(p => p.networkMatches > 0).length} providers with complete network matches in seven days.</p>
         <Matrix data={h} sources={sources} />
-        <div className="dh-grid"><Pairs title="Manufacturer labels · top 100" rows={h.brands} />
-          <Pairs title="Provider regions" rows={h.regions} /><Pairs title="Identity evidence" rows={h.decisions} /></div>
+        <Pairs title="Identity evidence" rows={h.decisions} />
         <p>Known sellers by source · {h.uniqueSellers ?? '—'} across {num(h.sellerListings)} listings, including {h.directStores} direct store sources.
           Sellers on multiple sources can count more than once. Other seller identities remain unknown.</p>
         <p>HTTP 2xx in seven days · {h.successfulRequests ?? '—'} of {num(h.measuredRequests)} instrumented attempts

@@ -60,6 +60,18 @@ export function registerInventory(app: FastifyInstance, ledger: Ledger, marketFo
   });
   app.get('/api/collection/reference-coverage', async () => references().coverage);
   const positiveId = { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER };
+  app.get<{ Params: { id: number }; Querystring: { observationId: number; field: string } }>('/api/inventory/:id/trace', {
+    schema: {
+      params: { type: 'object', required: ['id'], properties: { id: positiveId } },
+      querystring: { type: 'object', required: ['observationId','field'], additionalProperties: false,
+        properties: { observationId: positiveId, field: { type:'string', pattern:'^[A-Za-z][a-zA-Z0-9._]{0,79}$' } } },
+    },
+  }, async (req,reply) => {
+    reply.header('Cache-Control','no-store');
+    const result=ledger.trace(req.params.id,req.query.observationId,req.query.field);
+    if ('error' in result) return reply.code(result.error==='changed'?409:result.error==='unsupported'?400:404).send(result);
+    return result;
+  });
   app.get<{ Params: { id: number }; Querystring: { observationId: number } }>('/api/inventory/:id/timeline', {
     schema: {
       params: { type: 'object', required: ['id'], properties: { id: positiveId } },

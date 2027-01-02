@@ -5,7 +5,7 @@ export interface CatalogItem {
   history: { date: string; cents: number }[];
 }
 export interface CatalogPage {
-  date: string; dates: string[]; total: number; observations: number;
+  sha256?: string; date: string; dates: string[]; total: number; observations: number;
   excluded: number; ignored: number; omitted: number; unavailable?: boolean; items: CatalogItem[];
 }
 
