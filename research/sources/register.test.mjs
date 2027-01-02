@@ -57,3 +57,16 @@ test('unknown license, ambiguous ownership and expired or future evidence are he
   assert.throws(() => evaluate({ expires: '2027-02-29' }));
   assert.throws(() => evaluate({ expires: asOf }));
 });
+
+test('the pinned research roster separates coverage, aliases and research candidates', () => {
+  const data = load('publications.json');
+  const result = review(data, asOf);
+  assert.equal(result.originals, result.integrated + result.leads);
+  assert.equal(result.integrated, 32);
+  assert.equal(result.mirrors, 2);
+  assert.ok(result.leads >= 10 && result.families >= 5);
+  assert.equal(result.staleOrFuture, 0);
+  assert.equal(result.rightsGaps, 6);
+  assert.equal(result.ranked.find(r => r.id === 'hardwaredeals-ram').disposition, 'hold');
+  assert.equal(review(data, '2027-02-01').staleOrFuture, result.leads);
+});
