@@ -19,7 +19,9 @@ export function encode(table: Edition[number]) {
 }
 
 function directory(path: string) {
-  check(isAbsolute(path) && lstatSync(path).isDirectory() && realpathSync(path) === resolve(path), 'edition directory');
+  const stat = lstatSync(path);
+  check(isAbsolute(path) && stat.isDirectory() && realpathSync(path) === resolve(path), 'edition directory');
+  if (process.getuid) check(stat.uid === process.getuid() && !(stat.mode & 0o077), 'directory permissions');
 }
 
 export function readEdition(path: string, expected = basename(path)): Edition {
@@ -87,6 +89,13 @@ export async function collectEnergy(root: string, options: Options) {
   check(isAbsolute(root), 'root');
   mkdirSync(root, { recursive: true, mode: 0o700 });
   directory(root);
+  const state = join(root, '.catalog.sqlite');
+  try {
+    const stat = lstatSync(state);
+    check(stat.isFile() && stat.nlink === 1, 'schedule file');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
   const now = options.now ?? Date.now;
   const token = randomUUID();
   const day = new Date(now()).toISOString().slice(0, 10);

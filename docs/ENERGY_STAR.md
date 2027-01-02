@@ -16,9 +16,35 @@ Seven January 1, 2027 [ENERGY STAR open data](https://data.energystar.gov/) rele
 
 The 384,723 populated cells include identifiers, reported values, metadata and any suspect codes. The denominator of 572,416 is the sum of each table's row count times its published columns. Many fields are conditional. Coverage measures source population only, without inferring applicability or market share.
 
+## Check all seven public APIs in one pass
+
+PC-173 adds a [collector](../apps/server/src/energy/collect.ts) independent of the price worker. From `apps/server`, the first command prints the bundled edition with zero requests. Use the second only after reviewing the current EPA license, access policy and applicable limits. Use one trusted, private absolute path outside the checkout for all attempts by this installation. Existing POSIX directories must belong to the operator and have mode 0700.
+
+```sh
+node --import tsx src/energy/collect.ts
+node --import tsx src/energy/collect.ts --run /srv/scout/energy
+```
+
+The collector reserves one attempt per UTC day in that directory. An interrupted run consumes its slot. Honor publisher delays, keep the SQLite state with the archive and never switch directories to force a retry. When using the shared [request budget](REQUEST_BUDGET.md), include the publication channel for provider `energy-star` at `data.energystar.gov`. No credentials, browser, seller calls or background worker are required.
+
+- One policy read checks the exact metadata, [count](https://dev.socrata.com/docs/functions/count) and data URLs for all tables. Reads run serially with at least one second between responses and the next request. A longer declared delay is observed up to eight seconds, with longer delays stopping the pass. The pass permits 22 requests in four minutes and 30 seconds per request. Refusal, redirect, throttling or failed validation stops collection. A publisher retry delay persists across restarts.
+- The official license and schema, response freshness and decoded size limits apply before staging. Each count and data pair must have the same Last-Modified time, no stale flag and the same number of rows. Empty tables, 10,000 or more rows, duplicate certification IDs, older editions and changed data under an unchanged revision fail the pass. A failure exits 1. A deferred attempt returns `deferred` without requests.
+- A successful first pass stages all seven compressed files under a private directory named by the SHA-256 of its manifest. Later unchanged editions reuse that directory. The report compares the reopened tables to the preceding local edition or, initially, the bundled edition. Review per-table additions, changed rows, removals, absent cells and schema changes. Conditional fields can be absent by design. The collector retains previous editions and leaves the selected edition alone.
+- To view a reviewed edition, set `PC_SCOUT_ENERGY_EDITION` on the server to its full absolute path, including the 64-character digest, and restart. Only use directories created by the trusted collector. The directory name pins the manifest and the manifest pins all seven tables. Errors return 503. To roll back, select the previous digest or unset the variable for the bundled release, then restart. This selection affects the Specifications reader only.
+
+### January 2, 2027 UTC check
+
+The collector received 22 HTTP 200 responses totaling 18,986,642 decoded bytes, including policy, seven metadata documents, seven counts and seven complete tables. An earlier separate policy check also succeeded. No paid access or credentials were used. The publication timestamps remained January 1 UTC for every table. The per-table counts above matched exactly, with zero added, changed, removed or rejected IDs and zero schema changes. The result retained 9,262 certification IDs and 384,723 populated cells with 187,693 absent cells. Reading the edition again offline yielded zero additions.
+
+The reopened Specifications endpoint reported 9,262 rows, 9,107 with the United States listed and 394 matching Ryzen. Restarting the reader with the bundled edition reproduced those counts. This is a one-time check of a single publisher. It adds no live offers. Run the intercepted API, replay, failure and rollback tests from `apps/server`.
+
+```sh
+node --import tsx --test test/energy-api.test.ts test/energy.test.ts test/display-routes.test.ts
+```
+
 ## Reproduce or prepare a new release
 
-The server reads committed Brotli snapshots locally. Each file contains the original row objects, selected schema metadata, original data and metadata SHA-256 digests, source URL and license. The manifest pins compressed bytes and row counts. Use Node 22.13+ from the repository root to verify these files without network access.
+By default the server reads committed Brotli snapshots locally. Each file contains the original row objects, selected schema metadata, original data and metadata SHA-256 digests, source URL and license. The manifest pins compressed bytes and row counts. Use Node 22.13+ from the repository root to verify these files without network access.
 
 ```sh
 pnpm --filter @pc-scout/server exec node --import tsx --test test/energy.test.ts

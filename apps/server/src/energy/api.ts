@@ -59,7 +59,7 @@ export async function downloadEnergy(options: Options) {
     const signal = AbortSignal.any([deadline, AbortSignal.timeout(30_000)]);
     const record: RequestResult = { table, kind, status: null, bytes: 0 };
     const res = await publicationRequest('energy-star', url, {
-      signal, credentials: 'omit', redirect: 'error',
+      signal, credentials: 'omit', redirect: 'error', cache: 'no-store',
       headers: { 'User-Agent': DEFAULT_UA, Accept: kind === 'policy' ? 'text/plain' : 'application/json' },
     }, (target, init) => {
       options.requests.push(record);
@@ -70,7 +70,10 @@ export async function downloadEnergy(options: Options) {
     try {
       signal.throwIfAborted();
       const at = now();
-      const retry = retryAfterMs(headers.get('retry-after'), at);
+      const exhausted = headers.get('x-ratelimit-remaining') === '0' || res.status === 429;
+      const reset = headers.get('x-ratelimit-reset');
+      const retry = Math.max(retryAfterMs(headers.get('retry-after'), at) ?? 0,
+        exhausted ? Math.max(60_000, /^\d+$/.test(reset ?? '') ? Number(reset) * 1000 - at : 0) : 0);
       if (retry) options.pause(Math.min(8_640_000_000_000_000, at + Math.ceil(retry)));
       check(!retry && res.status === 200 && !res.redirected && (!res.url || res.url === url), 'publisher refusal');
       const type = headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
