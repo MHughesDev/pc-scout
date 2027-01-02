@@ -4,6 +4,12 @@ export interface Sample {
   offerId: string;
   observedAt: number;
   amountMinor: number;
+  // Ephemeral comparison keys. Only counts and changes leave the evaluator.
+  seller?: string;
+  link?: string;
+  nativeCurrency?: string;
+  knownAt?: number;
+  eligibleForBacktest?: boolean;
 }
 
 export interface Distribution {
@@ -20,6 +26,9 @@ export interface Distribution {
   outlierIds: string[];
   confidence: 'none' | 'low' | 'moderate' | 'high';
   factors: string[];
+  composition: ReturnType<typeof composition>;
+  forecast: ReturnType<typeof backtest>;
+  medianIncludingOutliers: number | null;
   depreciation: {
     earlierCount: number;
     laterCount: number;
@@ -94,6 +103,61 @@ function trend(earlier: Sample[], later: Sample[]): Distribution['depreciation']
     changeMinor, changePercent };
 }
 
+function composition(earlier: Sample[], later: Sample[], retained: Sample[]) {
+  const prior = new Map(earlier.map(r => [r.offerId, r]));
+  const paired: Sample[] = [], baseline: Sample[] = [];
+  for (const row of later) {
+    const old = prior.get(row.offerId);
+    if (!old || old.nativeCurrency !== row.nativeCurrency || old.seller !== row.seller ||
+        (row.link && old.link && old.link !== row.link)) continue;
+    paired.push(row);
+    baseline.push(old);
+  }
+  const byAmount = (a: Sample, b: Sample) => a.amountMinor - b.amountMinor;
+  const movement = trend(baseline.sort(byAmount), paired.sort(byAmount));
+  const sellers = (rows: Sample[]) => new Set(rows.flatMap(r => r.seller ? [r.seller] : []));
+  const start = sellers(earlier), end = sellers(later);
+  const links = new Map<string, number>();
+  for (const row of retained) if (row.link) links.set(row.link, (links.get(row.link) ?? 0) + 1);
+  return { paired: paired.length, pairedChangeMinor: movement.changeMinor, pairedChangePercent: movement.changePercent,
+    sellers: sellers(retained).size, unknownSellers: retained.filter(row => !row.seller).length,
+    entered: [...end].filter(id => !start.has(id)).length, exited: [...start].filter(id => !end.has(id)).length,
+    possibleMirrorOffers: retained.filter(row => row.link && links.get(row.link)! > 1).length };
+}
+
+/** Freeze the early-window median. Hold out first observations of independent
+ * sellers, offers and links. Never use late data to trim the training cohort. */
+function backtest(rows: Sample[], split: number, through: number) {
+  const available = rows.filter(r => r.eligibleForBacktest && r.seller && r.link && r.knownAt !== undefined &&
+    timestamp(r.knownAt) && r.knownAt >= r.observedAt && r.knownAt <= through)
+    .sort((a, b) => a.observedAt - b.observedAt || a.id.localeCompare(b.id));
+  const early = available.filter(r => r.knownAt! < split);
+  const seen = (r: Sample) => [r.offerId, r.seller!, r.link!].map((key, i) => i + ':' + key);
+  const reserved = new Set(early.flatMap(seen));
+  function independent(candidates: Sample[], used: Set<string>) {
+    return candidates.filter(r => {
+      const keys = seen(r);
+      if (keys.some(key => used.has(key))) return false;
+      keys.forEach(key => used.add(key));
+      return true;
+    });
+  }
+  const train = independent(early.slice().reverse(), new Set());
+  const targets = independent(available.filter(r => r.observedAt >= split), reserved);
+  const { kept } = cohort(train);
+  const enough = kept.length >= 5 && targets.length >= 3;
+  const median = percentile(kept, 50);
+  const low = percentile(kept, 10), high = percentile(kept, 90);
+  const interval = enough && kept.length >= 10 && low !== null && high !== null && low < high;
+  const error = targets.reduce((sum, row) => sum + BigInt(Math.abs(row.amountMinor - (median ?? 0))), 0n);
+  return {
+    cutoff: split, training: kept.length, targets: targets.length, withheld: rows.length - targets.length - kept.length,
+    estimateMinor: enough ? median : null,
+    meanAbsoluteErrorMinor: enough ? Number((error + BigInt(Math.floor(targets.length / 2))) / BigInt(targets.length)) : null,
+    interval: interval ? { low, high, inside: targets.filter(r => r.amountMinor >= low! && r.amountMinor <= high!).length } : null,
+  };
+}
+
 /** Descriptive evidence grades, not probabilities. The caller supplies a bounded cohort. */
 export function distribution(samples: readonly Sample[], from: number, through: number): Distribution {
   if (!timestamp(from) || !timestamp(through) || through < from) throw new RangeError('Invalid valuation window');
@@ -106,7 +170,9 @@ export function distribution(samples: readonly Sample[], from: number, through: 
     if (row.observedAt < from || row.observedAt > through) { outside++; continue; }
     const prev = observations.get(row.id);
     if (prev && (row.amountMinor !== prev.amountMinor || row.offerId !== prev.offerId ||
-        row.observedAt !== prev.observedAt)) conflicts.add(row.id);
+        row.observedAt !== prev.observedAt || row.link !== prev.link || row.seller !== prev.seller ||
+        row.nativeCurrency !== prev.nativeCurrency || row.knownAt !== prev.knownAt ||
+        row.eligibleForBacktest !== prev.eligibleForBacktest)) conflicts.add(row.id);
     observations.set(row.id, row);
   }
   // Reject every copy of a conflicting observation, independent of arrival order.
@@ -118,12 +184,17 @@ export function distribution(samples: readonly Sample[], from: number, through: 
   }
   const rows = [...observations.values()];
   const { kept, outlierIds } = cohort(rows);
+  const excludedIds = new Set(outlierIds);
+  const all = outlierIds.length
+    ? kept.concat(rows.filter(r => excludedIds.has(r.id))).sort((a, b) => a.amountMinor - b.amountMinor)
+    : kept;
   const count = kept.length;
   const outliers = outlierIds.length;
   const duplicates = samples.length - invalid - outside - count - outliers;
   const split = from + Math.floor((through - from + 1) / 2);
-  const depreciation = trend(cohort(rows.filter(row => row.observedAt < split)).kept,
-    cohort(rows.filter(row => row.observedAt >= split)).kept);
+  const earlier = cohort(rows.filter(row => row.observedAt < split)).kept;
+  const later = cohort(rows.filter(row => row.observedAt >= split)).kept;
+  const depreciation = trend(earlier, later);
   const p10 = percentile(kept, 10);
   const p25 = percentile(kept, 25);
   const median = percentile(kept, 50);
@@ -148,6 +219,7 @@ export function distribution(samples: readonly Sample[], from: number, through: 
     max: kept[count - 1]?.amountMinor ?? null, iqr: p75 !== null && p25 !== null ? p75 - p25 : null,
     excluded: { invalid, outside, duplicates, outliers }, outlierIds,
     confidence: !count ? 'none' : grade >= 3 ? 'high' : grade === 2 ? 'moderate' : 'low',
-    factors, depreciation,
+    forecast: backtest(rows, split, through), medianIncludingOutliers: percentile(all, 50),
+    factors, depreciation, composition: composition(earlier, later, kept),
   };
 }
