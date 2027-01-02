@@ -32,3 +32,24 @@ The inventory provider is `import-retail-<source>-<supplier>`. The merchant offe
 - On apply, `changed_kind` rejects reuse of an existing offer ID across kinds. `conflicting_snapshot` means retained rows at that instant differ from this submission, including after partial retention or a normalization change. Check the original export, authorization, IDs and timestamp before proceeding. Never invent a new time to bypass a conflict.
 
 Offline tests in `apps/server/test/retail-import.test.ts` use generated merchant rows and temporary SQLite files. Run `pnpm test`. These checks show that the importer handles the input contract. They establish no retailer coverage or rights.
+
+## Newegg US parts with explicit variant evidence
+
+PC-78 adds a stricter local path. On January 1, 2027 no licensed seller file was supplied. The [seller endpoints](https://developer.newegg.com/newegg_marketplace_api/newegg_marketplace_api_endpoints_and_time_standard/) confer no general feed rights. The adapter makes zero requests. Use only with permission covering the supplier, seller IDs, variants, private comparisons and retention. Keep the original private file and its license together outside Git. Revoke collection if those terms lapse.
+
+Use an unquoted UTF-8 TSV, up to 5,000 lines of data and 8 MiB. The following header has literal tabs.
+
+```tsv
+seller_id	id	sku	mpn	title	link	price	shipping	price_basis	minimum_order_quantity
+```
+
+Use a stable nonpersonal seller ID, the selected Newegg N82E item number as `id`, the seller SKU, manufacturer part number and the exact item URL `https://www.newegg.com/p/<id>`. Use the whole selected kit's unconditional fixed price such as `125.00 USD`, an explicit countrywide shipping quote such as `US:::0.00 USD`, `whole_variant` and `1`. Exclude membership conditions, family pages and per-module amounts. Each seller and item pair occurs once. A SKU or MPN change requires review.
+
+```sh
+pnpm --filter @pc-scout/server exec tsx src/inventory/newegg/cli.ts /private/parts.tsv --source=newegg --supplier=approved --host=www.newegg.com --region=US --currency=USD --kind=part --observed-at=2027-01-01T12:00:00Z --rights=collection-comparison-and-history
+pnpm --filter @pc-scout/server exec tsx src/inventory/newegg/cli.ts --bundles
+```
+
+Replace the sample scope, supply any expiry and use preview before appending `--apply` to the first command. PC-24 replay and rollback rules apply. Back up the private ledger first and restore that backup if necessary. The first command compares with the same UTC day in the bounded [daily catalog](DAILY_CATALOG.md). Missing days or missing item IDs yield unknown overlap. No title or adjacent-date joins are allowed.
+
+The second command compares only the January 1, 2027 [TechFuelHQ](DAILY_CATALOG.md) and [1TB.us](STORAGE_HISTORY.md) CC BY 4.0 bundles. The former yielded 209 items from 210 rows with one excluded. Of two identified Newegg rows among 248 accepted storage records, one item-day was shared and one unmatched. There were zero confirmed same-seller quotes. Listed shipping differs by source. No deduplication of prices, live access, stock verification or new observations resulted. Private import yield and freshness remain unknown.

@@ -1,3 +1,4 @@
+import { publicationRequest } from '@pc-scout/providers/wire-budget';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
@@ -29,7 +30,7 @@ async function receive(source: Publisher, folder: string, request: typeof fetch,
 export function refreshDaily(source: Publisher, options: DailyOptions = {}) {
   const folder = publicationFolder(source, options.root);
   return runDaily(folder, options, (read, now, guard) => receive(source, folder, read, now, guard),
-    publicationPeer(source, folder));
+    publicationPeer(source, folder), source);
 }
 
 export function publicationPeer(source: Publisher, folder: string | null) {
@@ -42,7 +43,7 @@ export function publicationPeer(source: Publisher, folder: string | null) {
  * Both CLI and server keep their original reservation directories. */
 export async function runDaily<T extends { date: string; added: number }>(folder: string, options: DailyOptions,
   capture: (read: typeof fetch, now: () => number, guard: (db: DatabaseSync) => void) => Promise<T>,
-  peer?: string) {
+  peer?: string, channel?: Publisher | 'identifiers' | 'histories') {
   const { now = Date.now, request = fetch, signal } = options;
   const token = randomUUID();
   signal?.throwIfAborted();
@@ -68,7 +69,7 @@ export async function runDaily<T extends { date: string; added: number }>(folder
     // A late HTTP error from an expired worker still sets a binding host delay.
     if (dailyStatus(folder, now(), peer).retryAfter) throw new Error('Publisher cooling down');
     const active = signal && init?.signal ? AbortSignal.any([signal, init.signal]) : signal ?? init?.signal;
-    const response = await request(url, { ...init, signal: active });
+    const response = await publicationRequest(channel ?? '', url, { ...init, signal: active }, request, now);
     const at = now();
     const delay = retryAfterMs(response.headers.get('retry-after'), at);
     if (delay && response.status >= 400) {

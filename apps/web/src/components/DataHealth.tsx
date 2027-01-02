@@ -1,3 +1,4 @@
+import { CollectionTrends } from './CollectionTrends.js';
 import { MatrixCell } from './MatrixCell.js';
 import { useEffect, useState } from 'react';
 import { FieldGaps } from './FieldGaps.js';
@@ -199,6 +200,7 @@ export function DataHealthView({ open }: { open: (id: 'sources' | 'inventory' | 
         <p>These are parser scores on recorded fields. They do not measure independently verified accuracy.</p>
         <IdentityQuality report={h.linkQuality} /></>}
       {page === 'Collection' && <>
+        <CollectionTrends />
         <Trend data={h} />
         <ProviderFreshness data={h} />
         <div className="dh-grid"><section><h3>Latest observation age</h3><dl>

@@ -23,6 +23,7 @@ const tablesByVersion = [
   ['alert_rules', 'alert_watch', 'alert_events'],
   ['seller_scopes', 'http_outcomes', 'collection_events', 'daily_storage'],
   [], // Current title index uses existing columns.
+  ['trend_products', 'trend_hours', 'trend_progress'],
 ];
 
 export function inspect(db: DatabaseSync): InventorySnapshot {

@@ -198,7 +198,7 @@ async function capture(folder: string, options: DailyOptions) {
       return { date: day, day, eligible: rows.length, resolved: identified, distinct, conflicting,
         withheld: rows.length - identified, added: prior ? 0 : identified, installed: !prior };
     });
-  }, folder);
+  }, folder, 'identifiers');
 }
 
 /** Explicit headless action. Selection and automatic scheduling belong to

@@ -1,3 +1,4 @@
+import { readTrends, type Range } from './trends/read.js';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Matrix } from './matrix.js';
 import { timeline } from './timeline.js';
@@ -280,6 +281,10 @@ export class Ledger {
       });
     })).finally(() => { this.measuring = undefined; });
     return this.measuring;
+  }
+
+  trends(range: Range, now = Date.now()) {
+    return readTrends(this.db, range, now);
   }
 
   quality(days = 7, asOfMs = Date.now()) {

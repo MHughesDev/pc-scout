@@ -26,6 +26,11 @@ function Evidence({ point, places }: { point: PricePoint; places: number }) {
         {point.advertisedPremium && <small>Advertised premium {point.advertisedPremium.amount} {point.advertisedPremium.currency}</small>}
         {point.advertisedPremiumPercent !== null && <small>Advertised premium {point.advertisedPremiumPercent}%</small>}
         <small>{point.original.currency} · {point.chargeSource ?? (point.referenceSource ? 'Reference only' : proof ? 'Other destination' : 'Listing only')}</small>
+        {fx?.reference && <small>Source: ECB statistics · {fx.reference.day} · EUR 1 = {fx.reference.original} {fx.reference.quote}
+          {' · '}available {observedAt(fx.reference.availableMs)} · edition {fx.reference.edition.slice(0, 8)}
+          {' · '}PC Scout {fx.reference.inverse ? 'inverse and conversion' : 'conversion'} ·{' '}
+          <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
+            target="_blank" rel="noopener noreferrer">Free ECB data</a></small>}
         {fx && <small>FX {fx.rate} · {fx.source} · {observedAt(fx.asOf)}</small>}
       </td>
     </tr>

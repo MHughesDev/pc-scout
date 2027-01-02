@@ -1,0 +1,19 @@
+{
+  "publisher": "Happy Endpoint",
+  "title": "Free US Retail Price History Dataset (10 Products, 8 Categories)",
+  "original": "https://huggingface.co/datasets/happyendpoint/us-retail-price-history-8-categories",
+  "revision": "dedc075c0dcd6854bd432cff02548a647740e92a",
+  "published": "2026-11-01T11:55:03Z",
+  "reviewed": "2027-01-01",
+  "license": "CC BY 4.0",
+  "terms": "https://creativecommons.org/licenses/by/4.0/",
+  "region": "US",
+  "currency": "USD",
+  "basis": "lowest-advertised-product-day",
+  "changes": "Selected two product series, reduced fields, encoded amounts in cents, flagged conflicting identity. No shop or offer verification.",
+  "sha256": {
+    "README.md": "79fde6eabed4d36b3efacd488e0e5597e9006436daaccd0b6a09546e30b52bb8",
+    "products.csv": "6990892f186e1f26e09ef069848a919179cbef1387ee154c55c7d6035d8ccd0e",
+    "daily_prices.csv": "04e483b67f4aa46a2a1e7d2f387dde7aee3d5a4f26bd8df07722f7f59449d92f"
+  }
+}

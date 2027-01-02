@@ -27,3 +27,13 @@ export function catchUp(options?: RefreshOptions & {
 }): Promise<{
   cached: boolean; revision: string; latest: string; installed: InstalledWeek[]; remaining: string[];
 }>;
+
+interface DeepPlanOptions extends RefreshOptions {
+  from: string; through: string; revision: string; signal?: AbortSignal; preview?: boolean; corrections?: string[];
+}
+export function deepCatchUp(options: DeepPlanOptions): Promise<{
+  revision: string; latest: string | null; requests: number; cached: boolean;
+  present: string[]; unsupported: string[]; blocked: { week: string; reason: string }[];
+  missing: string[]; remaining: string[]; unchanged: string[];
+  installed: (InstalledWeek & { delta: { added: number; corrected: number; unchanged: number; withdrawn: number } })[];
+}>;
