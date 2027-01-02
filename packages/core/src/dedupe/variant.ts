@@ -13,6 +13,8 @@ const fields = [
   'external_storage.bridge', 'external_storage.internalProtocol', 'external_storage.bay',
   'external_storage.enclosureOnly', 'external_storage.powerW',
   'storage.interface', 'storage.m2Key', 'storage.nand', 'storage.heatsink', 'storage.tbw',
+  ...['display','kvm','docking_station','cables_adapters'].flatMap(group =>
+    ['direction','altMode','videoSupported'].map(field => group+'.'+field)),
   'psu.formFactor', 'psu.atxVersion', 'psu.modularity', 'psu.lengthMm',
 ];
 

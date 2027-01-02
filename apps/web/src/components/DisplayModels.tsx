@@ -1,3 +1,4 @@
+import { SignalPath } from './SignalPath.js';
 import React, { useEffect, useState } from 'react';
 import type { DisplayModel, DisplayPage } from '@pc-scout/core';
 import { readInventory } from '../lib/inventory.js';
@@ -49,6 +50,7 @@ export function DisplayModels() {
   const c = result?.data?.coverage;
   const change = (patch: Partial<typeof filters>) => set(prev => ({ ...prev, offset: 0, ...patch }));
   return <section aria-label="Display models">
+    <SignalPath />
     <div className="market-heading">
       <div><small>LINUX HARDWARE · EDID</small><h1>Display model evidence</h1></div>
       {c && <div className="market-totals">
