@@ -48,3 +48,9 @@ python3 -B scripts/hddhunt_index.py /absolute/path/hddhunt-price-index | cmp - a
 ```
 
 The builder reads only pinned Git objects. It checks the publisher license, dates, completeness, tier arithmetic, medians, sample sizes and aliases. Every date carries the SHA-256 of both original files. Each compact tuple holds capacity TB, list cents, low cents/TB, median cents/TB, median sample size, tier depth, label index, exact listing update and optional alternate curve cents/TB. The server pins the entire adapted publication by SHA-256. For a new edition review licenses, methodology, historical revisions, gaps, aliases and overlap before changing the source pin, expected discrepancies, digest and tests. Keep prior editions available in Git. No automatic refresh runs.
+
+## Edition review
+
+On January 1, 2027 the latest public Git edition was still the bundled commit. HDDHunt expressly publishes the machine-readable repository under CC BY 4.0. Review the repository license, citation, methodology and generator before taking another public Git snapshot. The refresh uses an existing local Git object store, with no site crawling, listing API calls or execution of publisher code. The publisher introduced medians in its second August 20 publication, capacity screening August 27 and retry handling November 13. Keep the live card, which can include refurbished drives, outside the series.
+
+Pass `--revision FULL_COMMIT_SHA` to inspect another local edition. Two historical publications have explicit method pins. Other candidates must descend from the January 1 pin and match its license, citation, README and generator hashes. Unexpected changes require review. The builder checks dated CSV and JSON sets against the series, source size bounds, duplicate keys, publication times and tier alignment. Its output does not install a candidate. Run `python3 -B scripts/test_hddhunt_index.py` for offline guard tests.

@@ -1,17 +1,29 @@
 """Reconcile a reviewed HDDHunt Git revision locally, without contacting a retailer."""
+import argparse
 from datetime import date, datetime, timezone
 from decimal import Decimal
 import csv
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
-import sys
 
 PIN = "f89e6084509c331649d60b3e8b39931e934fcda6"
 REPO = "https://github.com/AdamDudley/hddhunt-price-index"
+# The two publications on the day median reporting began have different generation rules.
+FIRST = "66eb6d1418f62d1772468539936f1261be41ba83"
+REVISED = "ab85cf5a3937ce9518dbe6ccc7aa5c487f4a8510"
+METHODS = {
+    FIRST: ("80c8401bf0296f509802357dea714af11f802a96065dd800c97febc3c8f50dcc",
+            "f39322a5afd355c60fbb7a6e334e6f5853582c82b84f95c5807328dc4827dad0"),
+    REVISED: ("0844cfdf68e2b05ad0c45be243856f2e431fcc9a9719d33a1b9c50c5f46044c0",
+              "0de1dec93d8e2d93768caf1f4c370b6f510f46c08f7bb3f95a0108de17c501ea"),
+    PIN: ("a82c893331406f1482adb3fe311a356e66196ef0ede80c9791811dd48111e29d",
+          "e248f5e72b31675894082b37a4ae9285896e3196e60cccdadeebc53cb1b71ae7"),
+}
 TIERS = list(range(4, 25, 2))
 EXPECTED_CONFLICTS = {("2026-08-17", 6), ("2026-08-17", 8), ("2026-08-17", 16)}
 METRIC = "cheapest_new_internal_3.5in_sata_usd_per_tb"
@@ -32,23 +44,60 @@ def cents(value):
     return int(amount)
 
 
-def build(clone):
-    def git(*args):
-        return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=clone)
+def unique_fields(pairs):
+    fields = dict(pairs)
+    check(len(fields) == len(pairs), "duplicate JSON field")
+    return fields
 
-    entries = git("ls-tree", "-l", PIN).decode().splitlines()
-    files = {}
+
+def source_files(clone, revision):
+    """Inspect only the requested Git commit. Never execute any publisher code."""
+    check(re.fullmatch("[0-9a-f]{40}", revision), "full reviewed commit")
+
+    def git(*args, data=None):
+        return subprocess.run(["git", "--no-replace-objects", *args], cwd=clone, input=data,
+                              env={**os.environ, "GIT_NO_LAZY_FETCH": "1"}, check=True,
+                              capture_output=True, timeout=60).stdout
+
+    check(git("cat-file", "-t", revision) == b"commit\n", "commit object")
+    if revision not in METHODS:
+        check(git("merge-base", PIN, revision).strip() == PIN.encode(), "unrelated edition")
+    generator = "scripts/generate-snapshot.py"
+    entries = (git("ls-tree", "-l", revision) +
+               git("ls-tree", "-l", revision, "--", generator)).decode().splitlines()
+    objects = {}
+    total = 0
     for line in entries:
         desc, name = line.split("\t")
-        mode, kind, _, size = desc.split()
-        if name in ("CITATION.cff", "LICENSE") or name.startswith("price-index-"):
-            check(mode == "100644" and kind == "blob" and 0 < int(size) < 200_000, "tree")
-            files[name] = git("show", PIN + ":" + name)
+        if name not in ("LICENSE", "CITATION.cff", "README.md", generator) and not name.startswith("price-index-"):
+            continue
+        mode, kind, ref, size = desc.split()
+        bound = 4_000_000 if name == "price-index-timeseries.jsonl" else 200_000
+        check(mode == ("100755" if name == generator else "100644") and kind == "blob" and 0 < int(size) <= bound, "tree")
+        total += int(size)
+        check(total <= 48_000_000 and len(objects) < 7500, "source limits")
+        objects[name] = (ref, int(size))
+    batch = io.BytesIO(git("cat-file", "--batch", data="".join(ref + "\n" for ref, _ in objects.values()).encode()))
+    files = {}
+    for name, (ref, size) in objects.items():
+        check(batch.readline() == f"{ref} blob {size}\n".encode(), "blob header")
+        files[name] = batch.read(size)
+        check(len(files[name]) == size and batch.read(1) == b"\n", "blob size")
+    check(batch.read(1) == b"", "unexpected blob")
     check(sha(files["LICENSE"]) == "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
-          and b"license: CC-BY-4.0" in files["CITATION.cff"], "license")
-    publication = git("show", "-s", "--format=%cI", PIN).decode().strip()
+          and sha(files["CITATION.cff"]) == "247652db00d0c79424812ec702e2ed0e3c22e0c440a7c98489bb01aaadedce28",
+          "license or attribution changed")
+    methods = (sha(files["README.md"]), sha(files["scripts/generate-snapshot.py"]))
+    check(methods == METHODS.get(revision, METHODS[PIN]), "methodology or generator changed")
+    publication = git("show", "-s", "--format=%cI", revision).decode().strip()
+    check(datetime.fromisoformat(publication) <= datetime.now(timezone.utc), "future publication")
+    return files, publication
+
+
+def build(clone, revision=PIN):
+    files, publication = source_files(clone, revision)
     series = files["price-index-timeseries.jsonl"]
-    history = [json.loads(line) for line in series.splitlines()]
+    history = [json.loads(line, object_pairs_hook=unique_fields) for line in series.splitlines()]
     dates = [r["date"] for r in history]
     check(dates and dates == sorted(set(dates)) and dates[-1] <= publication[:10], "date order")
     for suffix in ("csv", "json"):
@@ -61,8 +110,14 @@ def build(clone):
         day = curve["date"]
         name = "price-index-" + day
         raw, detail = files[name + ".csv"], files[name + ".json"]
-        rows = list(csv.DictReader(io.StringIO(raw.decode()), strict=True))
-        picks = json.loads(detail)
+        reader = csv.DictReader(io.StringIO(raw.decode()), strict=True)
+        rows = list(reader)
+        columns = ["capacity_tb", "cheapest_usd_per_tb", "price_usd", "drive", "brand", "interface",
+                   "form_factor", "new_hdd_listings_in_tier", "listing_last_updated", "snapshot_date"]
+        if "median_per_tier" in curve:
+            columns[2:2] = ["median_usd_per_tb", "median_sample_n"]
+        check(reader.fieldnames == columns and all(None not in r and None not in r.values() for r in rows), "CSV shape")
+        picks = json.loads(detail, object_pairs_hook=unique_fields)
         keys = [str(t) for t in TIERS]
         check(curve["metric"] == METRIC and sorted(curve["per_tier"], key=int) == keys and
               [c["capacity_tb"] for c in rows] == keys and [j["tier"] for j in picks] == TIERS, "tier set")
@@ -72,6 +127,7 @@ def build(clone):
             drive = pick["pick"]
             stamp = datetime.fromisoformat(drive["last_updated"])
             check(stamp.utcoffset() == timezone.utc.utcoffset(None) and stamp.date() <= date.fromisoformat(day)
+                  and stamp <= datetime.fromisoformat(publication)
                   and row["listing_last_updated"] == drive["last_updated"] and row["snapshot_date"] == day, "timestamps")
             check(drive["capacity_gb"] == t * 1000 and row["interface"] == drive["interface"] == "SATA"
                   and row["form_factor"] == drive["form_factor"] == 'Internal 3.5"'
@@ -84,9 +140,10 @@ def build(clone):
             if low != alternative:
                 conflicts.add((day, t))
             depth = int(row["new_hdd_listings_in_tier"])
-            check(depth == int(pick["tier_new_hdd_listings"]), "depth")
+            check(0 < depth == int(pick["tier_new_hdd_listings"]), "depth")
             n = pick.get("tier_median_sample_n")
             median = pick.get("tier_median_price_per_tb")
+            check(n is None or (type(n) is int and 0 <= n <= depth), "sample bound")
             check((int(row["median_sample_n"]) if row.get("median_sample_n") else None)
                   == n == curve.get("median_sample_n_per_tier", {}).get(str(t)), "sample size")
             check((float(row["median_usd_per_tb"]) if row.get("median_usd_per_tb") else None)
@@ -100,12 +157,16 @@ def build(clone):
         days.append({"date": day, "csv": sha(raw), "json": sha(detail), "tiers": tiers})
     check(conflicts == EXPECTED_CONFLICTS, "changed disagreements")
     return {"credit": "HDDHunt", "url": "https://hddhunt.com/", "license": "CC BY 4.0",
-            "terms": "https://creativecommons.org/licenses/by/4.0/", "source": REPO, "commit": PIN,
+            "terms": "https://creativecommons.org/licenses/by/4.0/", "source": REPO, "commit": revision,
             "committed": publication, "series": sha(series), "labels": labels, "days": days}
 
 
 if __name__ == "__main__":
-    data = build(Path(sys.argv[1]))
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("clone", type=Path)
+    cli.add_argument("--revision", default=PIN, help="full reviewed Git commit, local objects only")
+    args = cli.parse_args()
+    data = build(args.clone, args.revision)
     daily = data.pop("days")
     print(json.dumps(data, ensure_ascii=False, separators=(",", ":"))[:-1] + ',"days":[')
     print(",\n".join(json.dumps(day, separators=(",", ":")) for day in daily) + "]}")
