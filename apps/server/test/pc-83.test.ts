@@ -38,3 +38,33 @@ test('PC-83 reconciles every field, keeping revision, units and conditional prof
   assert.equal(stage(scope, table(ecc,ecc.replace('false','true')),50).totals.deferred,2);
   assert.throws(() => stage(scope, table(...Array(10001).fill(ecc)), 50));
 });
+
+import { current, preview, publish, rollback } from '../src/components/claims/store.js';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+test('PC-83 preview, replay, stale writers, interruption, rollback, damaged edition and expiry', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'claims-'));
+  t.after(() => rmSync(dir,{ recursive:true }));
+  const one = table(ecc), two = table(ecc,voltage);
+  const a = preview(dir,scope,one,50);
+  assert.equal(current(dir,50),null);
+  assert.throws(() => publish(dir,scope,two,50,a),/stale/);
+  const first = publish(dir,scope,one,50,a);
+  assert.equal(preview(dir,scope,one,50).totals.unchanged,1);
+  assert.deepEqual(publish(dir,scope,one,50,preview(dir,scope,one,50)),first);
+  const b = preview(dir,scope,two,50);
+  mkdirSync(join(dir,'.publish-lock'));
+  assert.throws(() => publish(dir,scope,two,50,b));
+  rmSync(join(dir,'.publish-lock'),{ recursive:true });
+  writeFileSync(join(dir,'current.json.interrupted.tmp'),'{');
+  assert.equal(current(dir,50)!.active,a.candidate);
+  const bad = table(ecc,'family-only');
+  assert.throws(() => publish(dir,scope,bad,50,preview(dir,scope,bad,50)),/incomplete/);
+  assert.equal(publish(dir,scope,two,50,b).previous,a.candidate);
+  assert.throws(() => publish(dir,scope,two,50,b),/stale/);
+  assert.equal(rollback(dir,b.candidate,50).active,a.candidate);
+  assert.throws(() => current(dir,100),/expired/);
+  writeFileSync(join(dir,a.candidate+'.json'),'{}');
+  assert.throws(() => current(dir,50),/damaged/);
+});
