@@ -75,3 +75,23 @@ export function powerChecks(plan: PowerPlan) {
   }
   return checks;
 }
+
+export interface CoolingLayout {
+  proof: Proof;
+  // All occupied depths share the corresponding compartment. Explicit
+  // zero is needed for a component that does not occupy that space.
+  caseDepthMm?: number; gpuLengthMm?: number; radiatorMm?: number; frontFanMm?: number;
+  caseWidthMm?: number; gpuHeightMm?: number; cableBendMm?: number;
+  coolerMm?: number; maxCoolerMm?: number; ramHeightMm?: number; underCoolerMm?: number;
+  fanMm?: number; fanMountMm?: number; padMm?: number; specifiedPadMm?: number;
+}
+export function fitChecks(m: CoolingLayout) {
+  return [
+    limit('card-and-front-stack', 'mm', [m.gpuLengthMm, m.radiatorMm, m.frontFanMm], m.caseDepthMm),
+    limit('card-and-cable', 'mm', [m.gpuHeightMm, m.cableBendMm], m.caseWidthMm),
+    limit('tower', 'mm', [m.coolerMm], m.maxCoolerMm),
+    limit('under-cooler', 'mm', [m.ramHeightMm], m.underCoolerMm),
+    limit('fan-mount', 'mm', [m.fanMm || undefined], m.fanMountMm, true),
+    limit('pad', 'mm', [m.padMm || undefined], m.specifiedPadMm || undefined, true),
+  ];
+}
