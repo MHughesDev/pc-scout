@@ -28,3 +28,21 @@ test('barebones exclusions and options do not populate the scalar configuration 
   const conflict = extractPcSpecs({ title: 'RAM removed', structured: { 'configured.memory': 'KIT-32' } }).specs;
   assert.equal(conflict.configuration?.memory?.state, 'disputed');
 });
+
+import { configurationCoverage, systemPublications } from '../src/components/systems/report.js';
+test('configuration counts keep all types and publication denominators independent', () => {
+  const rows = configurationCoverage(SYSTEM_TYPES.map(systemType =>
+    extractPcSpecs({ title: 'No RAM', systemType, structured: { 'configured.cpu': 'X-1', 'optional.storage': 'Y-1' } }).specs));
+  assert.equal(rows.length, 20);
+  assert.equal(rows.at(-1)?.fraction, null);
+  assert.ok(rows.slice(0,19).every(row => row.records === 1 && row.configured === 1 &&
+    row.unknown === 5 && row.absent === 1 && row.optional === 1 && row.options === 1));
+  const data = systemPublications();
+  assert.deepEqual([data.techapi.records, data.techapi.bases, data.techapi.variantRows], [6514, 5775, 1922]);
+  assert.deepEqual(data.certifications.map(c => c.records), [1870, 452]);
+  for (const entry of data.certifications) {
+    assert.equal(Object.values(entry.byPublishedType).reduce((n, v) => n + v, 0), entry.records);
+    assert.equal(entry.configurationIds, entry.records);
+  }
+  assert.equal(data.automaticJoins, 0);
+});
