@@ -204,7 +204,7 @@ export class ProductCatalog {
         ORDER BY o.id
       `).all(after, limit);
       let checked = 0;
-      const flagged = [];
+      const flagged: (ApprovedReview & { reviewId: number | null })[] = [];
       for (const row of batch) {
         if (row.decision == null) continue;
         checked++;
@@ -222,7 +222,7 @@ export class ProductCatalog {
             throw new Error('Stale catalog recheck');
           }
         }
-        const reviewId = apply ? this.replace(offerId, Number(row.latest), null, reason,
+        const reviewId: number | null = apply ? this.replace(offerId, Number(row.latest), null, reason,
           { identity, candidates: [productId] }) : null;
         flagged.push({ offerId, productId, observationId: Number(row.latest), decisionId: Number(row.decision), reason, reviewId });
       }
