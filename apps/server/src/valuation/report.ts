@@ -6,6 +6,7 @@ import { conflicts, identityOf, type Identity, type Snapshot } from '../inventor
 import { deliveredCost, precision, type Costs } from './cost.js';
 import { reconciles, type Settlement } from './proof.js';
 import { distribution, type Sample } from './distribution.js';
+import { EvidenceStore } from './evidence-store.js';
 import { destinationPattern, maxAgeMs, prices, unknownCosts, type PriceKind, type ValuationInputs } from './inputs.js';
 
 export interface Comparison {
@@ -17,7 +18,7 @@ export interface Comparison {
 }
 
 const kinds: PriceKind[] = ['ask', 'buy_now', 'bid', 'sale', 'procurement', 'estimate'];
-const limit = 2000;
+
 const market = (s: Snapshot) => [s.region, s.country].find(v => typeof v === 'string' && /^[A-Z]{2}$/.test(v));
 const validId = (n: number) => Number.isSafeInteger(n) && n > 0;
 
@@ -62,6 +63,7 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
   if (!validId(offerId) || places === null || !destinationPattern.test(q.destination) || !validId(q.quantity) ||
       q.quantity > 1000 || !Number.isSafeInteger(q.from) || !Number.isSafeInteger(q.through) ||
       q.from < 0 || q.from > q.through || q.through > 8640000000000000) throw new RangeError('Invalid comparison');
+  const spool = new EvidenceStore();
   db.exec('BEGIN');
   try {
     const statement = hasStatements(db) ? db.prepare(`SELECT 1 FROM observations obs
@@ -91,7 +93,7 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
     function exclude(reason: string) { excluded[reason] = (excluded[reason] ?? 0) + 1; }
 
     // Separate indexed paths let a sale fall inside the window even if its
-    // supporting observation predates it. Limit before parsing any snapshots.
+    // supporting observation predates it. Stream snapshots one at a time.
     type Stream = 'observation' | 'sale' | 'reference';
     const read = (stream: Stream) => db.prepare(`
       SELECT o.id AS offer, o.provider, ${latest} AS latest,
@@ -113,17 +115,10 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
       LEFT JOIN provider_quality q ON q.run_id=s.run_id AND q.provider=o.provider
       WHERE d.active=1 AND ${unavailable ? 'd.offer_id' : 'd.product_id'}=?
         AND ${stream === 'sale' ? 'v.sold_ms' : stream === 'reference' ? 'u.as_of' : 's.observed_ms'} BETWEEN ? AND ?
-      LIMIT ?
-    `).all(q.through, unavailable ? offerId : productId, q.from, q.through, limit + 1);
+    `).iterate(q.through, unavailable ? offerId : productId, q.from, q.through);
 
-    const observations = read('observation');
-    const sales = read('sale');
-    const references = read('reference');
-    const overflow = observations.length + sales.length + references.length > limit;
-    const points: Point[] = [];
-    const metadata = new Map<string, Pick<Sample, 'seller' | 'link' | 'knownAt' | 'eligibleForBacktest'>>();
-    const links = new Map<string, Set<number>>();
-    function append(row: (typeof observations)[number], stream: Stream) {
+    let events = 0;
+    function append(row: ReturnType<typeof read> extends Iterable<infer Row> ? Row : never, stream: Stream) {
       const sale = stream === 'sale';
       const reference = stream === 'reference';
       const proof: Settlement | null = row.settlement ? JSON.parse(String(row.settlement)) : null;
@@ -199,18 +194,13 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
           row.marketplace === 1 && s.sellerType === 'marketplace' && row.scoped_seller
             ? JSON.stringify([row.provider, row.scoped_seller]) : undefined;
         const link = typeof s.url === 'string' && s.url.length ? s.url : undefined;
-        if (link) {
-          const seen = links.get(link) ?? new Set<number>();
-          seen.add(Number(row.offer));
-          links.set(link, seen);
-        }
         // Only timestamped original asks with automatic decisions can stand
         // in for what the system knew at an earlier forecast cutoff.
         const knownAt = row.saved_ms == null ? undefined : Math.max(at, Number(row.saved_ms), Number(row.decided_ms));
-        metadata.set(pointId, { seller, link, knownAt, eligibleForBacktest: kind === 'ask' &&
+        const metadata = { seller, link, knownAt, eligibleForBacktest: kind === 'ask' &&
           (row.decision_reason === 'checked_gtin' || row.decision_reason === 'manufacturer_mpn') &&
-          original.currency === q.currency && knownAt !== undefined });
-        points.push({
+          original.currency === q.currency && knownAt !== undefined };
+        spool.add({
           id: pointId, observationId: id, decisionId: Number(row.decision), possibleMirror: false,
           offerId: Number(row.offer), provider: String(row.provider), run: String(row.run_id), at, kind,
           original, charges, chargeSource: settledHere ? String(row.receipt) : quote?.source ?? null,
@@ -220,35 +210,24 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
           advertisedPremium: reference ? null : s.buyerPremium ?? null,
           advertisedPremiumPercent: reference ? null : s.buyerPremiumPercent ?? null, outliers: [],
           conversion, ineligible,
-        });
+        }, metadata);
       }
     }
-    if (!overflow) {
-      for (const row of observations) append(row, 'observation');
-      for (const row of sales) append(row, 'sale');
-      for (const row of references) append(row, 'reference');
+    for (const stream of ['observation', 'sale', 'reference'] as const) {
+      for (const row of read(stream)) {
+        events++;
+        append(row, stream);
+      }
     }
-    for (const p of points) {
-      const link = metadata.get(p.id)?.link;
-      if (link && links.get(link)!.size > 1) p.possibleMirror = true;
-    }
-    points.sort((a, b) => b.at - a.at || b.observationId - a.observationId);
-    const blocked = overflow ? 'Over 2,000 events. Choose a shorter window.' : unavailable;
+    const blocked = unavailable;
     const groups = kinds.map(kind => {
-      const rows = blocked ? [] : points.filter(p => p.kind === kind);
-      const item: Sample[] = [], delivered: Sample[] = [];
-      const missing: Record<string, number> = {};
-      for (const p of rows) {
-        const sample = { id: p.id, offerId: String(p.offerId), observedAt: p.at,
-          nativeCurrency: p.original.currency, ...metadata.get(p.id) };
-        const cost = p.conversion;
-        if (cost.itemMinor !== null) item.push({ ...sample, amountMinor: cost.itemMinor });
-        if (cost.totalMinor !== null) delivered.push({ ...sample, eligibleForBacktest: false, amountMinor: cost.totalMinor });
-        for (const reason of cost.reasons) missing[reason] = (missing[reason] ?? 0) + 1;
-      }
-      const summarize = (samples: Sample[]) => {
+      const { count, missing, currencies } = blocked
+        ? { count: 0, missing: {}, currencies: new Set<string>() } : spool.info(kind);
+      const summarize = (basis: 'item' | 'delivered') => {
+        const samples = count ? spool.samples(kind, basis) : [];
         const stats = distribution(samples, q.from, q.through);
-        const omitted = rows.length - samples.length;
+        spool.flag(basis, stats.outlierIds);
+        const omitted = count - samples.length;
         if (omitted && stats.count) {
           stats.factors.push(omitted + ' price observations lack comparable amounts');
           if (omitted > samples.length) stats.confidence = 'low';
@@ -256,20 +235,14 @@ export function report(db: DatabaseSync, inputs: ValuationInputs, policy: Freshn
         return { ...stats, omitted };
       };
       const comparison = { productId, variant: identity?.variant, condition, region, kind, quantity: q.quantity,
-        destination: q.destination, currency: q.currency, nativeCurrencies: [...new Set(rows.map(r => r.original.currency))].sort() };
-      return { kind, comparison, observations: rows.length, missing, item: summarize(item), delivered: summarize(delivered) };
+        destination: q.destination, currency: q.currency, nativeCurrencies: [...currencies].sort() };
+      return { kind, comparison, observations: count, missing, item: summarize('item'), delivered: summarize('delivered') };
     });
-    for (const basis of ['item', 'delivered'] as const) {
-      const flagged = new Set(groups.flatMap(g => g[basis].outlierIds));
-      for (const p of points) if (flagged.has(p.id)) {
-        p.outliers.push(basis);
-        p.ineligible ??= 'statistical outlier';
-      }
-    }
-    const cheapest = points.filter(p => !p.ineligible).sort((a, b) =>
-      a.conversion.totalMinor! - b.conversion.totalMinor! || a.offerId - b.offerId)[0] ?? null;
-    return { audit, blocked, excluded, groups, cheapest, points };
+    spool.finish();
+    return { audit, blocked, excluded, groups, cheapest: spool.winner(), points: spool.page(0),
+      events, evidenceCount: spool.count };
   } finally {
+    spool.close();
     db.exec('ROLLBACK');
   }
 }
