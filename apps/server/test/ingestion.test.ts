@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { collectRun } from '../src/inventory/collect.js';
 import { Ledger, writeProfile } from '../src/inventory/ledger.js';
@@ -81,4 +86,47 @@ test('a failed stage cannot finalize even previously validated rows', () => {
     assert.throws(() => stage.complete(event), /Closed/);
     assert.equal(ledger.summary().runs, 0);
   } finally { ledger.close(); }
+});
+
+test('abrupt death on both sides of commit preserves visibility and replay fencing', t => {
+  const root = mkdtempSync(join(tmpdir(), 'pc-scout-ingest-kill-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const phase of ['before', 'after']) {
+    const file = join(root, phase + '.sqlite');
+    const child = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', `
+      import { Ledger } from './src/inventory/ledger.ts';
+      import { run, sources } from './test/valuation-fixture.ts';
+      import { writeSync } from 'node:fs';
+      const [file, phase] = process.argv.slice(1);
+      const ledger = new Ledger(file, sources);
+      const event = run('crash');
+      const stage = ledger.beginStage(event, 1);
+      stage.append('shop', event.batches.get('shop'));
+      const die = () => { writeSync(1, 'stopping'); process.kill(process.pid, 'SIGKILL'); };
+      stage.complete(event, undefined, undefined, phase === 'before' ? die : undefined);
+      if (phase === 'after') die();
+    `, file, phase], { encoding: 'utf8', timeout: 60_000, cwd: new URL('../', import.meta.url) });
+    assert.equal(child.stdout, 'stopping', child.stderr);
+    if (process.platform !== 'win32') assert.equal(child.signal, 'SIGKILL');
+    const ledger = new Ledger(file, sources);
+    try {
+      const expected = phase === 'before' ? 0 : 1;
+      assert.equal(ledger.summary().runs, expected);
+      assert.equal(ledger.summary().observations, expected);
+      assert.equal(ledger.catalog.decisions(1).length, expected);
+      const db = new DatabaseSync(file, { readOnly: true });
+      try {
+        for (const table of ['alert_events','alert_watch','saved_sources']) {
+          assert.equal(db.prepare('SELECT count(*) n FROM ' + table).get()!.n, 0);
+        }
+        assert.equal(db.prepare('PRAGMA integrity_check').get()!.integrity_check, 'ok');
+      } finally { db.close(); }
+      const event = run('crash');
+      const retry = ledger.beginStage(event);
+      retry.append('shop', event.batches.get('shop')!);
+      assert.equal(retry.complete(event).status, expected ? 'replay' : 'stored');
+      assert.equal(ledger.summary().observations, 1);
+      assert.equal(ledger.catalog.decisions(1).length, 1);
+    } finally { ledger.close(); }
+  }
 });
