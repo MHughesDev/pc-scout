@@ -1,13 +1,17 @@
 import { canonicalGtin } from '@pc-scout/core';
+import { tradeCodes } from './makers/identifiers.js';
 export { canonicalGtin };
+import { variantEvidence } from '@pc-scout/core';
 import type { observation } from './observation.js';
 
 export type Snapshot = NonNullable<ReturnType<typeof observation>>['snapshot'];
 
 function label(raw: unknown, min = 2): string | undefined {
   if (typeof raw !== 'string') return;
-  const normalized = raw.trim().replace(/\s+/g, ' ').toUpperCase();
-  if (normalized.length < min || normalized.length > 96 || !/^[\p{L}\p{N} .+#_()/&-]+$/u.test(normalized)) return;
+  const literal = raw.trim().normalize('NFC').replace(/ +/g, ' ');
+  const normalized = literal.toUpperCase();
+  if (normalized.length !== literal.length) return;
+  if (normalized.length < min || normalized.length > 96 || !/^[\p{L}\p{N}\p{M} .!+#_()/&-]+$/u.test(normalized)) return;
   if (/^(?:N\/?A|NONE|UNBRANDED|GENERIC|OEM|UNKNOWN|UNSPECIFIED|NOT APPLICABLE|DOES NOT APPLY|NULL|UNDEFINED|-+)$/i.test(normalized)) return;
   return normalized;
 }
@@ -26,9 +30,8 @@ type IdentityEvidence = Pick<Snapshot, 'kind' | 'title' | 'region' | 'specs' | '
 export function identityOf(s: IdentityEvidence) {
   const spec = s.specs;
   const ids = s.identifiers;
-  const rawCodes = [ids?.gtin, ids?.upc, ids?.ean].filter((v) => v !== undefined);
-  const codes = rawCodes.map((v) => typeof v === 'string' ? canonicalGtin(v) : undefined);
-  const gtin = codes[0];
+  const codes = tradeCodes(ids);
+  const gtin = codes.gtin;
   const manufacturer = label(spec.brand);
   const explicitMpn = label(ids?.mpn);
   const structuredMpn = spec.kind === 'part' && s.provenance?.mpn?.source === 'structured' ? label(spec.mpn) : undefined;
@@ -53,7 +56,9 @@ export function identityOf(s: IdentityEvidence) {
     ...Array.from(s.title.matchAll(/\bpack\s+of\s+(\d{1,6})\b|\b(\d{1,6})[ -]pack\b/gi), m => Number(m[1] ?? m[2]))]
     .filter(v => v !== undefined);
   const mem = spec.memory;
+  const detail = variantEvidence(s);
   const variant = {
+    detail: detail.signature,
     model, revision, packSize: pack.length ? Number(pack[0]) : undefined,
     type: spec.kind === 'pc' ? spec.systemType : spec.category,
     cpu: spec.cpu?.model, gpu: spec.gpu?.modelId, vram: spec.gpu?.vramGB,
@@ -68,13 +73,12 @@ export function identityOf(s: IdentityEvidence) {
     driveMedia: spec.kind === 'part' ? spec.storage?.media : undefined, watts: spec.psu?.watts,
   };
   let problem: string | undefined;
-  if (codes.some((c) => !c)) problem = 'invalid_gtin';
-  else if (new Set(codes).size > 1 || (explicitMpn && structuredMpn && explicitMpn !== structuredMpn) ||
+  if (codes.invalid.length) problem = 'invalid_gtin';
+  else if (codes.conflict || (explicitMpn && structuredMpn && explicitMpn !== structuredMpn) ||
       (mpn && namedParts.some(part => part !== mpn)) || new Set(namedParts).size > 1 ||
       (spec.kind === 'part' && spec.attributeConflicts?.some(key => key === 'product.brand' || key === 'product.mpn'))) {
     problem = 'conflicting_identifiers';
-  } else if (s.isLot || (s.lotSize !== undefined && s.lotSize !== 1) ||
-      s.flags.includes('bundle') || s.flags.includes('lot')) problem = 'mixed_offer';
+  } else if (detail.veto) problem = detail.veto;
   else if (new Set(revisions).size > 1 || revisions.some(r => !r || /\d\.X(?:\b|$)|[/*]/.test(r)) ||
       new Set(pack).size > 1 || pack.some(n => typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1) ||
       (spec.kind === 'part' && spec.attributeConflicts?.length)) problem = 'variant_conflict';

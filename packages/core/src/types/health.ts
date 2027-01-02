@@ -27,7 +27,35 @@ export interface ProviderHealth {
   inconsistent: number;
 }
 
+export interface MerchantSample {
+  productId: number;
+  asks: number;
+  comparable: number;
+  unknown: number;
+  sellers: number;
+  providers: number;
+  independent: number;
+  delivered: number;
+}
+
+export interface MerchantDepthReport {
+  products: number;
+  priced: number;
+  unpriced: number;
+  competingProviders: number;
+  independentCompetition: number;
+  deliveredCompetition: number | null;
+  asks: number;
+  direct: number;
+  marketplace: number;
+  unknown: number;
+  withheld: number;
+  incompleteDelivery: number | null;
+  groups: Record<'zero' | 'one' | 'multiple', { total: number; examples: MerchantSample[] }>;
+}
+
 export interface DataHealth {
+  merchants: MerchantDepthReport;
   asOfMs: number;
   products: number;
   listings: number;
