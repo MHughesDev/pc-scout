@@ -1,6 +1,15 @@
-import { test } from 'node:test';
+import { mkdirSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkRecoveryBudget, type RecoveryReview } from '../src/host/recovery-check.js';
+import { backupSet, type BackupInput } from '../src/host/backup-set.js';
+import { enrollInventory, publishPaged } from '../src/inventory/archive.js';
+import { openDatabase } from '../src/inventory/database.js';
+import { scheduleStore } from '../src/market/schedule.js';
+import { pageSchema } from '../src/saved/pages.js';
+import { budgetEvidence, checkRecoveryBudget, restoreDrill, type RecoveryReview } from '../src/host/recovery-check.js';
 
 function approved(at: number): RecoveryReview {
   return {
@@ -27,4 +36,76 @@ test('require pre-trial budgets, seven UTC dates, current approvals and resolved
   proof.trial.cutoffMs = now - 700_000;
   assert.throws(() => checkRecoveryBudget(proof, now - 600_001, now), /loss budget/);
   assert.equal(checkRecoveryBudget(proof, now - 600_000, now).lossMs, 600_000);
+});
+
+async function host(t: TestContext, enrolled = false) {
+  const root = mkdtempSync(join(tmpdir(), 'pc-drill-'));
+  const old = { ...process.env };
+  for (const key of ['PC_SCOUT_ARCHIVE_WITNESS','PC_SCOUT_BUDGET_DB','PC_SCOUT_SCHEDULED']) delete process.env[key];
+  process.env.PC_SCOUT_MODE = 'fixtures';
+  t.after(() => {
+    for (const key of ['PC_SCOUT_ARCHIVE_WITNESS','PC_SCOUT_BUDGET_DB','PC_SCOUT_SCHEDULED','PC_SCOUT_MODE']) {
+      if (old[key] === undefined) delete process.env[key];
+      else process.env[key] = old[key];
+    }
+    rmSync(root, { recursive: true, force: true });
+  });
+  for (const name of ['market','saved','drills','archive']) mkdirSync(join(root, name), { mode: 0o700 });
+  const input: BackupInput = { database: join(root, 'saved/db'), market: join(root, 'market'),
+    writersStopped: true, privateBackupApproved: true, channels: ['weekly'] };
+  const db = openDatabase(input.database);
+  db.exec(pageSchema);
+  db.exec(`INSERT INTO runs VALUES('r',1,2,'completed','part',4);
+    INSERT INTO saved_searches(id,owner,revision,format,name,query,interval_min,enabled,next_ms,status)
+    VALUES('s','local',1,1,'test','{}',30,1,100,'pending');
+    INSERT INTO scheduled_requests VALUES('p', 345);
+    INSERT INTO scheduled_cooldowns VALUES('p', 678);
+    INSERT INTO scheduled_pages_v1 VALUES('s', 2, 100);`);
+  if (db.prepare("SELECT 1 FROM sqlite_schema WHERE name='scheduled_pages_v2'").get()) {
+    db.prepare("INSERT INTO scheduled_pages_v2 VALUES('s','p',1,?,2,4,123,100)").run('1'.repeat(64));
+  }
+  db.close();
+  scheduleStore(input.market).close();
+  if (enrolled) {
+    input.archive = join(root, 'archive');
+    process.env.PC_SCOUT_ARCHIVE_WITNESS = join(root, 'witness');
+    enrollInventory(input.database);
+    publishPaged(input.database, input.archive);
+  }
+  const budget = process.env.PC_SCOUT_BUDGET_DB = join(root, 'quotas');
+  const quota = new DatabaseSync(budget);
+  quota.exec(`CREATE TABLE budget_rules(id INTEGER PRIMARY KEY, clock INTEGER);
+    INSERT INTO budget_rules VALUES(1,0);
+    CREATE TABLE budget_slots(token TEXT, dispatched INTEGER);
+    INSERT INTO budget_slots VALUES('synthetic',2);
+    CREATE TABLE budget_pauses(scope TEXT, label TEXT);
+    CREATE TABLE budget_counts(channel TEXT,scope TEXT,outcome TEXT);`);
+  quota.close();
+  const { chmodSync } = await import('node:fs');
+  chmodSync(budget, 0o600);
+  const source = join(root, 'set'), target = join(root, 'drills/one');
+  const receipt = await backupSet(input, source);
+  const review = approved(receipt.captured);
+  review.latestApprovedDigest = receipt.digest;
+  review.independentBudgetDigest = budgetEvidence();
+  return { input, root, budget, source, target, review };
+}
+
+test('an expired or incorrect independent approval cannot open a stale backup', async t => {
+  const { source, target, review, budget } = await host(t);
+  assert.throws(() => restoreDrill(source, target, { ...review, latestApprovedDigest: 'f'.repeat(64) }), /stale/);
+  const db = new DatabaseSync(budget);
+  db.exec("INSERT INTO budget_slots VALUES('later',2)");
+  db.close();
+  assert.throws(() => restoreDrill(source, target, review), /changed budget/);
+  assert.equal(existsSync(target), false);
+});
+
+test('current witness required before recovering paged enrolled sets', async t => {
+  const { source, target, review } = await host(t, true);
+  const db = new DatabaseSync(process.env.PC_SCOUT_ARCHIVE_WITNESS!);
+  db.exec('UPDATE authority SET epoch=epoch+1, latest=NULL');
+  db.close();
+  assert.throws(() => restoreDrill(source, target, review));
+  assert.equal(existsSync(target), false);
 });
