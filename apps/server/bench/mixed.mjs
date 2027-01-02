@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync, statfsSync, statSync } from 'node:fs';
-import { freemem, tmpdir } from 'node:os';
+import { availableParallelism, freemem, tmpdir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Worker, workerData, parentPort, isMainThread } from 'node:worker_threads';
@@ -147,10 +147,10 @@ function replay(file, target, inspect) {
   } finally { ledger.close(); }
 }
 
-async function stage(root, target, limits) {
+async function stage(root, target, limits, plan) {
   const file = join(root, 'mixed.sqlite');
   const started = performance.now();
-  const metrics = { target, accepted: 0, peakBytes: 0, peakWalBytes: 0, peakRssBytes: 0 };
+  const metrics = { target, plan, accepted: 0, peakBytes: 0, peakWalBytes: 0, peakRssBytes: 0 };
   function inspect() {
     const wal = size(file + '-wal');
     const usage = size(file) + wal + size(file + '-shm');
@@ -168,6 +168,12 @@ async function stage(root, target, limits) {
   let reads;
   const state = new Int32Array(new SharedArrayBuffer(4));
   try {
+    if (plan) {
+      const fs = statfsSync(root);
+      if (plan.scratchBytes > limits.fileBytes) throw new BudgetStop('projected-file');
+      if (plan.scratchBytes + limits.reserveBytes > fs.bavail * fs.bsize) throw new BudgetStop('projected-reserve');
+      if (plan.projectedMs > limits.stageMs) throw new BudgetStop('projected-time');
+    }
     inspect();
     const ledger = new Ledger(file, sources);
     let reader, failure, exited;
@@ -219,24 +225,52 @@ export async function rehearse(maximum = 10_000, limits = {}, completed = () => 
     assert.ok(Object.hasOwn(defaults, key) && Number.isSafeInteger(value) && value > 0);
     assert.ok(key === 'reserveBytes' ? value >= defaults[key] : value <= defaults[key]);
   }
+  return execute(maximum, budget, completed, false);
+}
+
+// Larger populations need a separate authorization and an explicit budget.
+// Hosts and their filesystem are selected by the operator outside this script.
+export async function recoveryTrial(maximum, options, completed = () => {}) {
+  assert.ok(!process.env.PC_SCOUT_ARCHIVE_WITNESS, 'Use a clean environment without a witness');
+  assert.ok(hostTargets.includes(maximum), 'Unsupported population');
+  assert.ok(maximum <= 100_000 || options?.privateHost === true, 'Approved private host required');
+  const { scratchMiB, stageSeconds } = options ?? {};
+  assert.ok(Number.isSafeInteger(scratchMiB) && scratchMiB > 0 && scratchMiB <= 2_097_152,
+    'Explicit scratch ceiling in MiB required');
+  assert.ok(Number.isSafeInteger(stageSeconds) && stageSeconds > 0 && stageSeconds <= 604_800,
+    'Explicit stage deadline in seconds required');
+  return execute(maximum, { ...defaults, fileBytes: scratchMiB * MiB, stageMs: stageSeconds * 1000 }, completed, true);
+}
+
+async function execute(maximum, budget, completed, recovery) {
   const stages = [];
-  for (const target of targets.filter(t => t <= maximum)) {
+  for (const target of hostTargets.filter(t => t <= maximum)) {
     const root = mkdtempSync(join(tmpdir(), 'pc-scout-mixed-'));
     try {
-      const result = await stage(root, target, budget);
+      const plan = recovery ? forecast(target, stages.at(-1)) : undefined;
+      const result = await stage(root, target, budget, plan);
       stages.push(result);
       completed(result);
       if (result.status === 'stopped') break;
     } finally { rmSync(root, { recursive: true, force: true }); }
   }
   const lastVerified = stages.filter(s => s.status === 'verified').at(-1)?.target ?? 0;
-  return { lastVerified, seed, batch, node: process.version, platform: process.platform, arch: process.arch, budget, stages };
+  return { lastVerified, seed, batch, node: process.version, platform: process.platform, arch: process.arch,
+    availableCpus: availableParallelism(), hostMemory: totalmem(), filesystemType: statfsSync(tmpdir()).type,
+    budget, stages };
 }
 
 if (!isMainThread && workerData?.state && workerData?.file) readLoop(workerData);
 else if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   // Flush each result to stderr even if a later stage is externally interrupted.
-  const report = await rehearse(Number(process.argv[2] ?? 10_000), {}, stage => console.error(JSON.stringify(stage)));
+  const flush = stage => console.error(JSON.stringify(stage));
+  const args = process.argv.slice(2);
+  const recovery = args[0] === '--recovery' || args[0] === '--private-host';
+  assert.ok(recovery ? args.length === 4 : args.length <= 1, 'Invalid mixed workload arguments');
+  const report = recovery
+    ? await recoveryTrial(Number(args[1]), { scratchMiB: Number(args[2]), stageSeconds: Number(args[3]),
+      privateHost: args[0] === '--private-host' }, flush)
+    : await rehearse(Number(args[0] ?? 10_000), {}, flush);
   console.log(JSON.stringify(report));
   if (report.stages.at(-1).status === 'stopped') process.exitCode = 2;
 }

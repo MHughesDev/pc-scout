@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mixedRun, rehearse, forecast } from '../bench/mixed.mjs';
+import { mixedRun, rehearse, forecast, recoveryTrial } from '../bench/mixed.mjs';
 import { Ledger } from '../src/inventory/ledger.js';
 
 test('mixed corpus preserves ten distinct listings per keyed product on every visit', () => {
@@ -67,4 +67,20 @@ test('an ambient witness prevents synthetic runs before opening any ledger', asy
     if (previous === undefined) delete process.env[key];
     else process.env[key] = previous;
   }
+});
+
+test('larger recovery trials require explicit host eligibility, ceilings and a completed prior stage', async () => {
+  const budget = { stageSeconds: 900, scratchMiB: 100 };
+  for (const population of [1_000_000, 10_000_000, 100_000_000]) {
+    await assert.rejects(recoveryTrial(population, budget), /private host/);
+    const report = await recoveryTrial(population, { ...budget, privateHost: true });
+    assert.equal(report.lastVerified, 0);
+    assert.equal(report.stages.length, 1);
+    assert.equal(report.stages[0].reason, 'projected-file');
+    assert.equal(report.stages[0].accepted, 0);
+  }
+  await assert.rejects(recoveryTrial(10_000, { stageSeconds: Infinity, scratchMiB: 10 }));
+  await assert.rejects(recoveryTrial(10_000, { stageSeconds: 30, scratchMiB: 0 }));
+  const report = await recoveryTrial(10_000, { stageSeconds: 1, scratchMiB: 512 });
+  assert.equal(report.stages[0].reason, 'projected-time');
 });
