@@ -5,7 +5,8 @@ import { deliveredCost, type Costs } from './cost.js';
 
 export const destinationPattern = /^[A-Z]{2}(?:-[A-Z0-9]{1,12})?$/;
 
-export interface Settlement extends Costs {
+export interface Settlement extends Omit<Costs, 'revision'> {
+  revision?: never;
   kind: 'paid_receipt' | 'marketplace_settlement';
   settledMs: number;
   paidMinor: number;
@@ -43,7 +44,7 @@ export function localProofs(directory: string): ProofReader {
 }
 
 export function reconciles(sale: Pick<Sale, 'amount' | 'currency' | 'soldMs'>, p: Settlement, now: number) {
-  if (!p || !['paid_receipt', 'marketplace_settlement'].includes(p.kind)
+  if (!p || typeof p !== 'object' || 'revision' in p || !['paid_receipt', 'marketplace_settlement'].includes(p.kind)
       || !Number.isSafeInteger(p.settledMs) || p.settledMs < sale.soldMs || p.settledMs > now
       || !Number.isSafeInteger(p.paidMinor) || p.paidMinor <= 0 || !Number.isSafeInteger(p.quantity)
       || p.quantity < 1 || p.quantity > 1000 || typeof p.destination !== 'string'

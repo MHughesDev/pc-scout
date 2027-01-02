@@ -13,7 +13,7 @@ test('source diagnostics never probe, leak credentials or label configured sourc
   const app = Fastify();
   t.after(async () => {
     globalThis.fetch = saved;
-    for (const key of ['PC_SCOUT_GSA_APPROVAL', 'GSA_AUCTIONS_API_KEY', 'EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET', 'PC_SCOUT_RETAIL_ROUTES']) {
+    for (const key of ['PC_SCOUT_GSA_APPROVAL', 'GSA_AUCTIONS_API_KEY', 'EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET', 'PC_SCOUT_EBAY_BROWSE_APPROVAL', 'PC_SCOUT_RETAIL_ROUTES']) {
       if (old[key] === undefined) delete process.env[key];
       else process.env[key] = old[key];
     }
@@ -26,6 +26,7 @@ test('source diagnostics never probe, leak credentials or label configured sourc
   process.env.GSA_AUCTIONS_API_KEY = 'DEMO_KEY';
   process.env.EBAY_CLIENT_ID = 'never-emit-this';
   process.env.EBAY_CLIENT_SECRET = '  ';
+  delete process.env.PC_SCOUT_EBAY_BROWSE_APPROVAL;
   registerSources(app, db, 'fixtures');
   const response = await app.inject('/api/source-status');
   assert.equal(response.statusCode, 200);
@@ -40,7 +41,7 @@ test('source diagnostics never probe, leak credentials or label configured sourc
   assert.equal(row('newegg').state, 'needs_grant');
   assert.equal(row('facebook-marketplace').state, 'disabled');
   assert.equal(row('bonanza').state, 'fixture_only');
-  assert.deepEqual(row('ebay-us').missing, ['EBAY_CLIENT_SECRET']);
+  assert.deepEqual(row('ebay-us').missing, ['EBAY_CLIENT_SECRET', 'PC_SCOUT_EBAY_BROWSE_APPROVAL']);
   assert.equal(row('gsa-auctions').state, 'needs_credentials');
   assert.deepEqual(row('gsa-auctions').missing, []);
   const list = await app.inject('/api/providers');

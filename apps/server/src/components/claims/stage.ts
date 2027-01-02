@@ -50,6 +50,14 @@ function parse(scope: Scope, parts: Set<string>, line: string): Claim | string {
 // the same scoped fact, even when the first occurrence looked usable.
 export function stage(scope: Scope, tsv: string, now: number, prior?: Edition) {
   assertScope(scope, now);
+  if (prior && (prior.scope.source !== scope.source || prior.scope.maker !== scope.maker ||
+      prior.scope.category !== scope.category)) throw Error('wrong-publication-scope');
+  const allowedKeys = new Set(['maker','source','edition','attribution','license','category','approvedMs',
+    'expiresMs','observedMs','verifiedMs','uses','fields','parts']);
+  if (Object.keys(scope).some(k => !allowedKeys.has(k)) ||
+    scope.parts.some(p => Object.keys(p).some(k => !['mpn','revision','section'].includes(k)))) {
+    throw Error('unexpected-scope-field');
+  }
   if (Buffer.byteLength(tsv) > 2_000_000) throw Error('input-too-large');
   const lines = tsv.replace(/\r?\n$/, '').split(/\r?\n/);
   if (lines.shift() !== header || !lines.length || lines.length > 10000) throw Error('invalid-table');
@@ -70,9 +78,7 @@ export function stage(scope: Scope, tsv: string, now: number, prior?: Edition) {
     if (!byKey.has(key)) byKey.set(key, []);
     byKey.get(key)!.push({ row: i+2, claim: result });
   }
-  const sameSource = prior?.scope.source === scope.source && prior.scope.maker === scope.maker &&
-    prior.scope.category === scope.category;
-  const previous = new Map((sameSource ? prior!.claims : []).map(c => [claimKey(c), c]));
+  const previous = new Map((prior?.claims ?? []).map(c => [claimKey(c), c]));
   for (const [key,items] of [...byKey].sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0)) {
     const first = items[0]!.claim;
     if (items.some(i => i.claim.raw !== first.raw || i.claim.unit !== first.unit)) {

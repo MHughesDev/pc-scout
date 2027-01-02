@@ -55,7 +55,33 @@ export interface MerchantDepthReport {
   groups: Record<'zero' | 'one' | 'multiple', { total: number; examples: MerchantSample[] }>;
 }
 
+export interface IncidentReport {
+  tracking: boolean;
+  minimumJobs: number;
+  sampleLimit: number;
+  providers: {
+    provider: string;
+    schedule: 'active' | 'paused' | 'invalid';
+    cadenceMs: number;
+    expectedMs: number | null;
+    nextMs: number | null;
+    targetMs: number | null;
+    measured: number;
+    sampled: number;
+    lastComplete: number | null;
+    status: 'paused' | 'invalid' | 'sparse' | 'quiet' | 'open' | 'resolved';
+    signals: {
+      reason: 'overdue' | 'failure' | 'layout' | 'empty';
+      sinceMs: number;
+      support: number;
+      resolvedMs: number | null;
+      state: 'new' | 'ongoing' | 'resolved';
+    }[];
+  }[];
+}
+
 export interface DataHealth {
+  incidents: IncidentReport;
   merchants: MerchantDepthReport;
   asOfMs: number;
   products: number;
@@ -80,6 +106,7 @@ export interface DataHealth {
   pastHour: number;
   pastDay: number;
   jobs: Record<string, number>;
+  jobOutcomes: JobReport | null;
   databaseBytes: number;
   footprint: import("./storage-footprint.js").StorageFootprintReport;
   freeBytes: number;
@@ -121,4 +148,20 @@ export interface ProviderAges {
   stopped: { time_tie: number; new_series: number; history_limit: number };
   clocks: Record<'observation' | 'publication' | 'collection' | 'verification' |
     'stockSignal' | 'priceChange' | 'stockChange', AgeDistribution>;
+}
+
+
+export type JobCounters = Record<'jobs' | 'leases' | 'renewals' | 'attempts' | 'linked' | 'residual' |
+  'deferrals' | 'running' | 'complete' | 'partial' | 'failed' | 'cancelled' | 'deferred' | 'inconclusive' |
+  'queued' | 'abandoned' | 'interrupted' | 'expirations' | 'releases' | 'recovered' | 'due' | 'late', number>;
+
+export interface JobReport extends JobCounters {
+  claimed: number;
+  timed: number;
+  p95Ms: number | null;
+  lastCompleteMs: number | null;
+  rowsHour: number;
+  rowsDay: number;
+  unmapped: number;
+  dueBeforeOpen: number;
 }

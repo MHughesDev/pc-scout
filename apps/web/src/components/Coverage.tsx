@@ -8,6 +8,7 @@ const reasons: Record<string, string> = {
 export function Coverage({ state }: { state: SearchState }) {
   const coverage = state.stats?.coverage;
   if (!coverage) return null;
+  const depth = state.stats?.depth;
   const partial = state.stats!.byProvider.filter((p) => p.truncated);
   const cached = state.stats!.byProvider.filter(p => p.quality?.cacheHits);
   const grouped = new Map<string, string[]>();
@@ -26,6 +27,10 @@ export function Coverage({ state }: { state: SearchState }) {
         {cached.length > 0 && <> · {cached.length} used cached listings</>}
       </summary>
       <p>{coverage.registered} catalog entries · {coverage.eligible} eligible · {coverage.skipped.length} skipped. Counts precede display filters and can include cached results and unknown stock. Ended, withdrawn and wanted listings are excluded.</p>
+      {depth && <>
+        <p>{depth.normalized} distinct normalized offers · {depth.filteredOut} filtered out · {state.stats!.duplicatesMerged} combined into groups · {depth.groupedRows} ranked rows · {depth.outsideSnapshot} beyond the initial stream.</p>
+        <p>{depth.adapterCapped} candidates capped by measured adapters · {depth.withoutCounters} sources without counters · {depth.timeouts} timeouts including {depth.skippedBeforeStart} before start · {depth.partialWithoutTimeout} other partial sources. Unread page sizes are unknown.</p>
+      </>}
       {cached.length > 0 && <p><strong>Cached listings</strong> · {cached.map(p => p.name).join(', ')}. These sources may show older prices and did not update inventory.</p>}
       {partial.length > 0 && <p><strong>Incomplete pages</strong> · {partial.map((p) => p.name).join(', ')}</p>}
       {Array.from(grouped, ([reason, names]) => (

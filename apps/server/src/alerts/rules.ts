@@ -1,4 +1,5 @@
-import { comparable, trustworthyRead } from '../inventory/freshness.js';
+import { transition } from './transitions.js';
+import { trustworthyRead } from '../inventory/freshness.js';
 import type { OfferLifecycle } from '@pc-scout/core';
 import type { Snapshot } from '../inventory/identity.js';
 
@@ -79,11 +80,13 @@ export function detect(rule: AlertRule, current: Sample, prior: Sample | undefin
   const auction = s.listingType === 'auction';
   const end = s.endsAt ? Date.parse(s.endsAt) : undefined;
   if (end !== undefined && (!Number.isFinite(end) || end <= now)) return [];
-  const same = prior && comparable(s, prior.data);
-  const returning = prior && same && ['removed', 'unavailable'].includes(prior.lifecycle.state);
+  const signal = transition(current, prior, shipped);
+  const same = signal?.same;
+  const returning = signal?.stock === 'restocked';
   const first = !previouslyMatched || (prior && !same);
   const price = auction ? s.currentBid ?? s.price : shipped ? s.delivered : s.price;
-  const previous = prior && same && !returning && !auction ? shipped ? prior.data.delivered : prior.data.price : undefined;
+  const previous = prior && same && !returning && !auction && prior.lifecycle.state !== 'removed' &&
+    prior.lifecycle.state !== 'unavailable' ? shipped ? prior.data.delivered : prior.data.price : undefined;
   const common = {
     amount: price?.amount ?? s.price.amount,
     currency: price?.currency ?? s.price.currency,
@@ -92,13 +95,13 @@ export function detect(rule: AlertRule, current: Sample, prior: Sample | undefin
   const changes: Change[] = [];
   let kind: EventKind | undefined;
   // Whole lots, bidding and incompletely priced fees are excluded from cost signals.
-  const canCompare = price && !auction && !s.isLot && !s.buyerPremium && !s.buyerPremiumPercent &&
+  const canCompare = price && !auction && !s.isLot && !s.lotSize && !s.buyerPremium && !s.buyerPremiumPercent &&
     s.listingType !== 'wanted' && !s.flags.includes('bundle') && price.currency === currency;
-  if (rule.restocks && returning && current.lifecycle.state === 'verified_active') kind = 'restock';
+  if (rule.restocks && returning) kind = 'restock';
   else if (rule.target !== null && canCompare && price && price.amount <= rule.target &&
     (first || (previous && previous.amount > rule.target))) kind = 'target';
   else if (rule.dropPercent !== null && canCompare && price && previous && previous.currency === price.currency &&
-    price.amount < previous.amount &&
+    signal?.movement === 'down' &&
     (previous.amount - price.amount) * 100 >= previous.amount * rule.dropPercent - 1e-8) kind = 'drop';
   else if (rule.newOffers && first) kind = 'new';
   if (kind) changes.push({ kind, ...common, prior: previous?.amount, due: deliveryTime(now, rule) });

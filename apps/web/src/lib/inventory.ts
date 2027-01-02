@@ -78,6 +78,7 @@ export function pageReducer(state: PageState, action: PageAction): PageState {
 
 const evidenceLabels: Record<LifecycleEvidence, string> = {
   explicit_active: 'Source confirmed availability when checked',
+  explicit_discontinuation: 'Source explicitly discontinued this listing',
   explicit_removal: 'Source reported removal',
   explicit_unavailability: 'Source reported unavailable',
   zero_quantity: 'Unavailable when checked',

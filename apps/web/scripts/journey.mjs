@@ -35,7 +35,9 @@ export async function check() {
         item.querySelector('a')?.href === 'https://www.newegg.com/p/N82E16820225430' &&
         item.querySelector('time')?.dateTime === '2027-01-01' && item.querySelector('b')?.textContent === '$459.99';
     });
-    one('.catalog-product summary').click();
+    one('.catalog-product details summary').click();
+    await until('exact catalog revision', () => one('.catalog-product details[open]')?.textContent.includes('fe0e7820d89fee44'));
+    one('.catalog-product .market-low summary').click();
     await until('exact model history', () => one('.catalog-product details[open] li')?.textContent.includes('$459.99'));
     (await find('#regional-toggle')).click();
     setValue(await find('#regional-prices input[type=search]'), 'FF4D532G6000HC30DC01');
@@ -126,6 +128,11 @@ export async function check() {
     await until('unmounted rules', () => !saved.querySelector('input[name=enabled]'));
     saved.querySelector('summary').click();
     if (!(await find('.saved-dialog article input[name=enabled]')).checked) throw Error('Rule lost on reload');
+    const inbox = all('.saved-dialog summary').find(node => node.textContent.includes('Local alert inbox'));
+    inbox.click();
+    await until('local replay keeps manual and fixture results out', () =>
+      one('.saved-dialog').textContent.includes('No alerts here yet.'));
+    inbox.click();
     await tab('Data health');
     await until('no fixture pollution', () => all('.dh-metrics strong').length === 4 &&
       all('.dh-metrics strong').every(n => n.textContent === '0'));

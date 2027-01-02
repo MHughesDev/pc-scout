@@ -13,7 +13,7 @@ const now = Date.parse('2026-10-30T12:00:00Z');
 
 function offline(t: TestContext, reply: (url: URL, headers: Headers) => Response) {
   const old = { ...process.env };
-  const keys = ['PC_SCOUT_MODE', 'EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET', 'EBAY_DETAIL_LIMIT', 'EBAY_CA_LANGUAGE', 'EBAY_BE_LANGUAGE'];
+  const keys = ['PC_SCOUT_MODE', 'EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET', 'PC_SCOUT_EBAY_BROWSE_APPROVAL', 'EBAY_DETAIL_LIMIT', 'EBAY_CA_LANGUAGE', 'EBAY_BE_LANGUAGE'];
   t.after(() => {
     for (const key of keys) {
       if (old[key] === undefined) delete process.env[key];
@@ -21,7 +21,7 @@ function offline(t: TestContext, reply: (url: URL, headers: Headers) => Response
     }
   });
   for (const key of keys) delete process.env[key];
-  Object.assign(process.env, { PC_SCOUT_MODE: 'live', EBAY_CLIENT_ID: 'mock', EBAY_CLIENT_SECRET: 'mock' });
+  Object.assign(process.env, { PC_SCOUT_MODE: 'live', PC_SCOUT_EBAY_BROWSE_APPROVAL: 'free-production-comparison-and-history:US,GB,DE,AU,CA,AT,BE,CH,ES,FR,HK,IE,IT,NL,PL,SG:2099-01-01T00:00:00Z', EBAY_CLIENT_ID: 'mock', EBAY_CLIENT_SECRET: 'mock' });
   t.mock.method(bucketFor('api.ebay.com', 1), 'acquire', async () => {});
   t.mock.method(globalThis, 'fetch', async (input: string, init: RequestInit) => {
     const url = new URL(input);
