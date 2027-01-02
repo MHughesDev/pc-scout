@@ -21,7 +21,7 @@ const ctx: SearchContext = {
 test('credential-bound GSA search retains bid evidence and rejects previews, broken links and unrelated lots', async t => {
   const old = { ...process.env };
   t.after(() => {
-    for (const key of ['GSA_AUCTIONS_API_KEY', 'PC_SCOUT_MODE']) {
+    for (const key of ['PC_SCOUT_GSA_APPROVAL', 'GSA_AUCTIONS_API_KEY', 'PC_SCOUT_MODE']) {
       if (old[key] === undefined) delete process.env[key];
       else process.env[key] = old[key];
     }
@@ -29,6 +29,7 @@ test('credential-bound GSA search retains bid evidence and rejects previews, bro
   process.env.PC_SCOUT_MODE = 'live';
   delete process.env.GSA_AUCTIONS_API_KEY;
   assert.equal(gsaAuctions.supports(ctx.query), false);
+  process.env.PC_SCOUT_GSA_APPROVAL = 'free-us-comparison-and-history-through:2099-12-31';
   process.env.GSA_AUCTIONS_API_KEY = 'mock-key';
   t.mock.method(bucketFor('api.gsa.gov', 1), 'acquire', async () => {});
   let calls = 0;
@@ -70,4 +71,25 @@ test('credential-bound GSA search retains bid evidence and rejects previews, bro
   payload = { unexpected: [] };
   await assert.rejects(gsaAuctions.search(ctx), /Invalid GSA/);
   assert.equal(calls, 3);
+});
+
+test('a key alone, invalid dates, expired grants and lookup-only scope spend no quota', async t => {
+  const old = { ...process.env };
+  t.after(() => {
+    for (const key of ['PC_SCOUT_GSA_APPROVAL', 'GSA_AUCTIONS_API_KEY', 'PC_SCOUT_MODE']) {
+      if (old[key] === undefined) delete process.env[key];
+      else process.env[key] = old[key];
+    }
+  });
+  process.env.PC_SCOUT_MODE = 'live';
+  process.env.GSA_AUCTIONS_API_KEY = 'mock-key';
+  const outbound = t.mock.method(globalThis, 'fetch', async () => Response.json({results: []}));
+  for (const grant of ['', 'free-us-lookup-through:2099-12-31', 'free-us-comparison-and-history-through:2099-02-29',
+    'free-us-comparison-and-history-through:2001-12-31']) {
+    process.env.PC_SCOUT_GSA_APPROVAL = grant;
+    assert.equal(gsaAuctions.supports(ctx.query), false);
+    await assert.rejects(gsaAuctions.search(ctx), {code:'needs_credentials'});
+    assert.equal((await gsaAuctions.probe!(ctx.signal)).state, 'needs_credentials');
+  }
+  assert.equal(outbound.mock.callCount(), 0);
 });

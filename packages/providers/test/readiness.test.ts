@@ -101,7 +101,7 @@ test('generated memory kits, auction timing and free shipping are internally con
 
 test('semantic access checks reject populated but unusable settings before planning or probing', () => withMode('live', async () => {
   const old = { ...process.env };
-  const keys = ['REDDIT_OAUTH_TOKEN', 'REDDIT_USER_AGENT', 'REDDIT_APPROVED_HARDWARESWAP', 'GSA_AUCTIONS_API_KEY'];
+  const keys = ['REDDIT_OAUTH_TOKEN', 'REDDIT_USER_AGENT', 'REDDIT_APPROVED_HARDWARESWAP', 'PC_SCOUT_GSA_APPROVAL', 'GSA_AUCTIONS_API_KEY'];
   const gsa = defaultRegistry.get('gsa-auctions')!;
   const community = defaultRegistry.get('r-hardwareswap')!;
   try {
@@ -111,6 +111,7 @@ test('semantic access checks reject populated but unusable settings before plann
       assert.equal(gsa.supports(ctx.query), false);
       assert.equal((await gsa.probe!(ctx.signal)).state, 'needs_credentials');
     }
+    process.env.PC_SCOUT_GSA_APPROVAL = 'free-us-comparison-and-history-through:2099-12-31';
     process.env.GSA_AUCTIONS_API_KEY = 'mock-key';
     assert.equal(providerReadiness(gsa), 'ready');
     process.env.REDDIT_OAUTH_TOKEN = 'mock-token';
@@ -136,7 +137,9 @@ test('semantic access checks reject populated but unusable settings before plann
 
 test('the planner skips requests whose adapter never reports required evidence', () => withMode('live', async () => {
   const old = process.env.GSA_AUCTIONS_API_KEY;
+  const oldApproval = process.env.PC_SCOUT_GSA_APPROVAL;
   try {
+    process.env.PC_SCOUT_GSA_APPROVAL = 'free-us-comparison-and-history-through:2099-12-31';
     process.env.GSA_AUCTIONS_API_KEY = 'mock-key';
     const gsa = defaultRegistry.get('gsa-auctions')!;
     const auction = { mode: 'pc' as const, listingTypes: ['auction' as const] };
@@ -148,6 +151,8 @@ test('the planner skips requests whose adapter never reports required evidence',
     assert.deepEqual(defaultRegistry.get('r-hardwareswap')!.definition.listingTypes, ['classified']);
     assert.deepEqual(defaultRegistry.get('r-buildapcsales')!.definition.listingTypes, ['fixed']);
   } finally {
+    if (oldApproval === undefined) delete process.env.PC_SCOUT_GSA_APPROVAL;
+    else process.env.PC_SCOUT_GSA_APPROVAL = oldApproval;
     if (old === undefined) delete process.env.GSA_AUCTIONS_API_KEY;
     else process.env.GSA_AUCTIONS_API_KEY = old;
   }

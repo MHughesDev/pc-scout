@@ -65,9 +65,13 @@ function toLot(r: RecordInput, query: SearchQuery): RawListing | undefined {
   };
 }
 
-function personalKey() {
+function approvedAccess() {
   const key = process.env.GSA_AUCTIONS_API_KEY?.trim();
-  return key && !/\s/.test(key) && key.toUpperCase() !== 'DEMO_KEY' ? key : undefined;
+  if (!key || !/^[A-Za-z0-9_-]+$/.test(key) || key.toUpperCase() === 'DEMO_KEY') return;
+  const day = /^free-us-comparison-and-history-through:(.+)$/.exec(process.env.PC_SCOUT_GSA_APPROVAL ?? '')?.[1];
+  if (!validEndDay(day)) return;
+  const expiry = Date.parse(day) + 86_400_000;
+  return Date.now() < expiry ? { key, expiry } : undefined;
 }
 
 export const gsaAuctions = defineProvider({
@@ -75,16 +79,21 @@ export const gsaAuctions = defineProvider({
     id, name: 'GSA Auctions', tier: 'T1', cost: 'free_key', category: 'surplus', rateLimit,
     regions: ['US'], kinds: ['pc', 'part'], listingTypes: ['auction'], nativeFacets: [],
     unsupportedFilters: ['excludeLots', 'endingWithinHours', 'radiusKm', 'listedWithinHours', 'hasImages'],
-    credentials: { configured: () => !!personalKey(), env: ['GSA_AUCTIONS_API_KEY'], howTo: 'Use an approved free api.data.gov key. Include bulk lots. Leave the closing-hour and pickup radius fields blank. See docs/GSA.md.', free: true },
+    credentials: { configured: () => !!approvedAccess(), env: ['GSA_AUCTIONS_API_KEY', 'PC_SCOUT_GSA_APPROVAL'], howTo: 'Confirm free US comparison and history rights with an expiry, plus a personal api.data.gov key. Include bulk lots. Leave the closing-hour and pickup radius fields blank. See docs/GSA.md.', free: true },
     notes: 'One US federal surplus snapshot, filtered locally. Date-only closing evidence. Live status unverified.',
   },
   async fetch(ctx) {
-    const key = personalKey();
-    if (!key) throw Object.assign(new Error('Personal GSA API key required'), { code: 'needs_credentials' });
+    const approval = approvedAccess();
+    if (!approval) throw Object.assign(new Error('Approved GSA access required'), { code: 'needs_credentials' });
+    // Cover rate-limiter and reservation waits too. A stale approval cannot authorize a queued read.
+    const remaining = approval.expiry - Date.now();
+    if (remaining <= 0) throw Object.assign(new Error('Expired GSA access'), { code: 'needs_credentials' });
+    const signal = AbortSignal.any([ctx.signal, AbortSignal.timeout(Math.min(remaining, 2_147_483_647))]);
     const data = await providerFetchJson<{ results?: RecordInput[] }>(endpoint, {
-      providerId: id, ...rateLimit, signal: ctx.signal, retries: 0,
-      headers: { 'X-API-KEY': key, Accept: 'application/json' },
+      providerId: id, ...rateLimit, signal, retries: 0, strictOrigin: true,
+      headers: { 'X-API-KEY': approval.key, Accept: 'application/json' },
     });
+    if (approvedAccess()?.key !== approval.key) throw new Error('GSA approval expired or changed');
     if (!Array.isArray(data?.results)) invalidLayout('Invalid GSA Auctions v2 response');
     const found = new Map<string, RawListing>();
     for (const record of data.results) {
