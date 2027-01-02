@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
+import { test, type TestContext } from 'node:test';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { approvedRelease } from '../src/inventory/archive-audit.js';
+import { enrollInventory, publish } from '../src/inventory/archive.js';
+import { openDatabase } from '../src/inventory/database.js';
+
+function setup(t: TestContext) {
+  const root = mkdtempSync(join(tmpdir(), 'pc-audit-'));
+  const witness = join(root, 'authority'), store = join(root, 'objects'), db = join(root, 'test.sqlite');
+  const prior = process.env.PC_SCOUT_ARCHIVE_WITNESS;
+  delete process.env.PC_SCOUT_ARCHIVE_WITNESS;
+  t.after(() => {
+    if (prior === undefined) delete process.env.PC_SCOUT_ARCHIVE_WITNESS;
+    else process.env.PC_SCOUT_ARCHIVE_WITNESS = prior;
+    rmSync(root, { recursive: true, force: true });
+  });
+  openDatabase(db).close();
+  process.env.PC_SCOUT_ARCHIVE_WITNESS = witness;
+  enrollInventory(db);
+  for (const dir of [store, join(root, 'market/data'), join(root, 'energy/data')]) mkdirSync(dir, { recursive: true });
+  for (const file of ['market/data/2027-W01.json','energy/data/manifest.json']) writeFileSync(join(root, file), 'same');
+  const save = () => publish(db, store, undefined, root);
+  function change(sql: string, ...values: string[]) {
+    const conn = new DatabaseSync(witness);
+    try { conn.prepare(sql).run(...values); } finally { conn.close(); }
+  }
+  return { store, root, witness, save, change };
+}
+
+test('only a separately witnessed current manifest qualifies, without new files or writes', t => {
+  const { store, root, witness, save, change } = setup(t);
+  assert.throws(() => approvedRelease(store));
+  const release = save();
+  const before = readFileSync(witness), entries = readdirSync(root);
+  assert.equal(approvedRelease(store).logicalBytes, release.bytes);
+  assert.deepEqual(readFileSync(witness), before);
+  assert.deepEqual(readdirSync(root), entries);
+  assert.throws(() => approvedRelease(root));
+  change('UPDATE authority SET epoch=epoch+1');
+  assert.throws(() => approvedRelease(store));
+  change('UPDATE authority SET latest=NULL');
+  assert.throws(() => approvedRelease(store));
+  rmSync(witness);
+  assert.throws(() => approvedRelease(store));
+  assert.deepEqual(readdirSync(root), entries.filter(n => n !== 'authority'));
+});
+
+test('even a matching digest cannot authorize duplicate paths, invalid totals or traversal', t => {
+  const { store, save, change } = setup(t);
+  const release = save();
+  const original = gunzipSync(readFileSync(join(store, release.id + '.gz'))).toString();
+  for (const edit of [(m: any) => m.files.push(m.files[1]), (m: any) => m.files[1].path = 'published/../file',
+    (m: any) => m.inventory.counts.offers = -1, (m: any) => m.files[0].blocks[0] = '../obj',
+    (m: any) => m.version = 9]) {
+    const m = JSON.parse(original);
+    edit(m);
+    const bytes = Buffer.from(JSON.stringify(m)), id = createHash('sha256').update(bytes).digest('hex');
+    writeFileSync(join(store, id + '.gz'), gzipSync(bytes));
+    change('UPDATE authority SET latest=?', id);
+    assert.throws(() => approvedRelease(store));
+  }
+});
