@@ -25,3 +25,35 @@ test('scope, unselected items, ambiguous sellers and conditional pricing stop th
     row.replace('US:::4.99 USD',''), row.replace('\t1\n','\t2\n'), row.replace('A321','')])
     assert.throws(() => prepareNewegg(scope, header + invalid));
 });
+
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Ledger } from '../src/inventory/ledger.js';
+import { importNewegg } from '../src/inventory/newegg/import.js';
+
+test('older files extend history after reopen, without refreshing or reassigning the item', t => {
+  const folder = mkdtempSync(join(tmpdir(), 'newegg-'));
+  t.after(() => rmSync(folder, { recursive:true, force:true }));
+  const file = join(folder, 'source.tsv'), db = join(folder, 'history.sqlite');
+  const run = (line: string, day: string, apply = true) => {
+    writeFileSync(file, header + line);
+    const args = Object.entries({...scope, 'observed-at':day+'T12:00:00Z'}).map(([k,v]) => '--'+k+'='+v);
+    return importNewegg([file,...args,...(apply ? ['--apply'] : [])],db);
+  };
+  assert.equal(run(row, '2026-12-02', false).observed, 0);
+  assert.equal(existsSync(db), false);
+  assert.equal(run(row, '2026-12-02').observed, 1);
+  assert.equal(run(row, '2026-12-02').observed, 0);
+  assert.throws(() => run(row.replace('100.00','120.00'),'2026-12-02'), /conflicting_snapshot/);
+  assert.throws(() => run(row.replace('A321','A322'),'2026-12-01'), /changed_variant/);
+  assert.equal(run(row.replace('100.00','120.00'),'2026-12-01').observed, 1);
+  const reopened = new Ledger(db, new Set());
+  try {
+    assert.equal(reopened.summary().offers, 1);
+    const latest = reopened.inventory({}, Date.parse('2026-12-02T12:00:00Z')).items[0]!;
+    assert.equal(latest.lifecycle?.state, 'unknown');
+    assert.deepEqual(reopened.history(latest.offerId).items.map(r => r.data.price.amount), [100,120]);
+    assert.equal(latest.data.shippingCost?.amount, 4.99);
+  } finally { reopened.close(); }
+});
