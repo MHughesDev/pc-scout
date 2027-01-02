@@ -1,0 +1,14 @@
+[
+  {
+    "id": "aws-marketplace",
+    "channel": "AWS Marketplace AI agents and tools",
+    "family": "Cloud marketplaces",
+    "priority": "hold",
+    "role": "discover",
+    "cost": "Seller setup, applicable fees, AWS use and billing support.",
+    "effort": "high",
+    "move": "Ask repeat business subscribers whether their purchasing policy requires an AWS contract before onboarding as a seller.",
+    "constraint": "Hosting grants no placement. Reconcile buyer identity and entitlements to avoid charging a web subscriber twice.",
+    "url": "https://docs.aws.amazon.com/marketplace/latest/userguide/integrating-api-ai-agents-tools.html"
+  }
+]
