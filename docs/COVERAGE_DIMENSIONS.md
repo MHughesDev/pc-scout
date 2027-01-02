@@ -1,0 +1,5 @@
+# Retained populations
+
+A listing is one provider and external ID with a latest observation. A product is a distinct active canonical link on those listings. A product can cross groups. Counts use the same verified-active lifecycle and cutoff as Data health. Dated observations include the latest and all retained earlier observations attributed to their own labels and categories. Negative and future timestamps are counted separately. A historical label may have no current listings.
+
+Pages hold at most 20 known labels in ascending normalized order. Every page repeats unknowns and distinct totals for the whole selection. Count those rows once. Pages rescan at the same inventory revision and cutoff using an exclusive last key. The reader visits product links in product index order, then unlinked listings, then history. It retains one previous product ID per selected group and evicts any group with 20 lower labels. This bounds result memory, with scan time proportional to retained rows. It measures only local retained evidence.
