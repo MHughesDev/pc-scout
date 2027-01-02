@@ -28,3 +28,18 @@ test('closed UTC partitions exclude active day and require a fresh destination',
   assert.throws(() => exportPeriods(db, folder, 2*day));
   assert.equal(db.prepare('SELECT count(*) n FROM observations').get()?.n, 5);
 });
+
+import { shadowHistory } from '../src/inventory/partitions/index.js';
+
+test('merge active, closed and tied UTC boundaries, reject missing periods even for short reads', t => {
+  const { db, folder } = fixture(t);
+  const { receipt } = exportPeriods(db, folder, 2*day);
+  const first = shadowHistory(db, folder, receipt, 1, 3);
+  assert.deepEqual(first.items.map(p => p.id), [5,4,3]);
+  const tail = shadowHistory(db, folder, receipt, 1, 3, first.next);
+  assert.deepEqual(tail.items.map(p => p.id), [2,1]);
+  assert.equal(tail.next, undefined);
+  assert.throws(() => shadowHistory(db, folder, receipt, 2, 3, first.next));
+  unlinkSync(join(folder,'0.sqlite'));
+  assert.throws(() => shadowHistory(db, folder, receipt, 1, 1));
+});

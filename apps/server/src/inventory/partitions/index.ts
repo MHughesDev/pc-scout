@@ -97,3 +97,61 @@ export function exportPeriods(db: DatabaseSync, root: string, through: number, n
   renameSync(temp, join(root, 'manifest.json'));
   return { receipt, parts: manifest.parts };
 }
+
+interface Point { id: number; at: number; run: string; document: string }
+interface Cursor { receipt: string; offer: number; at: number; id: number }
+
+function readManifest(root: string, receipt: string) {
+  privateDir(root);
+  const manifest = join(root, 'manifest.json');
+  requireEvidence(lstatSync(manifest).size <= maxDocument && digest(manifest) === receipt);
+  const m = JSON.parse(readFileSync(manifest, 'utf8')) as Manifest;
+  requireEvidence(m.version === 1 && m.parts.length <= 4096 && m.through % day === 0);
+  let previous = m.through / day;
+  for (const p of m.parts) {
+    requireEvidence(Number.isSafeInteger(p.period) && p.period >= 0 && p.period < previous);
+    previous = p.period;
+    const file = join(root, p.period + '.sqlite');
+    requireEvidence(lstatSync(file).size === p.bytes && digest(file) === p.hash);
+    for (const suffix of ['-wal', '-shm', '-journal']) requireEvidence(!lstatSync(file + suffix, { throwIfNoEntry: false }));
+  }
+  return m;
+}
+
+export function shadowHistory(db: DatabaseSync, root: string, receipt: string, offer: number,
+  limit = 30, before?: Cursor) {
+  requireEvidence(Number.isSafeInteger(offer) && offer > 0 && Number.isInteger(limit) && limit > 0 && limit <= 100);
+  requireEvidence(!before || (before.receipt === receipt && before.offer === offer &&
+    Number.isSafeInteger(before.at) && Number.isSafeInteger(before.id)));
+  const m = readManifest(root, receipt);
+  return stable(db, () => {
+    requireEvidence(m.revision === revision(db));
+    const lastTime = before?.at ?? Number.MAX_SAFE_INTEGER;
+    const lastId = before?.id ?? Number.MAX_SAFE_INTEGER;
+    const items = db.prepare(`SELECT id, observed_ms at, run_id run, snapshot document FROM observations
+      WHERE offer_id=? AND observed_ms>=? AND (observed_ms,id)<(?,?)
+      ORDER BY observed_ms DESC,id DESC LIMIT ?`).all(offer,m.through,lastTime,lastId,limit+1) as unknown as Point[];
+    const original = db.prepare('SELECT snapshot FROM observations WHERE id=? AND offer_id=? AND observed_ms=? AND run_id=?');
+    for (const part of m.parts) {
+      if (items.length > limit) break;
+      if (part.period * day > lastTime) continue;
+      const file = join(root, part.period + '.sqlite');
+      const reader = new DatabaseSync(pathToFileURL(file).href + '?immutable=1', { readOnly: true });
+      try {
+        reader.exec('PRAGMA trusted_schema=OFF; PRAGMA query_only=ON; PRAGMA cache_size=-2048');
+        for (const row of reader.prepare(`SELECT id,at,run,document FROM history
+          WHERE offer=? AND (at,id)<(?,?) ORDER BY at DESC,id DESC LIMIT ?`)
+          .iterate(offer,lastTime,lastId,limit+1-items.length)) {
+          requireEvidence(row.document instanceof Uint8Array);
+          const document = gunzipSync(row.document, { maxOutputLength: maxDocument }).toString('utf8');
+          requireEvidence(original.get(row.id!,offer,row.at!,row.run!)?.snapshot === document);
+          items.push({ id: Number(row.id), at: Number(row.at), run: String(row.run), document });
+        }
+      } finally { reader.close(); }
+    }
+    const last = items[limit-1];
+    const next: Cursor | undefined = items.length > limit && last
+      ? { offer, receipt, at: last.at, id: last.id } : undefined;
+    return { items: items.slice(0,limit), next };
+  });
+}
