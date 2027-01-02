@@ -36,3 +36,57 @@ test('Best Buy declines a display-only, expired or mismatched grant and malforme
   }
   assert.equal(network.mock.callCount(), 0);
 });
+
+const product = (sku: number, extra = {}) => ({
+  sku, name: 'DDR5 32GB RAM', url: 'https://www.bestbuy.com/site/ram/' + sku + '.p',
+  salePrice: 90, regularPrice: 125, onlineAvailability: true, ...extra,
+});
+
+test('Best Buy counts a boundary SKU once and withholds malformed prices and unsupported dates', async t => {
+  const build = setup(t);
+  let page = 0;
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    const params = new URL(url).searchParams;
+    assert.equal(params.get('sort'), 'sku.asc');
+    assert.match(params.get('show')!, /priceRestriction/);
+    return Response.json({ currentPage: ++page, totalPages: 2, products: page === 1 ? [
+      product(91, { upc: '003600029145', priceUpdateDate: '2020-01-01T00:00:00.123Z', shippingCost: 6, freeShipping: true }),
+      product(92, { onlineAvailability: false, inStoreAvailability: true, freeShipping: true }),
+    ] : [
+      product(92), product(101, { upc: 123, onSale: false }), product(102, { priceRestriction: 'MAP' }),
+      product(103, { priceUpdateDate: '2026-02-30T12:00:00Z' }), product(104, { salePrice: 5.001 }),
+      product(105, { priceUpdateDate: '2999-01-01T00:00:00Z' }),
+    ] });
+  });
+  const quality = startProviderQuality();
+  const result = await quality.run(() => build().search(context()));
+  const counts = quality.snapshot(result);
+  assert.deepEqual([counts.sourceRows, counts.duplicates, counts.extractionRejected, result.pages], [8, 1, 4, 2]);
+  assert.equal(result.truncated, true); // contradictory availability at the boundary
+  const [first, second, third] = result.listings;
+  assert.equal(first?.identifiers?.upc, '003600029145');
+  assert.equal(first?.totalPrice?.amount, 96);
+  assert.equal(first?.endsAt, undefined);
+  assert.equal(second?.availability, undefined);
+  assert.equal(second?.totalPrice, undefined);
+  assert.equal(third?.discountPct, undefined);
+  assert.equal(third?.identifiers?.upc, undefined);
+});
+
+test('descending SKU, page drift or key withdrawal leaves prior Best Buy results partial', async t => {
+  const build = setup(t);
+  for (const reason of ['descending', 'total', 'withdrawal']) {
+    process.env.BESTBUY_API_KEY = 'mock';
+    let calls = 0;
+    const wire = t.mock.method(globalThis, 'fetch', async () => {
+      if (reason === 'withdrawal') delete process.env.BESTBUY_API_KEY;
+      return Response.json({ currentPage: ++calls, totalPages: calls === 2 && reason === 'total' ? 3 : 2,
+        products: [product(calls === 1 ? 200 : 101)] });
+    });
+    const result = await build().search(context());
+    assert.equal(result.truncated, true);
+    assert.equal(result.pages, 1);
+    assert.equal(calls, reason === 'withdrawal' ? 1 : 2);
+    wire.mock.restore();
+  }
+});
