@@ -98,3 +98,26 @@ test('cached, rejected, mismatched and credential-switched batches cannot advanc
   savePage(db, job, now, adapter);
   assert.equal(db.prepare('SELECT 1 FROM scheduled_pages_v2').get(), undefined);
 });
+
+test('second adapter resumes only contiguous confirmed pages, remaining partial even at the end', async t => {
+  const { db, resume, adapter } = fixture(t);
+  const newIds = [];
+  const starts = [];
+  for (let slice = 0; slice < 3; slice++) {
+    const page = resume();
+    starts.push(page.first);
+    const result = await read(page, [slice * 2 + 1, slice * 2 + 2], 3);
+    assert.equal(result.partial, true);
+    assert.equal(page.stable.confirmed, 1);
+    newIds.push(...page.stable.ids);
+    transaction(db, () => {
+      const runId = 'slice-' + slice;
+      record(db, runId);
+      savePage(db, { searchId: 'q', provider: 'offline', runId, page }, now, adapter);
+    });
+  }
+  assert.deepEqual(starts, [1, 2, 3]);
+  assert.deepEqual(newIds, [2, 2, 2]);
+  assert.equal(resume().first, 1);
+  assert.equal(db.prepare('SELECT 1 FROM scheduled_pages_v1').get(), undefined);
+});
