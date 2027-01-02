@@ -48,6 +48,8 @@ function Terms({ listing }: { listing: Listing }) {
 }
 
 function SellerLink({ listing, live, children }: { listing: Listing; live: boolean; children: React.ReactNode }) {
+  // Keep the source's variant selector and fragment. Comparison and
+  // deduplication keys must never replace the shopper's destination.
   const href = live ? safeOutboundUrl(listing.url) : undefined;
   return href ? <a href={href} target="_blank" rel="noreferrer noopener">{children}</a> : <span>{children}</span>;
 }
@@ -66,6 +68,7 @@ function SourceComparison({ group, live }: { group: ListingGroup; live: boolean 
           <SellerLink listing={offer} live={live}>{offer.provider.name} · {offer.externalId}</SellerLink>
           <div>{offer.seller.name} · {CONDITION_LABELS[offer.condition]}</div>
           <Terms listing={offer} />
+          <QuoteComparison listing={offer} />
           <strong>{priceText(offer)}</strong> · {shippingText({ ...offer, totalPriceConverted: undefined })}
           <div>{auctionText(offer)}{offer.fetchedAt && <> · <time dateTime={offer.fetchedAt}>{new Date(offer.fetchedAt).toLocaleString()}</time></>}</div>
         </div>
@@ -84,6 +87,7 @@ function RelatedOffer({ relation, live }: { relation: OfferRelation; live: boole
         <SellerLink listing={other} live={live}>{other.cleanTitle || other.title}</SellerLink>
         <div>{other.seller.name ?? 'Seller unknown'} · {other.conditionKnown === false ? 'Condition unknown' : CONDITION_LABELS[other.condition]}</div>
         <Terms listing={other} />
+        <QuoteComparison listing={other} />
         <strong>{priceText(other)}</strong> · {shippingText(other)}
         <div>{auctionText(other)}</div>
       </div>
@@ -115,7 +119,7 @@ export function ListingCard({ row, view, live, relation, installation }: {
         <Terms listing={listing} />
         <div className="offer-cost">
           <strong>{priceText(listing)}</strong>
-          {delta !== undefined && delta > 8 && <span className="value-tag">{delta}% below median</span>}
+          {delta !== undefined && delta > 8 && <span className="value-tag">{delta}% below item + shipping median</span>}
           <span>{shippingText(listing)}</span>
         </div>
         <QuoteComparison listing={listing} />

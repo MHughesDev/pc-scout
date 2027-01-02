@@ -140,8 +140,9 @@ export function scoreListings(listings: Listing[], query: SearchQuery, cohort: C
     const t = trust(l);
     const { score: v, deltaPct } = value(l, cohort);
     const composite = weights[0] * r + weights[1] * v + weights[2] * t;
-    const comparison = query.sort === 'delivered_price_asc' ?
-      comparePrice(l,'delivered',cohort.currency,query.shipsTo) : undefined;
+    const basis = query.sort === 'delivered_price_asc' ? 'delivered' : query.sort === 'total_price_asc' ? 'with_shipping' :
+      query.sort === 'price_asc' || query.sort === 'price_desc' ? 'item' : undefined;
+    const comparison = basis ? comparePrice(l,basis,cohort.currency,query.shipsTo) : undefined;
     l.score = { ...(comparison ? {comparison} : {}), ...(fxAsOf === undefined ? {} : {fxAsOf}), relevance: r, value: v, trust: t, composite, valueDeltaPct: deltaPct };
   }
 }
