@@ -27,3 +27,24 @@ test('the four regional profiles preserve decimal amounts and tax treatment', ()
       assert.throws(() => regionalEdition({ ...edition, rows:[{ ...edition.rows[0], ...patch }] }));
   }
 });
+
+import { regionalChange } from '../src/inventory/regional-retail/change.js';
+
+test('reconciles two dated files per market, including withheld tax and cross-market collisions', () => {
+  for (const market of markets) {
+    const a = sample(market), b = sample(market,'02','98');
+    const r = regionalChange(a,b);
+    assert.deepEqual([r.changed,r.withheld,r.added,r.absent,r.additionalObservations], [1,0,0,0,1]);
+    assert.equal(regionalChange(a,a).additionalObservations,0);
+    assert.throws(() => regionalChange(b,a));
+    assert.throws(() => regionalChange(a,sample(market,'01','95')));
+    b.rows[0].tax = 'excluded';
+    assert.equal(regionalChange(a,b).withheld,1);
+    b.rows[0].tax = 'unknown';
+    assert.equal(regionalChange(a,b).knownTax,0);
+    b.rows[0].sku = '002';
+    assert.equal(regionalChange(a,b).absent,1);
+    assert.equal(regionalChange(a,b).added,1);
+  }
+  assert.throws(() => regionalChange(sample(markets[0]), sample(markets[1],'02')));
+});
