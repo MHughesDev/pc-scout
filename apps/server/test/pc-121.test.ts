@@ -44,3 +44,17 @@ test('PC-121 incomplete timings and contradictory CAS cannot borrow from another
   assert.ok(profiles(load([...base,...xmp,'cas|32||XMP#1']))[0]!.issues.includes('conflicting-cas'));
   assert.ok(profiles(load([...base,...xmp,'xmp|false||']))[0]!.issues.includes('disputed-support'));
 });
+
+import { memoryOffer } from '../src/components/memory/filter.js';
+test('PC-121 filters one complete profile and counts sale units independently of stock', () => {
+  const kit = load([...base,...xmp,...expo.map(x=>x.replace('40-40-40','40-40-40-90'))]);
+  const offer = { maker:'Test',mpn:'KIT-1',revision:'A',unit:'kit' as const,units:1,modulesPerUnit:2,moduleGB:16 };
+  const filter = { 'memory.speedMTs':6000,'memory.voltageV':1.4,'memory.saleUnits':1 };
+  assert.equal(memoryOffer(kit,offer,filter).matches.length,1);
+  assert.equal(memoryOffer(kit,offer,{ ...filter,'memory.voltageV':1.25 }).matches.length,0);
+  assert.equal(memoryOffer(kit,offer,{ ...filter,'memory.expo':true }).matches.length,0);
+  assert.equal(memoryOffer(kit,{ ...offer,units:2 },filter).matches.length,0);
+  assert.equal(memoryOffer(kit,{ ...offer,unit:'module',modulesPerUnit:1 },filter).matches.length,0);
+  assert.equal(memoryOffer(kit,{ ...offer,modulesPerUnit:1,moduleGB:32 },filter).matches.length,0);
+  assert.equal(memoryOffer(kit,{ ...offer,units:0 },filter).matches.length,0);
+});
