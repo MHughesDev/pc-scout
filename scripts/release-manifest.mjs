@@ -45,6 +45,7 @@ function policy() {
 // Every permission applies to one edition and content digest. A retrieval or
 // comparison grant confers no permission to include a file here.
 export function classify(path, entry, now) {
+  if (/(^|\/)health-(?:summary|matrix)\.(?:json|csv)$/i.test(path)) return ['private', 'health_export'];
   if (/(^|\/)(?:\.env(?:\.|$)|\.pc-scout(?:-cache)?(?:\/|$)|credentials?|secrets?|tokens?|private(?:\/|$))|\.(?:sqlite3?|db)(?:$|[-.])|\.(?:pem|key|p12)$/i.test(path))
     return ['private', 'private_installation'];
   if (/(^|\/)(?:logs?|archives?|exports?|backups?|tmp|temp|coverage|dist|\.cache)(?:\/|$)|\.(?:map|log|tmp|bak|tar|zip|gz|tgz|xz|zst|csv|jsonl)$/i.test(path))
@@ -74,6 +75,7 @@ function readCandidate(dir, name, blob, expected) {
 
 function localEntries(dir, tracked, record) {
   let remaining = 100_000;
+  const device = lstatSync(dir).dev;
   function walk(prefix, depth) {
     requireValid(depth <= 24);
     const handle = opendirSync(join(dir, prefix));
@@ -83,7 +85,9 @@ function localEntries(dir, tracked, record) {
         if (item.name === '.git' || item.name === 'node_modules') continue;
         const name = prefix + item.name;
         if (item.isDirectory()) {
-          if (['.pc-scout', '.pc-scout-cache', 'private'].includes(item.name)) {
+          if (lstatSync(join(dir, name)).dev !== device) {
+            record('excluded', 'other_volume');
+          } else if (['.pc-scout', '.pc-scout-cache', 'private'].includes(item.name)) {
             record('private', 'private_directory');
           } else walk(name + '/', depth + 1);
         } else if (!tracked.has(name)) {
