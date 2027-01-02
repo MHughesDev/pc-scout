@@ -2,7 +2,7 @@ import { countQuality, invalidLayout, rejectRow } from '../runtime/quality.js';
 import { defineProvider } from './define.js';
 import { providerFetch, ProviderHttpError } from '../runtime/http.js';
 import { askingTerms, postEvidence, postLocation } from './community-evidence.js';
-import type { RawListing, SearchContext } from '@pc-scout/core';
+import { publicTerm, validEndDay, type RawListing, type SearchContext } from '@pc-scout/core';
 import { closedOrAmbiguous } from '../transports/asking-price.js';
 export { askingPrice } from '../transports/asking-price.js';
 
@@ -30,11 +30,13 @@ function communityListing(post: Post, community: Community): RawListing | undefi
   const body = typeof post.selftext === 'string' ? post.selftext.trim() : '';
   if (title.length > 512 || body.length > 40_000) return rejectRow('parse_drift');
   const text = title + '\n' + body;
-  if (!title) return rejectRow('parse_drift');
+  if (!publicTerm(title)) return rejectRow('parse_drift');
+  if (/(?:^|\s)\/?u\/|\b(?:wt[tb]|trades?|trading|private messages?|direct messages?)\b/i.test(text) ||
+      /\b(?:wt[tb]|trades?|trading)\b/i.test(String(post.link_flair_text ?? ''))) return rejectRow('not_offer');
   if (post.removed_by_category || post.stickied || post.archived || post.locked || post.author === '[deleted]'
     || closedOrAmbiguous.test(text) || /\b(?:no longer available|unavailable|on hold|reserved|withdrawn|price drop from)\b/i.test(text)
     || closedOrAmbiguous.test(String(post.link_flair_text ?? '')) || /^\[(deleted|removed)\]$/i.test(body)) return rejectRow('not_offer');
-  if (typeof post.id !== 'string' || !/^[a-z\d]+$/i.test(post.id)) return rejectRow('missing_id');
+  if (typeof post.id !== 'string' || !/^[a-z\d]{1,20}$/.test(post.id)) return rejectRow('missing_id');
   const path = '/r/' + community.sub + '/comments/' + post.id + '/';
   if (typeof post.permalink !== 'string' || !post.permalink.toLowerCase().startsWith(path.toLowerCase())
     || post.subreddit != null && String(post.subreddit).toLowerCase() !== community.sub.toLowerCase()) return rejectRow('invalid_link');
@@ -66,12 +68,16 @@ let resetAt = 0;
 function communityAccess(community: Community) {
   const agent = process.env.REDDIT_USER_AGENT?.trim();
   const token = process.env.REDDIT_OAUTH_TOKEN?.trim();
-  if (process.env[approvalKey(community)] !== 'history-and-deletions-managed'
+  // Require a dated operator attestation covering copies outside the current ledger.
+  // Account-specific deadlines come from the grant, never from a default cache TTL.
+  const grant = /^history-and-deletions-managed:backups-and-caches:(\d{4}-\d{2}-\d{2}):([1-9]\d{0,7})$/
+    .exec(process.env[approvalKey(community)] ?? '');
+  if (!grant || !validEndDay(grant[1]) || Date.now() >= Date.parse(grant[1]) + 86_400_000
     || !agent || !/^[\w.-]+:[\w.-]+:[\w.-]+ \(by \/u\/[\w-]+\)$/.test(agent)
     || !token || /\s/.test(token)) {
     return;
   }
-  return { agent, token };
+  return { agent, token, until:Date.parse(grant[1]) + 86_400_000 };
 }
 
 async function fetchCommunity(ctx: SearchContext, community: Community): Promise<RawListing[]> {
@@ -91,10 +97,14 @@ async function fetchCommunity(ctx: SearchContext, community: Community): Promise
       ctx.signal.throwIfAborted();
       if (ctx.now() >= deadline) throw new DOMException('Page budget exhausted', 'AbortError');
       if (Date.now() < resetAt) throw new ProviderHttpError('Reddit quota exhausted', 429);
+      const remaining = access.until - Date.now();
+      if (remaining <= 0 || communityAccess(community)?.token !== token) throw Error('Expired community approval');
+      const signal = AbortSignal.any([ctx.signal, AbortSignal.timeout(Math.min(remaining, 2_147_483_647))]);
       const { text, headers } = await providerFetch(url, {
-        providerId: community.id, ...rateLimit, signal: ctx.signal, retries: 0,
+        providerId: community.id, ...rateLimit, signal, retries: 0, strictOrigin: true,
         headers: { Authorization: 'Bearer ' + token, 'User-Agent': agent, Accept: 'application/json' },
       });
+      if (communityAccess(community)?.token !== token) throw Error('Community approval changed');
       if (headers.has('x-ratelimit-remaining') && Number(headers.get('x-ratelimit-remaining')) < 1) {
         const wait = Number(headers.get('x-ratelimit-reset'));
         resetAt = Date.now() + (Number.isFinite(wait) && wait > 0 ? wait : 600) * 1000;
@@ -104,7 +114,7 @@ async function fetchCommunity(ctx: SearchContext, community: Community): Promise
       catch { invalidLayout('Invalid community JSON', 'parse_drift'); }
       if (!Array.isArray(data?.children)) invalidLayout('Invalid community listing response');
       for (const child of data.children) {
-        if (!child?.data || typeof child.data !== 'object') { rejectRow('unsupported_layout'); continue; }
+        if ((child?.kind !== undefined && child.kind !== 't3') || !child?.data || typeof child.data !== 'object') { rejectRow('unsupported_layout'); continue; }
         const row = communityListing(child.data, community);
         if (!row) continue;
         if (rows.has(row.externalId)) countQuality('duplicates');
@@ -128,6 +138,7 @@ async function fetchCommunity(ctx: SearchContext, community: Community): Promise
       break;
     }
   }
+  if (communityAccess(community)?.token !== token) throw Error('Expired community approval');
   return [...rows.values()];
 }
 
@@ -140,7 +151,7 @@ export const communityProviders = HARDWARE_SUBS.map((s) =>
       credentials: {
         configured: () => !!communityAccess(s),
         env: ['REDDIT_OAUTH_TOKEN', 'REDDIT_USER_AGENT', approvalKey(s)], free: true,
-        howTo: 'Approved free OAuth access only. Requires community scope, permitted history and independent deletion handling. See docs/CLASSIFIEDS.md.',
+        howTo: 'Approved free OAuth access only. Requires community scope, permitted history, dated approval, deletion deadlines and backup/cache controls. See docs/CLASSIFIEDS.md.',
       },
       notes: 'English sale markers and explicit asking prices. Feed availability and post language unverified.',
     },

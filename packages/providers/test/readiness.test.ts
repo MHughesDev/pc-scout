@@ -119,7 +119,7 @@ test('semantic access checks reject populated but unusable settings before plann
     process.env.REDDIT_APPROVED_HARDWARESWAP = 'false';
     assert.equal(providerReadiness(community), 'needs_credentials');
     assert.equal(community.supports(ctx.query), false);
-    process.env.REDDIT_APPROVED_HARDWARESWAP = 'history-and-deletions-managed';
+    process.env.REDDIT_APPROVED_HARDWARESWAP = 'history-and-deletions-managed:backups-and-caches:2099-12-31:60';
     assert.equal(providerReadiness(community), 'ready');
     process.env.REDDIT_USER_AGENT = 'unknown';
     assert.equal(providerReadiness(community), 'needs_credentials');
