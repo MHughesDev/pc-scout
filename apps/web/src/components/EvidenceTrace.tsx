@@ -33,6 +33,32 @@ function Observation({ point: p }: { point: Point }) {
   </>;
 }
 
+function References({ data }: { data: Trace }) {
+  const [selected, choose] = useState(data.observation);
+  const point = data.points.find(p => p.id === selected);
+  return <>
+    <label>Supporting observation <select style={{maxWidth: '100%'}} value={selected}
+      onChange={e => choose(Number(e.target.value))}>
+      {data.points.map((p, i) => <option key={p.id} value={p.id}>#{p.id} · {i ? 'Earlier' : 'Latest'} · {time(p.observedMs)}</option>)}
+    </select></label>
+    <div aria-live="polite">{point ? <Observation point={point} /> : 'Outside this series'}</div>
+    {data.boundary && <p>History stops at {data.boundary === 'limit' ? '12 observations.' : 'a change of identity or terms.'}</p>}
+    <details>
+      <summary>Identity decisions and corrections ({data.decisions.length}{data.moreDecisions ? '+' : ''})</summary>
+      {data.decisions.length === 0 && <p>No decision retained.</p>}
+      <ol>{data.decisions.map(d => <li key={d.id}>
+        #{d.id} · {d.active ? 'Current' : 'Superseded'} · {friendly(d.reason)} · {time(d.at)}
+        {' '}· {d.product == null ? 'No assigned product' : 'Product #' + d.product}
+        {d.previous != null && ' · Replaces decision #' + d.previous}
+        {' '}{data.points.some(p => p.id === d.observation)
+          ? <button type="button" aria-pressed={selected === d.observation} onClick={() => choose(d.observation)}>
+              Show observation #{d.observation}</button>
+          : '· Supporting observation outside this history'}
+      </li>)}</ol>
+    </details>
+  </>;
+}
+
 function Detail({ offer, observation, initial }: { offer: number; observation: number; initial: string }) {
   const [field, choose] = useState(initial);
   const [data, show] = useState<Trace | null>();
@@ -54,7 +80,7 @@ function Detail({ offer, observation, initial }: { offer: number; observation: n
     {field !== data.field ? <p role="status">Reading evidence…</p> : <>
       <p>{data.provider ?? 'Unknown source'} · {data.region ?? 'Unknown region'} · Offer #{offer}
         {' '}· Evaluated {time(data.asOfMs)}</p>
-      <Observation point={data.points[0]!} />
+      <References key={field} data={data} />
       <p>Amounts retain the source currency and exclude additional costs. Parser confidence describes extraction.
         A stale record cannot confirm a current offer. Conflicting values and restricted text are withheld.</p>
     </>}

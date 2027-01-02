@@ -12,8 +12,11 @@ const codes=new Set(['operator_linked','operator_removed','operator_evidence_cha
 const label=(input:unknown)=>typeof input==='string' && /^[a-z0-9_.-]{1,100}$/i.test(input)?input:null;
 const fields=(data:Snapshot)=>data.category && PART_CATEGORIES.includes(data.category)?hardwareFields(data.category):{};
 function claim(data:Snapshot, name:string) {
-  if (name==='availability') return {value:data.availability??null,source:'stock_signal',confidence:null,
-    status:data.availability?'reported':'unknown'};
+  if (name==='availability') {
+    const valid=['active','unavailable','removed','discontinued'].includes(data.availability??'');
+    return {value:valid?data.availability:null,source:'stock_signal',confidence:null,
+      status:valid?'reported':data.availability?'withheld':'unknown'};
+  }
   if (name==='ask'||name==='bid'||name==='buy_now') {
     const price=prices(data)[name];
     const value=price && price.amount>0 && Number.isFinite(price.amount) && /^[A-Z]{3}$/.test(price.currency)

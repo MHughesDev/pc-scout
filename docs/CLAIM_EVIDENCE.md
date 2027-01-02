@@ -1,0 +1,11 @@
+# Checking a price, availability or specification
+
+Open Observation times, then Inspect claim evidence on a retained listing. Select the claim and a supporting observation. Decisions link to their evidence within that same window. Corrections are chronological local decisions and a manual link does not verify a price. Older references outside the window are explicitly unavailable. Price history on a TechFuel HQ item refers to dated US catalog deposits. Only the selected edition has the displayed checksum.
+
+The private GET route `/api/inventory/:id/trace?observationId=42&field=ask` pins both IDs within one SQLite read transaction. It never fetches or follows URLs. A newer observation returns 409. Missing or erased evidence returns 404. Invalid field paths return 400. Close and reopen the inspector to refresh. No response is cached.
+
+Choose ask, bid, buy_now, availability or an exact registered hardware field. The latest parser and older retained parser numbers apply to their own observations. Confidence belongs to extraction. Unknown means no retained value. Conflict hides the competing values. Withheld covers free text and unsupported representations. Unattributed means a value without recognized extraction evidence. Only bounded numbers, booleans and schema options are eligible hardware values. No seller text, URL, credentials or input listing is included. Original amounts omit any additional costs. They establish neither payment nor eligibility today.
+
+At most 12 comparable observations, eight decisions, 64 menu options, a separate 32-record timeline and 16 KiB are returned. Changes in identity, terms or currency end a series. Earlier observations may also have been compacted. The generated 14-observation RAM test exposed 35 options, retained revisions 3 through 14 (parser 4), and produced 4,288 bytes for the ask in this run. Separate tests cover a replaced SKU, expired stock, disagreement, suppressed free text, changed head and erasure. These are fixture measurements. There is no claim that a particular live source retains every field.
+
+Run `node --import tsx --test test/evidence-trace.test.ts` under apps/server and `node --import tsx --test ../web/test/catalog.test.ts` from the same directory. Reverting the read route and UI requires no schema or data rollback.

@@ -2,7 +2,7 @@ import React from 'react';
 import type { CatalogItem } from '../lib/catalog.js';
 import { categories, dateLabel, price } from '../lib/market.js';
 
-export function CatalogProduct({ row, date, revision }: { row: CatalogItem; date: string; revision: string | undefined }) {
+export function CatalogProduct({ row, date, revision }: { row: CatalogItem; date: string; revision?: string | undefined }) {
   const linked = /^N82E168\d{8}$/.test(row.item) && row.url === 'https://www.newegg.com/p/' + row.item;
   return <article className="catalog-product">
     <div>
