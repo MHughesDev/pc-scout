@@ -66,9 +66,20 @@ export class CollectionWorker {
     await this.pending;
   }
 
+  private readonly eligible = (job: Job) => {
+    const provider = (this.options.registry ?? defaultRegistry).get(job.provider);
+    const d = provider?.definition;
+    return !!(scheduledEnabled() && !this.stopped && d && provider && d.id === job.provider &&
+      d.cost !== 'paid' && d.credentials?.free !== false && providerReadiness(provider) === 'ready' &&
+      provider.supports({ ...DEFAULT_QUERY, ...job.query, includeProviders: [job.provider] }));
+  };
+
   private async processOne() {
-    const job = await retryWriter(() => this.stopped || !scheduledEnabled() ? undefined : this.queue.claim(this.now()));
+    const job = await retryWriter(() => this.stopped || !scheduledEnabled() ? undefined : this.queue.claim(this.now(), {
+      limits: this.limits, eligible: this.eligible, clock: this.now,
+    }));
     if (!job) return false;
+    if (this.queue.awarded(job)) this.options.onReserved?.();
     if (this.stopped || !scheduledEnabled()) {
       this.queue.release(job);
       return false;
@@ -96,7 +107,7 @@ export class CollectionWorker {
   private async collect(job: Job, signal: AbortSignal) {
     const startedMs = this.now();
     const source = job.provider;
-    const until = this.queue.blockedUntil(source, this.limits, startedMs);
+    const until = this.queue.awarded(job) ? 0 : this.queue.blockedUntil(source, this.limits, startedMs);
     if (until > startedMs) {
       const deferred = await retryWriter(() => {
         if (signal.aborted || !this.queue.owns(job, this.now())) return false;
@@ -120,13 +131,15 @@ export class CollectionWorker {
       const denied = await retryWriter(() => {
         signal.throwIfAborted();
         if (!scheduledEnabled()) throw new Error('Collection disabled');
-        return this.queue.reserve(job, this.limits, this.now());
+        const awarded = this.queue.awarded(job);
+        const until = this.queue.reserve(job, this.limits, this.now(), this.eligible);
+        if (!until && !awarded) this.options.onReserved?.();
+        return until;
       });
       if (denied) {
         retryAfter = denied;
         throw new Error('Request budget exhausted');
       }
-      this.options.onReserved?.();
     };
     const cooldown = (delay: number) => {
       signal.throwIfAborted();
