@@ -95,3 +95,21 @@ export function fitChecks(m: CoolingLayout) {
     limit('pad', 'mm', [m.padMm || undefined], m.specifiedPadMm || undefined, true),
   ];
 }
+
+function attributable(proof: Proof) {
+  return proof && !proof.conflict && proof.license?.trim() && Number.isSafeInteger(proof.verifiedMs) && proof.verifiedMs > 0 &&
+    proof.confidence > 0 && proof.confidence <= 1 && (proof.source === 'user' || /^https:\/\/[^@?#\s]+$/.test(proof.source));
+}
+
+export function assessInstallation(plan: PowerPlan, layout: CoolingLayout) {
+  const observed = (proof: Proof, checks: Constraint[]) => attributable(proof) ? checks :
+    checks.map(c => ({ ...c, status: 'unknown' as const, shortfall: null }));
+  const checks = [...observed(plan.proof, powerChecks(plan)), ...observed(layout.proof, fitChecks(layout))];
+  const limiting = checks.filter(c => c.status === 'incompatible');
+  const unresolved = checks.filter(c => c.status === 'unknown').map(c => c.id);
+  if (!plan.loads.length) unresolved.push('cabling-plan');
+  if (!plan.headers.some(h => h.fans.length)) unresolved.push('fan-plan');
+  const status: CompatibilityStatus = limiting.length ? 'incompatible' : unresolved.length ? 'unknown' : 'compatible';
+  return { status, checks, limiting, unresolved, proof: [plan.proof, layout.proof],
+    knownChecks: checks.filter(c => c.status !== 'unknown').length, thermalPerformance: 'unknown' as const };
+}

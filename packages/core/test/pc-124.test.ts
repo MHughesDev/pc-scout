@@ -37,3 +37,15 @@ test('exact clearances pass, front stack, cable allowance, RAM, fan and pad cons
   assert.ok(fitChecks({ proof }).every(c => c.status === 'unknown'));
   assert.equal(fitChecks({ ...layout, frontFanMm: undefined })[0]?.status, 'unknown');
 });
+
+import { assessInstallation } from '../src/index.js';
+test('the summary preserves units, contradictions and explicitly withholds thermal performance', () => {
+  const result = assessInstallation(plan, layout);
+  assert.equal(result.status, 'compatible');
+  assert.equal(result.thermalPerformance, 'unknown');
+  assert.equal(assessInstallation({ ...plan, proof: { ...proof, conflict: true } }, layout).status, 'unknown');
+  assert.equal(assessInstallation({ ...plan, loads: [] }, layout).status, 'unknown');
+  const blocked = assessInstallation({ ...plan, outputW: 650 }, { ...layout, gpuLengthMm: 305, fanMm: undefined });
+  assert.deepEqual(blocked.limiting.map(c => [c.unit,c.shortfall]), [['W',50],['mm',5]]);
+  assert.deepEqual(blocked.unresolved, ['fan-mount']);
+});
