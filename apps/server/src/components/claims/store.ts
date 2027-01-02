@@ -71,7 +71,7 @@ export function publish(dir: string, scope: Scope, tsv: string, now: number,
   expected: Pick<ReturnType<typeof preview>, 'candidate' | 'active'>) {
   return locked(dir, () => {
     const p = pointer(dir);
-    const { edition, totals } = stage(scope, tsv, now);
+    const { edition, totals } = stage(scope, tsv, now, p.active ? read(dir,p.active) : undefined);
     const data = JSON.stringify(edition);
     const active = hash(data);
     if (active !== expected.candidate || p.active !== expected.active) throw Error('stale-preview');

@@ -19,7 +19,7 @@ async function withAccess(fetch: typeof globalThis.fetch, scenario: () => Promis
     process.env.PC_SCOUT_MODE = 'live';
     process.env.REDDIT_OAUTH_TOKEN = 'test-token';
     process.env.REDDIT_USER_AGENT = 'test:pcscout:0.1 (by /u/example)';
-    process.env.REDDIT_APPROVED_HARDWARESWAP = 'history-and-deletions-managed';
+    process.env.REDDIT_APPROVED_HARDWARESWAP = 'history-and-deletions-managed:backups-and-caches:2099-12-31:60';
     await scenario();
   } finally {
     globalThis.fetch = original;
@@ -35,6 +35,11 @@ test('no public JSON, unapproved community, missing OAuth or unlicensed city fee
   await withAccess(async () => { calls++; throw Error('Unexpected network'); }, async () => {
     const source = defaultRegistry.get('r-hardwareswap')!;
     const ctx = context();
+    for (const scope of ['history-and-deletions-managed', 'history-and-deletions-managed:backups-and-caches:2020-01-01:60',
+      'history-and-deletions-managed:backups-and-caches:2099-12-31:0']) {
+      process.env.REDDIT_APPROVED_HARDWARESWAP = scope;
+      await assert.rejects(source.search(ctx), {code:'needs_credentials'});
+    }
     delete process.env.REDDIT_APPROVED_HARDWARESWAP;
     assert.equal(providerReadiness(source), 'needs_credentials');
     assert.equal(source.supports(ctx.query), false);
@@ -89,6 +94,8 @@ test('OAuth paging retains coarse Canadian pickup evidence without retaining bod
     return Response.json({ data: {
       children: calls.length === 1 ? [
         row('a1'), row('a2', { author: '[deleted]' }), row('a3', { subreddit: 'x' }),
+        {kind:'t4', ...row('pm')}, row('trade', {selftext:'$150 trades accepted'}),
+        row('contact', {title:'[FS] DDR5 u/example $100'}), row('wtb',{link_flair_text:'WTB'}),
         row('a4', { permalink: '/r/other/comments/a4/' }), row('a5', { locked: true }),
       ] : [row('a1'), row('a6', { selftext: '$200 + $15 shipping', link_flair_text: null })],
       after: 't3_a1',
@@ -102,7 +109,7 @@ test('OAuth paging retains coarse Canadian pickup evidence without retaining bod
     assert.equal(result.pages, 2);
     assert.equal(result.truncated, true);
     assert.equal(quality.snapshot(result).duplicates, 1);
-    assert.equal(quality.snapshot(result).extractionRejected, 4);
+    assert.equal(quality.snapshot(result).extractionRejected, 8);
     assert.deepEqual(result.listings.map(l => l.externalId), ['a1', 'a6']);
     const first = result.listings[0]!;
     assert.deepEqual(first.location, { country: 'CA', region: 'ON' });

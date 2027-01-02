@@ -1,6 +1,7 @@
 import { readTrends, type Range } from './trends/read.js';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Matrix } from './matrix.js';
+import { evidenceTrace } from './evidence-trace.js';
 import { timeline } from './timeline.js';
 import { readEvidence, storedLifecycle } from './freshness.js';
 import { Worker } from 'node:worker_threads';
@@ -20,7 +21,7 @@ import type { FreshnessPolicy, Listing, ProviderRunStatus } from '@pc-scout/core
 import { openDatabase, transaction } from './database.js';
 import { directRows, RunStage } from './staging.js';
 import type { observation } from './observation.js';
-import { report, type Comparison } from '../valuation/report.js';
+import { report, closeValuations, type Comparison } from '../valuation/report.js';
 import { ValuationInputs } from '../valuation/inputs.js';
 import { BenchmarkLibrary } from '../benchmarks/library.js';
 import { compareBenchmarks, type Request as BenchmarkRequest } from '../benchmarks/report.js';
@@ -130,7 +131,7 @@ export class Ledger {
     this.benchmarks = new BenchmarkLibrary(this.db);
   }
 
-  close(): void { this.db.close(); }
+  close(): void { closeValuations(this.db); this.db.close(); }
 
   record(run: CollectionRun, checkpoint?: () => void, alerts?: AlertContext, afterWrite?: () => void,
     profile?: ReturnType<typeof writeProfile>) {
@@ -309,6 +310,10 @@ export class Ledger {
 
   inventory(filters: PageFilters = {}, asOfMs = Date.now()) {
     return this.page(undefined, filters, asOfMs);
+  }
+
+  trace(offerId: number, observationId: number, field: string) {
+    return evidenceTrace(this.db, this.freshness, offerId, observationId, field);
   }
 
   timeline(offerId: number, asOfMs = Date.now()) {

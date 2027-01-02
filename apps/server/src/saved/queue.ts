@@ -1,3 +1,4 @@
+import { checkpointJob, claimJob, jobSchema, linkAttempt } from '../inventory/job-outcomes.js';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { FreshnessPolicy, SearchQuery } from '@pc-scout/core';
@@ -46,7 +47,7 @@ export class CollectionQueue {
   private readonly awards = new WeakMap<Job, { row: number | bigint; at: number }>();
   constructor(private readonly db: DatabaseSync, private readonly ledger: Pick<Ledger, 'record'>,
     private readonly policy: FreshnessPolicy = new Map()) {
-    transaction(db, () => db.exec(prioritySchema + pageSchema));
+    transaction(db, () => db.exec(prioritySchema + pageSchema + jobSchema));
   }
 
   summary(now: number) {
@@ -96,6 +97,8 @@ export class CollectionQueue {
       const token = randomUUID();
       db.prepare(`UPDATE saved_searches SET window_ms = coalesce(window_ms, ?),
         token = ?, lease_ms = ?, status = 'running' WHERE id = ?`).run(now, token, now + LEASE_MS, searchId);
+      claimJob(db, searchId, String(task.run_id), now, now + LEASE_MS,
+        row.window_ms == null ? Number(row.next_ms) : null, Number(row.interval_min) * 60_000);
       return { searchId, token, provider: String(task.provider), runId: String(task.run_id),
         attempt: Number(task.attempts) + 1, query, page: resumePage(db, searchId, String(task.provider), now) };
     };
@@ -197,10 +200,12 @@ export class CollectionQueue {
       : partial ? 'partial' : status.state;
     // Empty failed attempts retain their own diagnostic record. Only the final
     // attempt can write prices, under the stable per-source window ID.
-    const result = this.ledger.record({ ...run, id: retry ? randomUUID() : job.runId }, () => {
+    const attemptId = retry ? randomUUID() : job.runId;
+    const result = this.ledger.record({ ...run, id: attemptId }, () => {
       this.advance(job, run.finishedMs, state, at, 1);
     }, matched && status.kept === matched.size && status.state === 'done'
       ? { searchId: job.searchId, provider: job.provider, matched } : undefined, () => {
+      linkAttempt(this.db, job.runId, attemptId);
       if (status.state === 'done' && run.outcome === 'completed' && status.quality?.requests &&
         status.quality.cacheHits === 0) savePage(this.db, job, run.finishedMs);
       if (matched && status.kept === matched.size && status.state === 'done' && !status.truncated &&
@@ -230,6 +235,7 @@ export class CollectionQueue {
       WHERE search_id = ? AND provider = ? AND run_id = ? AND retry_ms IS NOT NULL`)
       .run(state, increment, at, job.searchId, job.provider, job.runId);
     if (!updated.changes) throw new Error('Checkpoint lost');
+    checkpointJob(db, job.runId, now, at, state);
     const progress = db.prepare(`
       SELECT min(retry_ms) AS next, sum(state = 'done') AS ok, sum(state = 'partial') AS partial,
         sum(state = 'deferred') AS deferred, count(*) AS total FROM saved_sources WHERE search_id = ?
