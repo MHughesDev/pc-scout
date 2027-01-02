@@ -108,3 +108,51 @@ export async function supervise(read: () => HostProfile, run: Runner, signal: Ab
     return 'stopped' as const;
   });
 }
+
+async function childPass(file: string, signal: AbortSignal) {
+  const expected = await new Promise<{root: string; family: string}>((accept, reject) => {
+    if (!process.send) return reject(Error('Supervisor required'));
+    process.once('message', accept);
+    process.once('disconnect', () => reject(Error('Lost supervisor')));
+  });
+  const p = readProfile(file);
+  if (p.root !== expected.root || p.family !== expected.family || signal.aborted) return 2;
+  return exclusive([p.root], ['child'], async () => {
+    if (p.family === 'saved') {
+      const { collectDue } = await import('../saved/headless.js');
+      const r = await collectDue(['--run', '--db=' + p.database], { signal });
+      if (r.error) return 2;
+      if (r.reason === 'cancelled' || r.reason === 'deadline' || r.work?.failed) return 1;
+      return r.claimed ? 0 : 3;
+    }
+    const { selection, acquire } = await import('../market/acquire.js');
+    const plan = selection(['--run=' + p.channels.join(',')]);
+    if (!plan) return 2;
+    const r = await acquire(plan, { root: p.root, signal });
+    return !r.ok ? 1 : r.reports.some(row => row.requests > 0) ? 0 : 3;
+  });
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === entry) {
+  process.umask(0o077);
+  const stop = new AbortController();
+  const cancel = () => stop.abort();
+  process.on('SIGINT', cancel);
+  process.on('SIGTERM', cancel);
+  const [, , mode, file] = process.argv;
+  try {
+    if (!file || process.argv.length !== 4) process.exitCode = 2;
+    else if (mode === '--child' && process.connected) {
+      process.on('disconnect', cancel);
+      process.exitCode = await childPass(file, stop.signal);
+      if (process.connected) process.disconnect();
+    } else if (mode === '--supervise') {
+      const p = readProfile(file);
+      const state = await supervise(() => readProfile(file), signal => runPass(file, p, signal), stop.signal);
+      process.exitCode = state === 'refused' ? 2 : 0;
+    } else process.exitCode = 2;
+  } catch {
+    process.exitCode = 2;
+    if (process.connected) process.disconnect();
+  }
+}
