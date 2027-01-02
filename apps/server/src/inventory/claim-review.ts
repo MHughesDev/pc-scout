@@ -111,7 +111,9 @@ export function review(db: DatabaseSync, specs: Specifications, dir: string, req
       distinct.get(f.field)!.add(f.value);
     }
     const rows = set.facts.map(f => {
-      const conflict = distinct.get(f.field)!.size > 1;
+      const deniedMode = f.field === 'memory.profile' && ['xmp','expo'].some(mode =>
+        String(f.value).toLowerCase().includes(mode) && distinct.get('memory.' + mode)?.has(false));
+      const conflict = deniedMode || distinct.get(f.field)!.size > 1;
       return { ...f, selected: selected.has(f.id), conflict };
     });
     const evidence: CompatibilityField[] = rows.filter(r => r.selected).map(r => ({
